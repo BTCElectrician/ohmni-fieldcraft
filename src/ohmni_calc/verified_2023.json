@@ -1,0 +1,506 @@
+{
+  "ampacity_cu": {
+    "hash": "4876d64111e8",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.16, copper",
+    "viewer_pages": "190",
+    "printed_pages": "70-187",
+    "values_compared": "72 of 72"
+  },
+  "ampacity_al": {
+    "hash": "ff678c5f324b",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.16, aluminum or copper-clad aluminum",
+    "viewer_pages": "190",
+    "printed_pages": "70-187",
+    "values_compared": "69 of 69"
+  },
+  "conduit_fill_limit": {
+    "hash": "43471d638eb7",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 1 and Note (4)",
+    "viewer_pages": "718",
+    "printed_pages": "70-715",
+    "values_compared": "4 of 4"
+  },
+  "bend_radius_one_shot_in": {
+    "hash": "bdce676d665d",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 2, one shot and full shoe benders",
+    "viewer_pages": "719",
+    "printed_pages": "70-716",
+    "values_compared": "12 of 12"
+  },
+  "pull_tightest_standard_bend_in": {
+    "hash": "8141d755dcaa",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 2, one shot and full shoe benders",
+    "viewer_pages": "719",
+    "printed_pages": "70-716",
+    "values_compared": "12 of 12"
+  },
+  "bend_radius_other_in": {
+    "hash": "4b00d193e403",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 2, other bends",
+    "viewer_pages": "719",
+    "printed_pages": "70-716",
+    "values_compared": "12 of 12"
+  },
+  "conduit_area_printed_in2": {
+    "hash": "9647c74dcc88",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 4",
+    "viewer_pages": "719, 720, 721, 722",
+    "printed_pages": "70-716 to 70-719",
+    "values_compared": "300 of 300"
+  },
+  "conduit_id_in": {
+    "hash": "f812a3dcd587",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 4",
+    "viewer_pages": "719, 720, 721, 722",
+    "printed_pages": "70-716 to 70-719",
+    "values_compared": "60 of 60"
+  },
+  "thhn_area_in2": {
+    "hash": "03a758f5397d",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 5, THHN, THWN, THWN-2, approximate area in.2",
+    "viewer_pages": "724, 725",
+    "printed_pages": "70-721, 70-722",
+    "values_compared": "24 of 24"
+  },
+  "thhn_diameter_in": {
+    "hash": "5efddd785dcf",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 5, THHN, THWN, THWN-2, approximate diameter in.",
+    "viewer_pages": "724, 725",
+    "printed_pages": "70-721, 70-722",
+    "values_compared": "24 of 24"
+  },
+  "xhhw_area_in2": {
+    "hash": "7d421298bcc8",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 5, XHHW, XHHW-2, XHH, approximate area in.2",
+    "viewer_pages": "725, 726",
+    "printed_pages": "70-722, 70-723",
+    "values_compared": "24 of 24"
+  },
+  "xhhw_diameter_in": {
+    "hash": "012da47646d1",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 5, XHHW, XHHW-2, XHH, approximate diameter in. (3/0 and 300 printed to two places, 0.58 and 0.76)",
+    "viewer_pages": "725, 726",
+    "printed_pages": "70-722, 70-723",
+    "values_compared": "24 of 24"
+  },
+  "bare_diameter_in": {
+    "hash": "421da5fd2029",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 8, stranded, overall diameter in.",
+    "viewer_pages": "728",
+    "printed_pages": "70-725",
+    "values_compared": "24 of 24"
+  },
+  "bare_area_in2": {
+    "hash": "cfa7242dd5a2",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 8, stranded, overall area in.2",
+    "viewer_pages": "728",
+    "printed_pages": "70-725",
+    "values_compared": "24 of 24"
+  },
+  "conductor_cmil": {
+    "hash": "7141f738ec1b",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 8, circular mils",
+    "viewer_pages": "728",
+    "printed_pages": "70-725",
+    "values_compared": "15 of 15"
+  },
+  "impedance_cu": {
+    "hash": "28759bc0c7c5",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 9, copper",
+    "viewer_pages": "729",
+    "printed_pages": "70-726",
+    "values_compared": "84 of 84"
+  },
+  "impedance_al": {
+    "hash": "a5ae34df4e83",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Chapter 9, Table 9, aluminum",
+    "viewer_pages": "729",
+    "printed_pages": "70-726",
+    "values_compared": "80 of 80"
+  },
+  "terminal_temperature_rule": {
+    "hash": "fc94255733ec",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 110.14(C)(1)(a) and (b)",
+    "viewer_pages": "68",
+    "printed_pages": "70-65",
+    "values_compared": "1 of 1"
+  },
+  "terminal_60c_wire_sizes": {
+    "hash": "f668eab473c4",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 110.14(C)(1)(a)",
+    "viewer_pages": "68",
+    "printed_pages": "70-65",
+    "values_compared": "1 of 1"
+  },
+  "multi_outlet_branch_ratings": {
+    "hash": "ac7fd7e941ba",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 210.18 (10 A added; Exception No. 2: a 10 A branch circuit does not supply receptacle outlets) and 210.23(A) to (E)",
+    "viewer_pages": "86, 88",
+    "printed_pages": "70-83, 70-85",
+    "values_compared": "9 of 9"
+  },
+  "continuous_load_factor": {
+    "hash": "1986e0158fe3",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 210.19(A)(1), 210.20(A), 215.2(A)(1), 215.3 and their exceptions",
+    "viewer_pages": "87, 93",
+    "printed_pages": "70-84, 70-90",
+    "values_compared": "2 of 2"
+  },
+  "load_study_rule": {
+    "hash": "01e0ac8e4f1f",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 220.87 and its Exception",
+    "viewer_pages": "103",
+    "printed_pages": "70-100",
+    "values_compared": "4 of 4"
+  },
+  "next_size_up_rule": {
+    "hash": "ea82ffe492cb",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 240.4(B)",
+    "viewer_pages": "126",
+    "printed_pages": "70-123",
+    "values_compared": "1 of 1"
+  },
+  "small_conductor_ocpd_limit": {
+    "hash": "5dd2422dcbd6",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 240.4(D)(4), (6), (8)",
+    "viewer_pages": "126",
+    "printed_pages": "70-123",
+    "values_compared": "3 of 3"
+  },
+  "small_conductor_ocpd_limit_al": {
+    "hash": "7f219a8eb72e",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 240.4(D)(5) and (7)",
+    "viewer_pages": "126",
+    "printed_pages": "70-123",
+    "values_compared": "2 of 2"
+  },
+  "standard_ocpd": {
+    "hash": "ad67d8cc74cb",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 240.6(A)",
+    "viewer_pages": "127",
+    "printed_pages": "70-124",
+    "values_compared": "38 of 38"
+  },
+  "standard_fuse_only_ratings": {
+    "hash": "48779918ad6b",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 240.6(A)",
+    "viewer_pages": "127",
+    "printed_pages": "70-124",
+    "values_compared": "4 of 4"
+  },
+  "gec_cu_national": {
+    "hash": "d739d99f51eb",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 250.66",
+    "viewer_pages": "152",
+    "printed_pages": "70-149",
+    "values_compared": "7 of 7"
+  },
+  "supply_side_bonding_jumper": {
+    "hash": "5edc914cd26a",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 250.102(C)(1) and Note 1",
+    "viewer_pages": "155",
+    "printed_pages": "70-152",
+    "values_compared": "25 of 25"
+  },
+  "egc_cu": {
+    "hash": "29607b3a5bc3",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 250.122, copper",
+    "viewer_pages": "161",
+    "printed_pages": "70-158",
+    "values_compared": "19 of 19"
+  },
+  "egc_al": {
+    "hash": "2288d6d7f9bc",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 250.122, aluminum or copper-clad aluminum",
+    "viewer_pages": "161",
+    "printed_pages": "70-158",
+    "values_compared": "19 of 19"
+  },
+  "insulation_temperature_column": {
+    "hash": "22844f5761f4",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.4(1); 334.80, 334.112; 340.80",
+    "viewer_pages": "182, 183, 184, 229, 234",
+    "printed_pages": "70-179 to 70-181",
+    "values_compared": "15 of 15"
+  },
+  "insulation_wet_column": {
+    "hash": "7e6f5b47a8c6",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.4(1), 310.10(C), 334.12(B)(4), 340.80",
+    "viewer_pages": "182, 183, 184, 228, 234",
+    "printed_pages": "70-179 to 70-181",
+    "values_compared": "15 of 15"
+  },
+  "insulation_damp_rule": {
+    "hash": "d14b898f9e34",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.4(1) (THHW); 334.12(B)(4)",
+    "viewer_pages": "183, 228",
+    "printed_pages": "70-180, 70-225",
+    "values_compared": "2 of 2"
+  },
+  "parallel_min_size": {
+    "hash": "1721353b8924",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 310.10(G)(1)",
+    "viewer_pages": "185",
+    "printed_pages": "70-182",
+    "values_compared": "1 of 1"
+  },
+  "parallel_minimum_size": {
+    "hash": "4afe9cf15a5f",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 310.10(G)(1)",
+    "viewer_pages": "185",
+    "printed_pages": "70-182",
+    "values_compared": "1 of 1"
+  },
+  "rooftop_sun_adder": {
+    "hash": "e335621dcb4a",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 310.15(B)(2) and its Exception",
+    "viewer_pages": "187",
+    "printed_pages": "70-184",
+    "values_compared": "2 of 2"
+  },
+  "short_raceway_no_bundling": {
+    "hash": "8e51bb7548c7",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 310.15(C)(1)(b)",
+    "viewer_pages": "187",
+    "printed_pages": "70-184",
+    "values_compared": "1 of 1"
+  },
+  "bundling_adjustment": {
+    "hash": "d186afe55de9",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 310.15(C)(1)",
+    "viewer_pages": "189",
+    "printed_pages": "70-186",
+    "values_compared": "18 of 18"
+  },
+  "box_volume_standard": {
+    "hash": "699bd4247fa6",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 314.16(A), metal boxes",
+    "viewer_pages": "199",
+    "printed_pages": "70-196",
+    "values_compared": "15 of 15"
+  },
+  "box_volume_allowance": {
+    "hash": "16ba21e6ac30",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 314.16(B)(1)",
+    "viewer_pages": "199",
+    "printed_pages": "70-196",
+    "values_compared": "7 of 7"
+  },
+  "pull_box_rule": {
+    "hash": "8146a5eee5a9",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 314.28(A)(1) and (A)(2)",
+    "viewer_pages": "203",
+    "printed_pages": "70-200",
+    "values_compared": "3 of 3"
+  },
+  "nmc_cable_rule": {
+    "hash": "24890419c3bc",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 334.10(B)(1) (2023: dry, wet, damp, or corrosive), 334.80, 334.112",
+    "viewer_pages": "228, 229",
+    "printed_pages": "70-225, 70-226",
+    "values_compared": "4 of 4"
+  },
+  "cable_ampacity_column": {
+    "hash": "54b8534a74d2",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 334.80 and 340.80",
+    "viewer_pages": "229, 234",
+    "printed_pages": "70-226, 70-231",
+    "values_compared": "3 of 3"
+  },
+  "conduit_support_spacing_ft": {
+    "hash": "1ded55b38c46",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 358.30(A); 344.30(B)(1) and 342.30(B)(1); Table 344.30(B), which 342.30(B)(2) also uses; Table 352.30(B)",
+    "viewer_pages": "235, 236, 237, 241, 248, 249",
+    "printed_pages": "70-232 to 70-234, 70-238, 70-245, 70-246",
+    "values_compared": "40 of 40"
+  },
+  "motor_branch_percent": {
+    "hash": "3c207fd17690",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 430.22, 430.32(A)(1), 430.110(A)",
+    "viewer_pages": "347, 349, 360",
+    "printed_pages": "70-344, 70-346, 70-357",
+    "values_compared": "5 of 5"
+  },
+  "motor_short_circuit_percent": {
+    "hash": "bcb01a371b82",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 430.52(C)(1)",
+    "viewer_pages": "353",
+    "printed_pages": "70-350",
+    "values_compared": "12 of 12"
+  },
+  "motor_starting_ceiling_percent": {
+    "hash": "5a962079f7dd",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 430.52(C)(1)(b) (2017: 430.52(C)(1) Exception No. 2)",
+    "viewer_pages": "352",
+    "printed_pages": "70-349",
+    "values_compared": "5 of 5"
+  },
+  "motor_feeder_percent": {
+    "hash": "c58821b0bde9",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 430.24 (Exception No. 2 points to 424.4(B)), 430.62(A), 430.63, 440.33",
+    "viewer_pages": "348, 355, 372",
+    "printed_pages": "70-345, 70-352, 70-369",
+    "values_compared": "6 of 6"
+  },
+  "capacitor_conductor_percent": {
+    "hash": "bc8d8f3defdb",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 460.8(A)",
+    "viewer_pages": "383",
+    "printed_pages": "70-380",
+    "values_compared": "2 of 2"
+  },
+  "hvac_percent": {
+    "hash": "e80a1e0a5475",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, 440.12(A)(1), (B)(2), (C); 440.22(A) and Exceptions No. 1 to 3; 440.32; 440.33; 440.35",
+    "viewer_pages": "370, 371, 372",
+    "printed_pages": "70-367 to 70-369",
+    "values_compared": "8 of 8"
+  },
+  "transformer_ocpd_percent": {
+    "hash": "3317c2a5846a",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 450.3(B)",
+    "viewer_pages": "377",
+    "printed_pages": "70-374",
+    "values_compared": "6 of 6"
+  },
+  "motor_flc_1ph": {
+    "hash": "41d44702fbbc",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 430.248",
+    "viewer_pages": "366",
+    "printed_pages": "70-363",
+    "values_compared": "48 of 48"
+  },
+  "motor_flc_3ph": {
+    "hash": "31f5fe933a47",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 430.250",
+    "viewer_pages": "367",
+    "printed_pages": "70-364",
+    "values_compared": "117 of 117"
+  },
+  "motor_lrc_1ph": {
+    "hash": "d2c7db21aab8",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 430.251(A)",
+    "viewer_pages": "367",
+    "printed_pages": "70-364",
+    "values_compared": "27 of 27"
+  },
+  "motor_lrc_3ph": {
+    "hash": "ae8b0762c524",
+    "by": "against the printed NFPA 70-2023 in NFPA's free access viewer",
+    "date": "2026-12-10",
+    "nec": "NFPA 70-2023, Table 430.251(B)",
+    "viewer_pages": "368",
+    "printed_pages": "70-365",
+    "values_compared": "117 of 117"
+  }
+}

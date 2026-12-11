@@ -1,0 +1,18 @@
+{
+  "version": "feeder-protection-2023-reference.v1",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+  "original_locations": [
+    "215.3,70-90/PDF93",
+    "240.4(A)-(H),240.6(A)-(D),70-122\u2013124/PDF125\u2013127"
+  ],
+  "inspection": "Original relevant provisions/exception boundaries visually checked; no source text/tables shipped",
+  "scope": "Ordinary ungrounded AC feeder,copper8AWG-or-larger,<=800A privately selected standard fixed-trip inverse-time breaker,direct no-next-size thermal-current envelope only",
+  "publisher_development_corroboration": {
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P10_FD_MeetingAgenda_0124.pdf",
+    "sha256": "466feabfe2577aff3e925b80ac8e30a6415f29b9d4dd70fc3a959cffa0b542f7",
+    "locator": "PI4200,230.90(A),PDF401\u2013403/reportfooters280\u2013282of504; exact648-page agenda file",
+    "role": "Visually checked existing baseline alongside struck/underlined proposed changes. SuppliedPDF155\u2013157 pointer instead shows surge-survey attachments. Development evidence only; no proposal treated as adopted law and service230.90 method not implemented."
+  },
+  "rights": "Restricted Free Access source/third-party watermark; access/license/public derived-rule distribution clearance unverified",
+  "review": "Source corroboration/software tests; qualified protection/field acceptance pending"
+}

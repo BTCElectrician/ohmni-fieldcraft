@@ -1,0 +1,13 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 5000,
+  "secondary_volts": 480,
+  "percent_impedance": 5.75,
+  "main_amps": 8000,
+  "motor_load_amps": 2000,
+  "terminals_rating": 100000,
+  "terminals_device_type": "power circuit breaker"
+ }
+}

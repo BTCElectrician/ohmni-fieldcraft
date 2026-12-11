@@ -1,0 +1,35 @@
+{
+  "version": "feeder-ampacity-2023-reference.v2",
+  "edition": "2023",
+  "checked_on": "2026-11-08",
+  "original_source": {
+    "publisher": "NFPA",
+    "title": "NFPA 70 National Electrical Code, 2023 edition",
+    "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+    "locations": [
+      "215.1 and 215.2(A)(1)-(2), three exceptions, (B) and (C): printed70-90/PDF93",
+      "220.1 and 220.3: printed70-92/PDF95",
+      "220.40: printed70-94/PDF97"
+    ],
+    "inspection": "Original relevant pages visually inspected; no source prose, tables, PDF or images distributed"
+  },
+  "public_corroboration": {
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P10_FD_PIResponses.pdf#page=51",
+    "location": "Public Input495-NFPA70-2023, PDF51, footer46/533; 215.2(A)(1)",
+    "sha256": "2655fef5c2c46ea195adae39813590b460da63d8bcba461cd119351031ea1dfd",
+    "role": "Existing-2023 text and three exceptions corroborated; proposed fourth exception and its rationale are not adopted as law or method"
+  },
+  "supported_domain": "Ordinary ungrounded feeder conductor within1000V ac/1500V dc Article215 scope, no parallel or additional215.2(C) case, calculated Article220 loads and ampacities/factors supplied with sources",
+  "related_requirements": "215.2(A)(2) references310.14, distinct from the branch provision wording. 110.14(C) terminations,215.2(B) grounded-conductor minima,215.2(C) service-related minimum and215.3 protection remain separate.",
+  "exceptions": "Original215.2(A)(1) has100%-listed assembly, qualifying pressure-connector portion and grounded-conductor exceptions. This ordinary slice applies none; requested reliance withholds comparisons.",
+  "rights": "Original copy bears restrictive Free Access notice and third-party watermark. No project-specific public distribution clearance for encoded numerical rules is verified; possession, public reports and software licenses are not treated as a grant.",
+  "review_state": "Source corroboration and implementation tests; qualified technical review and real-user/device acceptance pending",
+  "balanced_raw_extension": {
+    "conversion_source": "https://www.se.com/us/en/faqs/FA101694/",
+    "checked_on": "2026-11-08",
+    "source_revision": "2026-09-17",
+    "supports": "Balanced whole-system apparent VA, line-to-line voltage and line current; inverse conversion. Existing canonical sqrt(3) computed at80-digit Decimal precision, not a truncated1.732 constant.",
+    "scope": "Separate source-confirmed balance of each classified component and complete inventory; no L-N substitution, automatic phase allocation, unbalanced/neutral/special analysis. Single-phase API retains original behavior.",
+    "handoff": "Both original12-place C/N fields retain explicit user-confirmed UPWARD displays. Canonical80-digit raw C/N plus parent inputSHA/source/confirmation enter existing feeder consumer in a replayable typed handoff; service/protection use the same raw operands. Malformed, stale or unconfirmed overrides hold/invalid; no rounded safety threshold is passed."
+  }
+}

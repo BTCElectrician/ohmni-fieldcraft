@@ -1,0 +1,53 @@
+{
+ "calculator": "pulling-tension",
+ "inputs": {
+  "conductors": [
+   {
+    "size": "600",
+    "count": 4,
+    "material": "copper",
+    "insulation": "THHN"
+   }
+  ],
+  "conduit_type": "rigid",
+  "trade_size": "4",
+  "attachment": "eye",
+  "segments": [
+   {
+    "type": "straight",
+    "length_ft": 60
+   },
+   {
+    "type": "bend",
+    "angle_deg": 90,
+    "radius_in": 36
+   },
+   {
+    "type": "straight",
+    "length_ft": 200
+   },
+   {
+    "type": "bend",
+    "angle_deg": 90,
+    "radius_in": 36
+   },
+   {
+    "type": "straight",
+    "length_ft": 110
+   },
+   {
+    "type": "bend",
+    "angle_deg": 90,
+    "radius_in": 36,
+    "plane": "vertical",
+    "turn": "up"
+   },
+   {
+    "type": "straight",
+    "length_ft": 10,
+    "rise_ft": 10
+   }
+  ],
+  "feed_tension_lb": 208.7
+ }
+}

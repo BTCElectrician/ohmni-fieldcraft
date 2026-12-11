@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ohmni-fieldcraft"
+version = "0.1.0"
+description = "Workflows, templates and checked calculators that help commercial electricians run jobs with their own AI agent"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "LICENSING.md", "licenses/*.txt"]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9,<3",
+]
+
+[project.scripts]
+fieldcraft = "ohmni_fieldcraft.cli.main:main"
+
+[tool.hatch.build.targets.sdist]
+# Hatch does not read Git's local exclude file for Claude Code worktrees.
+exclude = ["/.claude/worktrees/"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ohmni_fieldcraft", "src/ohmni_calc"]
+artifacts = ["src/ohmni_fieldcraft/resources/**"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"README.md" = "ohmni_fieldcraft/resources/README.md"
+"AGENT_GUIDE.md" = "ohmni_fieldcraft/resources/AGENT_GUIDE.md"
+"SOUL.md" = "ohmni_fieldcraft/resources/SOUL.md"
+"templates/my-shop.md" = "ohmni_fieldcraft/resources/templates/my-shop.md"
+"templates/project-starter" = "ohmni_fieldcraft/resources/templates/project-starter"
+"skills/fieldcraft-transformer" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-transformer"
+"skills/fieldcraft-visuals" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-visuals"
+"skills/fieldcraft-commercial-service" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-commercial-service"
+"workflows/transformer-capacity.md" = "ohmni_fieldcraft/resources/toolkit/workflows/transformer-capacity.md"
+"workflows/voltage-drop.md" = "ohmni_fieldcraft/resources/toolkit/workflows/voltage-drop.md"
+"workflows/conductor-options.md" = "ohmni_fieldcraft/resources/toolkit/workflows/conductor-options.md"
+"workflows/cable-pull.md" = "ohmni_fieldcraft/resources/toolkit/workflows/cable-pull.md"
+"workflows/cable-sidewall.md" = "ohmni_fieldcraft/resources/toolkit/workflows/cable-sidewall.md"
+"workflows/cable-bend.md" = "ohmni_fieldcraft/resources/toolkit/workflows/cable-bend.md"
+"workflows/cable-incline.md" = "ohmni_fieldcraft/resources/toolkit/workflows/cable-incline.md"
+"workflows/cable-route.md" = "ohmni_fieldcraft/resources/toolkit/workflows/cable-route.md"
+"workflows/load-schedule.md" = "ohmni_fieldcraft/resources/toolkit/workflows/load-schedule.md"
+"workflows/motor-start.md" = "ohmni_fieldcraft/resources/toolkit/workflows/motor-start.md"
+"workflows/branch-ampacity-2023.md" = "ohmni_fieldcraft/resources/toolkit/workflows/branch-ampacity-2023.md"
+"workflows/commercial-addition.md" = "ohmni_fieldcraft/resources/toolkit/workflows/commercial-addition.md"
+"workflows/service-protection.md" = "ohmni_fieldcraft/resources/toolkit/workflows/service-protection.md"
+"workflows/commercial-unbalanced.md" = "ohmni_fieldcraft/resources/toolkit/workflows/commercial-unbalanced.md"
+"workflows/feeder-protection.md" = "ohmni_fieldcraft/resources/toolkit/workflows/feeder-protection.md"
+"workflows/commercial-service.md" = "ohmni_fieldcraft/resources/toolkit/workflows/commercial-service.md"
+"workflows/commercial-feeder.md" = "ohmni_fieldcraft/resources/toolkit/workflows/commercial-feeder.md"
+"workflows/feeder-ampacity.md" = "ohmni_fieldcraft/resources/toolkit/workflows/feeder-ampacity.md"
+"workflows/conduit-fill-study.md" = "ohmni_fieldcraft/resources/toolkit/workflows/conduit-fill-study.md"
+"workflows/lighting-load.md" = "ohmni_fieldcraft/resources/toolkit/workflows/lighting-load.md"
+"workflows/receptacle-demand.md" = "ohmni_fieldcraft/resources/toolkit/workflows/receptacle-demand.md"
+"workflows/visual-toolkit.md" = "ohmni_fieldcraft/resources/toolkit/workflows/visual-toolkit.md"
+"workflows/engine-calculations.md" = "ohmni_fieldcraft/resources/toolkit/workflows/engine-calculations.md"
+"workflows/use-an-oracle-export.md" = "ohmni_fieldcraft/resources/toolkit/workflows/use-an-oracle-export.md"
+"examples/oracle-export" = "ohmni_fieldcraft/resources/toolkit/examples/oracle-export"
+# The engine ships as its own package; this copy of its skills lets toolkit links resolve in an installed wheel.
+"src/ohmni_calc/skills" = "ohmni_fieldcraft/resources/toolkit/src/ohmni_calc/skills"
+"knowledge/calculations" = "ohmni_fieldcraft/resources/toolkit/knowledge/calculations"
+"examples/calculations" = "ohmni_fieldcraft/resources/toolkit/examples/calculations"
+"examples/visuals" = "ohmni_fieldcraft/resources/toolkit/examples/visuals"
+"modules/transformers" = "ohmni_fieldcraft/resources/toolkit/modules/transformers"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# The calc engine is kept identical to its HQ source (src/ohmni_calc/SOURCE.md) so a re-sync is a
+# plain diff. Its own BUILD_SPEC governs its style; these are the style rules it does not follow.
+"src/ohmni_calc/**" = ["BLE001", "C408", "DTZ001", "DTZ011", "EXE001", "F401", "F541", "F841", "FURB167", "FURB188", "I001", "ISC004", "PIE808", "PIE810", "PLC0206", "RUF007", "RUF012", "RUF015", "RUF046", "RUF059", "RUF100", "SIM102", "SIM115", "SIM117", "SIM401", "TRY004", "UP035"]
+"tests/calc_pack/**" = ["BLE001", "C408", "DTZ001", "DTZ011", "EXE001", "F401", "F541", "F841", "FURB167", "FURB188", "I001", "ISC004", "PIE808", "PIE810", "PLC0206", "RUF007", "RUF012", "RUF015", "RUF046", "RUF059", "RUF100", "SIM102", "SIM115", "SIM117", "SIM401", "TRY004", "UP035"]
+"ops/calc_pack/**" = ["BLE001", "C408", "DTZ001", "DTZ011", "EXE001", "F401", "F541", "F841", "FURB167", "FURB188", "I001", "ISC004", "PIE808", "PIE810", "PLC0206", "RUF007", "RUF012", "RUF015", "RUF046", "RUF059", "RUF100", "SIM102", "SIM115", "SIM117", "SIM401", "TRY004", "UP035"]

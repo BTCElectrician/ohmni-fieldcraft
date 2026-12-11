@@ -1,0 +1,17 @@
+{
+  "geometry": "horizontal_planar_bend",
+  "configuration": "one_cable",
+  "motion": "continuous_dynamic_pull",
+  "scenario_id": "fictional-horizontal-bend",
+  "cable_description": "Fictional single cable; not a product selection",
+  "incoming_tension_lbf": "105",
+  "cable_weight_lbf_per_ft": "2",
+  "dynamic_friction_coefficient": "0.4",
+  "bend_angle_deg": "90",
+  "bend_radius_ft": "3",
+  "tension_source_ref": "Fictional preceding straight-section exit, confirmed as this bend's incoming tension",
+  "cable_weight_source_ref": "Fictional whole-cable weight, not a product fact",
+  "friction_source_ref": "Fictional dynamic coefficient, not verified lubricant performance",
+  "geometry_source_ref": "Fictional horizontal planar 90-degree cable-path bend with 3 ft radius",
+  "source_refs": ["Authored practice input; no cable/system limits established"]
+}

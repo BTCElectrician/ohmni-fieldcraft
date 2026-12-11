@@ -1,0 +1,21 @@
+{
+  "geometry": "horizontal_planar_route",
+  "configuration": "one_cable",
+  "motion": "continuous_dynamic_pull",
+  "direction": "forward",
+  "forward_starting_tension_lbf": "25",
+  "forward_starting_tension_source_ref": "Authored forward entry tension including reel/feed effects",
+  "cable_weight_lbf_per_ft": "2",
+  "dynamic_friction_coefficient": "0.4",
+  "cable_weight_source_ref": "Authored whole-cable weight",
+  "friction_source_ref": "Authored dynamic coefficient for the chosen direction and all sections",
+  "geometry_source_ref": "Authored continuous route, entirely in one horizontal plane",
+  "scenario_id": "fictional-sequenced-route",
+  "cable_description": "Fictional one-cable route; no product selection",
+  "sections": [
+    {"kind": "straight", "label": "Entry straight", "length_ft": "100", "geometry_source_ref": "Authored horizontal 100 ft straight"},
+    {"kind": "horizontal_bend", "label": "Horizontal turn", "bend_angle_deg": "90", "bend_radius_ft": "3", "geometry_source_ref": "Authored horizontal 90 degree cable-path bend, 3 ft radius"},
+    {"kind": "straight", "label": "Exit straight", "length_ft": "50", "geometry_source_ref": "Authored horizontal 50 ft straight"}
+  ],
+  "source_refs": ["Authored synthetic route; no actual cable/system limits established"]
+}

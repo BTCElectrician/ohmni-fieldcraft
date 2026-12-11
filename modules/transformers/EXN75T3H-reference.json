@@ -1,0 +1,22 @@
+{
+  "record_version": "1.0.0",
+  "manufacturer": "Schneider Electric",
+  "model": "EXN75T3H",
+  "product_url": "https://www.se.com/us/en/product/EXN75T3H/transformer-dry-type-doe-2016-75kva-3-phase-480v-delta-primary-208y-120v-secondary-20m-150c-rise/",
+  "pdf_url": "https://iportal.se.com/Contents/docs/SQD-EXN75T3H_DATASHEET.PDF",
+  "pdf_sha256": "29f4e9fc6bae8d15d6cccf0bd0b63490257d9c291341fb048f6d008d0d638692",
+  "pdf_revision": "Feb 4, 2020",
+  "checked_date": "2026-09-22",
+  "review_note": "Core fields checked against the official two-page PDF and current product page; technical application review pending.",
+  "fields": [
+    {"key": "model", "label": "Model", "value": "EXN75T3H", "page": 1, "excerpt": "EXN75T3H"},
+    {"key": "phase", "label": "Phase", "value": "Three phase", "page": 1, "excerpt": "Phase Three phase"},
+    {"key": "rated_kva", "label": "Rated operational power in VA", "value": "75", "page": 1, "excerpt": "Rated operational power in VA 75 kVA"},
+    {"key": "primary_voltage_v", "label": "Primary voltage", "value": "480", "page": 1, "excerpt": "Primary voltage 480 V delta"},
+    {"key": "secondary_voltage_v", "label": "Secondary voltage", "value": "208", "page": 1, "excerpt": "Secondary voltage 208Y/120 V"},
+    {"key": "network_frequency_hz", "label": "Network frequency", "value": "60", "page": 1, "excerpt": "Network frequency 60 Hz"}
+  ],
+  "unresolved_conflicts": [
+    {"key": "primary_operational_current_a", "page": 1, "excerpt": "Primary operational current 208.18 A", "explanation": "The PDF calls 208.18 A primary operational current. Nominal three-phase arithmetic from 75 kVA and 480 V gives about 90.21 A on the primary; 208.18 A matches the 208 V secondary. The PDF row is not relabeled or used as a verified current."}
+  ]
+}

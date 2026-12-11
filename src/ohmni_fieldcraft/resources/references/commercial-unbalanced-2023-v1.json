@@ -1,0 +1,14 @@
+{
+  "version": "commercial-unbalanced-2023-v1",
+  "method": "Fundamental sinusoidal 120-degree wye phasor sums and conservative separately sourced neutral candidate comparison",
+  "original_2023_source": "NEC 220.61(A)-(C), printed 70-98 / PDF 101, visually inspected; 2023 jurisdiction adoption remains unconfirmed",
+  "phase_convention": "ABC; V_AN is the zero-degree reference",
+  "sources": [
+    "https://www.electrical-installation.org/enwiki/Sizing_the_neutral_conductor",
+    "https://www.se.com/us/en/faqs/FA363896/",
+    "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P02_PISubmittals.pdf"
+  ],
+  "source_limit": "NEC development material is not adopted text. 2023 source values, neutral code minimum, reductions, thermal factors and all other installation requirements must be independently obtained and confirmed from authorized applicable sources. IEC guidance is physical context, not NEC authority.",
+  "status": "software study; qualified technical review pending",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221"
+}

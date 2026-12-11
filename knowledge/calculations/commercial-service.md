@@ -1,0 +1,29 @@
+# Study whole-office service load and supplied capacity
+
+Supply a conductor-count adjustment as a decimal at or below 1, for example
+0.80 for 80%. The bound does not verify the selected factor. Temperature
+correction has a separate source and can exceed 1; see the source record in
+[feeder ampacity](feeder-ampacity.md).
+
+Use the [workflow](../../workflows/commercial-service.md) to compare a complete established ordinary commercial office load basis with separately sourced service conductor, disconnect and bus ratings. This is a service-specific numerical study, not utility deliverable capacity or installation approval. The [example](../../examples/calculations/commercial-service.json) uses invented non-table data, including an invented64A service minimum; it is not a source lookup.
+
+Original2023 sources were visually checked:230.42(A)(1)/(2)/(B), printed70-110/PDF113, and230.79(A)–(D)/230.80, printed70-113/PDF116. Service conductors have separate ordinary load and post-adjustment requirements, plus a service-category minimum. The narrow path requires one non-dwelling all-others service with more than two branch circuits, one same-voltage single-phase AC supply/disconnect, and a privately sourced confirmed applicable230.79(D) minimum. Grounded-conductor sizing, parallel conductors, multiple services/disconnects, busways, special systems and exception reliance are unsupported. Unknown required scope/source answers hold ALL service arithmetic.
+
+The service load reuses existing raw minimum-lighting, actual driver/luminaire, office receptacle, classification and complete-inventory gates. The whole-service inventory is separately sourced and confirmed; matching a feeder inventory does not by itself establish whole-building service scope. Every category must reconcile, with no silently omitted HVAC, motors, heat, kitchen, EV or other special load. Other ordinary equipment may enter through the established separately sourced/classified current path. Special served loads require another method. Actual lighting below the already-factored source minimum, unknown treatment or a stale/inexact current split remain held. No minimum divide, repeat demand or automatic reclassification occurs.
+
+The retained separate feeder conductor's ratings are never evaluated or used to limit the service. The service candidate has its own base ampacity, adjustment base, temperature/count factors, same-conductor and terminal confirmation, plus independent source-confirmed disconnect/bus ampere ratings at the applicable voltage. Canonical shared kernels provide the ordinary continuous/noncontinuous floor, maximum load, adjustment product and single-phase current-to-kVA conversion. The selected service minimum is conservatively applied at both conductor bases. The ordinary floor/minimum is also used as a conservative sufficient equipment-rating threshold; this is not a claim that230.79 alone mandates that continuous multiplier for every disconnect, and it does not size an overcurrent device.
+
+Output preserves each separate comparison. The lesser supplied disconnect/bus rating is reported as supplied equipment current/kVA capacity only. It is not verified utility supply capacity, a total service approval or an addable spare-load allowance. No rating-minus-load difference is offered as permission to add a load. Adequate supplied ratings under these conservative gates do not resolve protection, grounding, neutrals, listing, utility conditions or all other service rules.
+
+The inspected local source has a specific gap:PDF117 displays printed70-131/Article240 where the service sequence would continue;PDF118 resumes230.95. Full original230.90 protection text was not verified. Protection remains outside this method; a public development report is not automatically adopted law or proof of all exception interactions. The packaged `commercial-service-2023-v1.json` record retains source metadata.
+
+No source table data, protected prose, PDF or page images are shipped. Publishing derived values and citations was decided on 2026-12-01. Governing adoption/amendments remain a separate assertion, with unknown adoption permitting only2023 study context. Qualified technical review and actual field/utility acceptance remain pending.
+
+The shared service load gate requires the established input's `load_basis_confirmed` and `article220_calculated_loads_confirmed` to be true, `special_load_rule` to be false, and no requested exceptional reliance. False/unknown required load assertions withhold the complete service result; they cannot be bypassed by adequate service ratings. The separate feeder's conductor ampacity, same-conductor or adjustment confirmation is not a service-load prerequisite. Unknown unused exception eligibility removes no ordinary requirement.
+
+
+## Balanced three-phase service capacity
+
+The [invented balanced service example](../../examples/calculations/commercial-service-three-phase.json) preserves the original service inputs plus an explicitly balanced load inventory and separate `balanced_three_phase_service_inventory_and_equipment_scope_confirmed` assertion. Clear the legacy single-phase service assertion. Whole-service scope, service conductor/equipment sources and supplied minimum remain independent of feeder adequacy.
+
+The service uses the exact same canonical raw C/N as the balanced feeder consumer, including its complete-source/balance, upward-display confirmation and prior load-basis gates. It does not recompute from rounded display candidates. Current thresholds apply to the studied balanced ungrounded LINE conductor; equipment ampere ratings are per-line. Canonical E01 converts to WHOLE-SYSTEM kVA using line-to-line voltage and sqrt(3), with no additional factor-of3 or L-N substitution. Equipment capacity is still not utility deliverability, spare-load authorization, protection/neutral/grounding approval or a qualified installation review.

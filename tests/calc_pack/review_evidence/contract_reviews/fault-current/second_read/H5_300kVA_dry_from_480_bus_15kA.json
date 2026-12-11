@@ -1,0 +1,16 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 300,
+  "secondary_volts": 208,
+  "percent_impedance": 4.5,
+  "main_amps": 1000,
+  "motor_load_amps": 0,
+  "utility_fault_amps": 15000,
+  "utility_primary_volts": 480,
+  "terminals_name": "DP-2",
+  "terminals_rating": 22000,
+  "terminals_device_type": "molded case"
+ }
+}

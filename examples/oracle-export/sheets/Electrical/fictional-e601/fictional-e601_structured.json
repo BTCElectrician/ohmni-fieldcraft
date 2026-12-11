@@ -1,0 +1,280 @@
+{
+ "DRAWING_METADATA": {
+  "drawing_number": "E-601",
+  "title": "FICTIONAL PANEL SCHEDULES",
+  "revision": "0"
+ },
+ "ELECTRICAL": {
+  "PANELS": [
+   {
+    "panel_name": "LP",
+    "panel_id": "lp",
+    "voltage": "208Y/120V",
+    "phase_wire": "3PH 4W",
+    "main": "100A MLO",
+    "supply_from": "MDP",
+    "circuits": [
+     {
+      "circuit_number": 1,
+      "load_name": "SALES LTG",
+      "trip": 20,
+      "trip_raw": null,
+      "poles": 1,
+      "poles_raw": null,
+      "load_classification": "L",
+      "phase_loads": {
+       "A": "1800",
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "SALES LTG",
+      "load_name_norm": "sales ltg",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "A"
+       }
+      ]
+     },
+     {
+      "circuit_number": 2,
+      "load_name": "REC",
+      "trip": 20,
+      "trip_raw": null,
+      "poles": 1,
+      "poles_raw": null,
+      "load_classification": "R",
+      "phase_loads": {
+       "A": null,
+       "B": "1440",
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "REC",
+      "load_name_norm": "rec",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "B"
+       }
+      ]
+     },
+     {
+      "circuit_number": 3,
+      "load_name": "WH-1",
+      "trip": 30,
+      "trip_raw": null,
+      "poles": 2,
+      "poles_raw": null,
+      "load_classification": "M",
+      "phase_loads": {
+       "A": null,
+       "B": null,
+       "C": "2250"
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "WH-1",
+      "load_name_norm": "wh-1",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "C"
+       }
+      ],
+      "continuation_state": "primary",
+      "printed_span": [
+       3,
+       5
+      ]
+     },
+     {
+      "circuit_number": 4,
+      "load_name": "SPARE",
+      "trip": 20,
+      "trip_raw": null,
+      "poles": 1,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": null,
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "SPARE",
+      "load_name_norm": "spare"
+     },
+     {
+      "circuit_number": 5,
+      "load_name": null,
+      "trip": null,
+      "trip_raw": null,
+      "poles": 2,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": "2250",
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "",
+      "load_name_norm": "",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "A"
+       }
+      ],
+      "continuation_state": "continuation",
+      "continuation_of": 3,
+      "parent_circuit_number": 3
+     },
+     {
+      "circuit_number": 6,
+      "load_name": null,
+      "trip": null,
+      "trip_raw": null,
+      "poles": null,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": null,
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "",
+      "load_name_norm": ""
+     },
+     {
+      "circuit_number": 7,
+      "load_name": "RTU-1",
+      "trip": 40,
+      "trip_raw": null,
+      "poles": 3,
+      "poles_raw": null,
+      "load_classification": "M",
+      "phase_loads": {
+       "A": "3000",
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "RTU-1",
+      "load_name_norm": "rtu-1",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "A"
+       }
+      ],
+      "continuation_state": "primary",
+      "printed_span": [
+       7,
+       9,
+       11
+      ]
+     },
+     {
+      "circuit_number": 8,
+      "load_name": null,
+      "trip": null,
+      "trip_raw": null,
+      "poles": null,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": null,
+       "B": null,
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "",
+      "load_name_norm": ""
+     },
+     {
+      "circuit_number": 9,
+      "load_name": null,
+      "trip": null,
+      "trip_raw": null,
+      "poles": 3,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": null,
+       "B": "3000",
+       "C": null
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "",
+      "load_name_norm": "",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "B"
+       }
+      ],
+      "continuation_state": "continuation",
+      "continuation_of": 7,
+      "parent_circuit_number": 7
+     },
+     {
+      "circuit_number": 11,
+      "load_name": null,
+      "trip": null,
+      "trip_raw": null,
+      "poles": 3,
+      "poles_raw": null,
+      "load_classification": null,
+      "phase_loads": {
+       "A": null,
+       "B": null,
+       "C": "3000"
+      },
+      "source": "geometry",
+      "source_confidence": 0.9,
+      "source_text": "",
+      "load_name_raw": "",
+      "load_name_norm": "",
+      "review_flags": [
+       {
+        "field": "load",
+        "reason": "unit_not_proven",
+        "phases": "C"
+       }
+      ],
+      "continuation_state": "continuation",
+      "continuation_of": 7,
+      "parent_circuit_number": 7
+     }
+    ]
+   }
+  ]
+ }
+}

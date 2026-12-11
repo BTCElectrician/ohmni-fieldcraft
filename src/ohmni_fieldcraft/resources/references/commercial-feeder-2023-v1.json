@@ -1,0 +1,17 @@
+{
+  "version": "commercial-feeder-2023-reference.v2",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+  "source_locations": "215.1/215.2,70-90/PDF93;220.11(B)/220.14(D),70-93/PDF96;220.42(A)/220.43/220.47,70-94\u201395/PDF97\u201398",
+  "inspection": "Original relevant pages visually checked; no source text/table data shipped",
+  "domain": "Conservative actual-lighting-at-least-already-factored-minimum path; same-voltage single-phase or explicitly source-confirmed balanced L-L three-phase ordinary office inventory. Complete classification/component balance and explicit current-display/parent confirmation; canonical raw child handoff, no unbalanced/neutral/special analysis.",
+  "rights": "Restricted Free Access copy with third-party watermark; authorization/license and public derived-rule distribution clearance not verified",
+  "review": "Source corroboration/software checks only, qualified technical review and real-user/device acceptance pending",
+  "balanced_raw_extension": {
+    "conversion_source": "https://www.se.com/us/en/faqs/FA101694/",
+    "checked_on": "2026-11-08",
+    "source_revision": "2026-09-17",
+    "supports": "Balanced whole-system apparent VA, line-to-line voltage and line current; inverse conversion. Existing canonical sqrt(3) computed at80-digit Decimal precision, not a truncated1.732 constant.",
+    "scope": "Separate source-confirmed balance of each classified component and complete inventory; no L-N substitution, automatic phase allocation, unbalanced/neutral/special analysis. Single-phase API retains original behavior.",
+    "handoff": "Both original12-place C/N fields retain explicit user-confirmed UPWARD displays. Canonical80-digit raw C/N plus parent inputSHA/source/confirmation enter existing feeder consumer in a replayable typed handoff; service/protection use the same raw operands. Malformed, stale or unconfirmed overrides hold/invalid; no rounded safety threshold is passed."
+  }
+}

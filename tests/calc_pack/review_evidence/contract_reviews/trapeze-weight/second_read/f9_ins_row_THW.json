@@ -1,0 +1,77 @@
+{
+ "calculator": "trapeze-weight",
+ "inputs": {
+  "raceways": [
+   {
+    "type": "EMT",
+    "trade_size": "4",
+    "position_in": 4,
+    "conductors": [
+     {
+      "size": "500",
+      "count": 4,
+      "material": "cu"
+     },
+     {
+      "size": "2",
+      "count": 1,
+      "material": "cu",
+      "insulation": "THW"
+     }
+    ]
+   },
+   {
+    "type": "EMT",
+    "trade_size": "4",
+    "position_in": 9.5,
+    "conductors": [
+     {
+      "size": "500",
+      "count": 4,
+      "material": "cu"
+     },
+     {
+      "size": "2",
+      "count": 1,
+      "material": "cu"
+     }
+    ]
+   },
+   {
+    "type": "EMT",
+    "trade_size": "2",
+    "position_in": 14,
+    "conductors": [
+     {
+      "size": "1/0",
+      "count": 4,
+      "material": "cu"
+     },
+     {
+      "size": "6",
+      "count": 1,
+      "material": "cu"
+     }
+    ]
+   },
+   {
+    "type": "EMT",
+    "trade_size": "1",
+    "position_in": 18,
+    "conductors": [
+     {
+      "size": "10",
+      "count": 6,
+      "material": "cu"
+     }
+    ]
+   }
+  ],
+  "insulation": "THHN",
+  "hanger_spacing_ft": 8,
+  "rods_per_hanger": 2,
+  "rod_size": "1/2",
+  "rod_spacing_in": 24,
+  "strut": "single"
+ }
+}

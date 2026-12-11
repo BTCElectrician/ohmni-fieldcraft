@@ -1,0 +1,9 @@
+{
+  "version": "commercial-addition-reference.v1",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+  "original_locations": ["220.50(A),70-95/PDF98", "430.24-26,70-345/PDF348", "430.122(A)-(D),70-359/PDF362"],
+  "inspection": "Original relevant pages visually inspected2026-11-08. No development proposal treated as adopted law.",
+  "scope": "Supplied-input alternatives; complete same-voltage balanced ordinary simultaneous motor/drive groups using430.6 motor current or430.122D rated drive input; no bypass, factory combination, special duties or demand exceptions. No baseline demand derivation or approval.",
+  "rights": "Local source has Free Access restrictions and third-party watermark; access/license and public derived-rule distribution clearance unverified. No source prose, tables or PDF distributed.",
+  "review": "Software and source checks; qualified technical review and real-electrician acceptance pending"
+}

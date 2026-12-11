@@ -1,0 +1,4 @@
+item_id,description,unit,requested_quantity,received_quantity,variance_received_minus_requested,workfront,source_references,condition_or_substitution,human_decision,decision_owner
+WB-001,Duct-bank concrete,yd3,unknown,22,unknown,Loading dock,delivery-ticket-7781,Allowance inclusion and installed quantity unknown,query request/allowance before accepting as reconciled,foreman (proposed)
+WB-002,Tomorrow material delivery,unknown,unknown,unknown,unknown,Loading dock,foreman-call-2026-09-08,Item and quantity not supplied,hold until delivery is confirmed,responsible foreman (proposed)
+WB-003,3/4 in EMT,ft,120,35,-85,Loading dock,material-request-7782; delivery-ticket-7782,Short 85 ft against stated request; no purchase authorization supplied,review whether to request remaining 85 ft,foreman (proposed)

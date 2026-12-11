@@ -1,0 +1,7 @@
+# panel_id:
+# location:
+# voltage_system:
+# bus_rating_amps:
+# main_type:
+#
+circuit_number,description,state,poles,multipole_group,breaker_amps,va,phase,source_ref,notes

@@ -1,0 +1,4 @@
+Fictional drawing content — Drawing A1.0, revision r0, an earlier draft found
+in an old folder. Different duct-bank routing than the r1 issued in
+../A1.0.txt. Kept because the filename matches; do not assume r1 governs
+without checking the actual revision block on each sheet.

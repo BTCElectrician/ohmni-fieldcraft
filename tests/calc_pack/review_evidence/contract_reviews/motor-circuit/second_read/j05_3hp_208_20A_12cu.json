@@ -1,0 +1,14 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 3,
+  "volts": 208,
+  "phase": 3,
+  "motor_type": "induction",
+  "nameplate_fla": 10.2,
+  "service_factor": 1.15,
+  "material": "cu",
+  "breaker_amps": 20,
+  "conductor_size": "12"
+ }
+}

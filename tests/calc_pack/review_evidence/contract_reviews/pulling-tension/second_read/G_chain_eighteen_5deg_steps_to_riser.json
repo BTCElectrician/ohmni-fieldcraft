@@ -1,0 +1,117 @@
+{
+ "calculator": "pulling-tension",
+ "inputs": {
+  "conductors": [
+   {
+    "size": "500",
+    "count": 3,
+    "material": "copper",
+    "insulation": "THHN"
+   }
+  ],
+  "conduit_type": "PVC schedule 40",
+  "trade_size": "4",
+  "attachment": "eye",
+  "segments": [
+   {
+    "type": "straight",
+    "length_ft": 50
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.17431148549531633
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.34729635533386066
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.5176380902050415
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.6840402866513374
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.8452365234813989
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 0.9999999999999999
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.147152872702092
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.2855752193730785
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.414213562373095
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.532088886237956
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.6383040885779836
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.7320508075688772
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.8126155740732999
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.8793852415718166
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.9318516525781366
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.969615506024416
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 1.992389396183491
+   },
+   {
+    "type": "straight",
+    "length_ft": 2,
+    "rise_ft": 2.0
+   },
+   {
+    "type": "straight",
+    "length_ft": 30,
+    "rise_ft": 30
+   }
+  ]
+ }
+}

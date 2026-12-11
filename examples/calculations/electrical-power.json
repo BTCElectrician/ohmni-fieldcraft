@@ -1,0 +1,12 @@
+{
+  "system": "single_phase",
+  "voltage_basis": "across_single_phase_load",
+  "voltage_v": "240",
+  "basis": "real_power_kw",
+  "value": "40",
+  "power_factor": "0.8",
+  "scenario_id": "fictional-training-example",
+  "source_refs": [
+    "Fictional 40 kW electrical input and supplied PF 0.8"
+  ]
+}

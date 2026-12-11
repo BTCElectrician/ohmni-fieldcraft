@@ -1,0 +1,16 @@
+{
+  "version": "cable-bend-reference.v1",
+  "checked_on": "2026-11-08",
+  "publisher": "Southwire Company",
+  "title": "Power Cable Installation Guide",
+  "edition": "Copyright 2005; no further revision identifier established",
+  "url": "https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/h29/hb6/8887676141598/PowerCableInstallGuidepdf.pdf",
+  "source_pdf_sha256": "31f439faf497d346370245f23a66518ac2d999ac28d92d3c9e418bbc08ae0546",
+  "locations": ["Printed page 13 / PDF page 16: E-10 horizontal bend and variable definitions", "Printed page 15 / PDF page 18: E-16 one cable weight factor", "Printed page 16 / PDF page 19: E-20 sidewall pressure uses outgoing tension and bend radius", "Printed page 14 / PDF page 17: dynamic friction and restart distinctions"],
+  "inspection": "Original manufacturer-hosted PDF downloaded, relevant pages rendered and visually inspected. Uses full E-10, not the E-15 approximation. No product tables imported.",
+  "application": "One cable, horizontal planar conduit bend, continuous dynamic motion, supplied incoming tension, cable weight, friction, turn angle and bend radius",
+  "software_domain": "Turns greater than 0 and at most 180 degrees; friction greater than 0 and at most 10. These are software scope/numerical bounds, not manufacturer recommendations.",
+  "review_state": "Source inspection and implementation tests; qualified technical review pending",
+  "source_gap": "No actual cable/device tension limit, sidewall-pressure limit, or installed bend applicability has been verified",
+  "redistribution": "Citation and original summary only; manufacturer PDF not distributed"
+}

@@ -1,0 +1,16 @@
+{
+  "version": "cable-sidewall-reference.v1",
+  "checked_on": "2026-11-08",
+  "publisher": "Southwire Company",
+  "title": "Power Cable Installation Guide",
+  "edition": "Copyright 2005; no further revision identifier established",
+  "url": "https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/h29/hb6/8887676141598/PowerCableInstallGuidepdf.pdf",
+  "source_pdf_sha256": "31f439faf497d346370245f23a66518ac2d999ac28d92d3c9e418bbc08ae0546",
+  "location": "Printed page 16 / PDF page 19: E-20, Figure F-15, definitions of outgoing bend tension, bend radius and lbf/ft pressure",
+  "inspection": "Original manufacturer-hosted PDF downloaded and page rendered/visually inspected. No pressure-limit table imported.",
+  "application": "One single-conductor cable or multiple-conductor cable under one common jacket, using supplied outgoing bend tension and bend radius",
+  "exclusions": ["Multiple separately jacketed cables", "Bend-tension prediction", "Default product limits", "Minimum bend-radius approval", "Whole-route or installation approval"],
+  "review_state": "Source inspection and implementation tests; qualified technical review pending",
+  "source_gap": "No particular cable/product sidewall-pressure limit or actual bend/tension applicability has been verified; these remain runtime source requirements",
+  "redistribution": "Citation and original method summary only; source PDF is not distributed"
+}

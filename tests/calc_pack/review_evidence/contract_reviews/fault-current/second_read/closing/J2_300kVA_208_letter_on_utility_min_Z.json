@@ -1,0 +1,27 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 300,
+  "secondary_volts": 208,
+  "percent_impedance": 3.5,
+  "main_amps": 1000,
+  "motor_load_amps": 100,
+  "utility_secondary_fault_amps": 55500,
+  "terminals_name": "MDP",
+  "terminals_rating": 65000,
+  "terminals_device_type": "molded case",
+  "segments": [
+   {
+    "name": "LP-1",
+    "length_ft": 60,
+    "material": "copper",
+    "size": "3/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 22000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

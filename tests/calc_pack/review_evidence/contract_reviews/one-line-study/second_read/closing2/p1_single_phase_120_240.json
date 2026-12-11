@@ -1,0 +1,32 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "XF-S",
+   "phase": 1,
+   "transformer_kva": 100,
+   "secondary_volts": 240,
+   "percent_impedance": 2.0,
+   "main_amps": 400,
+   "motor_load_amps": 20,
+   "terminals_rating": 22000
+  },
+  "buses": [
+   {
+    "name": "MP",
+    "description": "120/240 V house panel",
+    "interrupting_rating": 22000,
+    "breaker_amps": 200,
+    "load_amps": 100,
+    "load_pf": 0.95,
+    "feeder": {
+     "length_ft": 40,
+     "material": "cu",
+     "size": "3/0",
+     "conduit": "emt",
+     "sets": 1
+    }
+   }
+  ]
+ }
+}

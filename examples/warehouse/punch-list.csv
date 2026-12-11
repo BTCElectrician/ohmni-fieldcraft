@@ -1,0 +1,4 @@
+item_id,date_found,location,observation,proposed_action,owner,status,last_updated,source_ref,open_question
+1dd501b5,2026-09-09,Loading dock,Missing conduit strap at column B4 on the EMT run near the dock door,,,open,2026-09-09,dictation-2026-09-09-am; dictation-2026-09-09-pm,
+c3a28738,2026-09-09,Electrical room,Panel LP-2 cover missing,,,complete,2026-09-09,dictation-2026-09-09-am; dictation-2026-09-09-pm,
+60a6fa83,2026-09-09,Loading dock,Spare 3/4 in EMT coupling left disconnected near column B6,,,open,,dictation-2026-09-09-am,Confirm with Sam Lee whether this is intentional

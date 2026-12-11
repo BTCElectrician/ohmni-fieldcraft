@@ -1,0 +1,11 @@
+{
+  "system": "balanced_three_phase",
+  "voltage_basis": "line_to_line",
+  "voltage_v": "480",
+  "basis": "current_a",
+  "value": "14",
+  "scenario_id": "practice-drive-rated-input",
+  "source_refs": [
+    "ABB ACH580-01-018A-4 480V rating 14A; generic drive not established as part of Greenheck package"
+  ]
+}

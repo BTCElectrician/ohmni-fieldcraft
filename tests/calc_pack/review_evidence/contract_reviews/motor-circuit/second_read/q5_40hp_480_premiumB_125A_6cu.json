@@ -1,0 +1,16 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 40,
+  "volts": 480,
+  "phase": 3,
+  "motor_type": "premium efficiency",
+  "design_letter": "B",
+  "nameplate_fla": 49,
+  "service_factor": 1.15,
+  "material": "cu",
+  "terminals_marked_75c": "yes",
+  "breaker_amps": 125,
+  "conductor_size": "6"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 1,
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "standard",
+  "nameplate_fla": 1.9,
+  "service_factor": 1.15,
+  "material": "cu",
+  "breaker_amps": 15,
+  "conductor_size": "14"
+ }
+}

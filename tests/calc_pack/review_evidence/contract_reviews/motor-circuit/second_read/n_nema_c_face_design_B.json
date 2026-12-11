@@ -1,0 +1,14 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 25,
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "squirrel cage NEMA C face",
+  "service_factor": 1.15,
+  "material": "cu",
+  "design_letter": "B",
+  "nameplate_fla": 32,
+  "low_speed_or_high_torque": "no"
+ }
+}

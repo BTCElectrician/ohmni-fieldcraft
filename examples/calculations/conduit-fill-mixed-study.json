@@ -1,0 +1,52 @@
+{
+  "mode": "category_and_geometry_only",
+  "reference_edition": "2023",
+  "scenario_id": "fictional-2023-conduit-count-category",
+  "raceway_description": "Authored round raceway, not a product selection",
+  "conductor_description": "Authored mixed round individual insulated conductor groups; dimensions invented",
+  "ordinary_insulated_count": 3,
+  "equipment_grounding_count": 1,
+  "bonding_conductor_count": 1,
+  "raceway_inner_diameter_in": "1",
+  "conductor_dimension_source_ref": "Invented grouped diameters for arithmetic, not a code/manufacturer table value",
+  "raceway_dimension_source_ref": "Invented inner diameter for arithmetic, not a conduit trade-size table value",
+  "inventory_source_ref": "Authored complete physical inventory; grounds included, not a thermal conductor count",
+  "ordinary_actual_count_path_selected": true,
+  "complete_raceway_system_confirmed": true,
+  "all_physical_entries_counted_confirmed": true,
+  "identical_round_individual_insulated_conductors_confirmed": null,
+  "dimensions_source_basis_confirmed": true,
+  "cable_or_bundled_assembly_present": false,
+  "nipple_case_present": false,
+  "elliptical_or_nonround_present": false,
+  "protective_sleeve_only_present": false,
+  "bare_or_other_special_conductor_rule_present": false,
+  "other_special_fill_rule_present": false,
+  "rely_on_maximum_count_rounding": false,
+  "edition_adoption_confirmed": null,
+  "source_refs": [
+    "Fictional geometry only; no actual Table 1 percentage or dimension table value asserted"
+  ],
+  "geometry_basis": "grouped_diameters",
+  "all_groups_round_individual_insulated_conductors_confirmed": true,
+  "conductor_groups": [
+    {
+      "group_id": "larger-ordinary",
+      "ordinary_insulated_count": 2,
+      "equipment_grounding_count": 0,
+      "bonding_conductor_count": 0,
+      "insulated_outer_diameter_in": "0.2",
+      "dimension_source_ref": "Invented 0.2 in OD, non-table practice value",
+      "round_insulated_dimension_applicability_confirmed": true
+    },
+    {
+      "group_id": "smaller-with-ground-bond",
+      "ordinary_insulated_count": 1,
+      "equipment_grounding_count": 1,
+      "bonding_conductor_count": 1,
+      "insulated_outer_diameter_in": "0.1",
+      "dimension_source_ref": "Invented 0.1 in OD including ground/bond entries; non-table practice value",
+      "round_insulated_dimension_applicability_confirmed": true
+    }
+  ]
+}

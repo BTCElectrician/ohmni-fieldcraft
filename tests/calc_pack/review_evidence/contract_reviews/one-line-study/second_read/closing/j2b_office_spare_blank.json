@@ -1,0 +1,103 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "TX-1",
+   "phase": 3,
+   "transformer_kva": 500,
+   "secondary_volts": 480,
+   "percent_impedance": 5.2,
+   "main_amps": 800,
+   "motor_load_amps": 60,
+   "terminals_rating": 65000
+  },
+  "buses": [
+   {
+    "name": "MDP",
+    "feeder": "close coupled",
+    "interrupting_rating": 65000,
+    "children": [
+     {
+      "name": "DP-1",
+      "breaker_amps": 400,
+      "interrupting_rating": 35000,
+      "feeder": {
+       "length_ft": 60,
+       "material": "cu",
+       "size": "500",
+       "conduit": "emt",
+       "sets": 1
+      },
+      "children": [
+       {
+        "name": "LP-1A",
+        "breaker_amps": 100,
+        "terminals_marked_75c": true,
+        "phase": 3,
+        "load_amps": 70,
+        "load_pf": 0.95,
+        "interrupting_rating": 14000,
+        "feeder": {
+         "length_ft": 40,
+         "material": "cu",
+         "size": "3",
+         "conduit": "emt",
+         "sets": 1
+        }
+       },
+       {
+        "name": "LP-1B",
+        "breaker_amps": 100,
+        "terminals_marked_75c": true,
+        "phase": 3,
+        "load_amps": 60,
+        "load_pf": 0.95,
+        "interrupting_rating": 14000,
+        "feeder": {
+         "length_ft": 90,
+         "material": "cu",
+         "size": "3",
+         "conduit": "emt",
+         "sets": 1
+        }
+       },
+       {
+        "name": "LP-1C",
+        "breaker_amps": 100,
+        "terminals_marked_75c": true,
+        "interrupting_rating": 14000,
+        "description": "Spare, future tenant",
+        "feeder": {
+         "length_ft": 120,
+         "material": "cu",
+         "size": "3",
+         "conduit": "emt",
+         "sets": 1
+        }
+       }
+      ]
+     },
+     {
+      "name": "MCC-1",
+      "breaker_amps": 225,
+      "phase": 3,
+      "motors_hp": [
+       40,
+       25,
+       15,
+       10
+      ],
+      "interrupting_rating": 35000,
+      "feeder": {
+       "length_ft": 100,
+       "material": "cu",
+       "size": "3/0",
+       "conduit": "emt",
+       "sets": 1
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

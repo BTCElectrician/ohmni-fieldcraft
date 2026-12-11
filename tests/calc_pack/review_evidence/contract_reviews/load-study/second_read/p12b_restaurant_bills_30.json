@@ -1,0 +1,1 @@
+{"calculator": "load-study", "inputs": {"data_source": "utility", "monthly_demands": [62, 60, 64, 66, 71, 78, 84, 83, 75, 68, 63, 61], "demand_interval_minutes": 30, "units": "kW", "phase": 3, "volts": 208, "service_or_feeder": "service", "rating_amps": 400, "onsite_generation_or_peak_shaving": "no", "new_load_amps": 20, "new_load_continuous": "yes"}}

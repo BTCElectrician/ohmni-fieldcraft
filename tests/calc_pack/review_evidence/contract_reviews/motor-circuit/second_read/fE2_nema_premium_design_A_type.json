@@ -1,0 +1,13 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 25,
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "NEMA premium design A",
+  "nameplate_fla": 32,
+  "material": "cu",
+  "service_factor": 1.15,
+  "low_speed_or_high_torque": "no"
+ }
+}

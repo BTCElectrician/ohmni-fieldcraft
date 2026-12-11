@@ -1,0 +1,35 @@
+{
+  "version": "service-protection-2023-reference.v1",
+  "checked_on": "2026-11-08",
+  "method_scope": "Independently confirmed direct ordinary single OCPD service conductor current envelope; fixed-trip breakers or fuses; separately sourced equipment maximum protective rating; optional fully rated fault comparisons at actual voltage and shared line-terminal location. Single phase L1/L2 or independently established three phase L1/L2/L3, including unbalanced supplied requirements; no neutral protection or load calculation.",
+  "sources": [
+    {
+      "publisher": "Seattle Department of Construction and Inspections",
+      "title": "2023 Seattle Electrical Code Supplement Quick Reference",
+      "url": "https://www.seattle.gov/documents/Departments/SDCI/Codes/2023SECQuickReference.pdf",
+      "effective_date": "2024-11-15",
+      "sha256": "6ee9ad0dd74e81d6767a8e6b5cfe1461f9bac772fb72d14997c6d8aff129c3b9",
+      "locator": "PDF72, printed65,230.90(A)",
+      "inspection": "Original page visually inspected. Direct conductor maximum sentence is unmarked base text; local additions are separately underlined. Implements only direct rating <= actual conductor ampacity; no local additions or exceptions. This is an adopted authority's edition-specific corroboration, not assertion Seattle governs another job."
+    },
+    {
+      "publisher": "NFPA",
+      "title": "2023-cycle Code Making Panel10 first draft public input responses",
+      "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2022_NEC_P10_FD_PIResponses.pdf",
+      "sha256": "88240729b6d92ba6a47675d55097613803eecfc6fca25a5166e1be343940f8d6",
+      "locator": "PDF304, internal255 of409,PI1745-NFPA70-2020,230.90(A)",
+      "inspection": "Visually checked original publisher page and change marks. Unchanged direct conductor-ampacity sentence corroborates adopted2023 supplement. Changes to dwelling exception5 are excluded. Development record alone does not establish adoption."
+    },
+    {
+      "publisher": "NFPA",
+      "title": "NFPA70 National Electrical Code2023 private existing source copy",
+      "url": "https://link.nfpa.org/free-access/publications/70/2023",
+      "sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+      "locators": ["110.9/110.10:PDF67,printed70-64", "408.36:PDF308,printed70-305"],
+      "inspection": "Visually inspected original pages: actual-voltage interrupting current comparison; equipment short-circuit/coordination is broader than one scalar comparison; ordinary panelboard maximum protection. Equipment maximum is independently supplied from actual listing/manufacturer/applicable rule and never inferred from bus rating."
+    }
+  ],
+  "gap_and_resolution_limits": "Existing local2023 source still lacks original230.90 page. Direct sentence corroborated using official adopted2023 supplement and original publisher2023-cycle record; full unamended2023 section, subsequent corrections/TIAs and jurisdictional applicability are not independently established here. Caller must separately confirm original direct-path applicability; method withholds if not confirmed. No claim of full section verification.",
+  "rights": "No source text, table rows, PDFs or images distributed. Public accessibility does not establish redistribution rights or public derived-rule clearance; private source access/license not independently verified.",
+  "review": "Source/software study only; qualified technical and real-user review remain pending."
+}

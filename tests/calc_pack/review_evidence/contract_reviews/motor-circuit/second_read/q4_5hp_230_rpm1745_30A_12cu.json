@@ -1,0 +1,15 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 5,
+  "volts": 230,
+  "phase": 3,
+  "motor_type": "squirrel cage TEFC",
+  "nameplate_fla": 13.8,
+  "rpm": 1745,
+  "service_factor": 1.15,
+  "material": "cu",
+  "breaker_amps": 30,
+  "conductor_size": "12"
+ }
+}

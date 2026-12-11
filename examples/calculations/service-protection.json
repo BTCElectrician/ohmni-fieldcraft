@@ -1,0 +1,63 @@
+{
+  "scenario_id": "authored-nonoffice-three-phase-service-protection",
+  "system": "three_phase",
+  "nominal_voltage_v": "208",
+  "voltage_source_ref": "Authored208Y/120V practice system; not a real job",
+  "phase_conductors": [
+    {
+      "phase_id": "L1",
+      "required_device_minimum_a": "70",
+      "service_requirement_source_ref": "Authored L1 independent service-specific established minimum70A, not merely feeder requirement; no real site or code table data",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "100",
+      "conductor_adjusted_ampacity_a": "80",
+      "actual_conductor_source_ref": "Invented independently confirmed L1 actual conductor base/terminal100A adjusted80A; no actual conductor size/table value asserted",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    },
+    {
+      "phase_id": "L2",
+      "required_device_minimum_a": "55",
+      "service_requirement_source_ref": "Authored L2 independent service-specific established minimum55A, not merely feeder requirement; no real site or code table data",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "100",
+      "conductor_adjusted_ampacity_a": "90",
+      "actual_conductor_source_ref": "Invented independently confirmed L2 actual conductor base/terminal100A adjusted90A; no actual conductor size/table value asserted",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    },
+    {
+      "phase_id": "L3",
+      "required_device_minimum_a": "60",
+      "service_requirement_source_ref": "Authored L3 independent service-specific established minimum60A, not merely feeder requirement; no real site or code table data",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "100",
+      "conductor_adjusted_ampacity_a": "85",
+      "actual_conductor_source_ref": "Invented independently confirmed L3 actual conductor base/terminal100A adjusted85A; no actual conductor size/table value asserted",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    }
+  ],
+  "candidate_kind": "fixed_trip_breaker",
+  "candidate_rating_a": "70",
+  "candidate_rating_source_ref": "Authored70A candidate; simulated private product/standard confirmation, no actual device selection",
+  "actual_device_standard_rating_voltage_poles_and_listing_confirmed": true,
+  "equipment_maximum_ocpd_a": "90",
+  "equipment_protection_limit_source_ref": "Invented90A equipment maximum protective limit independently established for this exercise; not bus rating",
+  "actual_equipment_protection_limit_confirmed": true,
+  "original_2023_rule_and_no_exception_applicability_source_ref": "Authored independent original230.90(A) direct/no-exception applicability confirmation; simulation only",
+  "original_23090a_direct_path_independently_confirmed": true,
+  "single_service_ocpd_in_series_with_each_ungrounded_conductor_confirmed": true,
+  "installation_location_access_and_manufacturer_constraints_source_ref": "Authored single common-trip ordinary service device at conductor termination with independently simulated listing/location/access/GFPE applicability review; no field verification",
+  "installation_constraints_independently_confirmed": true,
+  "special_loads_multiple_disconnects_parallel_or_exception_reliance_present": false,
+  "adjustable_setting_series_rating_or_current_limiting_credit_requested": false,
+  "available_fault_current_a": "18000",
+  "available_fault_source_ref": "Invented complete actual-terminal fault-current study18kA; NOT transformer-only estimate",
+  "available_fault_at_device_and_equipment_line_terminals_confirmed": true,
+  "available_fault_complete_maximum_study_confirmed": true,
+  "interrupting_rating_a": "22000",
+  "interrupting_rating_source_ref": "Invented actual208V device22kA fully rated interrupting capability, no series combination",
+  "interrupting_rating_at_actual_voltage_and_application_confirmed": true,
+  "equipment_sccr_a": "25000",
+  "equipment_sccr_source_ref": "Invented actual208V assembly25kA SCCR independently confirmed; not its ampere bus rating",
+  "equipment_sccr_at_actual_voltage_and_configuration_confirmed": true,
+  "edition_adoption_confirmed": null
+}

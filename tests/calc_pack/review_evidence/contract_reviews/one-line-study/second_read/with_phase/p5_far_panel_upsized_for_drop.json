@@ -1,0 +1,90 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "TX-1",
+   "phase": 3,
+   "transformer_kva": 750,
+   "secondary_volts": 480,
+   "percent_impedance": 5.75,
+   "main_amps": 1200,
+   "motor_load_amps": 150,
+   "terminals_rating": 65000
+  },
+  "buses": [
+   {
+    "name": "MDP",
+    "feeder": "close coupled",
+    "interrupting_rating": 65000,
+    "load_amps": 0,
+    "children": [
+     {
+      "name": "DP-2",
+      "breaker_amps": 200,
+      "interrupting_rating": 35000,
+      "load_amps": 60,
+      "load_pf": 0.9,
+      "feeder": {
+       "length_ft": 80,
+       "material": "cu",
+       "size": "3/0",
+       "conduit": "emt",
+       "sets": 1
+      },
+      "children": [
+       {
+        "name": "LP-2F",
+        "breaker_amps": 100,
+        "interrupting_rating": 22000,
+        "load_amps": 70,
+        "load_pf": 0.95,
+        "terminals_marked_75c": true,
+        "feeder": {
+         "length_ft": 600,
+         "material": "cu",
+         "size": "4/0",
+         "conduit": "pvc",
+         "sets": 1
+        },
+        "children": [
+         {
+          "name": "LP-2G",
+          "breaker_amps": 60,
+          "interrupting_rating": 10000,
+          "load_amps": 30,
+          "load_pf": 0.95,
+          "feeder": {
+           "length_ft": 30,
+           "material": "cu",
+           "size": "6",
+           "conduit": "emt",
+           "sets": 1
+          },
+          "phase": 3
+         }
+        ],
+        "phase": 3
+       }
+      ],
+      "phase": 3
+     },
+     {
+      "name": "DP-3",
+      "breaker_amps": 400,
+      "interrupting_rating": 35000,
+      "load_amps": 250,
+      "load_pf": 0.9,
+      "feeder": {
+       "length_ft": 150,
+       "material": "cu",
+       "size": "600",
+       "conduit": "emt",
+       "sets": 1
+      },
+      "phase": 3
+     }
+    ]
+   }
+  ]
+ }
+}

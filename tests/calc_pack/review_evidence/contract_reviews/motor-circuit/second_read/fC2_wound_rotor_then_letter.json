@@ -1,0 +1,14 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 40,
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "wound rotor",
+  "nameplate_fla": 50,
+  "material": "cu",
+  "low_speed_or_high_torque": "no",
+  "terminals_marked_75c": "yes",
+  "design_letter": "B"
+ }
+}

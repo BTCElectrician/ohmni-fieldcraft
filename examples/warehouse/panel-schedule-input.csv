@@ -1,0 +1,17 @@
+# panel_id: LP-2
+# location: Electrical room
+# voltage_system: 208Y/120V, 3-phase, 4-wire (as supplied; not verified)
+# bus_rating_amps: unknown
+# main_type: MLO
+#
+circuit_number,description,state,poles,multipole_group,breaker_amps,va,phase,source_ref,notes
+1,Receptacles - loading dock office,value,1,,20,,,nameplate-mock,
+2,,blank,,,,,,,
+3,,spare,1,,20,,,,
+4,,space,,,,,,,
+5,Panel label,unreadable,,,,,,nameplate-mock,corrosion over the amperage digits
+6,RTU-1 compressor,value,3,G1,50,,,nameplate-mock,tied 3-pole; VA not stated on the label
+8,RTU-1 compressor,value,3,G1,50,,,nameplate-mock,tied 3-pole; VA not stated on the label
+10,RTU-1 compressor,value,3,G1,50,,,nameplate-mock,tied 3-pole; VA not stated on the label
+12.1,Split receptacle - dock A,value,1,,20,,,nameplate-mock,tandem split circuit
+12.2,Split receptacle - dock B,value,1,,20,,,nameplate-mock,tandem split circuit

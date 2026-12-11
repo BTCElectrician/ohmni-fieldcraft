@@ -1,0 +1,7 @@
+{
+  "scenario_id": "fictional-offset-01",
+  "rise_in": "3",
+  "lateral_in": "4",
+  "bend_angle_deg": 30,
+  "dimension_source_ref": "fictional training dimensions"
+}

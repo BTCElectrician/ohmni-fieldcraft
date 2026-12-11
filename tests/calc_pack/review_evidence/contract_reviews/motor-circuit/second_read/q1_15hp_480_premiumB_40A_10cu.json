@@ -1,0 +1,16 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 15,
+  "volts": 480,
+  "phase": 3,
+  "motor_type": "NEMA premium",
+  "design_letter": "B",
+  "nameplate_fla": 18.2,
+  "service_factor": 1.15,
+  "material": "cu",
+  "terminals_marked_75c": "yes",
+  "breaker_amps": 40,
+  "conductor_size": "10"
+ }
+}

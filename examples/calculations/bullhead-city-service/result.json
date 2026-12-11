@@ -1,0 +1,789 @@
+{
+  "calculator": "commercial-service-study",
+  "title": "2017 ordinary commercial service study",
+  "code_basis": "NEC 2017",
+  "answer": {
+    "method_id": "commercial-service-study-v5",
+    "study edition": "NEC 2017",
+    "phase_fundamental_a": {
+      "A": "72.744899786949",
+      "B": "49.86439125233",
+      "C": "53.700822653066"
+    },
+    "neutral_fundamental_a": "24.292164088675",
+    "phase_pre_adjustment_floors_a": {
+      "A": "99.10576923077",
+      "B": "59.954727564103",
+      "C": "70.146955128206"
+    },
+    "phase_post_adjustment_loads_a": {
+      "A": "86.684615384616",
+      "B": "54.797115384616",
+      "C": "61.150897435898"
+    },
+    "conservative_neutral_requirement_a": "123.90625",
+    "current_carrying_conductors": 3,
+    "phase_terminal_ampacity_a": "200",
+    "phase_adjusted_ampacity_a": "225",
+    "neutral_terminal_ampacity_a": "200",
+    "neutral_adjusted_ampacity_a": "225",
+    "grounded_conductor_minimum_size": "4"
+  },
+  "checks": [
+    {
+      "name": "Phase conductor at terminals",
+      "passed": true,
+      "detail": "200 A compared with 99.10576923077 A",
+      "state": "pass"
+    },
+    {
+      "name": "Phase conductor after adjustment",
+      "passed": true,
+      "detail": "225 A compared with 86.684615384616 A",
+      "state": "pass"
+    },
+    {
+      "name": "Neutral conductor at terminals and after adjustment",
+      "passed": true,
+      "detail": "200 A compared with 123.90625 A",
+      "state": "pass"
+    },
+    {
+      "name": "Grounded conductor minimum size",
+      "passed": true,
+      "detail": "3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)",
+      "state": "pass"
+    },
+    {
+      "name": "Direct service protection",
+      "passed": true,
+      "detail": "200 A candidate, 99.10576923077 A conservative study lower bound, 200 A conductor/equipment ceiling",
+      "state": "pass"
+    },
+    {
+      "name": "Device interrupting rating",
+      "passed": true,
+      "detail": "200000 A versus 13900 A",
+      "state": "pass"
+    },
+    {
+      "name": "Equipment SCCR threshold",
+      "passed": true,
+      "detail": "42000 A versus 13900 A",
+      "state": "pass"
+    }
+  ],
+  "warnings": [
+    "Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.",
+    "The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method."
+  ],
+  "tables_used": [
+    "ampacity_cu",
+    "supply_side_bonding_jumper",
+    "standard_ocpd"
+  ],
+  "unverified_tables": [],
+  "machine_checked_tables": {
+    "ampacity_cu": "Selected entries checked against the printed 2017 NEC on 2026-11-20",
+    "supply_side_bonding_jumper": "Selected entries checked against the printed 2017 NEC on 2026-11-20",
+    "standard_ocpd": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+  },
+  "edition_basis": {
+    "jurisdiction": null,
+    "permit_date": null,
+    "requested_edition": 2017,
+    "adopted_edition": null,
+    "calculation_edition": 2017,
+    "local_rules_keyed": false,
+    "adoption_source": [],
+    "state": "study",
+    "reasons": [],
+    "table_edition": 2017,
+    "table_edition_reason": "NEC 2017, the edition this study uses for the job."
+  },
+  "edition_table_evidence": {
+    "ampacity_cu": {
+      "edition": 2017,
+      "status": "verified",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "scope": "Table 310.15(B)(16), copper #8 through 4/0, 75\u00b0C and 90\u00b0C, NFPA viewer p. 153",
+      "hash": "4876d64111e8",
+      "checked_on": "2026-11-20",
+      "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+    },
+    "supply_side_bonding_jumper": {
+      "edition": 2017,
+      "status": "verified",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "scope": "Table 250.102(C)(1), copper columns of rows 1\u20134, NFPA viewer p. 122",
+      "hash": "5edc914cd26a",
+      "checked_on": "2026-11-20",
+      "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+    },
+    "standard_ocpd": {
+      "edition": 2017,
+      "status": "verified",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "scope": "Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98",
+      "hash": "5a4664f47a37",
+      "checked_on": "2026-11-20",
+      "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+    }
+  },
+  "edition_rule_evidence": {
+    "Service load and rating": {
+      "edition": 2017,
+      "sections": "Article 220, 230.42(A) and (B), 230.79(D)",
+      "status": "reviewed",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "locator": "Printed 70-87 and 70-90",
+      "scope": "Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.",
+      "checked_on": "2026-11-23"
+    },
+    "Neutral sizing": {
+      "edition": 2017,
+      "sections": "220.61(A), 230.42(C), 250.24(C)(1)",
+      "status": "reviewed",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "locator": "Printed 70-73, 70-88 and 70-107",
+      "scope": "Conservative unreduced load and a separate minimum conductor size. No neutral reduction.",
+      "checked_on": "2026-11-23"
+    },
+    "Current-carrying conductor count": {
+      "edition": 2017,
+      "sections": "310.15(B)(3)(a) and (c), 310.15(B)(5)(a) and (c)",
+      "status": "reviewed",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "locator": "Article 310",
+      "scope": "Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.",
+      "checked_on": "2026-11-23"
+    },
+    "Direct service protection": {
+      "edition": 2017,
+      "sections": "230.90(A)",
+      "status": "reviewed",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "locator": "Printed 70-90 and 70-91",
+      "scope": "Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.",
+      "checked_on": "2026-11-23"
+    },
+    "Equipment comparison": {
+      "edition": 2017,
+      "sections": "110.9, 110.10, 110.14(C)",
+      "status": "reviewed",
+      "source": "https://link.nfpa.org/free-access/publications/70/2017",
+      "locator": "Printed 70-44 and 70-45",
+      "scope": "Actual-voltage interrupting and SCCR thresholds. Confirm listed 75\u00b0C terminations independently.",
+      "checked_on": "2026-11-23"
+    }
+  },
+  "worksheet": "2017 ordinary commercial service study\n======================================\n\nNational study. A local service decision requires the job jurisdiction.\n\nNEC 2017 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed\n  Printed 70-87 and 70-90. https://link.nfpa.org/free-access/publications/70/2017\n  Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.\n\nNEC 2017 Neutral sizing (220.61(A), 230.42(C), 250.24(C)(1)): reviewed\n  Printed 70-73, 70-88 and 70-107. https://link.nfpa.org/free-access/publications/70/2017\n  Conservative unreduced load and a separate minimum conductor size. No neutral reduction.\n\nNEC 2017 Current-carrying conductor count (310.15(B)(3)(a) and (c), 310.15(B)(5)(a) and (c)): reviewed\n  Article 310. https://link.nfpa.org/free-access/publications/70/2017\n  Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.\n\nNEC 2017 Direct service protection (230.90(A)): reviewed\n  Printed 70-90 and 70-91. https://link.nfpa.org/free-access/publications/70/2017\n  Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.\n\nNEC 2017 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed\n  Printed 70-44 and 70-45. https://link.nfpa.org/free-access/publications/70/2017\n  Actual-voltage interrupting and SCCR thresholds. Confirm listed 75\u00b0C terminations independently.\n\nCode edition: NEC 2017, the edition this study uses for the job.\n\nSelected NEC 2017 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2017\n  Table 310.15(B)(16), copper #8 through 4/0, 75\u00b0C and 90\u00b0C, NFPA viewer p. 153\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nSelected NEC 2017 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2017\n  Table 250.102(C)(1), copper columns of rows 1\u20134, NFPA viewer p. 122\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nSelected NEC 2017 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2017\n  Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nWhat you gave me\n  line_to_line_voltage_v: 208\n  line_to_neutral_voltage_v: 120\n  system_basis: ABC four-wire wye\n  load_basis: Fieldcraft reconstruction from E2.01, not the engineer's phase calculation. Bullhead City Community Park Restroom, bid 25-P-003, sealed electrical drawing sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), permit set issued 2025-09-29, with equipment data from E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1). Each Panel A circuit is placed on the phase or phases the panel schedule prints (connected 8.634 / 5.943 / 6.410 kVA on A / B / C; the sheet rounds to 8.63 / 5.95 / 6.41). Each circuit takes the larger demand treatment the drawing prints for it, E2.01's service demand summary or E1.01's equipment calc column: lighting, exhaust fans, the sign, the water heater and the outdoor unit are continuous (125%); receptacles, refrigerators, ceiling fans and fire alarm loads are 100% (receptacles total 9.66 kVA, under 10 kVA). Line-to-line loads are entered at full line-to-line current on both phases. The total demand is 23.36 kVA against the sheet's 22.6 kVA (22.64 summed). The drawing names the 2017 NEC on E2.01 and Bullhead City adopted the 2017 NEC. Also assumed for this worked example, not the engineer's or UniSource's record: power factor 1 on every row (the drawing gives kVA only, and this study's sizing sums current magnitudes, which do not depend on power factor) and ABC phase sequence. The 208Y/120 V 3-phase 4-wire system is printed on E2.01.\n  load_basis_edition: 2017\n  load_basis_established: True\n  loads: [{'connection': 'A-N', 'apparent_va': '144', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 1 RR EF/LTG, lighting part. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2) prints 0.744 kVA on phase A; E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) puts six 0.1 kVA exhaust fans EF-A1 to EF-A6 on A-1, leaving 0.144 kVA of lighting (E2.01 lighting 0.847 kVA = 0.144 + 0.703). Continuous: E2.01 takes lighting at 125%.'}, {'connection': 'A-N', 'apparent_va': '600', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 1 exhaust fans EF-A1 to EF-A6, 0.1 kVA each on A-1 per the E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) equipment schedule. E1.01 calculates them at 125% (0.13 kVA each); E2.01 counts them at 100% under other motors. Fieldcraft reconstruction uses the larger, 125%, so continuous.'}, {'connection': 'B-N', 'apparent_va': '703', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 3 STORGE/EX LTG, 0.703 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). Continuous: E2.01 takes lighting at 125%.'}, {'connection': 'C-N', 'apparent_va': '600', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 5 CLG. FAN, 0.6 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%).'}, {'connection': 'A-N', 'apparent_va': '900', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 7 CLG. FAN, 0.9 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%).'}, {'connection': 'B-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 9 EXT.REC.GFCI, 0.36 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles 9.66 kVA at 100% (under 10 kVA).'}, {'connection': 'C-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 11 EXT.REC.GFCI, 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '540', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 2 CUSTODIAL STR REC., 0.54 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '540', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 4 DRY STR REC., 0.54 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 6 T.M.B. REC., 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 8 BLDG.SIGN., 1.2 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 continuous 1.2 kVA at 125%.'}, {'connection': 'B-N', 'apparent_va': '200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 10 FACP, 0.2 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%.'}, {'connection': 'C-N', 'apparent_va': '200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 12 TAMPER & FLOW, 0.2 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%.'}, {'connection': 'A-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 14 MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 counts it in receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 16 MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 18 MISC. REF., 1.5 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 20 FUTURE MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 22 FUTURE MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-A', 'apparent_va': '4500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckts 35/37 WH-A water heater, 30/2, 2.25 kVA on phases C and A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 21.63 A, 4.5 kVA, calc 5.63 kVA. E2.01 takes it as the largest motor at 125%, so continuous.'}, {'connection': 'B-C', 'apparent_va': '2290', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': \"Ckts 39/41 OU-A1 outdoor unit, 20/2, 1.14 kVA on phases B and C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 11 A, 2.29 kVA, calc 2.86 kVA at 125%. E2.01 counts it at 100% under other motors; Fieldcraft reconstruction uses the larger, E1.01's 2.29 kVA at 125%, so continuous.\"}]\n  phase_harmonic_bound_a: {'A': '11.85', 'B': '3.7625', 'C': '3.34'}\n  neutral_harmonic_bound_a: 0\n  harmonic_basis: Assumed for this worked example; not the engineer's or UniSource's record. The drawing gives no harmonic data. The nonlinear loads (lighting, fans, sign, fire alarm panel, tamper and flow) are a minor share of this service: Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Phase bounds: a generous allowance of harmonic RMS current equal to 50% of those loads' fundamental current, above typical LED-driver distortion. Phase A 2,844 VA / 120 V = 23.7 A x 0.5 = 11.85 A; phase B 903 VA / 120 V = 7.525 A x 0.5 = 3.7625 A; phase C 800 VA / 120 V = 6.667 A x 0.5 = 3.333 A, rounded up to 3.34 A. Neutral bound 0: with nonlinear loads not the major portion, 310.15(B)(5)(a) and (c) treat the neutral as carrying only the unbalanced current, and this method's three-conductor path requires a zero neutral harmonic bound. The real triplen current from these loads is small but not zero: adding all three phase allowances to the neutral would raise its bound by about 1.25 x 18.95 = 23.7 A, still far under the 3/0 neutral's ampacity.\n  installation_basis: Assumed for this worked example; not the engineer's or UniSource's record. From the drawing: service conductors 2-inch conduit, 3 #3/0 + #3/0 N + #4 G copper per the E2.01 feeder schedule (200 A, feeding the SES); copper per general note D; 75 C terminations for 1/0 and larger per the feeder schedule's sizing method; feeders below grade or in ceiling space and never in direct sun per general note C; one 200 A, 208/120 V, 3-phase 4-wire NEMA-3R service entrance section. Assumed: one ordinary service under 230.79(D), 90 C insulation (THWN-2; the drawing names no insulation), 30 C design ambient for the underground service run (Bullhead City summer air is far hotter, so any length in hot air would need a correction this method does not cover), three current-carrying conductors, with the neutral not counted because nonlinear loads are not the major portion of the load (see neutral_exclusion_basis), and Bullhead City's local amendments to the 2017 NEC not reviewed.\n  ordinary_installation_confirmed: True\n  phase_conductor_size: 3/0\n  neutral_conductor_size: 3/0\n  ambient_c: 30\n  current_carrying_conductors: 3\n  neutral_exclusion_basis: Fieldcraft reading of E2.01 under 310.15(B)(5)(a) and (c), not the engineer's statement. Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Nonlinear loads are therefore not the major portion (more than half) of the load, so the neutral of this 3-phase 4-wire wye carries mainly the unbalanced current and is not counted. Assumed for this worked example; not the engineer's or UniSource's record.\n  neutral_minimum_a: 57.25\n  neutral_minimum_basis: Fieldcraft reconstruction from E2.01 under 220.61(A), not the engineer's neutral calculation: the largest phase's line-to-neutral demand with no 220.61(B) reduction. Phase A line-to-neutral: continuous 144 + 600 + 1,200 = 1,944 VA x 1.25 = 2,430 VA, plus noncontinuous 900 + 540 + 1,500 + 1,500 = 4,440 VA, total 6,870 VA / 120 V = 57.25 A. E2.01 prints NEUTRAL 100% for Panel A and a full-size #3/0 service neutral.\n  service_device_a: 200\n  service_equipment_limit_a: 200\n  device_basis: Sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line: service entrance section 200 A, 208/120 V, 3-phase 4-wire, NEMA-3R, with a 200 A 3P 200AF fused disconnect, fuse class 'LPN-RK'. Taken as listed fixed-trip protection directly protecting the service conductors under 230.90(A), with no next-size or other exception credit. The 200 A equipment limit is the SES rating printed on E2.01. The approved gear submittal was not reviewed.\n  fault: {'available_a': '13900', 'interrupting_a': '200000', 'equipment_sccr_a': '42000', 'complete_terminal_basis_confirmed': True, 'source': \"Available fault 13,900 A: sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line note 'AVAILABLE FAULT PER UNISOURCE = 13,900 A.I.C. SYMM.' and the fault current schedule (SES, 120 V, utility fault 13,900). Equipment SCCR 42,000 A: E2.01 'BRACED @ 42,000 A.I.C.' and the schedule's SES AIC rating 42,000. Device interrupting rating 200,000 A: assumed for this worked example from the fuse class printed on E2.01 (Class R, 'LPN-RK'), whose listed interrupting rating is at least 200,000 A; the approved submittal was not seen. Also assumed for this worked example, not the engineer's or UniSource's record: that UniSource's 13,900 A is the maximum at these service terminals and that both ratings apply to the installed device and gear at 208 V.\"}\n  nec_edition: 2017\n\nThe work\n  1. Conservative neutral sizing bound\n     Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum\n     123.90625 A versus 57.25 A\n     = 123.90625 A\n  2. Conservative phase sizing bounds\n     Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.\n  3. Apply the confirmed conductor count\n     Three phase conductors with source-confirmed eligibility to exclude the neutral.\n     3 current-carrying conductors\n  4. Apply conductor adjustment\n     90\u00b0C ampacity \u00d7 conductor-count factor\n     1\n\nThe answer\n  method_id: commercial-service-study-v5\n  study edition: NEC 2017\n  phase_fundamental_a: {'A': '72.744899786949', 'B': '49.86439125233', 'C': '53.700822653066'}\n  neutral_fundamental_a: 24.292164088675\n  phase_pre_adjustment_floors_a: {'A': '99.10576923077', 'B': '59.954727564103', 'C': '70.146955128206'}\n  phase_post_adjustment_loads_a: {'A': '86.684615384616', 'B': '54.797115384616', 'C': '61.150897435898'}\n  conservative_neutral_requirement_a: 123.90625\n  current_carrying_conductors: 3\n  phase_terminal_ampacity_a: 200\n  phase_adjusted_ampacity_a: 225\n  neutral_terminal_ampacity_a: 200\n  neutral_adjusted_ampacity_a: 225\n  grounded_conductor_minimum_size: 4\n\nChecks\n  [PASS] Phase conductor at terminals. 200 A compared with 99.10576923077 A\n  [PASS] Phase conductor after adjustment. 225 A compared with 86.684615384616 A\n  [PASS] Neutral conductor at terminals and after adjustment. 200 A compared with 123.90625 A\n  [PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)\n  [PASS] Direct service protection. 200 A candidate, 99.10576923077 A conservative study lower bound, 200 A conductor/equipment ceiling\n  [PASS] Device interrupting rating. 200000 A versus 13900 A\n  [PASS] Equipment SCCR threshold. 42000 A versus 13900 A\n\nWatch for\n  - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.\n  - The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide.",
+  "markdown": "# 2017 ordinary commercial service study\n\n```text\n2017 ordinary commercial service study\n======================================\n\nNational study. A local service decision requires the job jurisdiction.\n\nNEC 2017 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed\n  Printed 70-87 and 70-90. https://link.nfpa.org/free-access/publications/70/2017\n  Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.\n\nNEC 2017 Neutral sizing (220.61(A), 230.42(C), 250.24(C)(1)): reviewed\n  Printed 70-73, 70-88 and 70-107. https://link.nfpa.org/free-access/publications/70/2017\n  Conservative unreduced load and a separate minimum conductor size. No neutral reduction.\n\nNEC 2017 Current-carrying conductor count (310.15(B)(3)(a) and (c), 310.15(B)(5)(a) and (c)): reviewed\n  Article 310. https://link.nfpa.org/free-access/publications/70/2017\n  Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.\n\nNEC 2017 Direct service protection (230.90(A)): reviewed\n  Printed 70-90 and 70-91. https://link.nfpa.org/free-access/publications/70/2017\n  Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.\n\nNEC 2017 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed\n  Printed 70-44 and 70-45. https://link.nfpa.org/free-access/publications/70/2017\n  Actual-voltage interrupting and SCCR thresholds. Confirm listed 75\u00b0C terminations independently.\n\nCode edition: NEC 2017, the edition this study uses for the job.\n\nSelected NEC 2017 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2017\n  Table 310.15(B)(16), copper #8 through 4/0, 75\u00b0C and 90\u00b0C, NFPA viewer p. 153\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nSelected NEC 2017 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2017\n  Table 250.102(C)(1), copper columns of rows 1\u20134, NFPA viewer p. 122\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nSelected NEC 2017 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2017\n  Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98\n  Selected entries checked against the printed 2017 NEC on 2026-11-20\n\nWhat you gave me\n  line_to_line_voltage_v: 208\n  line_to_neutral_voltage_v: 120\n  system_basis: ABC four-wire wye\n  load_basis: Fieldcraft reconstruction from E2.01, not the engineer's phase calculation. Bullhead City Community Park Restroom, bid 25-P-003, sealed electrical drawing sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), permit set issued 2025-09-29, with equipment data from E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1). Each Panel A circuit is placed on the phase or phases the panel schedule prints (connected 8.634 / 5.943 / 6.410 kVA on A / B / C; the sheet rounds to 8.63 / 5.95 / 6.41). Each circuit takes the larger demand treatment the drawing prints for it, E2.01's service demand summary or E1.01's equipment calc column: lighting, exhaust fans, the sign, the water heater and the outdoor unit are continuous (125%); receptacles, refrigerators, ceiling fans and fire alarm loads are 100% (receptacles total 9.66 kVA, under 10 kVA). Line-to-line loads are entered at full line-to-line current on both phases. The total demand is 23.36 kVA against the sheet's 22.6 kVA (22.64 summed). The drawing names the 2017 NEC on E2.01 and Bullhead City adopted the 2017 NEC. Also assumed for this worked example, not the engineer's or UniSource's record: power factor 1 on every row (the drawing gives kVA only, and this study's sizing sums current magnitudes, which do not depend on power factor) and ABC phase sequence. The 208Y/120 V 3-phase 4-wire system is printed on E2.01.\n  load_basis_edition: 2017\n  load_basis_established: True\n  loads: [{'connection': 'A-N', 'apparent_va': '144', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 1 RR EF/LTG, lighting part. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2) prints 0.744 kVA on phase A; E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) puts six 0.1 kVA exhaust fans EF-A1 to EF-A6 on A-1, leaving 0.144 kVA of lighting (E2.01 lighting 0.847 kVA = 0.144 + 0.703). Continuous: E2.01 takes lighting at 125%.'}, {'connection': 'A-N', 'apparent_va': '600', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 1 exhaust fans EF-A1 to EF-A6, 0.1 kVA each on A-1 per the E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) equipment schedule. E1.01 calculates them at 125% (0.13 kVA each); E2.01 counts them at 100% under other motors. Fieldcraft reconstruction uses the larger, 125%, so continuous.'}, {'connection': 'B-N', 'apparent_va': '703', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 3 STORGE/EX LTG, 0.703 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). Continuous: E2.01 takes lighting at 125%.'}, {'connection': 'C-N', 'apparent_va': '600', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 5 CLG. FAN, 0.6 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%).'}, {'connection': 'A-N', 'apparent_va': '900', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 7 CLG. FAN, 0.9 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%).'}, {'connection': 'B-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 9 EXT.REC.GFCI, 0.36 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles 9.66 kVA at 100% (under 10 kVA).'}, {'connection': 'C-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 11 EXT.REC.GFCI, 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '540', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 2 CUSTODIAL STR REC., 0.54 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '540', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 4 DRY STR REC., 0.54 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-N', 'apparent_va': '360', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 6 T.M.B. REC., 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckt 8 BLDG.SIGN., 1.2 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 continuous 1.2 kVA at 125%.'}, {'connection': 'B-N', 'apparent_va': '200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 10 FACP, 0.2 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%.'}, {'connection': 'C-N', 'apparent_va': '200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 12 TAMPER & FLOW, 0.2 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%.'}, {'connection': 'A-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 14 MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 counts it in receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 16 MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 18 MISC. REF., 1.5 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'A-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 20 FUTURE MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'B-N', 'apparent_va': '1500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'Ckt 22 FUTURE MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%.'}, {'connection': 'C-A', 'apparent_va': '4500', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'Ckts 35/37 WH-A water heater, 30/2, 2.25 kVA on phases C and A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 21.63 A, 4.5 kVA, calc 5.63 kVA. E2.01 takes it as the largest motor at 125%, so continuous.'}, {'connection': 'B-C', 'apparent_va': '2290', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': \"Ckts 39/41 OU-A1 outdoor unit, 20/2, 1.14 kVA on phases B and C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 11 A, 2.29 kVA, calc 2.86 kVA at 125%. E2.01 counts it at 100% under other motors; Fieldcraft reconstruction uses the larger, E1.01's 2.29 kVA at 125%, so continuous.\"}]\n  phase_harmonic_bound_a: {'A': '11.85', 'B': '3.7625', 'C': '3.34'}\n  neutral_harmonic_bound_a: 0\n  harmonic_basis: Assumed for this worked example; not the engineer's or UniSource's record. The drawing gives no harmonic data. The nonlinear loads (lighting, fans, sign, fire alarm panel, tamper and flow) are a minor share of this service: Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Phase bounds: a generous allowance of harmonic RMS current equal to 50% of those loads' fundamental current, above typical LED-driver distortion. Phase A 2,844 VA / 120 V = 23.7 A x 0.5 = 11.85 A; phase B 903 VA / 120 V = 7.525 A x 0.5 = 3.7625 A; phase C 800 VA / 120 V = 6.667 A x 0.5 = 3.333 A, rounded up to 3.34 A. Neutral bound 0: with nonlinear loads not the major portion, 310.15(B)(5)(a) and (c) treat the neutral as carrying only the unbalanced current, and this method's three-conductor path requires a zero neutral harmonic bound. The real triplen current from these loads is small but not zero: adding all three phase allowances to the neutral would raise its bound by about 1.25 x 18.95 = 23.7 A, still far under the 3/0 neutral's ampacity.\n  installation_basis: Assumed for this worked example; not the engineer's or UniSource's record. From the drawing: service conductors 2-inch conduit, 3 #3/0 + #3/0 N + #4 G copper per the E2.01 feeder schedule (200 A, feeding the SES); copper per general note D; 75 C terminations for 1/0 and larger per the feeder schedule's sizing method; feeders below grade or in ceiling space and never in direct sun per general note C; one 200 A, 208/120 V, 3-phase 4-wire NEMA-3R service entrance section. Assumed: one ordinary service under 230.79(D), 90 C insulation (THWN-2; the drawing names no insulation), 30 C design ambient for the underground service run (Bullhead City summer air is far hotter, so any length in hot air would need a correction this method does not cover), three current-carrying conductors, with the neutral not counted because nonlinear loads are not the major portion of the load (see neutral_exclusion_basis), and Bullhead City's local amendments to the 2017 NEC not reviewed.\n  ordinary_installation_confirmed: True\n  phase_conductor_size: 3/0\n  neutral_conductor_size: 3/0\n  ambient_c: 30\n  current_carrying_conductors: 3\n  neutral_exclusion_basis: Fieldcraft reading of E2.01 under 310.15(B)(5)(a) and (c), not the engineer's statement. Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Nonlinear loads are therefore not the major portion (more than half) of the load, so the neutral of this 3-phase 4-wire wye carries mainly the unbalanced current and is not counted. Assumed for this worked example; not the engineer's or UniSource's record.\n  neutral_minimum_a: 57.25\n  neutral_minimum_basis: Fieldcraft reconstruction from E2.01 under 220.61(A), not the engineer's neutral calculation: the largest phase's line-to-neutral demand with no 220.61(B) reduction. Phase A line-to-neutral: continuous 144 + 600 + 1,200 = 1,944 VA x 1.25 = 2,430 VA, plus noncontinuous 900 + 540 + 1,500 + 1,500 = 4,440 VA, total 6,870 VA / 120 V = 57.25 A. E2.01 prints NEUTRAL 100% for Panel A and a full-size #3/0 service neutral.\n  service_device_a: 200\n  service_equipment_limit_a: 200\n  device_basis: Sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line: service entrance section 200 A, 208/120 V, 3-phase 4-wire, NEMA-3R, with a 200 A 3P 200AF fused disconnect, fuse class 'LPN-RK'. Taken as listed fixed-trip protection directly protecting the service conductors under 230.90(A), with no next-size or other exception credit. The 200 A equipment limit is the SES rating printed on E2.01. The approved gear submittal was not reviewed.\n  fault: {'available_a': '13900', 'interrupting_a': '200000', 'equipment_sccr_a': '42000', 'complete_terminal_basis_confirmed': True, 'source': \"Available fault 13,900 A: sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line note 'AVAILABLE FAULT PER UNISOURCE = 13,900 A.I.C. SYMM.' and the fault current schedule (SES, 120 V, utility fault 13,900). Equipment SCCR 42,000 A: E2.01 'BRACED @ 42,000 A.I.C.' and the schedule's SES AIC rating 42,000. Device interrupting rating 200,000 A: assumed for this worked example from the fuse class printed on E2.01 (Class R, 'LPN-RK'), whose listed interrupting rating is at least 200,000 A; the approved submittal was not seen. Also assumed for this worked example, not the engineer's or UniSource's record: that UniSource's 13,900 A is the maximum at these service terminals and that both ratings apply to the installed device and gear at 208 V.\"}\n  nec_edition: 2017\n\nThe work\n  1. Conservative neutral sizing bound\n     Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum\n     123.90625 A versus 57.25 A\n     = 123.90625 A\n  2. Conservative phase sizing bounds\n     Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.\n  3. Apply the confirmed conductor count\n     Three phase conductors with source-confirmed eligibility to exclude the neutral.\n     3 current-carrying conductors\n  4. Apply conductor adjustment\n     90\u00b0C ampacity \u00d7 conductor-count factor\n     1\n\nThe answer\n  method_id: commercial-service-study-v5\n  study edition: NEC 2017\n  phase_fundamental_a: {'A': '72.744899786949', 'B': '49.86439125233', 'C': '53.700822653066'}\n  neutral_fundamental_a: 24.292164088675\n  phase_pre_adjustment_floors_a: {'A': '99.10576923077', 'B': '59.954727564103', 'C': '70.146955128206'}\n  phase_post_adjustment_loads_a: {'A': '86.684615384616', 'B': '54.797115384616', 'C': '61.150897435898'}\n  conservative_neutral_requirement_a: 123.90625\n  current_carrying_conductors: 3\n  phase_terminal_ampacity_a: 200\n  phase_adjusted_ampacity_a: 225\n  neutral_terminal_ampacity_a: 200\n  neutral_adjusted_ampacity_a: 225\n  grounded_conductor_minimum_size: 4\n\nChecks\n  [PASS] Phase conductor at terminals. 200 A compared with 99.10576923077 A\n  [PASS] Phase conductor after adjustment. 225 A compared with 86.684615384616 A\n  [PASS] Neutral conductor at terminals and after adjustment. 200 A compared with 123.90625 A\n  [PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)\n  [PASS] Direct service protection. 200 A candidate, 99.10576923077 A conservative study lower bound, 200 A conductor/equipment ceiling\n  [PASS] Device interrupting rating. 200000 A versus 13900 A\n  [PASS] Equipment SCCR threshold. 42000 A versus 13900 A\n\nWatch for\n  - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.\n  - The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide.\n```\n",
+  "svg": "",
+  "result": {
+    "calc": "commercial-service-study",
+    "title": "2017 ordinary commercial service study",
+    "inputs": {
+      "line_to_line_voltage_v": "208",
+      "line_to_neutral_voltage_v": "120",
+      "system_basis": "ABC four-wire wye",
+      "load_basis": "Fieldcraft reconstruction from E2.01, not the engineer's phase calculation. Bullhead City Community Park Restroom, bid 25-P-003, sealed electrical drawing sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), permit set issued 2025-09-29, with equipment data from E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1). Each Panel A circuit is placed on the phase or phases the panel schedule prints (connected 8.634 / 5.943 / 6.410 kVA on A / B / C; the sheet rounds to 8.63 / 5.95 / 6.41). Each circuit takes the larger demand treatment the drawing prints for it, E2.01's service demand summary or E1.01's equipment calc column: lighting, exhaust fans, the sign, the water heater and the outdoor unit are continuous (125%); receptacles, refrigerators, ceiling fans and fire alarm loads are 100% (receptacles total 9.66 kVA, under 10 kVA). Line-to-line loads are entered at full line-to-line current on both phases. The total demand is 23.36 kVA against the sheet's 22.6 kVA (22.64 summed). The drawing names the 2017 NEC on E2.01 and Bullhead City adopted the 2017 NEC. Also assumed for this worked example, not the engineer's or UniSource's record: power factor 1 on every row (the drawing gives kVA only, and this study's sizing sums current magnitudes, which do not depend on power factor) and ABC phase sequence. The 208Y/120 V 3-phase 4-wire system is printed on E2.01.",
+      "load_basis_edition": 2017,
+      "load_basis_established": true,
+      "loads": [
+        {
+          "connection": "A-N",
+          "apparent_va": "144",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 1 RR EF/LTG, lighting part. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2) prints 0.744 kVA on phase A; E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) puts six 0.1 kVA exhaust fans EF-A1 to EF-A6 on A-1, leaving 0.144 kVA of lighting (E2.01 lighting 0.847 kVA = 0.144 + 0.703). Continuous: E2.01 takes lighting at 125%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "600",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 1 exhaust fans EF-A1 to EF-A6, 0.1 kVA each on A-1 per the E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) equipment schedule. E1.01 calculates them at 125% (0.13 kVA each); E2.01 counts them at 100% under other motors. Fieldcraft reconstruction uses the larger, 125%, so continuous."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "703",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 3 STORGE/EX LTG, 0.703 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). Continuous: E2.01 takes lighting at 125%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "600",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 5 CLG. FAN, 0.6 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "900",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 7 CLG. FAN, 0.9 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 9 EXT.REC.GFCI, 0.36 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles 9.66 kVA at 100% (under 10 kVA)."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 11 EXT.REC.GFCI, 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "540",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 2 CUSTODIAL STR REC., 0.54 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "540",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 4 DRY STR REC., 0.54 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 6 T.M.B. REC., 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 8 BLDG.SIGN., 1.2 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 continuous 1.2 kVA at 125%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 10 FACP, 0.2 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 12 TAMPER & FLOW, 0.2 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 14 MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 counts it in receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 16 MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 18 MISC. REF., 1.5 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 20 FUTURE MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 22 FUTURE MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-A",
+          "apparent_va": "4500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckts 35/37 WH-A water heater, 30/2, 2.25 kVA on phases C and A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 21.63 A, 4.5 kVA, calc 5.63 kVA. E2.01 takes it as the largest motor at 125%, so continuous."
+        },
+        {
+          "connection": "B-C",
+          "apparent_va": "2290",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckts 39/41 OU-A1 outdoor unit, 20/2, 1.14 kVA on phases B and C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 11 A, 2.29 kVA, calc 2.86 kVA at 125%. E2.01 counts it at 100% under other motors; Fieldcraft reconstruction uses the larger, E1.01's 2.29 kVA at 125%, so continuous."
+        }
+      ],
+      "phase_harmonic_bound_a": {
+        "A": "11.85",
+        "B": "3.7625",
+        "C": "3.34"
+      },
+      "neutral_harmonic_bound_a": "0",
+      "harmonic_basis": "Assumed for this worked example; not the engineer's or UniSource's record. The drawing gives no harmonic data. The nonlinear loads (lighting, fans, sign, fire alarm panel, tamper and flow) are a minor share of this service: Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Phase bounds: a generous allowance of harmonic RMS current equal to 50% of those loads' fundamental current, above typical LED-driver distortion. Phase A 2,844 VA / 120 V = 23.7 A x 0.5 = 11.85 A; phase B 903 VA / 120 V = 7.525 A x 0.5 = 3.7625 A; phase C 800 VA / 120 V = 6.667 A x 0.5 = 3.333 A, rounded up to 3.34 A. Neutral bound 0: with nonlinear loads not the major portion, 310.15(B)(5)(a) and (c) treat the neutral as carrying only the unbalanced current, and this method's three-conductor path requires a zero neutral harmonic bound. The real triplen current from these loads is small but not zero: adding all three phase allowances to the neutral would raise its bound by about 1.25 x 18.95 = 23.7 A, still far under the 3/0 neutral's ampacity.",
+      "installation_basis": "Assumed for this worked example; not the engineer's or UniSource's record. From the drawing: service conductors 2-inch conduit, 3 #3/0 + #3/0 N + #4 G copper per the E2.01 feeder schedule (200 A, feeding the SES); copper per general note D; 75 C terminations for 1/0 and larger per the feeder schedule's sizing method; feeders below grade or in ceiling space and never in direct sun per general note C; one 200 A, 208/120 V, 3-phase 4-wire NEMA-3R service entrance section. Assumed: one ordinary service under 230.79(D), 90 C insulation (THWN-2; the drawing names no insulation), 30 C design ambient for the underground service run (Bullhead City summer air is far hotter, so any length in hot air would need a correction this method does not cover), three current-carrying conductors, with the neutral not counted because nonlinear loads are not the major portion of the load (see neutral_exclusion_basis), and Bullhead City's local amendments to the 2017 NEC not reviewed.",
+      "ordinary_installation_confirmed": true,
+      "phase_conductor_size": "3/0",
+      "neutral_conductor_size": "3/0",
+      "ambient_c": 30,
+      "current_carrying_conductors": 3,
+      "neutral_exclusion_basis": "Fieldcraft reading of E2.01 under 310.15(B)(5)(a) and (c), not the engineer's statement. Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Nonlinear loads are therefore not the major portion (more than half) of the load, so the neutral of this 3-phase 4-wire wye carries mainly the unbalanced current and is not counted. Assumed for this worked example; not the engineer's or UniSource's record.",
+      "neutral_minimum_a": "57.25",
+      "neutral_minimum_basis": "Fieldcraft reconstruction from E2.01 under 220.61(A), not the engineer's neutral calculation: the largest phase's line-to-neutral demand with no 220.61(B) reduction. Phase A line-to-neutral: continuous 144 + 600 + 1,200 = 1,944 VA x 1.25 = 2,430 VA, plus noncontinuous 900 + 540 + 1,500 + 1,500 = 4,440 VA, total 6,870 VA / 120 V = 57.25 A. E2.01 prints NEUTRAL 100% for Panel A and a full-size #3/0 service neutral.",
+      "service_device_a": "200",
+      "service_equipment_limit_a": "200",
+      "device_basis": "Sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line: service entrance section 200 A, 208/120 V, 3-phase 4-wire, NEMA-3R, with a 200 A 3P 200AF fused disconnect, fuse class 'LPN-RK'. Taken as listed fixed-trip protection directly protecting the service conductors under 230.90(A), with no next-size or other exception credit. The 200 A equipment limit is the SES rating printed on E2.01. The approved gear submittal was not reviewed.",
+      "fault": {
+        "available_a": "13900",
+        "interrupting_a": "200000",
+        "equipment_sccr_a": "42000",
+        "complete_terminal_basis_confirmed": true,
+        "source": "Available fault 13,900 A: sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line note 'AVAILABLE FAULT PER UNISOURCE = 13,900 A.I.C. SYMM.' and the fault current schedule (SES, 120 V, utility fault 13,900). Equipment SCCR 42,000 A: E2.01 'BRACED @ 42,000 A.I.C.' and the schedule's SES AIC rating 42,000. Device interrupting rating 200,000 A: assumed for this worked example from the fuse class printed on E2.01 (Class R, 'LPN-RK'), whose listed interrupting rating is at least 200,000 A; the approved submittal was not seen. Also assumed for this worked example, not the engineer's or UniSource's record: that UniSource's 13,900 A is the maximum at these service terminals and that both ratings apply to the installed device and gear at 208 V."
+      },
+      "nec_edition": 2017
+    },
+    "answer": {
+      "method_id": "commercial-service-study-v5",
+      "study edition": "NEC 2017",
+      "phase_fundamental_a": {
+        "A": "72.744899786949",
+        "B": "49.86439125233",
+        "C": "53.700822653066"
+      },
+      "neutral_fundamental_a": "24.292164088675",
+      "phase_pre_adjustment_floors_a": {
+        "A": "99.10576923077",
+        "B": "59.954727564103",
+        "C": "70.146955128206"
+      },
+      "phase_post_adjustment_loads_a": {
+        "A": "86.684615384616",
+        "B": "54.797115384616",
+        "C": "61.150897435898"
+      },
+      "conservative_neutral_requirement_a": "123.90625",
+      "current_carrying_conductors": 3,
+      "phase_terminal_ampacity_a": "200",
+      "phase_adjusted_ampacity_a": "225",
+      "neutral_terminal_ampacity_a": "200",
+      "neutral_adjusted_ampacity_a": "225",
+      "grounded_conductor_minimum_size": "4"
+    },
+    "steps": [
+      {
+        "label": "Conservative neutral sizing bound",
+        "formula": "Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum",
+        "substitution": "123.90625 A versus 57.25 A",
+        "result": "123.90625 A"
+      },
+      {
+        "label": "Conservative phase sizing bounds",
+        "formula": "Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.",
+        "substitution": "",
+        "result": ""
+      },
+      {
+        "label": "Apply the confirmed conductor count",
+        "formula": "Three phase conductors with source-confirmed eligibility to exclude the neutral.",
+        "substitution": "3 current-carrying conductors",
+        "result": ""
+      },
+      {
+        "label": "Apply conductor adjustment",
+        "formula": "90\u00b0C ampacity \u00d7 conductor-count factor",
+        "substitution": "1",
+        "result": ""
+      }
+    ],
+    "checks": [
+      {
+        "name": "Phase conductor at terminals",
+        "passed": true,
+        "detail": "200 A compared with 99.10576923077 A",
+        "state": "pass"
+      },
+      {
+        "name": "Phase conductor after adjustment",
+        "passed": true,
+        "detail": "225 A compared with 86.684615384616 A",
+        "state": "pass"
+      },
+      {
+        "name": "Neutral conductor at terminals and after adjustment",
+        "passed": true,
+        "detail": "200 A compared with 123.90625 A",
+        "state": "pass"
+      },
+      {
+        "name": "Grounded conductor minimum size",
+        "passed": true,
+        "detail": "3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)",
+        "state": "pass"
+      },
+      {
+        "name": "Direct service protection",
+        "passed": true,
+        "detail": "200 A candidate, 99.10576923077 A conservative study lower bound, 200 A conductor/equipment ceiling",
+        "state": "pass"
+      },
+      {
+        "name": "Device interrupting rating",
+        "passed": true,
+        "detail": "200000 A versus 13900 A",
+        "state": "pass"
+      },
+      {
+        "name": "Equipment SCCR threshold",
+        "passed": true,
+        "detail": "42000 A versus 13900 A",
+        "state": "pass"
+      }
+    ],
+    "warnings": [
+      "Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.",
+      "The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method."
+    ],
+    "tables_used": [
+      "ampacity_cu",
+      "supply_side_bonding_jumper",
+      "standard_ocpd"
+    ],
+    "figure_svg": "",
+    "code_basis": {
+      "jurisdiction": null,
+      "permit_date": null,
+      "requested_edition": 2017,
+      "adopted_edition": null,
+      "calculation_edition": 2017,
+      "local_rules_keyed": false,
+      "adoption_source": [],
+      "state": "study",
+      "reasons": [],
+      "table_edition": 2017,
+      "table_edition_reason": "NEC 2017, the edition this study uses for the job."
+    },
+    "edition_table_evidence": {
+      "ampacity_cu": {
+        "edition": 2017,
+        "status": "verified",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "scope": "Table 310.15(B)(16), copper #8 through 4/0, 75\u00b0C and 90\u00b0C, NFPA viewer p. 153",
+        "hash": "4876d64111e8",
+        "checked_on": "2026-11-20",
+        "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+      },
+      "supply_side_bonding_jumper": {
+        "edition": 2017,
+        "status": "verified",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "scope": "Table 250.102(C)(1), copper columns of rows 1\u20134, NFPA viewer p. 122",
+        "hash": "5edc914cd26a",
+        "checked_on": "2026-11-20",
+        "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+      },
+      "standard_ocpd": {
+        "edition": 2017,
+        "status": "verified",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "scope": "Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98",
+        "hash": "5a4664f47a37",
+        "checked_on": "2026-11-20",
+        "verification": "Selected entries checked against the printed 2017 NEC on 2026-11-20"
+      }
+    },
+    "edition_rule_evidence": {
+      "Service load and rating": {
+        "edition": 2017,
+        "sections": "Article 220, 230.42(A) and (B), 230.79(D)",
+        "status": "reviewed",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "locator": "Printed 70-87 and 70-90",
+        "scope": "Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.",
+        "checked_on": "2026-11-23"
+      },
+      "Neutral sizing": {
+        "edition": 2017,
+        "sections": "220.61(A), 230.42(C), 250.24(C)(1)",
+        "status": "reviewed",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "locator": "Printed 70-73, 70-88 and 70-107",
+        "scope": "Conservative unreduced load and a separate minimum conductor size. No neutral reduction.",
+        "checked_on": "2026-11-23"
+      },
+      "Current-carrying conductor count": {
+        "edition": 2017,
+        "sections": "310.15(B)(3)(a) and (c), 310.15(B)(5)(a) and (c)",
+        "status": "reviewed",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "locator": "Article 310",
+        "scope": "Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.",
+        "checked_on": "2026-11-23"
+      },
+      "Direct service protection": {
+        "edition": 2017,
+        "sections": "230.90(A)",
+        "status": "reviewed",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "locator": "Printed 70-90 and 70-91",
+        "scope": "Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.",
+        "checked_on": "2026-11-23"
+      },
+      "Equipment comparison": {
+        "edition": 2017,
+        "sections": "110.9, 110.10, 110.14(C)",
+        "status": "reviewed",
+        "source": "https://link.nfpa.org/free-access/publications/70/2017",
+        "locator": "Printed 70-44 and 70-45",
+        "scope": "Actual-voltage interrupting and SCCR thresholds. Confirm listed 75\u00b0C terminations independently.",
+        "checked_on": "2026-11-23"
+      }
+    },
+    "table_edition": 2017,
+    "table_status": {
+      "ampacity_cu": "verified",
+      "supply_side_bonding_jumper": "verified",
+      "standard_ocpd": "verified"
+    },
+    "for_comparison_only": []
+  },
+  "record": {
+    "engine": "ohmni_calc",
+    "engine_source": "ohmni-hq c40c6b1bf6fb4b5d5d5d9796d8a5062891680fe0 base with Fieldcraft updates, see src/ohmni_calc/SOURCE.md",
+    "calculator": "commercial-service-study",
+    "input_snapshot": {
+      "nec_edition": 2017,
+      "line_to_line_voltage_v": "208",
+      "line_to_neutral_voltage_v": "120",
+      "system_basis": "ABC four-wire wye",
+      "load_basis": "Fieldcraft reconstruction from E2.01, not the engineer's phase calculation. Bullhead City Community Park Restroom, bid 25-P-003, sealed electrical drawing sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), permit set issued 2025-09-29, with equipment data from E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1). Each Panel A circuit is placed on the phase or phases the panel schedule prints (connected 8.634 / 5.943 / 6.410 kVA on A / B / C; the sheet rounds to 8.63 / 5.95 / 6.41). Each circuit takes the larger demand treatment the drawing prints for it, E2.01's service demand summary or E1.01's equipment calc column: lighting, exhaust fans, the sign, the water heater and the outdoor unit are continuous (125%); receptacles, refrigerators, ceiling fans and fire alarm loads are 100% (receptacles total 9.66 kVA, under 10 kVA). Line-to-line loads are entered at full line-to-line current on both phases. The total demand is 23.36 kVA against the sheet's 22.6 kVA (22.64 summed). The drawing names the 2017 NEC on E2.01 and Bullhead City adopted the 2017 NEC. Also assumed for this worked example, not the engineer's or UniSource's record: power factor 1 on every row (the drawing gives kVA only, and this study's sizing sums current magnitudes, which do not depend on power factor) and ABC phase sequence. The 208Y/120 V 3-phase 4-wire system is printed on E2.01.",
+      "load_basis_edition": 2017,
+      "load_basis_established": true,
+      "loads": [
+        {
+          "connection": "A-N",
+          "apparent_va": "144",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 1 RR EF/LTG, lighting part. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2) prints 0.744 kVA on phase A; E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) puts six 0.1 kVA exhaust fans EF-A1 to EF-A6 on A-1, leaving 0.144 kVA of lighting (E2.01 lighting 0.847 kVA = 0.144 + 0.703). Continuous: E2.01 takes lighting at 125%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "600",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 1 exhaust fans EF-A1 to EF-A6, 0.1 kVA each on A-1 per the E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) equipment schedule. E1.01 calculates them at 125% (0.13 kVA each); E2.01 counts them at 100% under other motors. Fieldcraft reconstruction uses the larger, 125%, so continuous."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "703",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 3 STORGE/EX LTG, 0.703 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). Continuous: E2.01 takes lighting at 125%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "600",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 5 CLG. FAN, 0.6 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "900",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 7 CLG. FAN, 0.9 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 9 EXT.REC.GFCI, 0.36 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles 9.66 kVA at 100% (under 10 kVA)."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 11 EXT.REC.GFCI, 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "540",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 2 CUSTODIAL STR REC., 0.54 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "540",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 4 DRY STR REC., 0.54 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "360",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 6 T.M.B. REC., 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckt 8 BLDG.SIGN., 1.2 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 continuous 1.2 kVA at 125%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 10 FACP, 0.2 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "200",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 12 TAMPER & FLOW, 0.2 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 14 MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 counts it in receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 16 MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 18 MISC. REF., 1.5 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "A-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 20 FUTURE MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "B-N",
+          "apparent_va": "1500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "noncontinuous",
+          "source": "Ckt 22 FUTURE MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+        },
+        {
+          "connection": "C-A",
+          "apparent_va": "4500",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckts 35/37 WH-A water heater, 30/2, 2.25 kVA on phases C and A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 21.63 A, 4.5 kVA, calc 5.63 kVA. E2.01 takes it as the largest motor at 125%, so continuous."
+        },
+        {
+          "connection": "B-C",
+          "apparent_va": "2290",
+          "power_factor": "1",
+          "reactive_direction": "unity",
+          "classification": "continuous",
+          "source": "Ckts 39/41 OU-A1 outdoor unit, 20/2, 1.14 kVA on phases B and C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 11 A, 2.29 kVA, calc 2.86 kVA at 125%. E2.01 counts it at 100% under other motors; Fieldcraft reconstruction uses the larger, E1.01's 2.29 kVA at 125%, so continuous."
+        }
+      ],
+      "phase_harmonic_bound_a": {
+        "A": "11.85",
+        "B": "3.7625",
+        "C": "3.34"
+      },
+      "neutral_harmonic_bound_a": "0",
+      "harmonic_basis": "Assumed for this worked example; not the engineer's or UniSource's record. The drawing gives no harmonic data. The nonlinear loads (lighting, fans, sign, fire alarm panel, tamper and flow) are a minor share of this service: Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Phase bounds: a generous allowance of harmonic RMS current equal to 50% of those loads' fundamental current, above typical LED-driver distortion. Phase A 2,844 VA / 120 V = 23.7 A x 0.5 = 11.85 A; phase B 903 VA / 120 V = 7.525 A x 0.5 = 3.7625 A; phase C 800 VA / 120 V = 6.667 A x 0.5 = 3.333 A, rounded up to 3.34 A. Neutral bound 0: with nonlinear loads not the major portion, 310.15(B)(5)(a) and (c) treat the neutral as carrying only the unbalanced current, and this method's three-conductor path requires a zero neutral harmonic bound. The real triplen current from these loads is small but not zero: adding all three phase allowances to the neutral would raise its bound by about 1.25 x 18.95 = 23.7 A, still far under the 3/0 neutral's ampacity.",
+      "installation_basis": "Assumed for this worked example; not the engineer's or UniSource's record. From the drawing: service conductors 2-inch conduit, 3 #3/0 + #3/0 N + #4 G copper per the E2.01 feeder schedule (200 A, feeding the SES); copper per general note D; 75 C terminations for 1/0 and larger per the feeder schedule's sizing method; feeders below grade or in ceiling space and never in direct sun per general note C; one 200 A, 208/120 V, 3-phase 4-wire NEMA-3R service entrance section. Assumed: one ordinary service under 230.79(D), 90 C insulation (THWN-2; the drawing names no insulation), 30 C design ambient for the underground service run (Bullhead City summer air is far hotter, so any length in hot air would need a correction this method does not cover), three current-carrying conductors, with the neutral not counted because nonlinear loads are not the major portion of the load (see neutral_exclusion_basis), and Bullhead City's local amendments to the 2017 NEC not reviewed.",
+      "ordinary_installation_confirmed": true,
+      "phase_conductor_size": "3/0",
+      "neutral_conductor_size": "3/0",
+      "ambient_c": 30,
+      "current_carrying_conductors": 3,
+      "neutral_exclusion_basis": "Fieldcraft reading of E2.01 under 310.15(B)(5)(a) and (c), not the engineer's statement. Nonlinear share from the printed Panel A rows on E2.01: lighting 0.847 kVA (ckt 1 lighting 0.144 + ckt 3 0.703), exhaust fans 0.6, ceiling fans 0.9 + 0.6, sign 1.2, fire alarm panel 0.2 and tamper and flow 0.2 = 4.547 kVA, with every fan counted as nonlinear to stay on the safe side. That is 21.7% of the 20.987 kVA connected (8.634 + 5.943 + 6.410; the sheet prints 21), 22.3% of the 23.36 kVA demand used here (5.21 kVA), and 32.0% of the 14.207 kVA that is connected line to neutral. The water heater and outdoor unit are 208 V line-to-line loads with no neutral current; receptacles and refrigerators are treated as linear. Nonlinear loads are therefore not the major portion (more than half) of the load, so the neutral of this 3-phase 4-wire wye carries mainly the unbalanced current and is not counted. Assumed for this worked example; not the engineer's or UniSource's record.",
+      "neutral_minimum_a": "57.25",
+      "neutral_minimum_basis": "Fieldcraft reconstruction from E2.01 under 220.61(A), not the engineer's neutral calculation: the largest phase's line-to-neutral demand with no 220.61(B) reduction. Phase A line-to-neutral: continuous 144 + 600 + 1,200 = 1,944 VA x 1.25 = 2,430 VA, plus noncontinuous 900 + 540 + 1,500 + 1,500 = 4,440 VA, total 6,870 VA / 120 V = 57.25 A. E2.01 prints NEUTRAL 100% for Panel A and a full-size #3/0 service neutral.",
+      "service_device_a": "200",
+      "service_equipment_limit_a": "200",
+      "device_basis": "Sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line: service entrance section 200 A, 208/120 V, 3-phase 4-wire, NEMA-3R, with a 200 A 3P 200AF fused disconnect, fuse class 'LPN-RK'. Taken as listed fixed-trip protection directly protecting the service conductors under 230.90(A), with no next-size or other exception credit. The 200 A equipment limit is the SES rating printed on E2.01. The approved gear submittal was not reviewed.",
+      "fault": {
+        "available_a": "13900",
+        "interrupting_a": "200000",
+        "equipment_sccr_a": "42000",
+        "complete_terminal_basis_confirmed": true,
+        "source": "Available fault 13,900 A: sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), one-line note 'AVAILABLE FAULT PER UNISOURCE = 13,900 A.I.C. SYMM.' and the fault current schedule (SES, 120 V, utility fault 13,900). Equipment SCCR 42,000 A: E2.01 'BRACED @ 42,000 A.I.C.' and the schedule's SES AIC rating 42,000. Device interrupting rating 200,000 A: assumed for this worked example from the fuse class printed on E2.01 (Class R, 'LPN-RK'), whose listed interrupting rating is at least 200,000 A; the approved submittal was not seen. Also assumed for this worked example, not the engineer's or UniSource's record: that UniSource's 13,900 A is the maximum at these service terminals and that both ratings apply to the installed device and gear at 208 V."
+      }
+    }
+  }
+}

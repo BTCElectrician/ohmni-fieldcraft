@@ -1,0 +1,25 @@
+{
+  "mode": "check_nameplate",
+  "system": "balanced_three_phase",
+  "voltage_basis": "line_to_line",
+  "primary_voltage_v": "480",
+  "secondary_voltage_v": "208",
+  "load": {
+    "system": "balanced_three_phase",
+    "voltage_basis": "line_to_line",
+    "voltage_v": "208",
+    "basis": "current_a",
+    "value": "175"
+  },
+  "application": {
+    "unbalanced_load": false,
+    "motor_starting": false,
+    "nonlinear_load": false,
+    "special_requirements": false
+  },
+  "scenario_id": "fictional-training-example",
+  "source_refs": [
+    "FA101694 sample secondary load; fictional 480 V primary; application flags are training assumptions"
+  ],
+  "rated_kva": "75"
+}

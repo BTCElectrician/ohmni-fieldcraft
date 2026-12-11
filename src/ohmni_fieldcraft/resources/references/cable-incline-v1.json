@@ -1,0 +1,16 @@
+{
+  "version": "cable-incline-reference.v1",
+  "checked_on": "2026-11-08",
+  "publisher": "Southwire Company",
+  "title": "Power Cable Installation Guide",
+  "edition": "Copyright 2005; no further revision identifier established",
+  "url": "https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/h29/hb6/8887676141598/PowerCableInstallGuidepdf.pdf",
+  "source_pdf_sha256": "31f439faf497d346370245f23a66518ac2d999ac28d92d3c9e418bbc08ae0546",
+  "locations": ["Printed page 13 / PDF page 16: E-8 pulling up and E-9 pulling down a straight inclined/vertical section and definitions", "Printed page 15 / PDF page 18: E-16 one-cable weight factor", "Printed page 14 / PDF page 17: dynamic friction and restart distinction"],
+  "inspection": "Original manufacturer-hosted pages downloaded, rendered and visually inspected. No product tables imported.",
+  "software_scope": "One cable, continuous dynamic motion, straight conduit, exact slope magnitudes 0/30/45/60/90 degrees measured from horizontal; up or down. Other slopes are rejected, not rounded.",
+  "stop_condition": "Nonpositive equation outgoing tension is retained only as a diagnostic; physical outgoing tension, endpoint maximum and limit comparison are withheld. Slack, gravity-assisted motion and braking/control are unsupported.",
+  "review_state": "Source inspection and implementation tests; qualified technical review pending",
+  "source_gap": "No actual cable/pulling-system limit, installed geometry or dynamic friction applicability is independently verified",
+  "redistribution": "Citation and original summary only; source PDF not distributed"
+}

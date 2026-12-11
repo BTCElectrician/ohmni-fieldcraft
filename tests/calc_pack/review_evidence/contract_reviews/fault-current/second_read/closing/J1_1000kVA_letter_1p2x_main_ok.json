@@ -1,0 +1,27 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 1000,
+  "secondary_volts": 480,
+  "percent_impedance": 5.75,
+  "main_amps": 1600,
+  "motor_load_amps": 300,
+  "utility_secondary_fault_amps": 28000,
+  "terminals_name": "SWBD",
+  "terminals_rating": 65000,
+  "terminals_device_type": "molded case",
+  "segments": [
+   {
+    "name": "DP-1",
+    "length_ft": 150,
+    "material": "copper",
+    "size": "4/0",
+    "conduit": "EMT",
+    "sets": 2,
+    "interrupting_rating": 42000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

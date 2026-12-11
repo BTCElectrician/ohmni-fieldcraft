@@ -1,0 +1,124 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "T1",
+   "phase": 3,
+   "transformer_kva": 1500,
+   "secondary_volts": 480,
+   "percent_impedance": 5.75,
+   "main_amps": 2000,
+   "terminals_rating": 65000
+  },
+  "buses": [
+   {
+    "name": "MSB",
+    "interrupting_rating": 65000,
+    "feeder": {
+     "length_ft": 30,
+     "material": "cu",
+     "size": "600",
+     "conduit": "rigid",
+     "sets": 5
+    },
+    "load_amps": 0,
+    "children": [
+     {
+      "name": "DP-1",
+      "interrupting_rating": 42000,
+      "feeder": {
+       "length_ft": 140,
+       "material": "cu",
+       "size": "500",
+       "conduit": "emt",
+       "sets": 2
+      },
+      "breaker_amps": 800,
+      "load_amps": 520,
+      "load_pf": 0.88,
+      "phase": 3
+     },
+     {
+      "name": "DP-2",
+      "interrupting_rating": 35000,
+      "feeder": {
+       "length_ft": 90,
+       "material": "cu",
+       "size": "500",
+       "conduit": "emt",
+       "sets": 1
+      },
+      "breaker_amps": 400,
+      "load_amps": 120,
+      "load_pf": 0.9,
+      "children": [
+       {
+        "name": "LP-2A",
+        "interrupting_rating": 14000,
+        "feeder": {
+         "length_ft": 80,
+         "material": "cu",
+         "size": "1",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 100,
+        "load_amps": 70,
+        "load_pf": 0.95,
+        "phase": 3
+       },
+       {
+        "name": "LP-2B",
+        "interrupting_rating": 14000,
+        "feeder": {
+         "length_ft": 120,
+         "material": "cu",
+         "size": "1",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 100
+       },
+       {
+        "name": "LP-2C",
+        "interrupting_rating": 14000,
+        "feeder": {
+         "length_ft": 160,
+         "material": "cu",
+         "size": "1",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 100
+       }
+      ],
+      "phase": 3
+     },
+     {
+      "name": "MCC-1",
+      "interrupting_rating": 42000,
+      "feeder": {
+       "length_ft": 110,
+       "material": "cu",
+       "size": "350",
+       "conduit": "emt",
+       "sets": 2
+      },
+      "breaker_amps": 600,
+      "motors_hp": [
+       50,
+       50,
+       40,
+       30,
+       25,
+       25,
+       15,
+       10
+      ],
+      "phase": 3
+     }
+    ]
+   }
+  ]
+ }
+}

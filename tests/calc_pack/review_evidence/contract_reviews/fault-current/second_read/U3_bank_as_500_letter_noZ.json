@@ -1,0 +1,13 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "secondary_volts": 480,
+  "main_amps": 2000,
+  "utility_secondary_fault_amps": 20000,
+  "terminals_name": "SWBD",
+  "terminals_rating": 50000,
+  "terminals_device_type": "molded case",
+  "transformer_kva": 500
+ }
+}

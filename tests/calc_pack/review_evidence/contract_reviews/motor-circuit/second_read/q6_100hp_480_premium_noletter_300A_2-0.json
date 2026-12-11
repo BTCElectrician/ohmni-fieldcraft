@@ -1,0 +1,15 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 100,
+  "volts": 480,
+  "phase": 3,
+  "motor_type": "premium efficiency",
+  "nameplate_fla": 114,
+  "service_factor": 1.15,
+  "material": "cu",
+  "terminals_marked_75c": "yes",
+  "breaker_amps": 300,
+  "conductor_size": "2/0"
+ }
+}

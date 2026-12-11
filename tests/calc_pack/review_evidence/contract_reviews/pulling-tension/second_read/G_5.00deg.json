@@ -1,0 +1,27 @@
+{
+ "calculator": "pulling-tension",
+ "inputs": {
+  "conductors": [
+   {
+    "size": "500",
+    "count": 3,
+    "material": "copper",
+    "insulation": "THHN"
+   }
+  ],
+  "conduit_type": "PVC schedule 40",
+  "trade_size": "4",
+  "attachment": "eye",
+  "segments": [
+   {
+    "type": "straight",
+    "length_ft": 300
+   },
+   {
+    "type": "straight",
+    "length_ft": 300,
+    "rise_ft": -26.14672282429745
+   }
+  ]
+ }
+}

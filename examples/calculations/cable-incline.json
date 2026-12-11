@@ -1,0 +1,18 @@
+{
+  "section_kind": "straight_conduit",
+  "configuration": "one_cable",
+  "motion": "continuous_dynamic_pull",
+  "pull_direction": "up_slope",
+  "slope_angle_deg": "30",
+  "scenario_id": "fictional-inclined-straight",
+  "cable_description": "Fictional one-cable pull; not a product choice",
+  "incoming_tension_lbf": "25",
+  "cable_weight_lbf_per_ft": "2",
+  "dynamic_friction_coefficient": "0.4",
+  "section_length_ft": "100",
+  "tension_source_ref": "Authored practice incoming tension including reel/feed effects",
+  "cable_weight_source_ref": "Authored practice whole-cable weight",
+  "friction_source_ref": "Authored dynamic coefficient, not verified product performance",
+  "geometry_source_ref": "Authored straight 100 ft cable path rising 30 degrees above horizontal",
+  "source_refs": ["Fictional practice geometry and values; no product limits established"]
+}

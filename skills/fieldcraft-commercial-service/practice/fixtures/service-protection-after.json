@@ -1,0 +1,63 @@
+{
+  "scenario_id": "invented-480v-350a-service-after",
+  "system": "three_phase",
+  "nominal_voltage_v": "480",
+  "voltage_source_ref": "invented 480Y/277 service",
+  "phase_conductors": [
+    {
+      "phase_id": "L1",
+      "required_device_minimum_a": "309.025281843815",
+      "service_requirement_source_ref": "Practice phase source-bound result independently assumed service minimum; no special exceptions",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "420",
+      "conductor_adjusted_ampacity_a": "380",
+      "actual_conductor_source_ref": "600kcmil copper 75C 420A, 90C 475A with four current carrying conductors 0.8 yields 380A; Southwire 2023 based values; hypothetical approved terminals",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    },
+    {
+      "phase_id": "L2",
+      "required_device_minimum_a": "290.974740327569",
+      "service_requirement_source_ref": "Practice phase source-bound result independently assumed service minimum; no special exceptions",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "420",
+      "conductor_adjusted_ampacity_a": "380",
+      "actual_conductor_source_ref": "600kcmil copper 75C 420A, 90C 475A with four current carrying conductors 0.8 yields 380A; Southwire 2023 based values; hypothetical approved terminals",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    },
+    {
+      "phase_id": "L3",
+      "required_device_minimum_a": "272.924198811324",
+      "service_requirement_source_ref": "Practice phase source-bound result independently assumed service minimum; no special exceptions",
+      "service_specific_load_and_minimum_confirmed": true,
+      "conductor_base_ampacity_a": "420",
+      "conductor_adjusted_ampacity_a": "380",
+      "actual_conductor_source_ref": "600kcmil copper 75C 420A, 90C 475A with four current carrying conductors 0.8 yields 380A; Southwire 2023 based values; hypothetical approved terminals",
+      "actual_conductor_terminal_and_adjustment_basis_confirmed": true
+    }
+  ],
+  "candidate_kind": "fixed_trip_breaker",
+  "candidate_rating_a": "350",
+  "candidate_rating_source_ref": "Eaton KDB3350W fixed 350A 3-pole 480V 35kAIC",
+  "actual_device_standard_rating_voltage_poles_and_listing_confirmed": true,
+  "equipment_maximum_ocpd_a": "350",
+  "equipment_protection_limit_source_ref": "invented equipment 350A protective maximum, distinct from bus rating",
+  "actual_equipment_protection_limit_confirmed": true,
+  "original_2023_rule_and_no_exception_applicability_source_ref": "Authored independent original230.90(A) direct/no-exception applicability confirmation; simulation only",
+  "original_23090a_direct_path_independently_confirmed": true,
+  "single_service_ocpd_in_series_with_each_ungrounded_conductor_confirmed": true,
+  "installation_location_access_and_manufacturer_constraints_source_ref": "invented simulated device assembly listing, termination, location, GFPE applicability verified for practice; not a real product assembly",
+  "installation_constraints_independently_confirmed": true,
+  "special_loads_multiple_disconnects_parallel_or_exception_reliance_present": false,
+  "adjustable_setting_series_rating_or_current_limiting_credit_requested": false,
+  "available_fault_current_a": "20000",
+  "available_fault_source_ref": "invented service line terminal 20kA complete maximum fault study",
+  "available_fault_at_device_and_equipment_line_terminals_confirmed": true,
+  "available_fault_complete_maximum_study_confirmed": true,
+  "interrupting_rating_a": "35000",
+  "interrupting_rating_source_ref": "Eaton KDB3350W 35kA at 480V",
+  "interrupting_rating_at_actual_voltage_and_application_confirmed": true,
+  "equipment_sccr_a": "42000",
+  "equipment_sccr_source_ref": "invented independent 42kA assembly SCCR at 480V",
+  "equipment_sccr_at_actual_voltage_and_configuration_confirmed": true,
+  "edition_adoption_confirmed": null
+}

@@ -1,0 +1,24 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 75,
+  "secondary_volts": 208,
+  "percent_impedance": 4.5,
+  "main_amps": 250,
+  "motor_load_amps": 0,
+  "segments": [
+   {
+    "name": "LP-2",
+    "length_ft": 25,
+    "material": "copper",
+    "size": "4/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 10000,
+    "device_type": "molded case"
+   }
+  ],
+  "utility_fault_mva": 5
+ }
+}

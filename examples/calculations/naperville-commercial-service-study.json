@@ -1,0 +1,87 @@
+{
+  "nec_edition": 2023,
+  "line_to_line_voltage_v": "208",
+  "line_to_neutral_voltage_v": "120",
+  "system_basis": "ABC four-wire wye",
+  "load_basis": "Fictional complete 2023 NEC Article 220 demand schedule L-01, three balanced noncontinuous line-to-line load groups",
+  "load_basis_edition": 2023,
+  "load_basis_established": true,
+  "loads": [
+    {
+      "connection": "A-B",
+      "apparent_va": "20000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "Fictional DPU-E-reviewed schedule L-01, A-B"
+    },
+    {
+      "connection": "B-C",
+      "apparent_va": "20000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "Fictional DPU-E-reviewed schedule L-01, B-C"
+    },
+    {
+      "connection": "C-A",
+      "apparent_va": "20000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "Fictional DPU-E-reviewed schedule L-01, C-A"
+    }
+  ],
+  "phase_harmonic_bound_a": {
+    "A": "0",
+    "B": "0",
+    "C": "0"
+  },
+  "neutral_harmonic_bound_a": "0",
+  "harmonic_basis": "Fictional study establishes these conservative RMS bounds",
+  "installation_basis": "Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked",
+  "ordinary_installation_confirmed": true,
+  "phase_conductor_size": "4/0",
+  "neutral_conductor_size": "4/0",
+  "ambient_c": 30,
+  "current_carrying_conductors": 4,
+  "neutral_minimum_a": "50",
+  "neutral_minimum_basis": "Fictional independently established NEC neutral load minimum. DPU-E separately requires a full-size grounded service conductor.",
+  "service_device_a": "200",
+  "service_equipment_limit_a": "225",
+  "device_basis": "Fictional E-1 and equipment schedules show listed 200 A fixed-trip protection and 225 A equipment at actual voltage",
+  "fault": {
+    "available_a": "10000",
+    "interrupting_a": "22000",
+    "equipment_sccr_a": "25000",
+    "complete_terminal_basis_confirmed": true,
+    "source": "Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings"
+  },
+  "jurisdiction": "naperville",
+  "permit_date": "2026-04-01",
+  "naperville_service": {
+    "source": "Fictional DPU-E service letter P-1, 2026-04-01, and one-line E-1 revision 2",
+    "utility": "dpu-e",
+    "standards_revision": "2026.1",
+    "permanent_service": true,
+    "individual_metered": true,
+    "handbook_applicability_confirmed": true,
+    "utility_project_records_confirmed": true,
+    "service_rating_a": 200,
+    "disconnect_rating_a": 200,
+    "meter_socket_rating_a": 200,
+    "standard_meter_socket_confirmed": true,
+    "service_supply_method": "underground",
+    "service_wiring_method": "individual-conductors-in-raceway",
+    "load_breaking_disconnect": true,
+    "disconnect_outside": true,
+    "disconnect_adjacent_to_meter": true,
+    "disconnect_on_meter_load_side": true,
+    "load_balance_source": "Fictional DPU-E review of load schedule L-01, 2026-04-01",
+    "conductor_approval_source": "Fictional DPU-E connection and conductor approval P-2, 2026-04-01, including the identified 4/0 copper neutral",
+    "equipment_approval_source": "Fictional DPU-E equipment and metering approval P-3, 2026-04-01, including the approved location and E50-0020 ringless 200 A Form 16S meter socket with seven jaws, lever bypass and no CTs or PTs",
+    "fault_supply_source": "Fictional DPU-E transformer fault contribution P-4, 2026-04-01",
+    "underground_disconnect_approval_source": "Fictional DPU-E ruling P-5, 2026-04-01, resolves C50-3310 note 2.2 and E50-0020 note 18 for the outside load-side disconnect locations and equipment on E-1 revision 2",
+    "utility_demand_kw": "60"
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 1,
+  "transformer_kva": 50,
+  "secondary_volts": 240,
+  "percent_impedance": 0.45,
+  "main_amps": 225,
+  "motor_load_amps": 0
+ }
+}

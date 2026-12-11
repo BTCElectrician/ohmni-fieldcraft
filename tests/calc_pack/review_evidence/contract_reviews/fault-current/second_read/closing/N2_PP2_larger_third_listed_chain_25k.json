@@ -1,0 +1,43 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 1500,
+  "secondary_volts": 480,
+  "percent_impedance": 5.75,
+  "main_amps": 2000,
+  "motor_load_amps": 400,
+  "terminals_name": "SWBD",
+  "terminals_rating": 65000,
+  "segments": [
+   {
+    "name": "MDP",
+    "length_ft": 380,
+    "material": "copper",
+    "size": "600",
+    "conduit": "steel",
+    "sets": 4,
+    "interrupting_rating": 65000
+   },
+   {
+    "name": "PP-1",
+    "length_ft": 40,
+    "material": "copper",
+    "size": "3/0",
+    "conduit": "steel",
+    "sets": 1,
+    "interrupting_rating": 22000
+   },
+   {
+    "name": "PP-2",
+    "length_ft": 50,
+    "material": "copper",
+    "size": "600",
+    "conduit": "steel",
+    "sets": 1,
+    "interrupting_rating": 25000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

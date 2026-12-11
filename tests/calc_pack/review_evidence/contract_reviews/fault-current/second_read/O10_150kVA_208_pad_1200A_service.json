@@ -1,0 +1,26 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 150,
+  "secondary_volts": 208,
+  "percent_impedance": 2.0,
+  "main_amps": 1200,
+  "motor_load_amps": 50,
+  "terminals_name": "MSB",
+  "terminals_rating": 42000,
+  "terminals_device_type": "molded case",
+  "segments": [
+   {
+    "name": "LP-A",
+    "length_ft": 40,
+    "material": "copper",
+    "size": "4/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 22000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 2000,
+  "secondary_volts": 480,
+  "percent_impedance": 5.75,
+  "main_amps": 3000,
+  "motor_load_amps": 800,
+  "utility_fault_mva": 80,
+  "terminals_rating": 65000,
+  "terminals_device_type": "molded case"
+ }
+}

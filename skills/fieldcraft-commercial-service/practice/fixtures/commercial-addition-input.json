@@ -1,0 +1,28 @@
+{
+  "scenario_id": "fictional-standalone-drive-addition",
+  "addition_is_three_wire_no_neutral_confirmed": true,
+  "connection_source_ref": "Assumed drive no bypass and three-wire line supply",
+  "alternatives": [
+    {
+      "label": "Drive with independently assumed existing largest motor already factored",
+      "source_ref": "Invented demanded baseline and motor allowance, ABB 14 A input at 480V; no claimed AHU package association",
+      "added_connected_va": "11639.381426863",
+      "connected_basis_applicable_at_all_boundaries_confirmed": true,
+      "boundaries": [
+        {
+          "label": "Hypothetical service",
+          "voltage_ll_v": "480",
+          "source_ref": "Invented independent 225kVA baseline and 14A equivalent drive demand",
+          "baseline_connected_va": "250000",
+          "baseline_demand_va": "225000",
+          "baseline_demand_includes_existing_group_and_other_loads_unchanged_confirmed": true,
+          "delta_method": "supplied",
+          "supplied_demand_delta_va": "11639.381426863",
+          "demand_delta_source_ref": "Hypothetical no new largest motor allowance; existing larger motor allowance already included, ABB 14A input",
+          "demand_delta_applicability_confirmed": true,
+          "supplied_delta_balanced_three_phase_at_boundary_confirmed": true
+        }
+      ]
+    }
+  ]
+}

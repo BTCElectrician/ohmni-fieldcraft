@@ -1,0 +1,86 @@
+{
+  "scenario_id": "fictional-retail-workshop",
+  "system": "three_phase_four_wire_wye",
+  "phase_sequence": "ABC",
+  "line_to_line_voltage_v": "208",
+  "line_to_neutral_voltage_v": "120",
+  "voltage_source_ref": "Invented service nameplate and topology for software exercise",
+  "topology_phase_sequence_and_voltages_confirmed": true,
+  "all_served_loads_and_demands_accounted_for_confirmed": true,
+  "source_loads_are_simultaneous_design_basis_confirmed": true,
+  "other_unmodeled_or_special_loads_present": false,
+  "phase_harmonic_allowance_a": {
+    "A": "2",
+    "B": "2",
+    "C": "2"
+  },
+  "phase_harmonic_allowance_source_ref": "Invented independently established per-phase RMS bounds for this exercise",
+  "phase_harmonic_allowance_and_scope_confirmed": true,
+  "loads": [
+    {
+      "label": "retail lighting",
+      "category": "lighting",
+      "connection": "A-N",
+      "apparent_va": "6000",
+      "power_factor": "0.8",
+      "reactive_direction": "lagging",
+      "classification": "continuous",
+      "source_ref": "Invented lighting load",
+      "demand_basis_source_ref": "Invented independently established demand",
+      "demand_already_established_confirmed": true,
+      "not_continuous_factored_confirmed": true,
+      "connection_and_power_factor_confirmed": true,
+      "power_factor_is_fundamental_displacement_confirmed": true
+    },
+    {
+      "label": "workshop receptacles",
+      "category": "receptacles",
+      "connection": "B-N",
+      "apparent_va": "3600",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source_ref": "Invented receptacle load",
+      "demand_basis_source_ref": "Invented independently established demand",
+      "demand_already_established_confirmed": true,
+      "not_continuous_factored_confirmed": true,
+      "connection_and_power_factor_confirmed": true,
+      "power_factor_is_fundamental_displacement_confirmed": true
+    },
+    {
+      "label": "listed shop heater",
+      "category": "equipment",
+      "connection": "C-A",
+      "apparent_va": "4160",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source_ref": "Invented equipment load",
+      "demand_basis_source_ref": "Invented independently established demand",
+      "demand_already_established_confirmed": true,
+      "not_continuous_factored_confirmed": true,
+      "connection_and_power_factor_confirmed": true,
+      "power_factor_is_fundamental_displacement_confirmed": true
+    }
+  ],
+  "neutral_candidate": {
+    "candidate_label": "invented conductor",
+    "source_ref": "Invented candidate",
+    "code_minimum_required_a": "60",
+    "code_minimum_source_ref": "Invented independently established applicable neutral minimum",
+    "code_minimum_including_all_applicable_requirements_confirmed": true,
+    "harmonic_allowance_a": "10",
+    "harmonic_source_ref": "Invented conservative neutral harmonic bound",
+    "harmonic_allowance_and_method_confirmed": true,
+    "base_ampacity_a": "125",
+    "adjustment_base_ampacity_a": "160",
+    "temperature_factor": "0.96",
+    "conductor_count_factor": "0.8",
+    "ampacity_and_factors_source_ref": "Invented base 125 A, adjustment base 160 A and factors, not table data",
+    "neutral_count_and_corrections_confirmed": true,
+    "terminal_rating_and_other_minimums_confirmed": true
+  },
+  "source_refs": [
+    "All values invented for software exercise, not a real commercial job"
+  ]
+}

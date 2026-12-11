@@ -1,0 +1,42 @@
+{
+  "catalog_version": "visual-cables.v1",
+  "reviewed_on": "2026-09-22",
+  "review_state": "source_checked_technical_review_pending",
+  "products": [
+    {
+      "id": "belden-2412-0061000-rev-0.790",
+      "manufacturer": "Belden",
+      "product": "2412 Category 6+ Enhanced, 4 pair, U/UTP, CMR, PVC jacket",
+      "part_number": "2412 0061000",
+      "dimension": "overall nominal outside diameter",
+      "diameter_in": "0.224",
+      "diameter_mm_published": "5.69",
+      "source_title": "2412 Technical Data Sheet",
+      "source_url": "https://catalog.belden.com/techdata/EN/2412_techdata.pdf",
+      "source_location": "page 1, Construction Details / Overall Cable Diameter; page 3, Variants",
+      "source_revision": "0.790",
+      "source_date": "2026-02-20",
+      "source_scope": "nominal product dimension only; no conduit-fill rule, pullability or code approval",
+      "review_due": "2027-09-22",
+      "source_sha256": "ed51bc1a4e4a89306fc3eee267213000d8ce7a218d44d7b13d48d519773fbc6a"
+    },
+    {
+      "id": "southwire-22968278-spec10003",
+      "manufacturer": "Southwire",
+      "product": "12 AWG 19-strand copper THHN/THWN/MTW/AWM, green, 20000 ft",
+      "part_number": "22968278",
+      "dimension": "approximate outside diameter",
+      "diameter_in": "0.132",
+      "diameter_cm_published": "0.34",
+      "source_title": "Southwire THHN/THWN Copper Silicone-Free SPEC 10003 PDF and part listing",
+      "source_url": "https://cabletechsupport.southwire.com/en/cablespec/download_cable/?cable=50024&country=US",
+      "source_location": "PDF page 2 Table 1, 12 AWG 19 strands, Approx. OD; page 3 Stock Code Colors, 12 (19) green 229682; exact sales part 22968278 on product page",
+      "source_revision": "1.000.041",
+      "source_date": "2026-05-22",
+      "source_scope": "approximate product dimension only; no conduit-fill rule, pullability or code approval",
+      "review_due": "2027-09-22",
+      "product_url": "https://www.southwire.com/wire-cable/building-wire/thhn-thwn-copper-silicone-free/p/22968278",
+      "source_sha256": "acd608d4c13e1b5e8eca58d2a5abc73c204cc4f4cfae44302db31ec40c71db34"
+    }
+  ]
+}

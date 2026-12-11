@@ -1,0 +1,123 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "TX-B",
+   "phase": 3,
+   "transformer_kva": 2000,
+   "secondary_volts": 480,
+   "percent_impedance": 5.75,
+   "main_amps": 3000,
+   "motor_load_amps": 300,
+   "terminals_rating": 65000
+  },
+  "buses": [
+   {
+    "name": "MSB",
+    "feeder": "close coupled",
+    "interrupting_rating": 65000,
+    "load_amps": 0,
+    "children": [
+     {
+      "name": "BUS-1",
+      "feeder": "busway",
+      "breaker_amps": 1600,
+      "load_amps": 0,
+      "children": [
+       {
+        "name": "P-1",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 190,
+        "load_pf": 0.9,
+        "phase": 3
+       },
+       {
+        "name": "P-2",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 200,
+        "load_pf": 0.9,
+        "phase": 3
+       },
+       {
+        "name": "P-3",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 210,
+        "load_pf": 0.9,
+        "phase": 3
+       },
+       {
+        "name": "P-4",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 220,
+        "load_pf": 0.9,
+        "phase": 3
+       },
+       {
+        "name": "P-5",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 230,
+        "load_pf": 0.9,
+        "phase": 3
+       },
+       {
+        "name": "P-6",
+        "interrupting_rating": 35000,
+        "feeder": {
+         "length_ft": 10,
+         "material": "cu",
+         "size": "500",
+         "conduit": "emt",
+         "sets": 1
+        },
+        "breaker_amps": 400,
+        "load_amps": 240,
+        "load_pf": 0.9,
+        "phase": 3
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

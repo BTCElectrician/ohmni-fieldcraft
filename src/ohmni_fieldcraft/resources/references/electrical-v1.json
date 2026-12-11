@@ -1,0 +1,57 @@
+{
+  "version": "electrical-reference.v1",
+  "checked_on": "2026-09-22",
+  "review_disposition": "Primary-source inspection and independent agent arithmetic check; qualified technical review pending.",
+  "sources": [
+    {
+      "id": "SE-FA101694",
+      "publisher": "Schneider Electric",
+      "title": "How to Calculate the Required Capacity kVA Rating or Amperage Capacity for Single and Three Phase Transformers",
+      "url": "https://www.se.com/us/en/faqs/FA101694/",
+      "revision": "Last modified 2026-09-17",
+      "location": "Resolution: equations, examples, special-load note, amperage examples",
+      "supports": "S=VI/1000 (single phase), S=sqrt(3)VI/1000 (balanced three phase), inverse current and the stated 50/75 kVA examples. Special loads excluded."
+    },
+    {
+      "id": "SE-FA101600",
+      "publisher": "Schneider Electric",
+      "title": "What is the formula to determine the KVA on a Transformer?",
+      "url": "https://www.se.com/us/en/faqs/FA101600/",
+      "revision": "Last modified 2025-12-15",
+      "location": "Resolution",
+      "supports": "S_kVA=P_kW/PF for electrical input real power. The statement PF is always less than 1 is overbroad; unity is valid, as checked against DOE."
+    },
+    {
+      "id": "DOE-AC-POWER",
+      "publisher": "US Department of Energy",
+      "title": "DOE-HDBK-1011/3-92 Electrical Science Vol. 3",
+      "url": "https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL3.pdf",
+      "revision": "June 1992, Rev. 0",
+      "location": "Module 9 AC Power, printed page 4, PDF page 70: Power Factor, equation (9-4)",
+      "supports": "PF=P/S; unity PF is valid. The cos(theta) relation is for sinusoidal conditions; no harmonic design is inferred."
+    }
+  ],
+  "domain": {
+    "voltage": "0 < RMS V <= 1000; single-phase voltage across the load/winding or three-phase line-to-line",
+    "current": "RMS line current; three-phase calculation assumes balanced loading",
+    "numeric_input": "Nonnegative plain decimal strings, up to 12 integer and 12 fractional digits. PF must be >0 and <=1. Rating and voltage must be >0.",
+    "candidate_data": "Caller-supplied manufacturer/product-family/source list; no universal rating table is shipped.",
+    "precision": "80-digit Decimal; 12-place HALF_UP display; unrounded decisions"
+  },
+  "derived_methods": [
+    "I=S_kVA*1000/(phase_factor*V)",
+    "P_kW=S_kVA*PF when PF supplied",
+    "required_kVA=load_kVA*(1+explicit_user_reserve_fraction)",
+    "loading_percent=load_kVA/rated_kVA*100"
+  ],
+  "exclusions": [
+    "Code compliance and adopted NEC rules",
+    "Installation approval",
+    "Motor starting, harmonics, unbalanced loading or special-equipment sizing",
+    "Thermal/altitude/ambient derating",
+    "Winding-current, split-phase-leg or open-delta analysis",
+    "Primary losses and excitation current"
+  ],
+  "retained_source_copies": false,
+  "copyright_note": "Citations and original method summaries only; no redistributed standards tables."
+}

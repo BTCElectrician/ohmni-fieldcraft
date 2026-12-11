@@ -1,0 +1,15 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 7.5,
+  "volts": 230,
+  "phase": 3,
+  "motor_type": "squirrel cage",
+  "nameplate_fla": 20.5,
+  "service_factor": 1.15,
+  "material": "cu",
+  "terminals_marked_75c": "60/75",
+  "fuse_amps": 35,
+  "fuse_type": "time delay"
+ }
+}

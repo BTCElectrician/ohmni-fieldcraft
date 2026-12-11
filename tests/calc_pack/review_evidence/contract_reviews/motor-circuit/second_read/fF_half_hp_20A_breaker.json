@@ -1,0 +1,14 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": "1/2",
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "squirrel cage",
+  "nameplate_fla": 1.1,
+  "material": "cu",
+  "service_factor": 1.15,
+  "low_speed_or_high_torque": "no",
+  "breaker_amps": 20
+ }
+}

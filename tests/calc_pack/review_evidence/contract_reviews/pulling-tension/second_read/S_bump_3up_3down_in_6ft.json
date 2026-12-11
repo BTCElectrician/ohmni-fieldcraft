@@ -1,0 +1,40 @@
+{
+ "calculator": "pulling-tension",
+ "inputs": {
+  "conductors": [
+   {
+    "size": "500",
+    "count": 3,
+    "material": "copper",
+    "insulation": "THHN"
+   },
+   {
+    "size": "1/0",
+    "count": 1,
+    "material": "copper",
+    "insulation": "THHN"
+   }
+  ],
+  "conduit_type": "PVC schedule 40",
+  "trade_size": "4",
+  "attachment": "eye",
+  "friction": 0.35,
+  "end_a": "the vault",
+  "end_b": "the building",
+  "segments": [
+   {
+    "type": "straight",
+    "length_ft": 300
+   },
+   {
+    "type": "straight",
+    "length_ft": 6,
+    "rise_ft": 0.314015737457663
+   },
+   {
+    "type": "straight",
+    "length_ft": 300
+   }
+  ]
+ }
+}

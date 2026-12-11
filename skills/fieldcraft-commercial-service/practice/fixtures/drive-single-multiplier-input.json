@@ -1,0 +1,34 @@
+{
+  "scenario_id": "single-drive-branch-floor-math",
+  "addition_is_three_wire_no_neutral_confirmed": true,
+  "connection_source_ref": "hypothetical 3-wire drive input",
+  "alternatives": [
+    {
+      "label": "One drive, no other motors",
+      "source_ref": "ABB 14A input",
+      "added_connected_va": "11639.381426863",
+      "connected_basis_applicable_at_all_boundaries_confirmed": true,
+      "boundaries": [
+        {
+          "label": "hypothetical one-drive motor group arithmetic",
+          "voltage_ll_v": "480",
+          "source_ref": "ABB 14A input; invented single drive group",
+          "baseline_connected_va": "0",
+          "baseline_demand_va": "0",
+          "baseline_demand_includes_existing_group_and_other_loads_unchanged_confirmed": true,
+          "delta_method": "ordinary_motor_group",
+          "motor_group": {
+            "existing_rating_current_a": [],
+            "added_rating_current_a": [
+              "14"
+            ],
+            "source_ref": "ABB 14A input hypothetical one drive",
+            "ordinary_43024_same_voltage_balanced_group_confirmed": true,
+            "complete_group_currents_and_4306_or_430122d_basis_confirmed": true,
+            "bypass_factory_combination_special_duty_or_demand_exception_present": false
+          }
+        }
+      ]
+    }
+  ]
+}

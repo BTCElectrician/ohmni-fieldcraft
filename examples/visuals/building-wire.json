@@ -1,0 +1,13 @@
+{
+  "scenario_id": "fictional-wire-01",
+  "raceway_label": "fictional raceway A",
+  "raceway_inner_diameter_in": "0.824",
+  "raceway_source_ref": "fictional training measurement; not a published raceway size",
+  "groups": [
+    {
+      "label": "Southwire 22968278 \u00b7 12 AWG",
+      "count": 4,
+      "product_id": "southwire-22968278-spec10003"
+    }
+  ]
+}

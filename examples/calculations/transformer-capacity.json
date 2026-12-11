@@ -1,0 +1,33 @@
+{
+  "mode": "size_from_load",
+  "system": "balanced_three_phase",
+  "voltage_basis": "line_to_line",
+  "primary_voltage_v": "480",
+  "secondary_voltage_v": "208",
+  "load": {
+    "system": "balanced_three_phase",
+    "voltage_basis": "line_to_line",
+    "voltage_v": "208",
+    "basis": "current_a",
+    "value": "175"
+  },
+  "reserve_fraction": "0",
+  "candidates": {
+    "manufacturer": "Schneider Electric",
+    "product_family": "FA101694 three-phase worked example only",
+    "source_ref": "https://www.se.com/us/en/faqs/FA101694/",
+    "ratings_kva": [
+      "75"
+    ]
+  },
+  "application": {
+    "unbalanced_load": false,
+    "motor_starting": false,
+    "nonlinear_load": false,
+    "special_requirements": false
+  },
+  "scenario_id": "fictional-training-example",
+  "source_refs": [
+    "Fictional 175 A secondary load and 480 V primary for practice"
+  ]
+}

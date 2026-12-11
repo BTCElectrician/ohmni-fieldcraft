@@ -1,0 +1,16 @@
+{
+  "section_kind": "horizontal_straight_conduit",
+  "configuration": "one_cable",
+  "motion": "continuous_dynamic_pull",
+  "scenario_id": "fictional-straight-section",
+  "cable_description": "Fictional single cable; not a product selection",
+  "length_ft": "100",
+  "cable_weight_lbf_per_ft": "2",
+  "dynamic_friction_coefficient": "0.4",
+  "incoming_tension_lbf": "25",
+  "length_source_ref": "Authored practice geometry, horizontal with no bends",
+  "cable_weight_source_ref": "Authored practice whole-cable weight, not a catalog value",
+  "friction_source_ref": "Authored practice coefficient, not verified for a cable/lubricant",
+  "incoming_tension_source_ref": "Authored practice incoming tension, not a reel-drag measurement",
+  "source_refs": ["Fictional example only; no product limits established"]
+}

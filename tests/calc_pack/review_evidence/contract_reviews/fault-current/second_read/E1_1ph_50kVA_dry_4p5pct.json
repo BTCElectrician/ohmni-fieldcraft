@@ -1,0 +1,23 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 1,
+  "transformer_kva": 50,
+  "secondary_volts": 240,
+  "percent_impedance": 4.5,
+  "main_amps": 225,
+  "motor_load_amps": 0,
+  "segments": [
+   {
+    "name": "LP-S",
+    "length_ft": 15,
+    "material": "copper",
+    "size": "4/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 10000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

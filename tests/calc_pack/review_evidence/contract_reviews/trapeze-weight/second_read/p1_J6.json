@@ -1,0 +1,29 @@
+{
+ "calculator": "trapeze-weight",
+ "inputs": {
+  "raceways": [
+   {
+    "type": "EMT",
+    "trade_size": "4",
+    "conductors": [
+     {
+      "size": "500",
+      "count": 4,
+      "material": "cu"
+     },
+     {
+      "size": "2",
+      "count": 1,
+      "material": "cu"
+     }
+    ],
+    "position_in": 3
+   }
+  ],
+  "insulation": "THHN",
+  "hanger_spacing_ft": 10,
+  "rods_per_hanger": 2,
+  "rod_size": "1/2",
+  "rod_spacing_in": 48
+ }
+}

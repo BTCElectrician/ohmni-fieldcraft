@@ -1,0 +1,44 @@
+{
+ "calculator": "pulling-tension",
+ "inputs": {
+  "conductors": [
+   {
+    "size": "350",
+    "count": 3,
+    "material": "copper",
+    "insulation": "THHN"
+   },
+   {
+    "size": "2",
+    "count": 1,
+    "material": "copper",
+    "insulation": "THHN"
+   }
+  ],
+  "conduit_type": "EMT",
+  "trade_size": "3",
+  "attachment": "eye",
+  "segments": [
+   {
+    "type": "straight",
+    "length_ft": 15
+   },
+   {
+    "type": "bend",
+    "angle_deg": 90
+   },
+   {
+    "type": "straight",
+    "length_ft": 220
+   },
+   {
+    "type": "bend",
+    "angle_deg": 90
+   },
+   {
+    "type": "straight",
+    "length_ft": 15
+   }
+  ]
+ }
+}

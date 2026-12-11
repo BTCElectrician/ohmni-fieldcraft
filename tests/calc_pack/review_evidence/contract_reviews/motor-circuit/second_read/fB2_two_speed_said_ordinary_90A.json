@@ -1,0 +1,16 @@
+{
+ "calculator": "motor-circuit",
+ "inputs": {
+  "hp": 25,
+  "volts": 460,
+  "phase": 3,
+  "motor_type": "two speed squirrel cage",
+  "nameplate_fla": 32,
+  "service_factor": 1.15,
+  "material": "cu",
+  "low_speed_or_high_torque": "no",
+  "design_letter": "B",
+  "terminals_marked_75c": "yes",
+  "breaker_amps": 90
+ }
+}

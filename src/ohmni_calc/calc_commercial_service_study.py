@@ -1,0 +1,415 @@
+"""Ordinary three-phase commercial service with edition-checked inputs."""
+
+import re
+from dataclasses import dataclass
+from decimal import (
+    ROUND_CEILING,
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
+from fractions import Fraction
+from math import ceil
+
+from . import tables
+from .commercial_edition_sources import COPPER_SIZES, SUPPORTED_EDITIONS, reviewed_rules, reviewed_table
+from .commercial_phasors import CONTINUOUS_FACTOR, add, magnitude, wye_currents
+from .core import Result, register
+from .service_rating_math import direct_service_current_comparison
+
+PHASES = ("A", "B", "C")
+CONNECTIONS = ("A-N", "B-N", "C-N", "A-B", "B-C", "C-A")
+D = Decimal
+ORDINARY_SERVICE_MINIMUM_A = D(60)
+METHOD_ID = "commercial-service-study-v5"
+# Recognize explicit citations in the schedule source text, never a bare year.
+LOAD_BASIS_EDITION_CITATION = re.compile(
+    r"\b(?:(\d{4})\s+(?:NEC|Article\s+220)|NEC\s+(\d{4}))\b", re.IGNORECASE,
+)
+REQUIRED_RULES = (
+    "Service load and rating",
+    "Neutral sizing",
+    "Current-carrying conductor count",
+    "Direct service protection",
+    "Equipment comparison",
+)
+STUDY_CONTEXT = Context(
+    prec=80, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0,
+    flags=[], traps=[InvalidOperation, DivisionByZero, Overflow],
+)
+
+EXAMPLE = {
+    "nec_edition": 2023,
+    "line_to_line_voltage_v": "208",
+    "line_to_neutral_voltage_v": "120",
+    "system_basis": "ABC four-wire wye",
+    "load_basis": "Fictional complete 2023 Article 220 service load schedule L-01, per-phase demand before continuous multiplier",
+    "load_basis_edition": 2023,
+    "load_basis_established": True,
+    "loads": [
+        {"connection": "A-N", "apparent_va": "3600", "power_factor": "1", "reactive_direction": "unity",
+         "classification": "continuous", "source": "Fictional retail lighting, L-01 row 1"},
+        {"connection": "B-N", "apparent_va": "2400", "power_factor": "1", "reactive_direction": "unity",
+         "classification": "noncontinuous", "source": "Fictional receptacle demand, L-01 row 2"},
+        {"connection": "C-A", "apparent_va": "2080", "power_factor": "1", "reactive_direction": "unity",
+         "classification": "noncontinuous", "source": "Fictional equipment, L-01 row 3"},
+    ],
+    "phase_harmonic_bound_a": {"A": "0", "B": "0", "C": "0"},
+    "neutral_harmonic_bound_a": "0",
+    "harmonic_basis": "Fictional study establishes these conservative RMS bounds",
+    "installation_basis": "Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked",
+    "ordinary_installation_confirmed": True,
+    "phase_conductor_size": "4",
+    "neutral_conductor_size": "6",
+    "ambient_c": 30,
+    "current_carrying_conductors": 4,
+    "neutral_minimum_a": "50",
+    "neutral_minimum_basis": "Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor",
+    "service_device_a": "70",
+    "service_equipment_limit_a": "100",
+    "device_basis": "Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception",
+    "fault": {
+        "available_a": "10000",
+        "interrupting_a": "22000",
+        "equipment_sccr_a": "25000",
+        "complete_terminal_basis_confirmed": True,
+        "source": "Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings",
+    },
+}
+
+
+@dataclass(frozen=True)
+class Load:
+    connection: str
+    apparent_va: str
+    power_factor: str
+    reactive_direction: str
+    classification: str
+
+
+def amount(inputs, key, optional=False):
+    value = inputs.get(key)
+    if value is None and optional:
+        return None
+    if type(value) not in (int, float, str):
+        raise ValueError(f"Supply {key} as a nonnegative number.")
+    if not re.fullmatch(r"(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,12})?", str(value)):
+        raise ValueError(f"Supply {key} as a plain decimal with at most 12 fractional digits.")
+    try:
+        amount_value = D(str(value))
+    except ArithmeticError:
+        raise ValueError(f"Supply {key} as a nonnegative number.") from None
+    if not amount_value.is_finite() or not 0 <= amount_value <= 10**9:
+        raise ValueError(f"Supply {key} as a nonnegative number within the supported range.")
+    return amount_value
+
+
+def trace(inputs, key):
+    value = inputs.get(key)
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def load_rows(inputs):
+    entries = inputs.get("loads")
+    # An empty list records that no established schedule is in hand yet; the demand basis then holds.
+    least = 1 if inputs.get("load_basis_established") is True else 0
+    if not isinstance(entries, list) or not least <= len(entries) <= 200:
+        raise ValueError("Supply one to 200 phase-assigned commercial loads.")
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("Each load must be a named set of facts.")
+        connection = entry.get("connection")
+        direction = entry.get("reactive_direction")
+        classification = entry.get("classification")
+        if connection not in CONNECTIONS or classification not in ("continuous", "noncontinuous"):
+            raise ValueError("Each load needs a supported phase connection and its continuous classification.")
+        va, pf = amount(entry, "apparent_va"), amount(entry, "power_factor")
+        if not 0 < pf <= 1 or direction not in ("unity", "leading", "lagging") or (pf == 1) != (direction == "unity"):
+            raise ValueError("Use fundamental displacement PF. PF 1 needs unity and PF below 1 needs leading or lagging.")
+        yield Load(connection, str(va), str(pf), direction, classification), trace(entry, "source")
+
+
+def show(value, upward=False):
+    if isinstance(value, Fraction):
+        if upward:
+            # Round the exact current up to the worksheet's twelve decimal places.
+            return format(D(ceil(value * 10**12)).scaleb(-12).normalize(), "f")
+        value = D(value.numerator) / D(value.denominator)
+    rounding = ROUND_CEILING if upward else None
+    return format(value.quantize(D("0.000000000001"), rounding=rounding).normalize(), "f")
+
+
+def demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system):
+    """What the load schedule still needs before the study can use it, or None."""
+    if type(load_basis_edition) is not int or load_basis_edition not in SUPPORTED_EDITIONS:
+        return ("Confirm the schedule's edition from its source and enter that integer year in load_basis_edition. "
+                f"This study uses NEC {edition} and requires a matching schedule.")
+    if load_basis_edition != edition:
+        return (f"The supplied load_basis_edition is NEC {load_basis_edition}, but the study uses NEC {edition}. "
+                "Confirm a complete schedule for the study edition.")
+    cited_editions = {int(before or after) for before, after in LOAD_BASIS_EDITION_CITATION.findall(load_basis or "")}
+    conflicting_editions = sorted(cited_editions - {load_basis_edition})
+    if conflicting_editions:
+        citations = ", ".join(f"NEC {year}" for year in conflicting_editions)
+        return (f"The load schedule source cites {citations} and load_basis_edition says NEC {load_basis_edition}. "
+                "Resolve the discrepancy against the original schedule.")
+    missing = []
+    if not load_confirmed:
+        missing.append("load_basis_established, once the engineer's phase-assigned demand schedule is in hand")
+    if not load_basis:
+        missing.append("load_basis citing that schedule")
+    if not items:
+        missing.append("loads, each phase-assigned row of that schedule")
+    unsourced = [str(row) for row, (_, source) in enumerate(items, 1) if not source]
+    if unsourced:
+        missing.append("a source for load rows " + ", ".join(unsourced))
+    if not system or system.lower() != "abc four-wire wye":
+        missing.append("system_basis confirming an ABC four-wire wye")
+    if missing:
+        return (f"Confirm the complete NEC {edition} load schedule, topology and each load source. "
+                "Still needed: " + "; ".join(missing) + ".")
+    return None
+
+
+def applicability_gap(harmonic_basis, phase_harmonics, neutral_harmonics, neutral_minimum, neutral_source,
+                      ordinary, installation):
+    """What the sizing comparisons still need beyond the load schedule, or None."""
+    missing = []
+    if not harmonic_basis or len(phase_harmonics) != 3 or None in phase_harmonics.values() or neutral_harmonics is None:
+        missing.append("harmonic_basis with phase_harmonic_bound_a for A, B and C and neutral_harmonic_bound_a "
+                       "(the engineer's harmonic basis)")
+    if neutral_minimum is None or not neutral_source:
+        missing.append("neutral_minimum_a with neutral_minimum_basis (the engineer's neutral calculation)")
+    if not ordinary or not installation:
+        missing.append("ordinary_installation_confirmed with installation_basis (insulation, design ambient, "
+                       "current-carrying conductor count, terminal ratings and local amendments)")
+    if missing:
+        return ("Confirm harmonic bounds, the independent neutral minimum and the ordinary installation and amendment "
+                "scope. Still needed: " + "; ".join(missing) + ".")
+    return None
+
+
+def fault_checks(result, available, interrupting, sccr, source, confirmed):
+    """Compare the ratings with the available fault current only on a complete, confirmed terminal record."""
+    stated = ((available, "available", "fault.available_a, the maximum available fault current at the studied terminals"),
+              (interrupting, "device interrupting rating",
+               "fault.interrupting_a, the device interrupting rating at actual voltage from the approved equipment"),
+              (sccr, "equipment SCCR",
+               "fault.equipment_sccr_a, the equipment short-circuit current rating at actual voltage from the approved equipment"))
+    missing = [need for value, _, need in stated if value is None or value <= 0]
+    if not source:
+        missing.append("fault.source naming the utility or engineering record for these values")
+    if not confirmed:
+        missing.append("fault.complete_terminal_basis_confirmed, after confirming the maximum applies at these terminals "
+                       "and the ratings apply to this device and equipment")
+    if missing:
+        given = [f"{show(value)} A {label}" for value, label, _ in stated if value is not None and value > 0]
+        detail = ("Supply the complete maximum fault current at the studied terminals, the applicable actual-voltage "
+                  "ratings, and their source. Set fault.complete_terminal_basis_confirmed when those facts have been "
+                  "confirmed. Still needed: " + "; ".join(missing) + ".")
+        if given:
+            detail += " Stated so far, not compared: " + ", ".join(given) + "."
+        result.check("Available fault current and equipment ratings", False, detail, state="hold")
+        return
+    result.check("Device interrupting rating", interrupting >= available, f"{show(interrupting)} A versus {show(available)} A")
+    result.check("Equipment SCCR threshold", sccr >= available, f"{show(sccr)} A versus {show(available)} A")
+
+
+def read_fault(inputs):
+    fault = inputs.get("fault")
+    if fault is None:
+        return None, None, None, None, False
+    if not isinstance(fault, dict):
+        raise ValueError("Fault evidence must be a named set of facts.")
+    return (
+        amount(fault, "available_a", optional=True),
+        amount(fault, "interrupting_a", optional=True),
+        amount(fault, "equipment_sccr_a", optional=True),
+        trace(fault, "source"),
+        fault.get("complete_terminal_basis_confirmed") is True,
+    )
+
+
+def conductor_checks(
+    result, edition, phase_floors, phase_loads, neutral_required, size, neutral_size, ambient, count,
+    *, neutral_exclusion_basis, neutral_harmonics,
+):
+    if (not isinstance(size, str) or size not in COPPER_SIZES
+            or not isinstance(neutral_size, str) or neutral_size not in COPPER_SIZES or ambient != 30
+            or type(count) is not int or count not in (3, 4)):
+        result.check("Conductor ampacity", False,
+                     "Supply reviewed copper sizes, 30°C design ambient including any applicable rooftop adder, "
+                     "and three or four current-carrying conductors in the one set.",
+                     state="hold")
+        return None
+    if count == 3 and (not neutral_exclusion_basis or neutral_harmonics != 0):
+        result.check("Neutral exclusion from conductor count", False,
+                     "To use three current-carrying conductors, supply a neutral_exclusion_basis confirming "
+                     "the neutral carries only imbalance and nonlinear loads are not predominant. "
+                     "This study also requires a zero neutral harmonic bound to exclude the neutral.",
+                     state="hold")
+        return None
+    if not reviewed_table(result, edition, "ampacity_cu"):
+        return None
+    factor = D(1)
+    if count > 3:
+        if not reviewed_table(result, edition, "bundling_adjustment"):
+            return None
+        factor = D(str(tables.lookup("bundling_adjustment", "4-6", "factor")))
+    phase_base, phase_adjusted = conductor(size, factor)
+    neutral_base, neutral_adjusted = conductor(neutral_size, factor)
+    pre = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
+    post = max(*phase_loads.values(), ORDINARY_SERVICE_MINIMUM_A)
+    result.answer.update({
+        "current_carrying_conductors": count,
+        "phase_terminal_ampacity_a": show(phase_base),
+        "phase_adjusted_ampacity_a": show(phase_adjusted),
+        "neutral_terminal_ampacity_a": show(neutral_base),
+        "neutral_adjusted_ampacity_a": show(neutral_adjusted),
+    })
+    count_basis = ("Three phase conductors with source-confirmed eligibility to exclude the neutral." if count == 3 else
+                   "Three phase conductors and the neutral counted for adjustment.")
+    result.step("Apply the confirmed conductor count", count_basis, f"{count} current-carrying conductors")
+    result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
+    result.check("Phase conductor at terminals", phase_base >= pre, f"{show(phase_base)} A compared with {show(pre, upward=True)} A")
+    result.check("Phase conductor after adjustment", phase_adjusted >= post, f"{show(phase_adjusted)} A compared with {show(post, upward=True)} A")
+    result.check("Neutral conductor at terminals and after adjustment", min(neutral_base, neutral_adjusted) >= neutral_required,
+                 f"{show(min(neutral_base, neutral_adjusted))} A compared with {show(neutral_required, upward=True)} A")
+    if reviewed_table(result, edition, "supply_side_bonding_jumper"):
+        check_grounded_conductor(result, size, neutral_size)
+    return min(phase_base, phase_adjusted)
+
+
+def conductor(size, factor):
+    return D(tables.lookup("ampacity_cu", size, "75C")), D(tables.lookup("ampacity_cu", size, "90C")) * factor
+
+
+def copper_size_order(size: str) -> tuple[int, int]:
+    # The pinned thresholds are either supported AWG sizes or larger kcmil sizes.
+    if size in COPPER_SIZES:
+        return 0, COPPER_SIZES.index(size)
+    return 1, int(size)
+
+
+def check_grounded_conductor(result, phase_size, neutral_size):
+    for row in ("row 1", "row 2", "row 3", "row 4"):
+        largest = tables.lookup("supply_side_bonding_jumper", row, "copper phase up to")
+        if copper_size_order(phase_size) <= copper_size_order(largest):
+            minimum = tables.lookup("supply_side_bonding_jumper", row, "copper jumper")
+            result.answer["grounded_conductor_minimum_size"] = minimum
+            result.check("Grounded conductor minimum size", copper_size_order(neutral_size) >= copper_size_order(minimum),
+                         f"{neutral_size} AWG copper compared with {minimum} AWG copper minimum from Table 250.102(C)(1)")
+            return
+    result.check("Grounded conductor minimum size", False, "The phase conductor is outside the reviewed rows.", state="hold")
+
+
+def load_currents(result, items, ll, ln):
+    """Fundamental phase and neutral currents from the established, phase-assigned schedule."""
+    if not 0 < ln <= ll <= 1000 or abs(ll - D(3).sqrt() * ln) > ll * D("0.02"):
+        raise ValueError("The supplied voltages do not fit an ordinary ABC four-wire wye within this method's limits.")
+    raw = wye_currents((load for load, _ in items), str(ll), str(ln))
+    result.answer.update({
+        "phase_fundamental_a": {p: show(magnitude(add(raw.phase[p]["continuous"], raw.phase[p]["noncontinuous"]))) for p in PHASES},
+        "neutral_fundamental_a": show(magnitude(raw.neutral)),
+    })
+    return raw
+
+
+@register("commercial-service-study", "Ordinary commercial wye load, neutral, ampacity and service protection.",
+          EXAMPLE, contract=True, method_edition=2023, supported_editions=SUPPORTED_EDITIONS, independent_checks=True)
+def calculate(inputs, *, edition):
+    ll, ln = amount(inputs, "line_to_line_voltage_v"), amount(inputs, "line_to_neutral_voltage_v")
+    load_basis = trace(inputs, "load_basis")
+    load_basis_edition = inputs.get("load_basis_edition")
+    system = trace(inputs, "system_basis")
+    load_confirmed = inputs.get("load_basis_established") is True
+    items = list(load_rows(inputs))
+    harmonics = inputs.get("phase_harmonic_bound_a")
+    if harmonics is not None and (not isinstance(harmonics, dict) or set(harmonics) != set(PHASES)):
+        raise ValueError("Supply a conservative RMS harmonic bound for each phase A, B and C.")
+    phase_harmonics = {p: amount(harmonics, p, optional=True) for p in PHASES} if harmonics is not None else {}
+    neutral_harmonics = amount(inputs, "neutral_harmonic_bound_a", optional=True)
+    harmonic_basis = trace(inputs, "harmonic_basis")
+    installation = trace(inputs, "installation_basis")
+    ordinary = inputs.get("ordinary_installation_confirmed") is True
+    phase_size, neutral_size = inputs.get("phase_conductor_size"), inputs.get("neutral_conductor_size")
+    ambient, count = amount(inputs, "ambient_c", optional=True), inputs.get("current_carrying_conductors")
+    neutral_exclusion_basis = trace(inputs, "neutral_exclusion_basis")
+    neutral_minimum = amount(inputs, "neutral_minimum_a", optional=True)
+    neutral_source = trace(inputs, "neutral_minimum_basis")
+    device = amount(inputs, "service_device_a", optional=True)
+    equipment_limit = amount(inputs, "service_equipment_limit_a", optional=True)
+    device_source = trace(inputs, "device_basis")
+    available, interrupting, sccr, fault_source, fault_confirmed = read_fault(inputs)
+    title = f"{edition} ordinary commercial service study" if edition is not None else "Ordinary commercial service study"
+    result = Result("commercial-service-study", title, {}, {"method_id": METHOD_ID})
+    result.warn("Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.")
+    if edition is None:
+        result.check("Commercial service code basis", False,
+                     "Establish a supported NEC edition before making this code comparison.", state="hold")
+        return result
+    result.answer["study edition"] = f"NEC {edition}"
+    if not reviewed_rules(result, edition, REQUIRED_RULES):
+        return result
+    result.warn("The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.")
+    # Each gate holds only the checks that depend on it. The fault comparison depends on none of them.
+    demand_gap = demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system)
+    if demand_gap:
+        result.check("Commercial service demand basis", False,
+                     demand_gap + " The load, conductor and protection comparisons wait on this.", state="hold")
+    sizing_gap = applicability_gap(harmonic_basis, phase_harmonics, neutral_harmonics, neutral_minimum,
+                                   neutral_source, ordinary, installation)
+    if sizing_gap:
+        result.check("Ampacity and protection applicability", False,
+                     sizing_gap + " The conductor and protection comparisons wait on this.", state="hold")
+    with localcontext(STUDY_CONTEXT):
+        raw = load_currents(result, items, ll, ln) if demand_gap is None else None
+        if raw is not None and sizing_gap is None:
+            # The study cannot assume that different loads switch together or cancel at maximum demand.
+            phase_harmonic = {p: Fraction(phase_harmonics[p]) for p in PHASES}
+            continuous_weight = Fraction(CONTINUOUS_FACTOR)
+            phase_loads = {p: sum(raw.phase_magnitude_sums[p].values()) + phase_harmonic[p] for p in PHASES}
+            phase_floors = {
+                p: raw.phase_magnitude_sums[p]["noncontinuous"]
+                + continuous_weight * (raw.phase_magnitude_sums[p]["continuous"] + phase_harmonic[p])
+                for p in PHASES
+            }
+            neutral_upper = (raw.neutral_magnitude_sums["noncontinuous"]
+                             + continuous_weight * (raw.neutral_magnitude_sums["continuous"] + Fraction(neutral_harmonics)))
+            neutral = max(neutral_minimum, neutral_upper)
+            result.step("Conservative neutral sizing bound",
+                        "Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum",
+                        f"{show(neutral_upper, upward=True)} A versus {show(neutral_minimum)} A",
+                        f"{show(neutral, upward=True)} A")
+            result.step("Conservative phase sizing bounds",
+                        "Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.")
+            result.answer.update({
+                "phase_pre_adjustment_floors_a": {p: show(v, upward=True) for p, v in phase_floors.items()},
+                "phase_post_adjustment_loads_a": {p: show(v, upward=True) for p, v in phase_loads.items()},
+                "conservative_neutral_requirement_a": show(neutral, upward=True),
+            })
+            upper = conductor_checks(
+                result, edition, phase_floors, phase_loads, neutral, phase_size, neutral_size, ambient, count,
+                neutral_exclusion_basis=neutral_exclusion_basis, neutral_harmonics=neutral_harmonics,
+            )
+            if (upper is None or not device_source or device is None or not 60 <= device <= 200
+                    or equipment_limit is None or equipment_limit <= 0):
+                detail = "Supply a supported fixed-trip candidate and separately verified installation and equipment limits."
+                if upper is None:
+                    detail += " This comparison waits on the conductor checks above."
+                result.check("Direct service protection", False, detail, state="hold")
+            elif reviewed_table(result, edition, "standard_ocpd"):
+                if device not in tables.lookup("standard_ocpd", "ratings"):
+                    result.check("Direct service protection", False, "This method only checks standard fixed-trip ratings.", state="hold")
+                else:
+                    lower = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
+                    fits, ceiling = direct_service_current_comparison(device, lower, upper, equipment_limit)
+                    result.check("Direct service protection", fits,
+                                 f"{show(device)} A candidate, {show(lower, upward=True)} A conservative study lower bound, "
+                                 f"{show(ceiling)} A conductor/equipment ceiling")
+        fault_checks(result, available, interrupting, sccr, fault_source, fault_confirmed)
+    return result

@@ -1,0 +1,24 @@
+{
+  "version": "receptacle-demand-2023-reference.v3",
+  "edition": "2023",
+  "original_source": {
+    "location": "220.14(H)/(I)/(J),220.40,220.43,220.47/Table220.47; printed70-93\u201395/PDF96\u201398",
+    "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+    "inspection": "Relevant original pages visually checked; no copied source or table data distributed"
+  },
+  "public_corroboration": {
+    "url": "https://docinfofiles.nfpa.org/files/AboutTheCodes/70/70_A2025_NEC_P02_PISubmittals.pdf#page=579",
+    "locator": "PI1946-NFPA70-2023, PDF579/footer462of690",
+    "sha256": "c501f85c323db01337a5cfc0c7efdde8181408587e58c9c318d59f7dc9c948d5",
+    "role": "Existing2023 provision plus underlined proposed continuous-load exclusion; that proposal is not evidence of adoption and is not treated as2023 law"
+  },
+  "domain": "Conservative confirmed-noncontinuous non-dwelling feeder/service component: default nonoffice H/I source mode, optional ordinary I-yoke mode, or explicit whole-office220.43 I-demand-after-bands versus supplied area-floor comparison. No mixed/partial office scope or automatic ampacity handoff.",
+  "rights": "Source Free Access restrictions/third-party watermark; authorized access, license and project-specific distribution clearance for derived rules not verified; no source prose/table/PDF/image shipped",
+  "review": "Source corroboration and software tests only; qualified technical and real-user acceptance pending",
+  "connected_mode_extension": "Original220.14(I), printed70-94/PDF97 visually rechecked. Ordinary single/duplex yokes only; privately supplied per-yoke VA, all special/multi-receptacle equipment/fixed assemblies excluded. Unrounded canonical product feeds existing bands; externally supplied H/I mode preserved.",
+  "office_extension": {
+    "location": "220.14(J),220.43 at printed70-94/PDF97;220.5(C) at70-93/PDF96;220.47 at70-95/PDF98",
+    "inspection": "Original pages visually checked;220.43 compares I load AFTER Table220.47 demand against a separately established office area floor. Branch J pre-demand greater-of is not substituted. No private unit values copied into repository.",
+    "domain": "Whole office building ordinary I-receptacle component only; matched gross floor area, independent private unit source; no mixed/partial scope. Conservative independently confirmed noncontinuous gate remains; no source basis asserted for continuous cases. No automatic handoff or repeated factoring."
+  }
+}

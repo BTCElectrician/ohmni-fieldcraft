@@ -1,0 +1,11 @@
+{
+  "configuration": "one_cable_or_common_jacket",
+  "tension_basis": "outgoing_bend_tension",
+  "scenario_id": "fictional-bend-pressure",
+  "cable_description": "Fictional single cable; no product selection",
+  "outgoing_tension_lbf": "600",
+  "bend_radius_ft": "3",
+  "tension_source_ref": "Authored practice outgoing bend tension; not a straight-section estimate",
+  "radius_source_ref": "Authored practice cable-path bend radius; not a catalog sweep",
+  "source_refs": ["Fictional learning example; no pressure ceiling established"]
+}

@@ -1,0 +1,33 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "transformer_kva": 300,
+  "secondary_volts": 240,
+  "percent_impedance": 4.0,
+  "main_amps": 800,
+  "motor_load_amps": 100,
+  "segments": [
+   {
+    "name": "MDP",
+    "length_ft": 30,
+    "material": "copper",
+    "size": "500",
+    "conduit": "PVC",
+    "sets": 2,
+    "interrupting_rating": 42000,
+    "device_type": "breaker"
+   },
+   {
+    "name": "LP",
+    "length_ft": 50,
+    "material": "copper",
+    "size": "3/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 22000,
+    "device_type": "molded case"
+   }
+  ]
+ }
+}

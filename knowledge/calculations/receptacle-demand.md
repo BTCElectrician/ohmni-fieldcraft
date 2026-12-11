@@ -1,0 +1,26 @@
+# 2023 ordinary receptacle-demand component
+
+Use the [workflow](../../workflows/receptacle-demand.md) for a non-dwelling feeder/service component, using the default nonoffice path or explicit bounded office220.43 path with independently established 220.14(H)/(I) connected VA and privately supplied Table 220.47 band values. No table lookup or source data is embedded. The [practice example](../../examples/calculations/receptacle-demand.json) uses invented non-table bands and factors.
+
+The supported domain requires positively confirmed noncontinuous classification with its own source. This is a conservative method boundary, not a claim that the continuous-load exclusion proposed in PI1946 was 2023 law. The original 220.47 does not contain that proposed added sentence. The packaged `receptacle-demand-2023-v1.json` source record identifies the original source and official public development route.
+
+Two connected-load modes are available. Existing inputs keep `supplied_connected_va` mode by default, preserving externally established H/I load. H still requires independently correct separate-run/usage treatment; no H length calculation is implemented.
+
+Optional `ordinary_yoke_count` mode is restricted to 220.14(I) ordinary single/duplex receptacle yokes. Count each yoke once, not each socket. Privately look up and confirm the applicable minimum VA per yoke, with exact locator, and confirm the physical inventory. Canonical code multiplies count by that supplied value and feeds the unrounded product to the same demand bands. See the [invented count example](../../examples/calculations/receptacle-yoke-demand.json); its 137 VA value is invented, not reference data.
+
+Count mode requires no supplied connected VA, an I basis, positively confirmed ordinary inventory and private-value applicability, and confirmed absence of special/multi-receptacle equipment and fixed multioutlet assemblies. Four-or-more-receptacle equipment and all other non-single/duplex devices are excluded rather than counted as ordinary yokes. Unknown answers withhold connected load and all demand arithmetic. Source classifications and noncontinuous status are never inferred from an outlet label.
+
+Default nonoffice mode continues to withhold any office scope. Explicit office mode follows the separate boundary below. Dwelling/hotel guest cases, known/unknown continuous or mixed loads, specific equipment/special loads, alternative demand treatment and unmodeled requirements withhold ALL arithmetic. Unknown source/application or prior factoring also holds the result. Unknown adoption permits only2023 study context.
+
+Demand is applied once. The returned component is not automatically ready as a branch/feeder ampacity input. Preserve prior-demand history; independently establish the applicable classification and no prior continuous multiplier, complete other loads and downstream requirements. Never demand-factor again, reverse a factor automatically or silently classify an unknown load as noncontinuous. No automatic handoff, PF/current conversion, conductor/protection selection or installation approval is provided.
+
+Source: original2023 NEC220.14(H)/(I)/(J),220.40,220.43,220.47/Table 220.47, printed70-93–95/PDF96–98. Source copy restrictions and third-party watermark do not establish access/license or distribution permission; those remain unresolved. No protected table rows/prose, PDFs or images are shipped. Qualified technical review remains pending.
+
+
+## Explicit whole-office feeder/service component
+
+Choose `occupancy_path: office_22043` only for a positively confirmed whole office building I-receptacle component and matching gross floor area. Retain the existing nonoffice default for old inputs. Office mode requires a privately supplied, confirmed2023 office-floor VA/ft² value and exact source, a separately sourced positive gross area under220.5(C), complete matching inventory/area confirmation, no mixed/partial/tenant scope and no prior factoring of the floor. It accepts the existing externally supplied I-connected load or canonical ordinary single/duplex yoke mode; H is excluded here.
+
+Original220.43 at printed70-94/PDF97 specifically uses the I-connected load AFTER Table220.47 demand, then compares it with the office area floor and retains the greater. The tool computes both without intermediate display rounding. It never demand-factors the area floor or substitutes branch220.14(J)'s pre-demand comparison. `band_demand_before_office_floor_va`, `office_area_floor_va` and `office_controlling_basis` preserve both operands and which controls; the final component remains `demand_component_va`.
+
+The office floor source has no lighting-table continuous-multiplier note imported into it. Known/unknown continuous or mixed classification is still outside this conservative method domain; PI1946's proposal is not treated as2023 law. No continuous factor, reversal, repeat demand or automatic downstream classification is added. The actual branch220.14(J) calculation, partial/mixed office application, full other-load aggregation and installation approval remain unsupported/separate. The [office practice example](../../examples/calculations/office-receptacle-demand.json) uses invented non-table values, including an invented1.7VA/ft² floor rate. No source rate is embedded.

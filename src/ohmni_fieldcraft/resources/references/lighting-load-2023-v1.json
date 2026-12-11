@@ -1,0 +1,16 @@
+{
+  "version": "lighting-load-2023-reference.v1",
+  "edition": "2023",
+  "checked_on": "2026-11-08",
+  "publisher": "NFPA",
+  "title": "NFPA 70 National Electrical Code, 2023 edition",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+  "locations": ["220.5(C), 220.11(B), 220.14(D): printed 70-93 / PDF 96", "220.40 and 220.42(A)/(B): printed 70-94 / PDF 97", "Table 220.42(A), its general continuous-load note and office footnote; 220.45 and Table 220.45 with occupancy footnote; 220.46: printed 70-95 / PDF 98"],
+  "inspection": "Relevant original pages, table notes and scope were visually inspected. No unit-load/demand table values, protected prose, source PDF or page images distributed.",
+  "source_numbering": "The inspected 2023 text uses 220.42(A) for this non-dwelling minimum; no exact 220.12 heading occurs in the inspected Article 220 source. Older-edition numbering is not substituted.",
+  "supported_domain": "Ordinary office-type minimum general-lighting component using a privately confirmed unit rate and whole-component all-other-occupancies demand row; supplied 220.5(C) floor area. Not actual connected loads, branch-circuit count or complete feeder/service load.",
+  "critical_provenance": "The Table 220.42(A) general note says its unit loads already include continuous-load treatment. No additional continuous multiplier is applied. Output is not ready as an unfactored branch/feeder continuous-load input; an independent unfactored split is required, with no automatic divide or reclassification.",
+  "scope_exclusions": "Mixed/other occupancies, tiered/hotel/warehouse demand exceptions, energy-code alternative, show-window/track/special components, actual luminaire/LED-driver aggregation and complete lighting/service sizing are unsupported.",
+  "rights": "Inspected source copy bears restricted Free Access notices and third-party watermark. No source license or project-specific public distribution clearance for derived numeric rules is verified. Source possession/access and software licenses do not grant redistribution rights.",
+  "review_state": "Source corroboration and implementation tests; qualified technical review and real-user/device acceptance pending"
+}

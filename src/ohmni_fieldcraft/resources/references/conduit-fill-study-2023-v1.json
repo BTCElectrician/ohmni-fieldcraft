@@ -1,0 +1,26 @@
+{
+  "version": "conduit-fill-study-2023-reference.v2",
+  "edition": "2023",
+  "checked_on": "2026-11-08",
+  "publisher": "NFPA",
+  "title": "NFPA 70 National Electrical Code, 2023 edition",
+  "original_location": "Chapter 9 Table 1 and Notes (1)-(10), printed 70-715 / PDF 718",
+  "source_pdf_sha256": "9273516532adc31474eae7710988422d400e8ff6cdf82df4f38850190bcfd221",
+  "publisher_access_route": "https://link.nfpa.org/free-access/publications/70/2023",
+  "inspection": "Original page visually inspected; no percentages, conductor/raceway dimension tables, source prose, PDF or page images distributed",
+  "supported_domain": "Actual-count area study for 1-200 round individual insulated conductors with a common OD or independently sourced grouped ODs in a complete round conduit/tubing system. Every installed ordinary/neutral/spare, equipment-grounding and bonding entry is included. Code chooses one/two/over-two category; the applicable private percentage is separately looked up and confirmed.",
+  "notes_reviewed": [
+    "Note (2): complete raceway versus protective sleeves",
+    "Note (3): actual grounding/bonding dimensions and inclusion",
+    "Note (4): nipple-specific case excluded",
+    "Notes (5), (6), (10): actual dimensions versus applicable table dimension bases",
+    "Note (7): maximum-count rounding excluded; a strict area comparison is not a permitted-count determination",
+    "Note (8): bare/special conductor basis excluded",
+    "Note (9): cable/ellipse treatment differs; tied/bundled individual conductors must not be called one cable; this first slice excludes those assemblies"
+  ],
+  "geometry_owner": "calculations.visual.conduit_values, reused unchanged",
+  "numerical_scope": "Dimensions use at most 6 integer and 6 fractional digits; positive source values in inches. This bounds inputs to the existing 40-digit canonical geometry without duplicating its formulas. Reporting is 6 decimal places HALF_EVEN; comparisons use unrounded canonical values.",
+  "rights": "Original copy bears restrictive Free Access notices and a third-party watermark. No project-specific source or public numeric-rule distribution grant was verified. Possession, public access and software licenses are not treated as permission.",
+  "review_state": "Source corroboration and implementation tests; qualified technical review and real-user/device acceptance pending",
+  "mixed_diameter_extension": "Original Table1 Notes3/6/10 visually rechecked at70-715/PDF718: complete round individual insulated physical entries with known applicable ODs; group counts reconcile separately, common-OD API retained. Actual round OD geometry only; no area-only approximation, source table or new maximum-count method."
+}

@@ -1,0 +1,13 @@
+{
+  "scenario_id": "fictional-data-01",
+  "raceway_label": "fictional raceway A",
+  "raceway_inner_diameter_in": "0.824",
+  "raceway_source_ref": "fictional training measurement; not a published raceway size",
+  "groups": [
+    {
+      "label": "Belden 2412 0061000 \u00b7 Cat 6+",
+      "count": 6,
+      "product_id": "belden-2412-0061000-rev-0.790"
+    }
+  ]
+}

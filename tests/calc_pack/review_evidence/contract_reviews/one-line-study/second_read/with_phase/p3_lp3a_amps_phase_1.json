@@ -1,0 +1,142 @@
+{
+ "calculator": "one-line-study",
+ "inputs": {
+  "source": {
+   "name": "T1",
+   "phase": 3,
+   "transformer_kva": 1500,
+   "secondary_volts": 480,
+   "percent_impedance": 5.75,
+   "main_amps": 2000,
+   "motor_load_amps": 450
+  },
+  "buses": [
+   {
+    "name": "MSB",
+    "description": "Main switchboard",
+    "interrupting_rating": 65000,
+    "feeder": {
+     "length_ft": 25,
+     "material": "cu",
+     "size": "600",
+     "conduit": "steel",
+     "sets": 5
+    },
+    "children": [
+     {
+      "name": "DP-1",
+      "description": "Mechanical",
+      "interrupting_rating": 42000,
+      "breaker_amps": 800,
+      "load_amps": 480,
+      "load_pf": 0.85,
+      "feeder": {
+       "length_ft": 160,
+       "material": "cu",
+       "size": "500",
+       "conduit": "steel",
+       "sets": 2
+      },
+      "phase": 3
+     },
+     {
+      "name": "DP-2",
+      "description": "Lighting and power",
+      "interrupting_rating": 22000,
+      "load_amps": 60,
+      "load_pf": 0.9,
+      "feeder": {
+       "length_ft": 45,
+       "material": "cu",
+       "size": "600",
+       "conduit": "steel",
+       "sets": 1
+      },
+      "children": [
+       {
+        "name": "LP-2A",
+        "description": "Level 1 lights",
+        "interrupting_rating": 14000,
+        "breaker_amps": 125,
+        "load_amps": 95,
+        "load_pf": 0.95,
+        "feeder": {
+         "length_ft": 110,
+         "material": "cu",
+         "size": "1",
+         "conduit": "steel",
+         "sets": 1
+        },
+        "phase": 3
+       },
+       {
+        "name": "LP-2B",
+        "description": "Level 2 lights",
+        "interrupting_rating": 14000,
+        "breaker_amps": 125,
+        "load_amps": 110,
+        "load_pf": 0.95,
+        "feeder": {
+         "length_ft": 175,
+         "material": "cu",
+         "size": "1/0",
+         "conduit": "steel",
+         "sets": 1
+        },
+        "phase": 3
+       }
+      ],
+      "phase": 3
+     },
+     {
+      "name": "DP-3",
+      "description": "Parking garage",
+      "interrupting_rating": 22000,
+      "load_amps": 45,
+      "load_pf": 0.9,
+      "feeder": {
+       "length_ft": 520,
+       "material": "cu",
+       "size": "1/0",
+       "conduit": "pvc",
+       "sets": 1
+      },
+      "children": [
+       {
+        "name": "LP-3A",
+        "description": "Garage lights",
+        "interrupting_rating": 10000,
+        "load_amps": 80,
+        "load_pf": 0.95,
+        "feeder": {
+         "length_ft": 300,
+         "material": "cu",
+         "size": "3",
+         "conduit": "pvc",
+         "sets": 1
+        },
+        "phase": 1
+       }
+      ],
+      "phase": 3
+     },
+     {
+      "name": "DP-4",
+      "description": "Kitchen",
+      "interrupting_rating": 22000,
+      "load_amps": 230,
+      "load_pf": 0.9,
+      "feeder": {
+       "length_ft": 120,
+       "material": "cu",
+       "size": "400",
+       "conduit": "steel",
+       "sets": 1
+      },
+      "phase": 3
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "calculator": "fault-current",
+ "inputs": {
+  "phase": 3,
+  "secondary_volts": 208,
+  "percent_impedance": 2.0,
+  "main_amps": 1600,
+  "utility_secondary_fault_amps": 25500,
+  "terminals_name": "MSB",
+  "terminals_rating": 42000,
+  "terminals_device_type": "molded case",
+  "transformer_kva": 167
+ }
+}

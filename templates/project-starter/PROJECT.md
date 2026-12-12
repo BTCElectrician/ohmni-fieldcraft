@@ -8,8 +8,9 @@
 ## Job details
 
 - Kind of work and the part we're handling:
-- Actual job location and governing jurisdiction, if confirmed:
-- Permit or plan date used for the code decision, if applicable:
+- Actual job location:
+- Issuing permit authority and permit or application source, if confirmed:
+- Date and event used for the code decision, if applicable:
 - Applicable code and local sources, if verified:
 - Wiring methods and box types for the area being worked on, and their source:
 

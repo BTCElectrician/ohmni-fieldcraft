@@ -1,0 +1,30 @@
+{
+  "conduit_type": "PVC 40",
+  "trade_size": "2",
+  "conductors": [
+    {"size": "2/0", "count": 3, "insulation": "THWN-2"},
+    {"size": "6", "count": 1, "insulation": "THWN-2"}
+  ],
+  "job_code": {
+    "postal_city": "Commerce City",
+    "permit": {
+      "authority": "City of Commerce City, Colorado",
+      "date_event": "permit_application",
+      "date": "2025-03-12",
+      "source_ref": "Fictional permit application receipt EX-01, issuer and application date"
+    },
+    "profile": "commerce-city-co-2023-v1",
+    "underground_inspection": {
+      "installation_ref": "Fictional route U-1, from cabinet to handhole",
+      "source_ref": "Fictional U-1 trench walk and photos dated 2025-04-09",
+      "same_underground_installation_confirmed": true,
+      "bedding_complete": true,
+      "raceway_installed": true,
+      "conductors_installed": true,
+      "backfill_in_place": false,
+      "damaging_debris_or_corrosion": true,
+      "protection_provided": true,
+      "protection_ref": "Fictional trench walk photo 3, selected granular material around the raceway where rock was found"
+    }
+  }
+}

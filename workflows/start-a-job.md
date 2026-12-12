@@ -32,7 +32,11 @@ administrative intake before useful work starts.
    already supplied. The workspace start date is separate from the permit
    or plan date. Keep the actual job location and confirmed facts about
    current wiring or project documents with the job. Ask a short question
-   when a detail affects the next task. Leave missing details unknown.
+   when a detail affects the next task. If the next task depends on code, read
+   the permit header or application receipt first and confirm anything it
+   leaves unclear. Save the issuer, date event and code source in the job
+   record. See [the job code profile](../knowledge/calculations/job-code-profile.md).
+   Leave missing details unknown.
 4. Keep the job record in plain files. Skip Git and hidden state files.
 5. Summarize what was created and point to `PROJECT.md`. Offer the next
    natural step — organizing existing files, or one of the walk/learn/panel

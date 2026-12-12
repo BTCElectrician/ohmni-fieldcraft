@@ -33,9 +33,12 @@ and it won't tell you which numbers it made up.
 | You get | What that means on the job |
 | --- | --- |
 | Job workflows | Punch walks, daily reports, job takeovers, drawing revisions and delivery checks, each with a set way of working |
-| A calculator with its own code tables | 2023 NEC tables (2017 where the job's city is still on 2017), the City of Chicago's changes and DuPage County towns' codes. It asks you only for job facts. |
+| A calculator with its own code tables | 2023 and 2017 NEC tables, plus local checks for Chicago and DuPage. For jobs elsewhere, save who issued the permit and the local code sources so the worksheet can show what still needs checking. |
 | Results that say what they rest on | Every result names the code edition, the tables used and anything still unchecked, at the top |
 | Your shop's way of doing things | Your forms, folder names and the work you usually install, saved once in [my-shop.md](templates/my-shop.md) |
+
+On your first chat, jump straight into a task or tell Ohmni what kind of work
+you do and where you usually take jobs. It asks before saving those answers.
 
 ## What you can say
 
@@ -98,16 +101,12 @@ connections to Drive or email come from your AI app.
 
 ## Before you use it on a job
 
-- **Code:** the calculators run the 2023 NEC tables by default, and the 2017
-  tables only where the job's city is still on 2017 (the City of Chicago;
-  Naperville for plans submitted before April 1, 2026; Glen Ellyn and Itasca).
-  They also carry Chicago's and the DuPage County towns' local changes. Every
-  NEC table was compared value by value with the printed 2017 code and again
-  with the printed 2023 code (2026-12-10). Every worksheet says which edition
-  it used and why. A job under another edition, such as a town on 2020, or a
-  job whose edition is not settled yet, is worked on both the 2017 and the
-  2023 tables; the stricter result is shown, and the code check holds until
-  you confirm the edition.
+- **Code.** The calculators default to the 2023 NEC tables and can use the
+  2017 tables when the job calls for them. Each worksheet identifies the
+  edition and the tables it used. For jobs outside Chicago and DuPage, show
+  Ohmni your permit and the code sources if you have them. It can use the
+  supplied local record to select a supported edition and flag open local
+  checks. See [a fictional local-code example](knowledge/calculations/job-code-profile.md#worked-example-from-commerce-city-colorado).
 - **Check it like any tool:** every result shows its work and the code
   section it used. Check the numbers against your own code book before they
   go on the job. A result isn't an approval or an inspection.

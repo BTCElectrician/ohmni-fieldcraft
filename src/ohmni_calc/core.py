@@ -112,13 +112,14 @@ class Result:
 
     def worksheet(self) -> str:
         """Plain-text worksheet a foreman can read and check by hand."""
-        from . import tables
+        from . import job_code, tables
         out = [self.title, "=" * len(self.title), ""]
+        local_job = self.code_basis.get("job_code")
         if self.calc == "commercial-service-study":
             failures = [check.name for check in self.checks if check.state == "fail"]
             if failures:
                 out += ["FAILED COMPARISONS: " + ", ".join(failures), ""]
-            if self.code_basis.get("jurisdiction") is None:
+            if self.code_basis.get("jurisdiction") is None and local_job is None:
                 out += ["National study. A local service decision requires the job jurisdiction.", ""]
         if self.code_basis.get("state") == "hold" and "open_checks" in self.code_basis:
             out += self._open_conclusion()
@@ -126,6 +127,8 @@ class Result:
             out += ["CODE CHECK ON HOLD. The numbers below are provisional."]
             out += [f"  - {reason}" for reason in self.code_basis["reasons"]]
             out.append("")
+        if local_job is not None:
+            out += job_code.worksheet(local_job)
         if self.calc == "commercial-service-study":
             for record in self.code_basis.get("adoption_source", []):
                 out.append(f"Adoption record for NEC {record['edition']}: {record['authority']}")
@@ -178,7 +181,8 @@ class Result:
             out += [f"Checked against the printed {ed} NEC only, on {date}: " + ", ".join(names), ""]
         out.append("What you gave me")
         for k, v in self.inputs.items():
-            out.append(f"  {k}: {v}")
+            if k != "job_code":
+                out.append(f"  {k}: {v}")
         out += ["", "The work"]
         for i, s in enumerate(self.steps, 1):
             out.append(f"  {i}. {s.label}")
@@ -471,15 +475,17 @@ def run(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = None) ->
 
 
 def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Result:
-    from . import chicago, edition_policy, local_codes, nec2023, tables
+    from . import chicago, edition_policy, job_code, local_codes, nec2023, tables
     place, local, edition = None, {}, None
+    local_job = None
+    job_code_input = None
     local_keys = ("permit_date", "occupancy", "nm_use", "use_insulation", "circuit_kind")
     if isinstance(inputs, dict):
         supplied = {}
         calculator_inputs = {}
         for key, value in dict.items(inputs):
             normalized = str(key).strip().lower()
-            if normalized in (*local_keys, "jurisdiction", "nec_edition"):
+            if normalized in (*local_keys, "jurisdiction", "nec_edition", "job_code"):
                 if normalized in supplied:
                     raise ValueError(f"Give {normalized!r} only once.")
                 supplied[normalized] = value
@@ -489,6 +495,12 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
         edition = supplied.get("nec_edition")
         local = {key: supplied[key] for key in local_keys if key in supplied}
         inputs = calculator_inputs
+        if "job_code" in supplied:
+            if place is not None or local:
+                raise ValueError("Give either 'job_code' or the built-in 'jurisdiction' and town inputs. "
+                                 "Record permit details inside 'job_code' for a job profile.")
+            job_code_input = copy.deepcopy(supplied["job_code"])
+            local_job = job_code.resolve(job_code_input)
     requested = edition_policy.read_edition(edition, allow_chicago=name == "box-fill")
     where = local_codes.read(place)
     named = local_codes.named_edition(place)
@@ -519,6 +531,10 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
         if town is not None:
             local_codes.begin(town, **local)
         basis = edition_policy.resolve(where, requested, method_edition, permit_date=local.get("permit_date"))
+        if local_job is not None:
+            basis["job_code"] = local_job
+            basis["adopted_edition"] = local_job["adopted_edition"]
+            basis["reasons"].extend(local_job["adoption_reasons"])
         if named is not None and edition is None:
             basis["edition_named_in"] = "jurisdiction"
         chicago_rules = is_chicago and basis["adopted_edition"] == local_codes.PACK_EDITION and basis["local_rules_keyed"]
@@ -530,7 +546,9 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
         if not supported_editions:
             basis["calculation_edition"] = table_edition
         if name == "box-fill":
-            if requested is not None:
+            if local_job is not None:
+                inputs["nec_edition"] = table_edition
+            elif requested is not None:
                 inputs["nec_edition"] = requested
             elif basis["adopted_edition"] is not None and not is_chicago:
                 inputs["nec_edition"] = basis["adopted_edition"]
@@ -546,7 +564,7 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
             raise
         result.table_edition = table_edition
         own_answer = copy.deepcopy(result.answer) if held else None   # before the town's words are added
-        if supported_editions and where is None and requested is None:
+        if supported_editions and where is None and requested is None and local_job is None:
             result.warn(f"National study using the original NEC {method_edition} default. "
                         "Supply the job jurisdiction and applicable date for a local code check.")
         if town is not None:
@@ -589,7 +607,11 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
     if review_local_service is not None:
         result.inputs.update(local_service_facts)
         review_local_service(result, basis)
-    edition_policy.apply(result, basis, method_edition=method_edition, explicit=where is not None or requested is not None,
+    if local_job is not None:
+        result.inputs["job_code"] = job_code_input
+        job_code.apply_observation(local_job, name, job_code_input)
+    edition_policy.apply(result, basis, method_edition=method_edition,
+                         explicit=where is not None or requested is not None or local_job is not None,
                          independent_checks=registration.get("independent_checks", False))
     return result
 
@@ -698,7 +720,7 @@ def _recite(result: Result) -> None:
 
 def _select_calculation_edition(name: str, basis: dict, supported: tuple[int, ...], default: int) -> None:
     wanted = basis["adopted_edition"]
-    if basis["jurisdiction"] is None:
+    if basis["jurisdiction"] is None and (basis.get("job_code") is None or wanted is None):
         wanted = basis["requested_edition"] or default
     basis["calculation_edition"] = wanted if wanted in supported else None
     if wanted is not None and wanted not in supported:

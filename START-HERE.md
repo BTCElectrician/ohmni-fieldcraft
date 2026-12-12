@@ -42,9 +42,15 @@ see the [optional connections guide](docs/setup/connections.md).
 
 ## Get help with your shop or job folders
 
-Ask Ohmni for help setting up your shop whenever you want it. It can talk
-through the work you do, where you take jobs and what you usually install.
-It reads your preferences back and saves them in `my-shop.md` with your OK.
+On a first chat, you can tell Ohmni what kind of electrical work you do and
+where you usually work. Or give it a task and get right to it. You can come
+back to shop setup any time. Ohmni reads your preferences back and asks before
+saving them in `my-shop.md`.
+
+For a job that needs a code check, show Ohmni the permit header if you have
+it handy. It can look for who issued it and ask for any facts it still needs.
+Ask it to save the code sources with that job so you can pick up where you
+left off.
 
 If you want help organizing a job, show Ohmni the folder you already use.
 It can look through the drawings, specs and submittals, suggest where things
@@ -152,11 +158,12 @@ voltage drop changes.” The agent can compare separate study results once you
 confirm the load, route and conductor information. You can ask it to organize
 supplied loads or work through part of a cable pull as well. These methods
 await technical review and do not by themselves approve a wire or pull.
-The calculator carries its own code tables, from the 2023 NEC, and the 2017
-NEC for jobs in a city still on 2017, so it asks you only for job facts: sizes,
-lengths, counts, nameplates. Tell it what town the job is in: it knows the City
-of Chicago's changes and the codes of the towns in DuPage County, and it tells
-you which code edition it used and why. Every NEC table it carries has been
+The calculator carries its own tables from the 2023 and 2017 NEC. Tell it
+where the job is, and share the permit and local adoption source if you have
+them. Fieldcraft has built-in checks for Chicago and DuPage. For other areas,
+it can use the supplied code record to select a supported edition and keep
+open local questions visible. The worksheet tells you which edition it used
+and why. Every NEC table it carries has been
 checked value by value against the printed 2017 and 2023 code books, and every
 result names the tables it used and the date each was checked. Makers' figures,
 IEEE figures and the calculator's own lines are not from the code book, and a

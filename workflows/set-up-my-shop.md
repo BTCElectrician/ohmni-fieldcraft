@@ -14,15 +14,21 @@ to save useful preferences afterward.
 
 ## Have the conversation
 
-Start with "Walk me through the last job you worked on. What were you
-responsible for?" Listen for their role, work and responsibilities. Ask one
-question at a time in voice or dictation. Use the details they've already
-given. The electrician can skip anything and start work whenever they like.
+Ask only what they haven't already told you. Ask one question at a time,
+including in voice or dictation. They can skip anything and start work.
+
+1. "What kind of electrical work do you mostly do?"
+2. "Where do you usually work? A city and state is plenty."
+
+For a first chat, read back those answers, offer one useful task, and ask
+before saving the preferences. If they want to set up the whole shop, keep
+going below. If they only want to save their answers, confirm where
+`my-shop.md` should go before writing it. Keep an existing profile's other
+entries intact.
 
 | Ask when it helps | Use the answer |
 | --- | --- |
 | "What are you always chasing down or doing twice?" | Pick the first useful workflow. A foreman chasing drawings can start with [drawing revisions](drawing-revisions.md). A service electrician can start with [service photos and notes](learn-from-a-photo.md). |
-| "Where do you take jobs?" | Record usual cities or regions. Ask which location applies when a new job needs it. |
 | "On those jobs, what do you usually run for branch work? Does it change by job or area?" | Capture the crew's own terms and the scope they give, such as MC and nonmetallic boxes on some buildouts, EMT and metal boxes on others. Use these to ask relevant questions and show examples. Confirm the actual installation separately. |
 | "Where do you go for the current drawings or last service ticket?" | Use the file home and existing system they name. Ask for the approved place to create an inbox if needed. |
 | "Got an example of what you hand in?" | Use their form, who reviews it and what needs to come first. |

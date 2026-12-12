@@ -74,7 +74,16 @@ def table_edition(basis: dict) -> int:
     requested, calculation = basis["requested_edition"], basis["calculation_edition"]
     others = f"this pack keys NEC {' and '.join(map(str, keyed))} tables only, so the {BUNDLED_EDITION} tables are used"
     held = False
-    if calculation in keyed:
+    if "job_code" in basis:
+        edition = next((choice for choice in (calculation, adopted, requested) if choice in keyed), BUNDLED_EDITION)
+        if adopted == edition and calculation in (None, edition):
+            authority = basis["job_code"]["adoption"]["authority"]
+            why = f"NEC {edition}: the supplied adoption record for {authority} matches the job's permit evidence."
+        else:
+            job_edition = (f"The supplied adoption record lists NEC {adopted} for this job" if adopted is not None
+                           else "The job's edition is unresolved")
+            why = f"{job_edition}. NEC {edition} tables are shown for provisional comparison."
+    elif calculation in keyed:
         edition, why = calculation, f"NEC {calculation}, the edition this study uses for the job."
     elif jurisdiction is None:
         if requested is None:
@@ -148,6 +157,7 @@ def _table_evidence(result, name, expected, declared, edition):
 def apply(result, basis: dict, *, method_edition: int | None, explicit: bool,
           independent_checks: bool = False) -> None:
     adopted = basis["adopted_edition"]
+    local_job = basis.get("job_code")
     requested = basis["requested_edition"]
     calculation = basis["calculation_edition"]
     edition = basis.get("table_edition") or tables.active_edition()
@@ -171,20 +181,29 @@ def apply(result, basis: dict, *, method_edition: int | None, explicit: bool,
             result.use_table(local_table)
             code_tables.append(local_table)
     if not code_tables and method_edition is None:
-        basis.update(state="edition_independent", calculation_edition=None, reasons=[])
+        basis.update(state="edition_independent", calculation_edition=None)
+        if local_job is None:
+            basis["reasons"] = []
     else:
         result.edition_table_evidence = {
             name: _table_evidence(result, name, expected, table_editions.get(name), edition) for name in code_tables
         }
-    if (code_tables and explicit) or method_edition is not None:
+    if (code_tables and explicit) or method_edition is not None or local_job is not None:
         reasons = basis["reasons"]
         if adopted is not None and requested is not None and adopted != requested:
-            reasons.append(f"NEC {requested} was requested, but this jurisdiction uses NEC {adopted} for this job.")
+            if local_job is not None:
+                reasons.append(f"NEC {requested} was requested, but the supplied job adoption record lists NEC {adopted}.")
+            else:
+                reasons.append(f"NEC {requested} was requested, but this jurisdiction uses NEC {adopted} for this job.")
         if expected is not None and calculation is not None and calculation != expected and result.calc != "box-fill":
             pending_date = adopted is None and basis["jurisdiction"] is not None and expected in candidates
             reference = (f"NEC {expected} applies if the relevant date is confirmed" if pending_date
                          else f"The job basis is NEC {expected}")
             reasons.append(f"The calculator uses NEC {calculation}. {reference}.")
+        if local_job is not None:
+            if adopted is not None and adopted not in tables.EDITIONS:
+                reasons.append(f"Fieldcraft has no bundled NEC {adopted} tables for this local study.")
+            reasons.append("Overall local code review is open. Review the remaining local requirements with the authority.")
         for name, evidence in result.edition_table_evidence.items():
             status = evidence["status"]
             if status == "wrong_edition":
@@ -204,6 +223,8 @@ def apply(result, basis: dict, *, method_edition: int | None, explicit: bool,
                 basis["open_checks"] = open_checks
             else:
                 _hold(result)
+                if local_job is not None:
+                    _flag_provisional_job_answer(result)
             basis["state"] = "hold"
         elif adopted is not None:
             basis["state"] = "edition_matched"
@@ -251,3 +272,13 @@ def _hold(result) -> None:
         canvas = svg.Canvas(900, 135, result.title, "Code check on hold")
         canvas.text(32, 96, "See the worksheet for provisional calculations and missing code evidence.")
         result.figure_svg = canvas.render()
+
+
+def _flag_provisional_job_answer(result) -> None:
+    result.answer["code decision"] = "Overall local code review is on hold."
+    if result.calc == "conduit-fill":
+        if result.answer.get("fits") == "yes":
+            result.answer["fits"] = None
+            result.answer["fit comparison"] = "Fits on the provisional calculation."
+        if "smallest pipe that works" in result.answer:
+            result.answer["smallest pipe that works"] = f"Provisional comparison: {result.answer['smallest pipe that works']}"

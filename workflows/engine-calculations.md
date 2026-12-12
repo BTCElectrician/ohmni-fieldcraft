@@ -25,6 +25,15 @@ one ordinary four-wire wye service. Read
 For a national study, give the intended edition directly. Confirm the
 schedule edition in `load_basis_edition` before comparing.
 
+For a permit authority outside the built-in routes, use the
+[job code profile](../knowledge/calculations/job-code-profile.md). Confirm
+the actual permit issuer and the date event from this job's records. Read
+the authority's adoption source and save the permit facts and sourced
+profile as `job_code` in the calculation input. Use an empty or partial
+`job_code` when the evidence is missing so the local check stays on HOLD.
+Use this input by itself, without the older `jurisdiction` or town inputs.
+The worksheet separates any supported local finding from the NEC comparison.
+
 For Naperville, the [fictional DPU-E service](../examples/calculations/naperville-commercial-service-study.json)
 shows the job records needed for a bounded local check. Ask which dated utility
 letter, schedule, one-line and nameplates support the actual job before supplying
@@ -135,9 +144,9 @@ with the 2017 NEC as its base. Supply the Chicago permit application date
 when known, especially for older jobs. For Naperville use the date plans
 were submitted. Its 2023 edition applies from April 1, 2026. Its 2017
 adoption covers submissions from March 1, 2019 through March 31, 2026.
-Earlier submissions need confirmation from the city. For jobs
-outside the listed jurisdictions, confirm the adopted edition locally and
-label any national calculation as a comparison.
+Earlier submissions need confirmation from the city. For jobs outside
+the listed jurisdictions, use the job code profile above and read back
+the exact local question the worksheet can support.
 
 Name a raceway by what it is: EMT, rigid, IMC, PVC 40. A bare "steel" is only
 the voltage drop column for steel pipe, never a fill or bend pipe, and a bare

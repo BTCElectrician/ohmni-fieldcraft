@@ -57,6 +57,8 @@ def engine_handler(name: str):
                 basis = f"NEC {calculated_edition}"
             else:
                 basis = "No supported NEC calculation edition selected"
+        if edition_basis.get("job_code") is not None:
+            basis = f"{basis}. Overall local code review on hold."
         worksheet = result.worksheet()
         return {
             "calculator": name, "title": result.title, "code_basis": str(basis),

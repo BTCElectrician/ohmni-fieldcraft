@@ -113,7 +113,8 @@ electrician wants conduit fill.
    (`fieldcraft tools <name>` prints its path as `ask_from` and an example
    input). Ask what it lists, one or two questions at a time, in the
    electrician's own words. Never fill in a missing fact.
-3. Read every fact back and get a yes.
+3. Read live inputs back and get a yes. When reviewing a print set, use
+   the [drawing-study rule](print-checks.md) for facts established on paper.
 
 ## Run it
 

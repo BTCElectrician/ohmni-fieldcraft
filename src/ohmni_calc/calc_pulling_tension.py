@@ -520,7 +520,7 @@ def _vertical_bend(t_in, W, mu, R, a_in_deg, sign, angle_deg, peak=None):
         k3 = f(T + h / 2 * k2, a + sign * h / 2)
         k4 = f(T + h * k3, a + sign * h)
         nxt = T + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-        if nxt < 0:
+        if nxt <= 0:
             nxt, held = 0.0, True
         T = nxt
         top = max(top, T)
@@ -564,9 +564,12 @@ def _walk(seq, W, mu_eff, t0, share):
             rows.append((s, t_in, t, None, False))
         else:
             th = math.radians(s["slope"])
-            raw = t_in + W * s["length"] * (mu_eff * math.cos(th) + math.sin(th))
+            cosine = 0.0 if abs(s["slope"]) == 90 else math.cos(th)
+            raw = t_in + W * s["length"] * (mu_eff * cosine + math.sin(th))
             t = max(0.0, raw)
-            rows.append((s, t_in, t, None, raw < 0))
+            if raw <= 0:
+                s = dict(s, raw_exit=raw)
+            rows.append((s, t_in, t, None, raw <= 0))
         rows.peaks.append(max([t_in, t] + inside))
     return rows
 
@@ -619,7 +622,7 @@ def _desc(groups) -> str:
 
 
 @register("pulling-tension", "Pulling tension both ways, which end to pull from, sidewall at each bend, and the "
-          "fit, fill, clearance, jam, and bend total checks.", EXAMPLE, TALK, contract=True)
+          "fit, fill, clearance, jam, and bend total checks.", EXAMPLE, TALK, contract=True, independent_checks=True)
 def pulling_tension(inputs: dict) -> Result:
     # current_carrying is a Chicago question only: off a Chicago run it is refused like any input not on the contract.
     _refuse_keys(inputs, TOP_KEYS + (CHICAGO_KEYS if chicago.on() else ()), "")
@@ -763,7 +766,7 @@ def pulling_tension(inputs: dict) -> Result:
     two_wire = arr == "bundle" and riders_ok and n_alike == 2     # how two wires lie is not known
     wc_lo = None
     share_pack = None        # three with riders: the share on the pack's own figure, the light end
-    rider_doubt = False      # three with riders: the published 1.4 over the pack's own raised figure
+    rider_doubt = False      # the mixed-size alternative raises drag, sidewall share, or both
     riders = rest if arr in ("three", "four", "five") else []
     words = {"one": "one cable", "three": "three", "four": "four", "five": "five or more", "bundle": "a bundle"}
     r.step("Which arrangement",
@@ -830,13 +833,15 @@ def pulling_tension(inputs: dict) -> Result:
                "the larger of cradled (3 x wc - 2) / 3 and triangular wc / 2, each on its own weight correction, "
                "before any raise for riders",
                f"(3 x {wc_c:.4f} - 2) / 3 = {sh_c:.4f}; {wc_t:.4f} / 2 = {sh_t:.4f}", f"{share0:.4f}")
-        if rider_doubt and (3 * wc - 2) / 3 > share0 + 1e-9:
+        # Drag and sidewall share can cross their respective alternatives at different diameters.
+        if riders and (3 * pub - 2) / 3 > share0 + 1e-9:
             share_pack = share0
-            share0 = (3 * wc - 2) / 3
+            share0 = (3 * pub - 2) / 3
+            rider_doubt = True
             r.step("Sidewall share on the worst cable, three cables with riders, the heavy end",
-                   f"cradled (3 x wc - 2) / 3 on the published {fmt(wc)}, so the share rises with the weight "
-                   f"correction. The light end stays on the pack's own {share_pack:.4f}",
-                   f"(3 x {fmt(wc)} - 2) / 3", f"{share0:.4f}")
+                   f"cradled (3 x wc - 2) / 3 on the mixed-size figure {fmt(pub)}, checked separately from drag. "
+                   f"The light end stays on the pack's own {share_pack:.4f}",
+                   f"(3 x {fmt(pub)} - 2) / 3", f"{share0:.4f}")
     else:
         r.use_table("pull_four_and_up_figures")
         if arr == "four":
@@ -1044,26 +1049,52 @@ def pulling_tension(inputs: dict) -> Result:
     sw_lim = float(_LIM["sidewall 600 V power cable lb/ft"])
 
     def summary(key, rws):
-        # the highest tension anywhere on the pull: the feed at the entry, every piece's start and end, and the
-        # highest inside a piece
-        peaks = rws.peaks
-        tmax_k = max(range(len(rws)), key=lambda k: peaks[k])
+        # A zero clamp preserves worksheet arithmetic, not a continuous pull. Keep the established entry peak.
+        stop = next((i for i, row in enumerate(rws) if row[4]), len(rws))
+        held = stop < len(rws)
+        peaks = rws.peaks[:stop] + ([rws[stop][1]] if held else [])
+        tmax_k = max(range(len(peaks)), key=lambda k: peaks[k])
         tmax = peaks[tmax_k]
         where = ("end" if tmax_k == len(rws) - 1 and tmax <= rws[-1][2] + 1e-9 else
                  "entry" if tmax_k == 0 and tmax <= rws[0][1] + 1e-9 else
                  "out" if tmax <= rws[tmax_k][2] + 1e-9 else "inside")
         sws = [(row[0]["k"], row[3]) for row in rws if row[3] is not None]
-        sw_fails = [(k, v) for k, v in sws if v > sw_lim + 1e-9]
+        open_bends = {row[0]["k"] for row in rws[stop:] if row[3] is not None}
+        sw_fails = [(k, v) for k, v in sws if k not in open_bends and v > sw_lim + 1e-9]
+        t_ok = tmax <= allow + 1e-9
+        ok = False if not t_ok or sw_fails else None if held else True
         return {"key": key, "puller": end_b if key == "b" else end_a, "feed": end_a if key == "b" else end_b,
                 "rows": rws, "tend": rws[-1][2], "tmax": tmax, "tmax_at": tmax_k, "tmax_where": where,
                 "swmax": max((v for _, v in sws), default=0.0), "sws": sws, "sw_fails": sw_fails,
-                "t_ok": tmax <= allow + 1e-9, "held": any(row[4] for row in rws)}
+                "t_ok": t_ok, "held": held, "stop": stop, "open_bends": open_bends, "ok": ok}
 
-    dirs = {k: summary(k, rows[k]) for k in ("b", "a")}
+    def need_of(ok):
+        # None means no physical result at that feed/friction combination. Never suggest it as a remedy.
+        if ok[HH]:
+            return "pass"
+        h, lu = hand_in_play and ok[HF], lube_in_play and ok[LH]
+        if h or lu:
+            return "either" if h and lu else "hand" if h else "lube"
+        if ok[LF]:
+            return "both"
+        if beyond and ok[LL]:
+            return "beyond"
+        return "hold" if None in ok.values() else "fail"
+
+    def direction_grade(cases):
+        if grip_like and cases[HH]["tmax"] > att_lim + 1e-9:
+            return "fail"
+        return need_of({c: case["ok"] for c, case in cases.items()})
+
+    scenarios = {k: {c: summary(k, pair[k]) for c, pair in corner.items()} for k in ("b", "a")}
+    dirs = {k: cases[HH] for k, cases in scenarios.items()}
     for k in ("b", "a"):
         d_ = dirs[k]
-        d_["ok"] = d_["t_ok"] and not d_["sw_fails"]
-        for s, ti, to, sw, held in d_["rows"]:
+        d_["grade"] = direction_grade(scenarios[k])
+        for index, (s, ti, to, sw, held) in enumerate(d_["rows"]):
+            if index == d_["stop"]:
+                r.step(f"HOLD at {_piece(s)} toward {d_['puller']}", "Positive tension was lost. "
+                       "This and all following rows in this direction are diagnostic only.")
             if s["kind"] == "straight":
                 th = math.radians(s["slope"])
                 cs, sn = math.cos(th), math.sin(th)
@@ -1072,7 +1103,7 @@ def pulling_tension(inputs: dict) -> Result:
                        "T out = T in + W x L x (effective friction x cos slope + sin slope), never under 0",
                        f"{_lb(ti)} + {W:.4f} x {fmt(s['length'])} x ({mu_eff:.4f} x {cs:.4f} "
                        f"{'-' if sn < 0 else '+'} {abs(sn):.4f})",
-                       f"in {_lb(ti)} lb, out {_lb(to)} lb" + (" (the cable runs on its own weight; held at 0)"
+                       f"in {_lb(ti)} lb, out {_lb(to)} lb" + (f" (unclamped {_lb(s['raw_exit'])} lb, held at 0)"
                                                                if held else ""))
             elif s["kind"] == "gentle":
                 r.step(f"Puller at {d_['puller']}: {_piece(s)}",
@@ -1100,25 +1131,39 @@ def pulling_tension(inputs: dict) -> Result:
                        f"in {_lb(ti)} lb, out {_lb(to)} lb, sidewall {fmt(sw, 0)} lb/ft")
 
     B, A = dirs["b"], dirs["a"]
-    if B["ok"] != A["ok"]:
-        rec = "b" if B["ok"] else "a"
-        why = "the only end that passes every check"
-    else:
-        rec = "b" if (B["tmax"], B["tend"]) <= (A["tmax"], A["tend"]) else "a"
-        why = "the lower tension, " + ("since both pass every check" if B["ok"] else "since both fail a check")
+
+    def rank(direction):
+        grade = {"pass": 0, "hold": 2, "fail": 3}.get(direction["grade"], 1)
+        return grade, direction["tmax"], direction["tend"]
+
+    rec = min(dirs, key=lambda k: rank(dirs[k]))
     R, O = dirs[rec], dirs["a" if rec == "b" else "b"]
-    r.step("Which end to pull from", "the end that passes every check, or the lower tension when both pass or both "
-           "fail", f"puller at {R['puller']}: highest {_lb(R['tmax'])} lb; puller at {O['puller']}: highest "
-           f"{_lb(O['tmax'])} lb", f"put the puller at {R['puller']}, {why}")
+    at = scenarios[rec]
+    p_need = R["grade"]
+    held = p_need == "hold" or R["held"]
+    if held:
+        lost_case = next(case for case in at.values() if case["held"])
+        lost_piece = _piece(lost_case["rows"][lost_case["stop"]][0])
+        scenario = "The reel-drag case" if R["held"] else "The lighter case"
+        why = f"{scenario} lost tension at {lost_piece} toward {R['puller']}. Confirm continuous tension."
+        if not R["held"]:
+            if R["sw_fails"]:
+                k, v = max(R["sw_fails"], key=lambda pair: pair[1])
+                why += f" At reel drag, bend {k} reaches {_lb0(v)} lb/ft against {_lb0(sw_lim)} lb/ft."
+            if not R["t_ok"]:
+                why += f" Reel tension reaches {_lb0(R['tmax'])} lb against {_lb0(allow)} lb."
+    elif rank(R)[0] != rank(O)[0]:
+        why = "the only end that passes every check" if R["ok"] else "the only end with a conditional solution"
+    else:
+        why = "the lower tension, " + ("since both pass every check" if R["ok"] else "both over at reel drag")
     lr = lo_ = None
     if low is not None:
-        lr, lo_ = summary(rec, low[rec]), summary(O["key"], low[O["key"]])
+        lr, lo_ = at[LH], scenarios[O["key"]][LH]
         lsw = f"worst sidewall {fmt(lr['swmax'], 0)} lb/ft" if lr["sws"] else "no bends"
         r.step(f"Same run at friction {mu_low:g}, the low end of a lubricated pull",
                "worked the same way, not shown piece by piece",
                f"puller at {R['puller']}: {_lb(lr['tend'])} lb, {lsw}; puller "
                f"at {O['puller']}: {_lb(lo_['tend'])} lb", f"{_lb0(lr['tend'])} lb and {_lb0(lo_['tend'])} lb")
-    at = {c: summary(rec, corner[c][rec]) for c in corner}
     if hand_in_play:
         hsw = lambda c: (f"worst sidewall {fmt(at[c]['swmax'], 0)} lb/ft" if at[c]["sws"] else "no bends")
         r.step(f"Same run with the wire fed by hand, puller at {R['puller']}",
@@ -1131,14 +1176,6 @@ def pulling_tension(inputs: dict) -> Result:
     # reel drag). A failure at the light end (the lower friction, fed by hand) is a FAIL. Between them is MARGINAL,
     # and the two mixed cases say what the pull needs: fed by hand, the lube figure, or both.
     fails, notes, short, pic_notes = [], [], [], []   # short: the failures worded to fit the picture
-
-    def need_of(ok):
-        if ok[HH]:
-            return "pass"
-        if not ok[LF]:
-            return "beyond" if beyond and ok[LL] else "fail"
-        h, lu = hand_in_play and ok[HF], lube_in_play and ok[LH]
-        return "either" if h and lu else "hand" if h else "lube" if lu else "both"
 
     lube_fig = f"use a lube whose maker lists {mu_low:g} or better for this jacket and give me the figure" \
         if lube_in_play else ""
@@ -1158,7 +1195,6 @@ def pulling_tension(inputs: dict) -> Result:
     least_parts = ([f"at the lube maker's {fr_typed:g}"] if fr_typed is not None else []) + (
         [f"with the two wires side by side ({wc_lo:.4f})"] if two_wire else []) + (
         [f"at the pack's own weight correction for three with a rider ({wc_lo:.4f})"] if rider_doubt else [])
-    least = " and ".join(least_parts)
     doubt_why = []
     if fr_typed is not None:
         doubt_why.append(f"It passes only at the lube maker's {fr_typed:g}, a lab figure; {fr_light:g} is the light "
@@ -1168,18 +1204,20 @@ def pulling_tension(inputs: dict) -> Result:
         doubt_why.append(f"How the two wires lie is not known: at {wc:.2f} one rides the other, at {wc_lo:.4f} they "
                          "lie side "
                    "by side")
-    if rider_doubt:
+    if rider_doubt and wc == wc_lo:
+        least_parts[-1] = f"at the pack's own sidewall share with riders ({share_lo:.4f})"
+        doubt_why.append(f"The sidewall share with riders is uncertain. The mixed-size share gives {share:.4f} "
+                         f"and the three-cable model gives {share_lo:.4f}")
+    elif rider_doubt:
         doubt_why.append(f"How hard a rider wedges the three is not known: the cable makers publish {wc:.2f} for mixed "
                          f"sizes, and this pack's own model gives {wc_lo:.4f}")
-    clear_words = ("A bigger pipe, a shorter pull, or a pull point clears it outright" if fr_typed is not None else
-                   "A bigger pipe, a shorter pull, or a lube figure clears it")
+    least = " and ".join(least_parts)
+    clear_words = "Rerun any proposed change to pipe size, pull length or friction before relying on it"
     remedy["beyond"] = ". ".join(doubt_why) + ". " + clear_words + "."
     why_sw = [w_ + (" and each takes half the squeeze in a bend" if w_.startswith("How the two") and
                     share_lo < share - 1e-9 else "") for w_ in doubt_why]
-    remedy["beyond_sw"] = ". ".join(why_sw) + ". " + (
-        "A bigger radius, a bigger pipe, a shorter pull, or a pull point clears it outright" if fr_typed is not None
-        else "A bigger radius, a bigger pipe, a shorter pull, or a lube figure clears it") + "."
-    remedy_short["beyond"] = "bigger pipe or shorter pull clears it"
+    remedy["beyond_sw"] = ". ".join(why_sw) + ". Rerun any proposed bend radius or route change."
+    remedy_short["beyond"] = "rerun any proposed change"
 
     def figures(n, v, lim, unit):
         def f(c):
@@ -1202,7 +1240,7 @@ def pulling_tension(inputs: dict) -> Result:
 
     # tension
     tv = {c: at[c]["tmax"] for c in at}
-    t_need = need_of({c: tv[c] <= allow + 1e-9 for c in tv})
+    t_need = need_of({c: None if case["held"] and case["t_ok"] else case["t_ok"] for c, case in at.items()})
     grip_over = grip_like and tv[HH] > att_lim + 1e-9
     if grip_over:
         t_need = "fail"        # kept: over 1,000 lb on a grip at the heavy end is a FAIL, and an eye is at hand
@@ -1216,21 +1254,25 @@ def pulling_tension(inputs: dict) -> Result:
         eye_words = ""
     t_s, a_s = _pair(tv[HH], allow)
     pct = f"{edge_pct(tv[HH] / allow * 100)} percent of the limit."
-    if t_need == "pass":
+    if t_need == "hold":
+        t_detail = "Continuous tension is unresolved. The peak shown is diagnostic only."
+        if not R["t_ok"]:
+            t_detail = f"At reel drag {t_s} lb exceeds {a_s} lb. The lighter comparison lost tension."
+    elif t_need == "pass":
         t_detail = pct
     elif t_need == "fail":
         t_detail = pct + " Over" + (still(tv, allow, " lb") if not grip_over else "") + "." + eye_words
     else:
         t_detail = f"MARGINAL: {figures(t_need, tv, allow, ' lb')}, against {a_s} lb allowed. {remedy[t_need]}"
     r.check(f"Tension with the puller at {R['puller']}: highest {t_s} lb against {a_s} lb allowed, {governs}",
-            t_need != "fail", t_detail)
+            t_need != "fail", t_detail, state="hold" if t_need == "hold" else "")
     if t_need == "fail":
         fails.append(f"Tension {t_s} lb with the puller at {R['puller']}, over the {a_s} lb allowed, {governs}"
                      + (still(tv, allow, " lb") if not grip_over else "") + "."
                      + (" Make up a pulling eye." if grip_over else ""))
         short.append(f"Tension {t_s} lb, over {a_s} lb" + (", make up an eye" if grip_over else ""))
     marg = []      # (words for the verdict, words for the picture, values, limit, unit)
-    if t_need not in ("pass", "fail"):
+    if t_need not in ("pass", "fail", "hold"):
         marg.append(("Tension", f"Tension {t_s} lb", tv, allow, " lb", f" allowed"))
 
     # sidewall at each bend
@@ -1241,7 +1283,17 @@ def pulling_tension(inputs: dict) -> Result:
             continue
         k = s["k"]
         sv = {c: dict(at[c]["sws"])[k] for c in at}
-        n = need_of({c: sv[c] <= sw_lim + 1e-9 for c in sv})
+        n = need_of({c: None if k in case["open_bends"] else sv[c] <= sw_lim + 1e-9 for c, case in at.items()})
+        if n == "hold":
+            sw_state[k] = "hold"
+            detail = "Continuous tension through this bend is unresolved. Diagnostic figures only."
+            if k not in R["open_bends"]:
+                detail = f"At reel drag {_lb0(sw)} lb/ft exceeds {_lb0(sw_lim)} lb/ft. The lighter case lost tension."
+                need_in = _radius_to_pass(s, ti, to, W, mu_eff, share, sw_lim)
+                if need_in is not None:
+                    detail += f" A {need_in} in radius would bring this bend under the limit at reel drag only."
+            r.check(f"Bend {k} sidewall, puller at {R['puller']}", False, detail, state="hold")
+            continue
         sw_state[k] = "pass" if n == "pass" else "fail" if n == "fail" else "marginal"
         s_s, l_s = _pair(sw, sw_lim)
         if n == "pass":
@@ -1257,7 +1309,7 @@ def pulling_tension(inputs: dict) -> Result:
             else:
                 detail = (f"MARGINAL: {figures(n, sv, sw_lim, ' lb/ft')}, against {l_s}. "
                           f"{remedy['beyond_sw' if n == 'beyond' else n]}"
-                          + (f" Or a {need_in} in radius there clears it outright." if need_in is not None else ""))
+                          + (f" A {need_in} in radius clears this bend alone at reel drag." if need_in is not None else ""))
                 marg.append((f"Sidewall at bend {k}", f"Sidewall {s_s} lb/ft at bend {k}", sv, sw_lim, " lb/ft", ""))
         r.check(f"Bend {k} sidewall, puller at {R['puller']}: {s_s} lb/ft against {l_s} lb/ft", n != "fail", detail)
     if sw_fail:
@@ -1275,15 +1327,13 @@ def pulling_tension(inputs: dict) -> Result:
             short.insert(0, f"Sidewall over {l_s} lb/ft at {len(ks)} bends, worst {w_s} at bend {worst_k}")
 
     # what the whole pull needs, from the two mixed cases
-    def pull_ok(c):
-        return tv[c] <= allow + 1e-9 and all(dict(at[c]["sws"])[k] <= sw_lim + 1e-9 for k in sw_state)
-    p_need = need_of({c: pull_ok(c) for c in at})
-    if grip_over:
-        p_need = "fail"
     h1_note = h1_pic = ""
     # what the MARGINAL checks need, together: the whole pull's need, or theirs alone when another check fails
-    m_need = need_of({c: all(v[c] <= lim + 1e-9 for _, _, v, lim, _, _ in marg) for c in at}) if marg else "pass"
-    if marg:
+    m_need = p_need
+    if marg and p_need == "fail":
+        m_need = need_of({c: None if case["held"] else all(v[c] <= lim + 1e-9 for _, _, v, lim, _, _ in marg)
+                          for c, case in at.items()})
+    if marg and not held and m_need in remedy_short:
         items = [f"{w}: {figures(m_need, v, lim, u)}, against {_pair(v[HH], lim)[1]}{u.replace(' lb/ft', '')}{x}"
                  for w, _, v, lim, u, x in marg]
         sw_in = any(w.startswith("Sidewall") for w, _, _, _, _, _ in marg)
@@ -1295,7 +1345,7 @@ def pulling_tension(inputs: dict) -> Result:
     fill_pct = float(tables.TABLES["conduit_fill_limit"]["values"][fill_key])
     # the pack's one fill computation (tables.fill_check): printed areas, Table 4's permitted area, Note 7
     fc = tables.fill_check(kind, ts, fill_pct, [(g_area(g), g["count"]) for g in groups],
-                           len({(g["size"], round(g["d"], 6)) for g in groups}) == 1)
+                           len({(g["size"], g["d"], g_area(g)) for g in groups}) == 1)
     fill_allowed, fill_ok = fc["allowed"], fc["ok"]
     fa_s, fl_s = _pair(cable_area, fill_allowed, 2, trim=False)
     r.use_table("conduit_area_printed_in2")
@@ -1445,9 +1495,20 @@ def pulling_tension(inputs: dict) -> Result:
         else:
             r.check(ch_name, True, f"{ch_cc} of the {n_total} wires carry current, {ch_most} or fewer. Good.")
 
+    # A mechanical comparison alone cannot establish a direction for a failed route.
+    selection = ("HOLD. No direction recommended." if held else "Neither end makes it." if p_need == "fail"
+                 else "No direction recommended. The route failed a check." if fails
+                 else f"put the puller at {R['puller']} and feed from {R['feed']}, {why}")
+    r.step("Which end to pull from", "compare tension and every bend together at each feed and friction. "
+           "Prefer a pass, then a conditional result. Break ties by peak tension.",
+           f"puller at {R['puller']}: highest {_lb(R['tmax'])} lb; puller at {O['puller']}: highest "
+           f"{_lb(O['tmax'])} lb", selection)
+
     # ---- the other way, at the heavy end, shown and never counted against the verdict
-    rec_fails = t_need == "fail" or bool(sw_fail)
+    rec_fails = p_need == "fail"
     other_why = []
+    if O["held"] or O["grade"] == "hold":
+        other_why.append("the calculation lost tension" + ("" if O["held"] else " in the lighter case"))
     if not O["t_ok"]:
         ot_s, oa_s = _pair(O["tmax"], allow)
         other_why.append(f"its tension reaches {ot_s} lb against {oa_s} lb allowed")
@@ -1457,6 +1518,10 @@ def pulling_tension(inputs: dict) -> Result:
         other_why.append(f"its sidewall at bend {k} is {ov_s} lb/ft against {ol_s}")
     if not other_why:
         other_line = ""
+    elif O["held"] or O["grade"] == "hold":
+        other_line = f"Hold the direction toward {O['puller']} because " + " and ".join(other_why) + "."
+    elif fails and not rec_fails:
+        other_line = f"Mechanical comparison at {O['puller']}, " + " and ".join(other_why) + "."
     elif p_need == "pass":
         other_line = f"Do not pull from {O['puller']}: " + " and ".join(other_why) + "."
     elif rec_fails:
@@ -1468,12 +1533,19 @@ def pulling_tension(inputs: dict) -> Result:
            "the same checks on tension and sidewall, at reel drag" + ("" if fr_given else f" and {mu:g}"),
            f"highest {_lb(O['tmax'])} lb against {_lb0(allow)}; "
            + (f"worst sidewall {fmt(O['swmax'], 0)} lb/ft" if O["sws"] else "no bends"),
-           "fails: " + "; ".join(other_why) if other_why else "passes tension and sidewall")
+           ("HOLD. " if O["held"] or O["grade"] == "hold" else "fails: ") + "; ".join(other_why)
+           if other_why else "passes tension and sidewall")
 
     # ---- the answer, leading with any failure
     passes = "Every check that applies passes" if not_worked else "Every check passes"
+    if held:
+        r.check("Continuous pull", False, why, state="hold")
     if fails:
         verdict = "FAIL: " + " ".join(fails) + "".join(f" MARGINAL: {n}" for n in notes)
+        if held:
+            verdict += " HOLD. " + why
+    elif held:
+        verdict = "HOLD. No direction recommended. " + why + "".join(f" MARGINAL: {n}" for n in notes)
     elif notes:
         verdict = (" ".join(f"MARGINAL: {n}" for n in notes)
                    + f" {passes.replace('Every check', 'Every other check')} with the puller at {R['puller']}."
@@ -1495,7 +1567,7 @@ def pulling_tension(inputs: dict) -> Result:
                    f"is earned at {mu:g}; at {mu_low:g}, {_lb0(lr['tend'])} lb at the puller and {lsw(lr)}")
     answer = {
         "verdict": verdict,
-        "pull from": f"put the puller at {R['puller']} and feed from {R['feed']}, {why}",
+        "pull from": selection,
         "tension at the puller": f"{_lb0(R['tend'])} lb (the other way: {_lb0(O['tend'])} lb), {fr_words}",
         "highest tension in the run": f"{_lb0(R['tmax'])} lb" + {
             "end": "",
@@ -1511,12 +1583,19 @@ def pulling_tension(inputs: dict) -> Result:
         "bundle weight": f"{W:.4f} lb/ft; feed tension {_lb(t0)} lb" + ("" if feed_used else " at reel drag"),
     }
     # both feed tensions, when they give different verdicts
-    if hand_in_play and (pull_ok(HF) != pull_ok(HH) or pull_ok(LF) != pull_ok(LH)):
+    if R["held"]:
+        answer["tension at the puller"] = "HOLD. Diagnostic figures only. " + answer["tension at the puller"]
+        if R["open_bends"]:
+            answer["worst sidewall"] = "HOLD. Diagnostic figures only. " + answer["worst sidewall"]
+    if at[HF]["held"] or at[LF]["held"]:
+        answer["fed by hand"] = (f"HOLD. At {_lb(t_hand)} lb feed tension the calculation lost tension in at "
+                                 "least one friction case. Later values in that case are diagnostic only.")
+    elif hand_in_play and not held and (at[HF]["ok"] != R["ok"] or at[LF]["ok"] != at[LH]["ok"]):
         answer["fed by hand"] = (f"feed tension {_lb(t_hand)} lb against {_lb(t0)} lb at reel drag: highest "
                                  f"{_lb0(at[HF]['tmax'])} lb, {lsw(at[HF])} at {mu:g}"
                                  + (f"; {_lb0(at[LF]['tmax'])} lb, {lsw(at[LF])} at {mu_low:g}" if lube_in_play
                                     else ""))
-    if other_line and (fails or notes):
+    if other_line and (fails or notes or held):
         answer["the other way"] = other_line
     if low is not None:
         answer[f"at friction {mu_low:g}"] = (f"{_lb0(lr['tend'])} lb at the puller (the other way: "
@@ -1554,14 +1633,14 @@ def pulling_tension(inputs: dict) -> Result:
            "inside each bend. Each one adds to the tension.")
     if grip_over:
         r.warn(eye_words.strip())
-    if rec_fails and other_why:
+    if rec_fails and other_why and not held and O["grade"] == "fail":
         worst = []
         if t_need == "fail":
             worst.append(f"{_lb0(R['tmax'])} lb against {_lb0(allow)} lb")
         if sw_fail:
             worst.append(f"{fmt(max(v for _, v, _ in sw_fail), 0)} lb/ft of sidewall against {fmt(sw_lim)}")
-        r.warn(f"Neither end makes it: the way it says to pull reaches {' and '.join(worst)}. A pull point partway, "
-               "bigger sweeps, or a better lube job brings it down. Rerun with the change.")
+        r.warn(f"Neither end makes it. The lower peak direction reaches {' and '.join(worst)}. "
+               "Rerun any proposed change to the route or friction.")
     if other_line:
         r.warn(other_line + " The bends multiply whatever tension is already on the cable, so where they sit in "
                "the pull decides it.")
@@ -1611,9 +1690,11 @@ def pulling_tension(inputs: dict) -> Result:
     if any(s["kind"] == "bend" and not s["vertical"] for s in segs):
         r.warn("Flat bends use the full horizontal-bend equation, which carries the cable's own weight in the bend. It "
                "is never under T in x e^(friction x angle).")
-    if R["held"] or O["held"]:
-        r.warn("Where the run goes downhill, the cable's own weight pulls it in. Put a helper on the feed to hold it back "
-               "so it does not run and pile up.")
+    for key, cases in scenarios.items():
+        if any(case["held"] for case in cases.values()):
+            affected = "reel drag" if cases[HH]["held"] else "a lighter case"
+            r.warn(f"Toward {dirs[key]['puller']}, {affected} lost tension. Calculations from that point are "
+                   "diagnostic only. Confirm continuous tension before using that scenario.")
     r.warn("Cable weight is computed: the metal plus the insulation's volume times one insulation density. It runs "
            "above catalog weight, a few percent for copper THHN and up to about 20 percent for aluminum XHHW-2, the "
            "heavy side.")
@@ -1817,6 +1898,7 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
     sub = f"{_desc(groups)} {metal} in {pipe}, {fmt(total)} ft, {fr_sub}"
     c = svg.Canvas(900, 560, "Pulling tension", _short(sub, 108))
     R, O = dirs[rec], dirs["a" if rec == "b" else "b"]
+    held = R["held"] or R["grade"] == "hold"
 
     # verdict: a failure leads; a marginal never reads as a pass
     on = {"grip": "on a grip", "hand": "by hand", "eye": "on an eye"}[attach]
@@ -1827,6 +1909,9 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
             k -= 1
             head = ". ".join(fails[:k]) + f" (+{len(fails) - k} more)"
         c.verdict(28, VERDICT_Y, False, _short(head, 96))
+    elif held:
+        c.tag(28, VERDICT_Y, "HOLD  Positive tension lost. No direction recommended.",
+              svg.ACCENT_TINT, svg.COPPER, svg.INK, 14, anchor="start")
     elif notes:
         more = f" (+{len(notes) - 1} more)" if len(notes) > 1 else ""
         c.tag(28, VERDICT_Y, _short("MARGINAL  " + notes[0][0].upper() + notes[0][1:], 104 - len(more)) + more,
@@ -1837,6 +1922,12 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
     line2 = (f"Puller at {_short(R['puller'], 24)}: {_lb0(R['tend'])} lb. Allowed {_lb0(allow)} lb {on}. "
              f"Other way {_lb0(O['tmax'])} lb" + ("." if not other_why else ", do not pull from there." if rec_clean
                                                   else ", no better."))
+    if fails and not held:
+        line2 = (f"No direction recommended. Peak at {_short(R['puller'], 20)} {_lb0(R['tmax'])} lb. "
+                 f"Peak at {_short(O['puller'], 20)} {_lb0(O['tmax'])} lb.")
+    if held:
+        context = "Peak before loss" if R["held"] else "Lighter case lost tension. Reel-drag peak"
+        line2 = f"HOLD. {context} {_lb0(R['tmax'])} lb. Other way {_lb0(O['tmax'])} lb."
     lines = ([not_worked] if not_worked else []) + [line2, fr_line]
     for ly, txt in zip(LINE_YS, lines):
         c.text(28, ly, _short(txt, 118), 12.5, svg.INK, "start", "600")
@@ -1896,8 +1987,8 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
     show_allow = allow <= data_max * 1.25
     n = 26
     while True:
-        t1 = f"Puller at {_short(R['puller'], n)}, the way to pull"
-        t2 = f"Puller at {_short(O['puller'], n)}"
+        t1 = f"Puller at {_short(R['puller'], n)}" + (", HOLD" if held else "" if fails else ", the way to pull")
+        t2 = f"Puller at {_short(O['puller'], n)}" + (", HOLD" if O["held"] or O["grade"] == "hold" else "")
         t3 = f"Allowed {_lb0(allow)} lb" + ("" if show_allow else ", above this chart")
         width = sum(_w(t, 12) + 32 for t in (t1, t2, t3)) + 2 * 24
         if 28 + width <= 872 or n <= 8:
@@ -1936,8 +2027,10 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
         p, order = [], list(zip(segs, spans))
         if d_["key"] == "a":
             order = list(reversed(order))
-        for (s, (a, b)), (_, ti, to, _, _) in zip(order, d_["rows"]):
+        for (s, (a, b)), (_, ti, to, _, loss) in zip(order, d_["rows"]):
             p += [(a, Y(ti)), (b, Y(to))] if d_["key"] == "b" else [(b, Y(ti)), (a, Y(to))]
+            if loss:
+                break
         return p
 
     o_pts, r_pts = pts(O), pts(R)
@@ -1950,6 +2043,8 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
         c.line(XL, Y(allow), XR, Y(allow), svg.INK, 1.5, dash="8 4")
     placed = []
     for d_, is_rec in ((R, True), (O, False)):
+        if d_["held"]:
+            continue
         right = d_["key"] == "b"
         label = f"{_lb0(d_['tend'])} lb at the puller"
         # the other direction's line is kept 6 px off; the allowed-tension guide line 3 px
@@ -1981,9 +2076,10 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
         def tag_w(lab):
             return _w(lab, 12) + 16
         label = "Sidewall lb/ft"
-        placed = _rows([(xc, [fmt(sw_by_k[k], 0)]) for xc, k in tags], SW_ROWS, tag_w)
+        placed = _rows([(xc, ["HOLD" if sw_state[k] == "hold" else fmt(sw_by_k[k], 0)]) for xc, k in tags],
+                       SW_ROWS, tag_w)
         bad = {k for k, st in sw_state.items() if st == "fail"}
-        warm = {k for k, st in sw_state.items() if st == "marginal"}
+        warm = {k for k, st in sw_state.items() if st in ("marginal", "hold")}
         first_left = min((xc - tag_w(lab) / 2 for xc, row, lab in placed if row == 0), default=XR)
         if 28 + _w(label, 11.5) + GAP <= first_left:
             c.text(28, SW_ROWS[0] + 3, label, 11.5, svg.INK, "start", "600")
@@ -1995,6 +2091,9 @@ def _figure(segs, dirs, rec, allow, sw_lim, groups, pipe, attach, fr_sub, fails,
                 c.tag(xc, SW_ROWS[row], lab, svg.ACCENT_TINT, svg.COPPER, svg.INK, 12)
             else:
                 c.tag(xc, SW_ROWS[row], lab, svg.OK_TINT, svg.OK, svg.OK, 12)
-    c.caption("Tension to scale both ways on a run drawn flat to read; tags along the bottom are sidewall, lb/ft, the "
+    c.caption("Curves stop at a section with loss of tension. Later values are diagnostic only." if R["held"] or O["held"] else
+              "Reel-drag tension in both directions. Sidewall tags show unresolved comparisons." if held else
+              "Reel-drag tension in both directions. Sidewall tags show the lower peak direction." if fails else
+              "Tension to scale both ways on a run drawn flat to read; tags along the bottom are sidewall, lb/ft, the "
               "way to pull." if tags else "Tension to scale both ways on a run drawn flat and spread out to read.")
     return c.render()

@@ -31,7 +31,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Is every lug the wire lands on marked 75 C: breaker or fused switch, starter, and disconnect (`terminals_marked_75c`: yes, no, 60, 75, or "60/75")? Does any lug say 60 C only (`terminals_marked_60c_only`)? What design letter is on the nameplate (`design_letter`: A, B, C, or D)? That's the design letter, not the code letter. Leave it off a wound rotor motor; it is refused there, and a wound rotor at 100 amps or under is sized at 60 C anyway.
    - A breaker they already have (`breaker_amps`), a fuse (`fuse_amps` and `fuse_type`: dual element, time delay, non time delay, or Class CC, which stops at 30 amps), or a wire (`conductor_size`, and `conductor_sets` if it runs parallel). A fuse size with no kind is refused. Sets with no size is refused.
    - Any number but horsepower with a slash in it is refused. Ask for the one figure.
-3. **Read the inputs back and get a yes before you run anything.** "25 horse, 460 volt three-phase, squirrel cage, nameplate 32 amps, service factor 1.15, not slow or high-torque, design B, lugs marked 75, copper. That what you have?"
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "25 horse, 460 volt three-phase, squirrel cage, nameplate 32 amps, service factor 1.15, not slow or high-torque, design B, lugs marked 75, copper. That what you have?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

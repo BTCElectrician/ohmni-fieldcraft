@@ -10,7 +10,7 @@ to answer two questions before a fit is clean: are the numbers the right size, a
 
   The right size: a recorder's scale is checked against clamp readings taken at a known time, within 15 percent.
     On kW with no power factor given, worked at 0.80, clamps that read lower are fine down to an implied power
-    factor of 1.05. A revenue meter's scale is taken as right.
+    factor of 1.05. Timed clamp evidence also checks a revenue meter when supplied.
   All there: a hole is a gap (a spacing over 1.5 times the interval), a stretch at zero that could hide the peak, or
     a row that could not be read. One zero rule for every source: a zero is a hole in the busy hours when it is not
     routine for that weekday and time of day, beside a window near the peak, in a stretch over 7 days, or in a day or
@@ -202,7 +202,7 @@ tables.TABLES["load_study_scale_check"] = {
                          "percent of the clamps has its scale checked. On kW readings with no power factor given, "
                          "worked at 0.80, the recording may read high of the clamps as long as the power factor the "
                          "clamps imply (recorded kW over the clamps' kVA) is at or under the figure here. A revenue "
-                         "meter's scale is taken as right.",
+                         "meter is accepted without clamps. When timed clamps are supplied the same check applies.",
     "values": {"recording within, percent of the clamps": 15,
                "kW with no power factor given: highest power factor the clamps may imply": 1.05},
 }
@@ -964,6 +964,8 @@ def _interval(r: Result, rows, units: str, onsite: bool, where: str) -> dict:
     times_in, df_note = _read_times([t for _, t in rows])
     keep = [i for i in range(total_rows) if vals_in[i] is not None and times_in[i] is not None]
     bad = total_rows - len(keep)
+    # A numeric row can fall outside the timed span and leave no gap in it.
+    unplaced = [(i + 1, v) for i, v in enumerate(vals_in) if v is not None and times_in[i] is None]
     if not keep:
         shown = next((t for _, t in rows if str(t or "").strip()), None)
         if any(v is not None for v in vals_in) and shown is not None:
@@ -985,8 +987,7 @@ def _interval(r: Result, rows, units: str, onsite: bool, where: str) -> dict:
         raise ValueError("Some times carry a zone (like -05:00 or Z) and some do not. Times with and without a zone "
                          "may not be mixed. Ask for the times all one way.")
     r.step("Meter data", "readings in, as recorded, each with its own time", where,
-           f"{len(raw)} readings, {_SHOW[units]}" + (f"; {bad} row(s) could not be read, and each is a hole" if bad
-                                                    else ""))
+           f"{len(raw)} readings, {_SHOW[units]}" + (f", {bad} unreadable row(s) excluded" if bad else ""))
     if df_note:
         r.step("Dates read day first", df_note, f"first time {rows[keep[0]][1]!r}", "day, month, year")
     if len(raw) < 2:
@@ -1299,6 +1300,7 @@ def _interval(r: Result, rows, units: str, onsite: bool, where: str) -> dict:
     return {"units": units, "series": [w[1] for w in wins], "xs": [w[0] for w in wins], "peak_raw": peak_raw,
             "peak_i": peak_i, "when": when, "others": others, "way": way, "coarse": coarse, "interval": interval,
             "span_wall": span_wall, "covered": covered, "cov_pct": cov_pct, "longest": longest, "bad": bad,
+            "unplaced": unplaced,
             "holes": [(wall_at(a), wall_at(b), b - a) for a, b in holes], "hole_mins": list(holes), "busy": busy,
             "busy_pct": busy_pct,
             "short_days": short_days, "lost_day": lost_day, "zero_holes": len(zero),
@@ -1780,18 +1782,18 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                        f"{basis}, against the {against}", f"{_a(rec_at)} A against {_a(clamp_ref)} A, off by {edge_pct(off, (SCALE_PCT,), 1)}%",
                        ("within" if ok else "over") + f" {fmt(SCALE_PCT)} percent")
             agree = ok
-            if source == "recorder":
-                scale = {"state": "ok" if ok else "off", "rec": rec_at, "clamp": clamp_ref, "off": off, "high": high,
-                         "ipf": ipf, "kw": w[1], "kva": kva}
-        elif source == "recorder":
+            scale = {"state": "ok" if ok else "off", "rec": rec_at, "clamp": clamp_ref, "off": off, "high": high,
+                     "ipf": ipf, "kw": w[1], "kva": kva}
+        else:
             scale = {"state": "hole"}
 
     # ---- the highest phase
     r.use_table("load_study_phase_allowance")
     allow_pct, measured = 0.0, False
-    usable = bool(clamps) and multi and (sum(clamps) / len(clamps)) >= CLAMP_USE / 100.0 * rec_amps - 1e-9
+    strong = bool(clamps) and multi and (sum(clamps) / len(clamps)) >= CLAMP_USE / 100.0 * rec_amps - 1e-9
+    usable = strong and (d["monthly"] or agree)
     if multi:
-        if clamps and not usable:
+        if clamps and not strong:
             r.step("Clamps too light to set the allowance", f"their average, {_a(sum(clamps) / len(clamps))} A, is under "
                    f"{fmt(CLAMP_USE)} percent of the recorded peak, {_a(rec_amps)} A. Clamps at light load say little "
                    "about the peak, so they check the scale only", "", "not used for the allowance")
@@ -1913,8 +1915,17 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     pct_l = total / limit * 100.0
     r.step("Against the limit", "total / limit x 100", f"{_a(total)} / {fmt(limit)} x 100", f"{edge_pct(pct_l)}%")
     room = limit - existing
-    r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
-           f"{_a(max(room, 0.0))} A")
+    unplaced_peak = ""
+    if d.get("unplaced"):
+        row, value = max(d["unplaced"], key=lambda item: item[1])
+        # Energy needs the reading's actual duration. Never infer one from adjacent timed rows.
+        if value > (0 if given_units in ("kwh", "kvah") else peak_raw):
+            unplaced_peak = (f"reading {row} has {fmt(value, 3)} {_SHOW[given_units]} without a readable timestamp. "
+                             "The total uses only timed readings. Get the corrected timestamp and rerun the study")
+    withhold_room = bool(unplaced_peak) or scale["state"] in ("off", "hole")
+    if not withhold_room:
+        r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
+               f"{_a(max(room, 0.0))} A")
     fits = total <= limit + 1e-9
 
     def total_with(allow_x, raise_x, pf_x):
@@ -2012,6 +2023,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
 
     # ---- the doubts: (the reason with how to clear it, a short line for the picture)
     doubts = []
+    if unplaced_peak:
+        doubts.append((unplaced_peak, f"reading {row} could change the peak. Recover its timestamp"))
     preview = d["way"] == "preview"
     # The way out of a hole follows the source: a recorder records again; a utility's data gets those hours from the
     # utility or runs on the twelve monthly bills, whose demand figure has no holes.
@@ -2092,17 +2105,24 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         gen_a = amps(gen_raw) * (1.0 + allow_pct / 100.0)
         t_gap = (meas * ratio + gen_a + (lnr or 0.0)) * MULT + new_a
         r.step("Total at the clamps' scale", f"the recording reads {scale['off']:.1f} percent under the clamps at the "
-               "clamp time: what the recorder measured raised by clamps / recording; generation added back and load "
+               "clamp time: measured demand raised by clamps / recording, generation added back and load "
                "not running as they were", f"({_a(meas)} x {ratio:.3f} + {_a(gen_a)} + {_a(lnr or 0.0)}) x "
                f"{fmt(MULT)} + {_a(new_a)}", f"{_a(t_gap)} A")
         if t_gap > limit + 1e-9:
             at80 = (f", worked at {pf:.2f} with no power factor given," if scale["ipf"] is not None else "")
-            doubts.append((f"fits only if the recorder reads right: it reads {_a(scale['rec'])} A at the clamp time"
+            instrument = "recorder" if source == "recorder" else "utility meter"
+            action = "check the recorder's CT ratio" if source == "recorder" else "check the utility multiplier"
+            doubts.append((f"fits only if the {instrument} reads right: it reads {_a(scale['rec'])} A at the clamp time"
                            f"{at80} and the clamps read {_a(scale['clamp'])} A, {edge_pct(scale['off'], (float(SCALE_PCT),))} percent more. At the "
                            f"clamps' scale the total is {_a(t_gap)} A, over the limit. Clamp again at a steady hour "
-                           "and check the recorder's CT ratio"
+                           f"and {action}"
                            + (", or give the power factor off the bill" if scale["ipf"] is not None else ""),
-                           f"fits only if the recorder reads right: {_a(t_gap)} A at the clamps' scale"))
+                           f"fits only if the {instrument} reads right: {_a(t_gap)} A at the clamps' scale"))
+    elif scale["state"] == "off" and source == "utility":
+        doubts.append((f"the utility interval gives {_a(scale['rec'])} A at the clamp time and the clamps read "
+                       f"{_a(scale['clamp'])} A. Verify the utility multiplier, time alignment, power factor and "
+                       "clamp readings before relying on the peak",
+                       "utility and clamps disagree. Check the multiplier and readings"))
     elif scale["state"] == "off" and scale["ipf"] is not None and scale["high"]:
         doubts.append((f"the recorder reads {fmt(scale['kw'], 2)} kW at the clamp time, and the clamps carry "
                        f"{fmt(scale['kva'], 2)} kVA: a power factor of {scale['ipf']:.2f}, over {PF_IMPLIED_MAX:.2f}. "
@@ -2122,7 +2142,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     elif scale["state"] == "hole":
         doubts.append(("the clamps were read inside a hole in the recording, so the scale was not checked. Clamp again "
                        "while it records and give that time", "clamps read in a hole: clamp again while it records"))
-    if one_leg and clamps and multi and not usable:
+    if one_leg and clamps and multi and not strong:
         doubts.append((f"the clamps were read at light load, under {fmt(CLAMP_USE)} percent of the recorded peak, so "
                        "they check the scale but cannot say whether the metered leg is the lightest at the peak. Clamp "
                        "again near the peak", "clamps read at light load on one leg: clamp again near the peak"))
@@ -2242,12 +2262,15 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                                                                  "Record again, with no hole there", "", "")[0] + ".")
             if hid else
             "None beside the peak, no busy day missing, and few in the busy hours.")
+    if unplaced_peak:
+        add("Reading without a timestamp", "marginal", "MARGINAL. " + unplaced_peak + ".")
     scale_name = {"utility": "The scale: a utility revenue meter, taken as right",
                   "none": "The scale: a recorder with no clamp readings",
                   "ok": "The scale: checked against the clamps", "off": "The scale: off from the clamps",
                   "hole": "The scale: clamps read inside a hole"}[scale["state"]]
     add(scale_name, "pass" if scale["state"] in ("utility", "ok") else "marginal",
         ("Within the line." if scale["state"] == "ok" else "Taken as right." if scale["state"] == "utility" else
+         "MARGINAL. Reconcile the utility multiplier and timed clamps." if source == "utility" else
          "MARGINAL. Clamp the phases while it records, and note the time."))
     if not d["monthly"]:
         add(f"Reading interval: {fmt(d['interval'], 2)} min", "marginal" if (d["coarse"] and d["way"] == "30 day")
@@ -2327,6 +2350,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         r.answer["holes"] = ("none" if not hl else "; ".join(
             f"{a:%Y-%m-%d %H:%M} to {b:%Y-%m-%d %H:%M} ({_dur(m)})" for a, b, m in hl[:5])
             + (f"; and {len(hl) - 5} more" if len(hl) > 5 else ""))
+        if d["unplaced"]:
+            r.answer["holes"] += f" in timed data. {len(d['unplaced'])} numeric reading(s) have no usable timestamp."
         sm, sd = d.get("stray", (0, []))
         if sm > 0:
             r.answer["zeros outside the busy hours"] = (
@@ -2337,7 +2362,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                    "load. The fit takes those hours as like the same hours on other days. A load that ran only then, "
                    "a night process or a test run, is not in this number. If the building has one, get those hours "
                    "from the utility or record again.")
-    r.answer["largest new load that fits"] = (f"{_a(max(room, 0.0))} A as counted"
+    r.answer["largest new load that fits"] = ("withheld until the meter evidence is reconciled" if withhold_room else
+                                              f"{_a(max(room, 0.0))} A as counted"
                                               + (f" ({_a(max(room, 0.0) / CONT)} A of continuous load before the "
                                                  f"{fmt(CONT)})" if continuous else ""))
     if chicago.on():

@@ -13,17 +13,17 @@ to the guide if the host has not loaded it.
 Ohmni's personality comes from [SOUL.md](../../SOUL.md), which `AGENTS.md`
 tells Claude to read. No output style or other setting is needed.
 
-The commercial service, transformer and visual skills are in `.claude/skills/`.
+The print review, second opinion, commercial service, transformer and visual skills are in `.claude/skills/`.
 The calculators run with Python 3.12+ and [uv](https://docs.astral.sh/uv/).
-Ask your agent to check whether it can run the calculator.
+Ask your agent to check that it can run a calculator. The first run may
+need internet access to download supporting software. You can test the
+setup with the [four fictional prints](../../examples/print-review/Prints/).
 
-## From your phone
+## From your phone or iPad
 
-Heavy work happens on the computer. From the phone, use the Claude app to ask
-quick questions or to continue a session that runs on the computer: start
-`claude remote-control` in the Fieldcraft folder (or use the Claude Desktop
-app) and the session shows up in the Claude app. The computer has to stay on
-and awake for that. A cloud session starts from a fresh copy each time, so job
-files belong in Drive, not in the session.
+Use the app's file picker if it can read the selected drawing. When
+relaying a question to your computer, keep it awake and check that the
+agent can open the same file there. A file on one device may be unavailable
+on the other. See [help getting the prints](connections.md#help-me-get-the-prints).
 
 Check Anthropic's current documentation if these steps change.

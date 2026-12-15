@@ -9,6 +9,16 @@ def num(s):
 
 
 class Power(unittest.TestCase):
+    def test_split_is_an_allocation_and_upper_estimate(self):
+        r = ohmni_calc.run("power", dict(phase=3, volts=208, kva_per_phase=[22, 22, 0], multipole_loads="yes"))
+        self.assertIn("211.5 A upper estimate", r.answer["amps"])
+        self.assertIn("183.2 A allocation", r.answer["amps"])
+        self.assertIn("122.1 A", r.answer["if the phases were balanced"])
+        self.assertNotIn("highest phase", str(r.answer).lower())
+        self.assertNotIn("highest phase", r.figure_svg.lower())
+        self.assertIn("upper estimate", r.figure_svg.lower())
+        self.assertTrue(any("line currents" in w for w in r.warnings))
+
     def test_75_kva_at_208_three_phase(self):
         r = ohmni_calc.run("power", {"phase": 3, "volts": 208, "kva": 75, "power_factor": 0.85})
         # By hand: I = 75 x 1000 / (1.732 x 208) = 75000 / 360.27 = 208.18 A
@@ -236,14 +246,15 @@ class Power(unittest.TestCase):
         # If it is one 12 kVA two-pole load from A to B: 12000 / 208 = 57.7 A on both lines = 50.0 x 2 / 1.732.
         inp = {"phase": 3, "volts": 208, "kva_per_phase": [6, 6, 0]}
         r = ohmni_calc.run("power", inp)
-        self.assertTrue(r.answer["amps"].startswith("up to 57.7 A on phase A"))
-        self.assertIn("50.0 A as the schedule splits it", r.answer["amps"])
-        self.assertEqual(r.answer["amps on each phase"], "A 50.0 to 57.7 A, B 50.0 to 57.7 A, C 0.0 to 0.0 A")
+        self.assertTrue(r.answer["amps"].startswith("57.7 A upper estimate"))
+        self.assertIn("50.0 A allocation reference", r.answer["amps"])
+        self.assertEqual(r.answer["allocation references"], "A 50.0 A, B 50.0 A, C 0.0 A")
+        self.assertEqual(r.answer["upper estimates for equal two-pole splits"], "A 57.7 A, B 57.7 A, C 0.0 A")
         self.assertTrue(any(c.state == "marginal" for c in r.checks))
-        self.assertIn("up to 57.7 A", r.figure_svg)
+        self.assertIn("57.7 A", r.figure_svg)
         self.assertIn("MARGINAL", r.figure_svg)
         r = ohmni_calc.run("power", dict(inp, multipole_loads="yes"))
-        self.assertTrue(r.answer["amps"].startswith("up to 57.7 A"))
+        self.assertTrue(r.answer["amps"].startswith("57.7 A upper estimate"))
         self.assertFalse(any(c.state == "marginal" for c in r.checks))
         r = ohmni_calc.run("power", dict(inp, multipole_loads="no"))
         self.assertEqual(r.answer["amps"], "50.0 A on phase A, the highest phase")

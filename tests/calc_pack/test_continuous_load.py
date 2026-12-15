@@ -6,6 +6,47 @@ from ohmni_calc import tables
 
 
 class ContinuousLoad(unittest.TestCase):
+    def test_driver_watts_use_supplied_total_power_factor_before_rounding(self):
+        base = dict(count=50, driver_volts=120, circuit_amps=20, noncontinuous_amps=0,
+                    material="cu", wiring_method="raceway")
+        r = ohmni_calc.run("continuous-load", dict(base, driver_input_watts_each=36, driver_power_factor=0.90))
+        self.assertEqual(r.checks[0].state, "fail")
+        self.assertEqual(r.answer["most per circuit"], "48")
+        self.assertEqual(r.answer["circuits needed"], "2")
+        self.assertTrue(r.answer["sized load"].startswith("20.8 A"))
+        self.assertIn("0.333333", r.worksheet())
+        self.assertNotIn("amps = watts / volts", r.worksheet())
+        self.assertEqual(ohmni_calc.run("continuous-load", dict(base, driver_va_each=40)).answer, r.answer)
+        unity = ohmni_calc.run("continuous-load", dict(base, driver_input_watts_each=36, driver_power_factor=1))
+        self.assertEqual(unity.answer["circuits needed"], "1")
+        self.assertEqual(unity.answer["most per circuit"], "53")
+        for data in (dict(driver_input_watts_each=36), dict(driver_va_each=40, amps_each=0.3),
+                     dict(driver_va_each=40, driver_power_factor=0.90), dict(driver_va_each=40, lighting="no")):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                ohmni_calc.run("continuous-load", dict(base, **data))
+
+    def test_alternative_device_restrictions_apply_to_minimum_and_wire(self):
+        base = dict(ohmni_calc.REGISTRY["continuous-load"]["example"], count=120)
+        r = ohmni_calc.run("continuous-load", base)
+        self.assertEqual(r.answer["circuits needed"], "3")
+        self.assertIn("nonlighting", r.answer["minimum device"])
+        self.assertIn("next size up", r.answer["wire on the minimum device"])
+        self.assertTrue(any("55 A" in w and "next size up" in w for w in r.warnings))
+        self.assertIn("nonlighting", r.figure_svg)
+        known = ohmni_calc.run("continuous-load", dict(base, lighting="yes"))
+        self.assertIn("split", known.answer["minimum device"])
+        self.assertNotIn("wire on the minimum device", known.answer)
+        self.assertNotIn("60 A device", known.worksheet())
+        self.assertEqual(known.answer["circuits needed"], "3")
+        illegal = ohmni_calc.run("continuous-load", dict(base, lighting="yes", circuit_amps=60))
+        self.assertTrue(any(c.state == "fail" for c in illegal.checks))
+        self.assertNotIn("circuits needed", illegal.answer)
+        self.assertNotIn("wire", illegal.answer)
+        for feed in ("one load", "feeder"):
+            same = ohmni_calc.run("continuous-load", dict(base, count=1, amps_each=42, feeds=feed))
+            self.assertEqual(same.answer["minimum device"], "60 A")
+            self.assertNotIn("nonlighting", same.worksheet())
+
     def test_42_fixtures_fit_a_20_amp_circuit(self):
         r = ohmni_calc.run("continuous-load", {"noncontinuous_amps": 0, "wiring_method": "raceway", "material": "cu", "count": 42, "amps_each": 0.35, "circuit_amps": 20})
         # 42 x 0.35 = 14.7 A continuous. 14.7 x 1.25 = 18.375 = 18.4 A. Next standard size: 20 A.

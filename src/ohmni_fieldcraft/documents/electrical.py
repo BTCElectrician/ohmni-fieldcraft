@@ -21,8 +21,8 @@ CODE_VALUES_USE = ("Code values and section citations are used as facts for an e
 
 
 def literal(value: str) -> str:
-    text = html.escape(value, quote=True)
-    for character in "\\`*_{}[]()#+-.!|":
+    text = html.escape(value, quote=True).replace("&#x27;", "'")
+    for character in "\\`*_{}[]()#+-.!|~":
         text = text.replace(character, "\\" + character)
     return text.replace("\r", " ").replace("\n", " ")
 
@@ -76,7 +76,10 @@ def render(values: PowerValues | TransformerValues, record: CalculationRecord) -
         if values.capacity_exceeded:
             rows.append("- The stated load exceeds the transformer kVA rating.")
         if values.disposition == "withheld":
-            rows.append("- No transformer rating selected; the items below need to be checked first.")
+            if values.rated_kva is not None:
+                rows.append("- Loading comparison withheld. Full-rating currents are nameplate arithmetic only.")
+            else:
+                rows.append("- No transformer rating selected; the items below need to be checked first.")
     else:
         rows += [f"- Apparent power: **{amount(values.apparent_power_kva)} kVA**.",
                  f"- Line current: **{amount(values.current_a)} A**."]
@@ -124,7 +127,7 @@ def render(values: PowerValues | TransformerValues, record: CalculationRecord) -
         rows.append('- Load: not supplied; load power, current, and loading are unknown.')
     rows += ["", "## Calculation path", ""]
     factor = "√3" if supplied["system"] == "balanced_three_phase" else "1"
-    if load:
+    if load and (not transformer or values.load is not None):
         value, voltage = literal(load["value"]), literal(load["voltage_v"])
         if load["basis"] == "current_a":
             rows.append(f'- Apparent power = {factor} × {voltage} V × {value} A ÷ 1000 = {power_value(values, transformer).apparent_power_kva} kVA.')

@@ -437,7 +437,7 @@ _RENUMBER = [
     (r"215\.2\(A\)\(1\)\(a\)", "215.2(A)(1)"),
     (r"215\.2\(A\)\(1\)\(b\)", "215.2(A)(2)"),
     # 2023 split 210.63 into (A), heating, air-conditioning and refrigeration equipment, and (B), other equipment.
-    (r"210\.63(?![(\d])", "210.63(A)"),
+    (r"(?<![\d.])210\.63(?![(\d])", "210.63(A)"),
     # 2023 made 430.52(C)(1)'s two exceptions its list items (a) and (b); "Exception 1" and "Exception No. 1" both.
     (r"430\.52\(C\)\(1\),? Exception (?:No\. )?1(?!\d)", "430.52(C)(1)(a)"),
     (r"430\.52\(C\)\(1\),? Exception (?:No\. )?2(?!\d)", "430.52(C)(1)(b)"),
@@ -488,7 +488,7 @@ def cite(text: str) -> str:
 def cite_all(obj):
     """cite() through strings, lists and dicts (dict keys too)."""
     if isinstance(obj, str):
-        return cite(obj)
+        return obj if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", obj) else cite(obj)
     if isinstance(obj, list):
         return [cite_all(v) for v in obj]
     if isinstance(obj, tuple):

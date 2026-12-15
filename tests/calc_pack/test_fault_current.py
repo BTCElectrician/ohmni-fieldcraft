@@ -1241,6 +1241,37 @@ class AstraLastRead(unittest.TestCase):
 
 
 class AstraFifthRead(unittest.TestCase):
+    def test_foreign_power_breaker_cannot_change_device_test_basis(self):
+        for words in ("breaker", "breaker; upstream LVPCB", "breaker, downstream power circuit breaker"):
+            with self.subTest(words=words):
+                r = run(ex(segments=[], terminals_rating=42000, terminals_device_type=words))
+                c = check(r, "Terminals:")
+                self.assertEqual(c.state, "fail", c.name)
+                self.assertIn("43,384 A", c.name)
+        r = run(ex(segments=[], terminals_rating=42000, terminals_device_type="LVPCB; upstream breaker"))
+        self.assertEqual(check(r, "Terminals:").state, "marginal")
+
+    def test_device_words_cannot_replace_a_breaker_with_a_different_rating(self):
+        for words in ("MCCB 480 V 14 kAIC; upstream breaker 65 kAIC at 480 V",
+                      "MCCB 400 A at 480 V, 14 kAIC", "MCCB 400 kA at 480 V",
+                      "MCCB 65 kA at 480 V"):
+            with self.subTest(words=words):
+                d = astra_t(3, 1000, 480, 5.75, 1600, 200, 65000, segments=[
+                    {"name": "DP", "run": "busway", "interrupting_rating": 14000, "device_type": words}])
+                c = check(run(d), "DP:")
+                self.assertEqual(c.state, "fail", c.name)
+                self.assertIn("30,114 A line-to-ground duty against a 14,000 A", c.name)
+
+    def test_foreign_or_ambiguous_marking_keeps_the_entered_rating_open(self):
+        for words in ("MCCB 65 kAIC; upstream breaker 14 kAIC at 480 V",
+                      "MCCB 65 kA at 480 V, 14 kA", "MCCB 65 kA at 480 V; 400 kA at 600 V",
+                      "MCCB 65 kAIC and 100 kAIC at 480 V", "MCCB AIC 400000 at 480V"):
+            with self.subTest(words=words):
+                d = astra_t(3, 1000, 480, 5.75, 1600, 200, 65000, terminals_device_type=words)
+                c = check(run(d), "Terminals:")
+                self.assertEqual(c.state, "marginal", c.name)
+                self.assertIn("against a 65,000 A", c.name)
+
     def test_the_rating_that_counts_among_several_voltages(self):
         # Order: the rating at 480 V; with none, the lowest stated voltage above 480; all under, MARGINAL.
         def st(words):

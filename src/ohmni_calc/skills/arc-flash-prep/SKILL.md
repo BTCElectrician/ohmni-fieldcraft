@@ -31,7 +31,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Any text field that says the thing is absent or has not happened is missing, whatever else is in it: "not recorded", "isn't known", "no drawing found", "without settings", "scheduled", "planned", "due", "to be", "pending", "awaiting", "requested", "to follow". The sheet prints what they said beside it so they see why. If you hear one of these, ask for the thing itself, or leave the field out.
    - If they don't know something, leave it out. "Unknown", "n/a", "TBD", "not sure" and the like count as missing, never as in hand.
    - Tell them to collect it with the covers on. Nameplates, drawings, submittals, the coordination study. Nobody opens energized gear to read a number.
-3. **Read the inputs back and get a yes before you run anything.**
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 4. Write the inputs to a JSON file and run the calculator.
 
    ```bash

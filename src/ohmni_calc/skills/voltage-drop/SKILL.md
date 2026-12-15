@@ -26,7 +26,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Power factor as a decimal like 0.85, if they know it. If not, leave it off. Ask it up front. A heater or incandescent load is 1. The calculator works the whole range it accepts, from 0.20 to 1, and says so. It passes clean only when the worst power factor passes, fails only when the best one fails, and is MARGINAL between, asking for it. Never pick one for them. A heater or other resistive load is 1. A motor or a driver has it on the nameplate or the spec sheet.
    - What drop they're holding to, in percent. If they don't say, it uses 3 percent and says so.
    - On a load of 100 amps or under, or on #1 and smaller wire at any load: are the breaker and the gear marked 75 C? If they don't know, leave it off. A wire that carries the load at 75 C and not at 60 C comes back MARGINAL, read the lugs. The calculator has no breaker input, so the load amps decide the 100 A line.
-3. **Read the inputs back and get a yes before you run anything.** "480 three-phase, 200 amps, 250 feet one way, one set of 3/0 copper, steel pipe. Right?" Watch 3 and 3/0.
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "480 three-phase, 200 amps, 250 feet one way, one set of 3/0 copper, steel pipe. Right?" Watch 3 and 3/0.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

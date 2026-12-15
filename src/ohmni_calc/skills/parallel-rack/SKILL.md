@@ -18,7 +18,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - How many pipes.
    - Center to center spacing, in inches.
    - The bend angle, in degrees. "30", "30 degrees", "22-1/2 deg" all read.
-   - The first mark on the inside pipe, in inches from where the pipe ends line up.
+   - Measure `first_mark` on the inside pipe from the squared ends. For an offset, this is the **near** mark, mark 2 from `offset-bend`. Transfer its full numeric value from `parallel_rack_first_mark_in`. The bend made first is the far one.
    - If it's an offset, how deep, in inches, so they get the second marks too.
    - Pipe size and EMT, rigid, or IMC, so it can check the pipes clear and the bends fit. Give both or neither. A size it can't read is refused. With no size the marks still come, but the answer says the clearance was not checked, and you tell them that.
    - Is it coated pipe (PVC-coated, Ocal, Plasti-Bond, Robroy)? Say it in the pipe kind, like "PVC-coated rigid". A brand name alone is refused until they say what is under the coating.
@@ -27,7 +27,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - For concentric bends, the radius of the inside pipe, in inches.
    - For an offset or concentric bends on metal pipe: "What centerline radius is on your bender's shoe, or on its chart?" That goes in `shoe_radius_in`. Without it, an offset that fits at the code minimum but not at a shoe 1.5 times bigger comes back MARGINAL asking for it. A shoe under the code minimum is refused as a misreading. Never ask it for PVC: PVC is bent with heat, and the heat-bend minimum governs.
    - Inches can go in as they say them: "1-1/2", "1 ft 8", "20-3/8". Do not convert them yourself.
-3. **Read the inputs back and get a yes before you run anything.** "Six pipes, 2 inches on center, 30 degrees, first mark 20 on the inside pipe. Right?" Which pipe is the inside one matters. Make them say it.
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Six pipes, 2 inches on center, 30 degrees, first mark 20 on the inside pipe. Right?" Which pipe is the inside one matters. Make them say it.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash
@@ -59,7 +59,7 @@ Then show them the code: open `ohmni_calc/calc_parallel_rack.py`. Their numbers 
 
 - It will not do the math in its head. If the calculator can't run, it says so and stops.
 - It will not guess the spacing, the angle, or the first mark.
-- It will not figure the single-pipe marks for the offset itself. Get the first mark from `offset-bend`, then bring it here.
+- For an offset, first check the inside pipe in `offset-bend`. Resolve any fit issues. Copy `parallel_rack_first_mark_in` into `first_mark` without rounding, keeping the same depth and angle. The tape fraction is for layout only. Check that both inside-pipe readings match before laying out the rack. The rack checks spacing and has no obstruction location to catch a shifted pair.
 - It does not check couplings, straps, or strut against the spacing. It checks the pipe only, and warns when it's tight.
 - It does not handle a rack of mixed sizes or kinds. Every pipe is taken as the one size and kind given.
 - It does not check the field tolerance on a bend. Without their shoe radius, the offset room is judged between the code minimum and 1.5 times it.

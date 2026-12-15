@@ -6,6 +6,7 @@ import math
 from . import chicago, methods, svg, tables
 from . import local_codes
 from . import core
+from .calc_power import current_from_kva, input_kva, power_factor_input
 from .core import Result, edge_pct, fmt, need, register
 
 tables.TABLES.setdefault("continuous_load_factor", {
@@ -49,7 +50,8 @@ EXAMPLE = {
 
 TALK = [
     "What's on the circuit? Give me how many (a whole count) and the amps of each, in amps, or the total "
-    "continuous amps. If you are not sure of the amps, give me the higher figure.",
+    "continuous amps. For lighting give the driver input amps, or its VA, or its electrical input watts with "
+    "the total power factor and voltage across the driver.",
     "Anything on it that does not run three hours at a time? How many amps of that? If there is none, say none. "
     "I need an answer here, zero counts.",
     "What size breaker is the circuit, in amps, if you already know?",
@@ -422,6 +424,41 @@ def _on20(count, each, nonc, k, mode) -> str:
             f"{sp['each'] if sp['each'] else 'none'} if it is on every one.")
 
 
+def _rating_kind(rating, ratings, limited):
+    """The same use restrictions apply to supplied and proposed multi-outlet ratings."""
+    if not any(abs(rating - x) < 1e-9 for x in ratings):
+        return "over50" if rating > 50 else "not"
+    if abs(rating - 10) < 1e-9:
+        return "ten"
+    return "limited" if any(abs(rating - x) < 1e-9 for x in limited) else "fine"
+
+
+def _driver_current(inputs: dict, r: Result) -> float:
+    """One single-phase driver, at its actual input voltage. Keep full precision through the split."""
+    volts = need(inputs, "driver_volts", float, positive=True, maximum=600)
+    if inputs.get("driver_input_watts_each") not in (None, ""):
+        if inputs.get("driver_va_each") not in (None, ""):
+            raise ValueError("Give one driver rating, input watts with total power factor or VA.")
+        watts = need(inputs, "driver_input_watts_each", float, positive=True)
+        pf = power_factor_input(inputs, "driver_power_factor", floor=0)
+        if pf is None:
+            raise ValueError("Input watts need driver_power_factor. Get the total power factor, input VA or amps "
+                             "from the driver sheet at this voltage.")
+        kva = input_kva(watts / 1000, pf)
+        r.step("Driver apparent power", "electrical input watts / total power factor",
+               f"{fmt(watts, 6)} / {pf:g}", f"{fmt(kva * 1000, 6)} VA")
+    else:
+        if inputs.get("driver_power_factor") not in (None, ""):
+            raise ValueError("driver_power_factor goes with driver_input_watts_each. VA already gives apparent power.")
+        kva = need(inputs, "driver_va_each", float, positive=True) / 1000
+    amps = current_from_kva(kva, volts, 1.0)
+    if not 0 < amps <= 400:
+        raise ValueError("Driver input current must be above zero and no more than 400 A. Check the ratings.")
+    r.step("Single-phase driver current", "input VA / volts across the driver",
+           f"{fmt(kva * 1000, 6)} / {fmt(volts, 6)}", f"{fmt(amps, 9)} A, unrounded current used below")
+    return amps
+
+
 def _sized_txt(sized: float, circuit, multi_ratings) -> str:
     """The sized load to a tenth, with more decimals when a tenth would land it on a rating it is judged against:
     20.004 A on a 20 A circuit reads 20.004, never 20.0 beside an Over."""
@@ -434,9 +471,15 @@ def _sized_txt(sized: float, circuit, multi_ratings) -> str:
 @register("continuous-load", "Smallest breaker for a continuous load, and how many loads fit on a circuit.",
           EXAMPLE, TALK)
 def continuous_load(inputs: dict) -> Result:
+    r = Result("continuous-load", "Continuous load", inputs, {})
     count = inputs.get("count")
     each = inputs.get("amps_each")
-    if count not in (None, "") or each not in (None, ""):
+    driver = any(inputs.get(key) not in (None, "") for key in ("driver_input_watts_each", "driver_va_each"))
+    lighting = core.yes_no(inputs["lighting"], "lighting") if inputs.get("lighting") not in (None, "") else driver
+    if driver and (each not in (None, "") or not lighting):
+        raise ValueError("Give one lighting rating per driver. Choose amps_each, driver_va_each or "
+                         "driver_input_watts_each with driver_power_factor.")
+    if count not in (None, "") or each not in (None, "") or driver:
         try:
             count = need(inputs, "count", int, minimum=1, maximum=1000)
         except ValueError as exc:
@@ -447,7 +490,7 @@ def continuous_load(inputs: dict) -> Result:
                                  "study. Read it back and ask.")
             raise ValueError(f"Input 'count' is {inputs.get('count')!r}. The count is how many loads, a whole number, "
                              "1 or more. Ask how many there are.")
-        each = need(inputs, "amps_each", float, positive=True, maximum=400)
+        each = _driver_current(inputs, r) if driver else need(inputs, "amps_each", float, positive=True, maximum=400)
         cont = count * each
     else:
         cont = need(inputs, "continuous_amps", float, minimum=0, maximum=6000)
@@ -498,14 +541,13 @@ def continuous_load(inputs: dict) -> Result:
     k125 = factor()
     k = float(tables.lookup("continuous_load_factor", "listed 100 percent multiplier")) if rated else k125
 
-    r = Result("continuous-load", "Continuous load", inputs, {})
     for t in ("continuous_load_factor", "standard_ocpd", "standard_fuse_only_ratings", f"ampacity_{material}",
               "small_conductor_ocpd_limit" + ("_al" if material == "al" else ""), "terminal_temperature_rule",
               "terminal_60c_wire_sizes", "next_size_up_rule", "multi_outlet_branch_ratings"):
         r.use_table(t)
 
     if count is not None:
-        r.step("Continuous load", "count x amps each", f"{count} x {fmt(each, 3)}", f"{cont:.2f} A")
+        r.step("Continuous load", "count x amps each", f"{count} x {fmt(each, 9)}", f"{cont:.2f} A")
     else:
         r.step("Continuous load", "as given", f"{fmt(cont)} A", f"{cont:.2f} A")
     if rated:
@@ -521,10 +563,22 @@ def continuous_load(inputs: dict) -> Result:
     # feeds only what 210.23(A) allows. This calculator cannot see what is on the circuit, so it picks from 15 A up.
     dev_multi = next((x for x in mr if x >= sized - 1e-9 and x >= 15), None)
     dev = dev_multi if (multi and dev_multi) else dev_std
+    dev_kind = _rating_kind(dev, mr, limited) if multi else "fine"
+    blocked = dev_kind == "over50" and lighting
+    if blocked:
+        dev_txt = "none for one multi-outlet lighting circuit. Check a split"
+    elif dev_kind == "over50":
+        dev_txt = f"{dev} A only for nonlighting industrial outlets with qualified maintenance"
+    elif dev_kind == "limited":
+        dev_txt = f"{dev} A (210.23 limits what this multi-outlet circuit may feed)"
+    else:
+        dev_txt = f"{dev} A"
+    minimum_note = ("No single multi-outlet circuit carries this lighting load. Check a split." if blocked else
+                    f"The minimum for the unsplit load is {dev_txt}.")
     sized_txt = _sized_txt(sized, circuit, mr)
     r.step("Smallest standard device", "next standard rating at or above"
            + (", a multi-outlet rating (15, 20, 30, 40, 50 A)" if multi and dev_multi else ""),
-           f"{sized_txt} A", f"{dev} A")
+           f"{sized_txt} A", dev_txt)
 
     # ---- the wire. The wiring method can change it: NM and UF are held to 60 C whatever the lugs say.
     wire_dev = circuit if circuit is not None else float(dev)
@@ -547,13 +601,20 @@ def continuous_load(inputs: dict) -> Result:
             return [("", race)]
         return [(labels[0], race), (labels[1], cab)]
 
-    main = wires(wire_dev, min_amps)
-    wire, wire_amp, col, leans = main[0][1]
-    col_now = "60C" if method == "cable" else (col or term_col(wire_dev, marked, only60))
-    r.step("Terminal column for the wire", TERMINAL_RULE + ("; NM and UF cable take 60 C whatever the lugs say "
-           "(believed to match 334.80 and 340.80)" if method == "cable" else ""),
-           f"{fmt(wire_dev)} A device ({whose}), {how_marked}" + (f", {_sz(wire)} {mat}" if wire else ""),
-           f"{col_now} column")
+    def next_size_warning(size, amp, column, device):
+        r.warn(f"{_sz(size)} {mat} at {column} is {amp} A, under the {fmt(device)} A device. It works only "
+               "because the next size up is allowed, and a multi-outlet receptacle branch circuit does not get "
+               "that (believed to match 240.4(B)(1)). If this feeds receptacles, go up a size.")
+
+    main = [] if multi and lighting and wire_dev > 50 else wires(wire_dev, min_amps)
+    wire = col = None
+    if main:
+        wire, _, col, _ = main[0][1]
+        col_now = "60C" if method == "cable" else (col or term_col(wire_dev, marked, only60))
+        r.step("Terminal column for the wire", TERMINAL_RULE + ("; NM and UF cable take 60 C whatever the lugs say "
+               "(believed to match 334.80 and 340.80)" if method == "cable" else ""),
+               f"{fmt(wire_dev)} A device ({whose}), {how_marked}" + (f", {_sz(wire)} {mat}" if wire else ""),
+               f"{col_now} column")
     for lab, (w_, a_, c_, l_) in main:
         if not w_:
             continue
@@ -561,23 +622,23 @@ def continuous_load(inputs: dict) -> Result:
                "the circuit rating on a split), and protected by the device",
                f"{fmt(min_amps)} A needed, {fmt(wire_dev)} A device, {mat}", f"{_sz(w_)} {mat} at {c_} ({a_} A)")
         if l_:
-            r.warn(f"{_sz(w_)} {mat} at {c_} is {a_} A, under the {fmt(wire_dev)} A device. It works only "
-                   "because the next size up is allowed, and a multi-outlet receptacle branch circuit does not get "
-                   "that (believed to match 240.4(B)(1)). If this feeds receptacles, go up a size.")
+            next_size_warning(w_, a_, c_, wire_dev)
     if len(main) == 1 and method is None and wire:
         r.step("Wiring method", "NM or UF cable is held to 60 C (believed to match 334.80 and 340.80)",
                "not given", "same wire in raceway, MC, or NM cable")
-    if not wire:
+    if main and not wire:
         r.warn(f"No single {mat} wire in the table is protected by a {fmt(wire_dev)} A device here. Run parallel "
                "sets, and size them with wire-derating.")
     mins = []
-    if circuit is not None and abs(circuit - dev) > 1e-9:
+    if not blocked and circuit is not None and abs(circuit - dev) > 1e-9:
         mins = wires(dev, sized)
         for lab, (w_, a_, c_, l_) in mins:
             if w_:
                 r.step("Smallest wire for the minimum device" + (f", {lab}" if lab else ""),
-                       "same rule, on the minimum device instead", f"{dev} A device",
+                       "same rule, on the minimum device instead", dev_txt,
                        f"{_sz(w_)} {mat} at {c_} ({a_} A)")
+                if l_:
+                    next_size_warning(w_, a_, c_, dev)
     if method == "cable":
         r.warn("Wire sized in the 60 C column because NM and UF cable are held to their 60 C ampacity whatever the "
                "breaker lugs are marked (believed to match 334.80 and 340.80). Check the cable is made in that size.")
@@ -635,13 +696,12 @@ def continuous_load(inputs: dict) -> Result:
         # panelboard is not a 100 percent assembly: FAIL, with the words on what a listing would change.
         hint100 = fits100 and (not multi or rating > 50 + 1e-9)   # over 50 A multi-outlet is industrial gear
         low100 = fits100 and not hint100
-        detail = ("Fits." if ok else (f"Over. It needs a {dev} A device." if nonc_over
-                                      else f"Over. It needs a {dev} A device or it splits."))
+        detail = ("Fits." if ok else f"Over. {minimum_note}" + ("" if nonc_over or blocked else " Check the split."))
         if hint100:
             # confirming read, 2026-11-20: it fits at 100 percent and not at 125, and the label decides. MARGINAL.
             detail = (f"MARGINAL. Are the breaker and its enclosure both listed for 100 percent continuous duty? "
                       f"Read the label. Listed: {fmt(cont + nonc)} A on {fmt(rating)} A fits. Not listed (most "
-                      f"are not): {sized_txt} A is over, and it needs a {dev} A device or it splits.")
+                      f"are not): {sized_txt} A is over. {minimum_note}")
         if low100:
             detail += (f" If the breaker and its enclosure are both listed for 100 percent continuous duty, it "
                        f"carries {fmt(cont + nonc)} A and fits. Read the label and tell me; most are not.")
@@ -650,7 +710,7 @@ def continuous_load(inputs: dict) -> Result:
             pics.append(("marginal", f"fits only on gear listed for 100%: read the label"))
         elif not ok:
             pics.append(("fail", f"{sized_txt} A sized is over a {fmt(rating)} A circuit"))
-        if count is not None and not nonc_over:
+        if count is not None and not nonc_over and not (multi and lighting and rating > 50):
             sp = _split(count, each, nonc, rating, k)
             if sp is None:
                 alone_over = not ok
@@ -708,11 +768,8 @@ def continuous_load(inputs: dict) -> Result:
                             f"Circuits needed: {circ_text}.")
 
     # ---- the rating itself. A circuit to more than one outlet comes in 15, 20, 30, 40, 50 A only (and 10 A in 2023).
-    in_list = any(abs(rating - x) < 1e-9 for x in mr)
     ed23 = tables.active_edition() == 2023
-    kind = ("ten" if in_list and abs(rating - 10) < 1e-9 else
-            "fine" if in_list and not any(abs(rating - x) < 1e-9 for x in limited) else
-            "limited" if in_list else "over50" if rating > 50 else "not")
+    kind = _rating_kind(rating, mr, limited)
     rating_list = ("10, 15, 20, 30, 40, or 50 A (believed to match 210.18, NEC 2023)" if ed23 else
                    "15, 20, 30, 40, or 50 A (believed to match 210.18 in 2017 and later, 210.3 in 2014 and earlier)")
     on20 = _on20(count, each, nonc, k, mode)
@@ -738,9 +795,10 @@ def continuous_load(inputs: dict) -> Result:
                       "and 210.23(D)). Lighting on it fails.",
         }[kind]
         name = f"{fmt(rating)} A rating for a circuit to more than one outlet"
-        if kind == "not":
+        if kind == "not" or (kind == "over50" and lighting):
             r.check(name, False, f"{what} {on20}")
-            pics.append(("fail", f"{fmt(rating)} A is not a multi-outlet rating; use 20 A circuits"))
+            pics.append(("fail", "Lighting above 50 A needs separate circuits" if kind == "over50" else
+                         f"{fmt(rating)} A is not a multi-outlet rating; use 20 A circuits"))
             per_text = circ_text = None            # counts on a rating it cannot have would mislead
             r.checks = [c for c in r.checks if not c.name.startswith("Split into")]
             split_line = on20 if count is not None else None
@@ -773,24 +831,21 @@ def continuous_load(inputs: dict) -> Result:
                "not. It has to say so on the breaker and the assembly."
                + (" You said no, so 125% is used." if rated is False else " Not said, so 125% is used."))
     r.warn("This is the device size. The wire still gets derated for heat and bundling. Run wire-derating.")
-    r.warn("Driver amps on the fixture sheet are at a voltage. If you have watts, amps = watts / volts, and use the "
-           "input watts, not the lamp watts.")
+    r.warn("Use driver input amps at the actual voltage, apparent VA, or electrical input watts with total power "
+           "factor. Keep the unrounded current through the count. Lamp watts alone cannot establish driver amps.")
 
     margs = [c.detail[len("MARGINAL. "):] for c in r.checks if c.state == "marginal"]
     answer = {}
     if margs:
         answer["MARGINAL"] = " ".join(margs)
-    dev_txt = f"{dev} A"
-    if multi and dev in limited:
-        dev_txt += " (the smallest multi-outlet rating that carries it; 210.23 limits what 30 A and up may feed)"
     answer["minimum device"] = dev_txt
     answer["sized load"] = f"{sized_txt} A ({k:g} x {cont:.2f} + {fmt(nonc)})"
     if circuit is not None:
         fails = [c for c in r.checks if not c.passed and "more than one outlet" in c.name]
         if not ok:
             txt = (f"too small for the {fmt(nonc)} A non-continuous load alone; splitting the continuous loads will "
-                   f"not fix it. It needs a {dev} A device" if nonc_over else
-                   f"over; one of these alone is over the circuit. It needs a {dev} A device" if alone_over else
+                   f"not fix it. {minimum_note}" if nonc_over else
+                   f"over; one of these alone is over the circuit. {minimum_note}" if alone_over else
                    f"over; the {fmt(nonc)} A non-continuous load leaves no room for even one, so it goes on its own "
                    "circuit" if nonc_full else "over, split it")
             if low100 and not multi:
@@ -798,6 +853,8 @@ def continuous_load(inputs: dict) -> Result:
             if hint100:
                 txt = ("MARGINAL: fits only if the breaker and its enclosure are listed for 100 percent continuous "
                        "duty; read the label. Not listed: " + txt)
+        elif fails and kind == "over50":
+            txt = f"Lighting fails on a multi-outlet circuit above 50 A. {on20}"
         elif fails:
             txt = f"the load fits, but {fmt(rating)} A is not a rating a multi-outlet circuit can have. {on20}"
         elif any(c.name == "Wiring method in Chicago" and not c.passed for c in r.checks):
@@ -823,12 +880,17 @@ def continuous_load(inputs: dict) -> Result:
             local_codes.uses(size=w_, material=material, use="branch", offer=True, where="the minimum device",
                              answer_key="wire on the minimum device" + (f" {lab}" if lab else ""), circuit="power")
             answer["wire on the minimum device" + (f" {lab}" if lab else "")] = \
-                f"{_sz(w_)} {mat} at {c_} on a {dev} A device"
+                (f"{_sz(w_)} {mat} at {c_} on a {dev} A device"
+                 + (" for qualified nonlighting industrial use only" if dev_kind == "over50" else "")
+                 + (f" ({a_} A, depends on the next size up rule)" if l_ else ""))
     if chicago_lines:
         answer["wiring method in Chicago"] = "; ".join(chicago_lines)
     r.answer = answer
-    r.figure_svg = _figure(cont, nonc, sized, rating, dev, ok or (circuit is not None and hint100), count, each, k,
-                           pics, split_line, sized_txt)
+    dev_label = ("Split lighting" if blocked else f"{dev} A, nonlighting industrial only" if dev_kind == "over50"
+                 else f"{dev} A, restricted use" if dev_kind == "limited" else f"{dev} A")
+    if circuit is not None or not blocked:
+        r.figure_svg = _figure(cont, nonc, sized, rating, dev_label, ok or (circuit is not None and hint100),
+                               count, each, k, pics, split_line, sized_txt)
     return r
 
 
@@ -836,7 +898,7 @@ def _figure(cont, nonc, sized, rating, dev, ok, count, each, k, pics, split_line
     sub = (f"{count} loads at {fmt(each, 3)} A" if count is not None else f"{cont:.2f} A continuous") + \
           (f" plus {fmt(nonc)} A non-continuous" if nonc else "") + f", {fmt(rating)} A breaker"
     c = svg.Canvas(900, 560, "Continuous load on a breaker", sub)
-    c.tag(60, 112, f"Minimum device {dev} A   Sized load {sized_txt} A", anchor="start", size=14)
+    c.tag(60, 112, f"Minimum device {dev}   Sized load {sized_txt} A", anchor="start", size=14)
     x0, w = 60, 600
     axis = max(rating, sized, cont + nonc)
     px = w / axis

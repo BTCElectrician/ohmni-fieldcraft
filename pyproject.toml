@@ -19,21 +19,44 @@ fieldcraft = "ohmni_fieldcraft.cli.main:main"
 
 [tool.hatch.build.targets.sdist]
 # Hatch does not read Git's local exclude file for Claude Code worktrees.
-exclude = ["/.claude/worktrees/"]
+exclude = ["/.claude/worktrees/", "/.maintainer/"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ohmni_fieldcraft", "src/ohmni_calc"]
 artifacts = ["src/ohmni_fieldcraft/resources/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"docs/assets/h3-sweeps.pdf" = "ohmni_fieldcraft/resources/toolkit/docs/assets/h3-sweeps.pdf"
 "README.md" = "ohmni_fieldcraft/resources/README.md"
 "AGENT_GUIDE.md" = "ohmni_fieldcraft/resources/AGENT_GUIDE.md"
 "SOUL.md" = "ohmni_fieldcraft/resources/SOUL.md"
+"templates" = "ohmni_fieldcraft/resources/toolkit/templates"
 "templates/my-shop.md" = "ohmni_fieldcraft/resources/templates/my-shop.md"
 "templates/project-starter" = "ohmni_fieldcraft/resources/templates/project-starter"
 "skills/fieldcraft-transformer" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-transformer"
 "skills/fieldcraft-visuals" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-visuals"
 "skills/fieldcraft-commercial-service" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-commercial-service"
+"skills/fieldcraft-print-review" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-print-review"
+"skills/fieldcraft-second-opinion" = "ohmni_fieldcraft/resources/toolkit/skills/fieldcraft-second-opinion"
+"workflows/review-print-set.md" = "ohmni_fieldcraft/resources/toolkit/workflows/review-print-set.md"
+"workflows/before-commitment.md" = "ohmni_fieldcraft/resources/toolkit/workflows/before-commitment.md"
+"workflows/drawing-revisions.md" = "ohmni_fieldcraft/resources/toolkit/workflows/drawing-revisions.md"
+"workflows/print-checks.md" = "ohmni_fieldcraft/resources/toolkit/workflows/print-checks.md"
+"workflows/start-a-job.md" = "ohmni_fieldcraft/resources/toolkit/workflows/start-a-job.md"
+"workflows/set-up-my-shop.md" = "ohmni_fieldcraft/resources/toolkit/workflows/set-up-my-shop.md"
+"workflows/learn-from-a-photo.md" = "ohmni_fieldcraft/resources/toolkit/workflows/learn-from-a-photo.md"
+"workflows/daily-report.md" = "ohmni_fieldcraft/resources/toolkit/workflows/daily-report.md"
+"workflows/walk-and-punch.md" = "ohmni_fieldcraft/resources/toolkit/workflows/walk-and-punch.md"
+"workflows/find-it-fast.md" = "ohmni_fieldcraft/resources/toolkit/workflows/find-it-fast.md"
+"workflows/organize-files.md" = "ohmni_fieldcraft/resources/toolkit/workflows/organize-files.md"
+"examples/warehouse/daily-report.md" = "ohmni_fieldcraft/resources/toolkit/examples/warehouse/daily-report.md"
+"workflows/receive-prints.md" = "ohmni_fieldcraft/resources/toolkit/workflows/receive-prints.md"
+"docs/setup/connections.md" = "ohmni_fieldcraft/resources/toolkit/docs/setup/connections.md"
+"workflows/prepare-from-email.md" = "ohmni_fieldcraft/resources/toolkit/workflows/prepare-from-email.md"
+"workflows/sort-the-inbox.md" = "ohmni_fieldcraft/resources/toolkit/workflows/sort-the-inbox.md"
+"workflows/job-questions.md" = "ohmni_fieldcraft/resources/toolkit/workflows/job-questions.md"
+"workflows/second-opinion.md" = "ohmni_fieldcraft/resources/toolkit/workflows/second-opinion.md"
+"examples/print-review" = "ohmni_fieldcraft/resources/toolkit/examples/print-review"
 "workflows/transformer-capacity.md" = "ohmni_fieldcraft/resources/toolkit/workflows/transformer-capacity.md"
 "workflows/voltage-drop.md" = "ohmni_fieldcraft/resources/toolkit/workflows/voltage-drop.md"
 "workflows/conductor-options.md" = "ohmni_fieldcraft/resources/toolkit/workflows/conductor-options.md"

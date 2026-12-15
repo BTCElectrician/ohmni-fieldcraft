@@ -64,6 +64,40 @@ FOUR_500 = [{"size": "500", "count": 4, "material": "copper", "insulation": "THH
 class HandCases(unittest.TestCase):
     """The hand cases of the contract, in its order."""
 
+    def test_unknown_local_spans_cannot_clear_a_rod_by_crediting_counterweight(self):
+        pipes = [at("RMC", "4", x) for x in (3, 8, 60)]
+        e = dict(hanger_spacing_ft=10, rod_spacing_in=48, rod_size="1/4")
+        r = astra(pipes, **e)
+        # Left demand is 245.6 lb before crediting the pipe overhanging by 12 in.
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("245.6 lb", r.answer["rod table"])
+        self.assertIn("235.5 lb", r.checks[0].detail)
+        self.assertIn("local spans", r.figure_svg)
+        # Confirm the inboard spans only. The capacity doubt remains but a larger rod clears it.
+        for pipe in pipes[:2]:
+            pipe["equal_span_ft"] = 10
+        self.assertEqual(astra(pipes, **e).checks[0].state, "marginal")
+        self.assertEqual(astra(pipes, **dict(e, rod_size="3/8")).checks[0].state, "pass")
+        pipes[2]["equal_span_ft"] = "10 ft"
+        r = astra(pipes, **e)
+        self.assertEqual(r.checks[0].state, "pass")
+        self.assertEqual(loads(r), "left rod 235.5 lb, right rod 208.5 lb")
+        pipes[2]["equal_span_ft"] = 2
+        r = astra(pipes, **e)
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("243.6 lb", r.checks[0].detail)
+        for bad in (0, 11):
+            pipes[2]["equal_span_ft"] = bad
+            with self.assertRaisesRegex(ValueError, "equal_span_ft"):
+                astra(pipes, **e)
+
+    def test_lift_can_depend_on_the_unconfirmed_local_spans_of_inside_pipes(self):
+        pipes = [at("RMC", "4", x) for x in (3, 8, 60)]
+        r = astra(pipes, hanger_spacing_ft=10, rod_spacing_in=48)
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("lift", r.checks[0].detail)
+        self.assertIn("local spans", r.checks[0].detail)
+
     def test_01_example_rack(self):
         # Per foot: 4" EMT 3.93 x 1.05 + 4 x 1.7288 + 0.2424 = 4.1265 + 7.1576 = 11.2841 (two of these)
         #           2" EMT 1.48 x 1.05 + 4 x 0.3862 + 0.0987 = 3.1975; 1" EMT 0.67 x 1.05 + 6 x 0.0397 = 0.9417

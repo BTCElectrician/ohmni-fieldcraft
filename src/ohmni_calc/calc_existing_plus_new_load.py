@@ -84,7 +84,8 @@ TALK = [
     "Was it a year of maximum demand data, or a recording of 30 days or more? If 30 days, how many days and the "
     "dates?",
     "Is the figure in kW, kVA, or amps? If kW, what power factor did the study use, and was it measured or assumed?",
-    "Did the figure come from the highest loaded phase, or is it the three-phase total?",
+    "Is this a system total or the highest loaded phase? For highest-phase power, did the source measure just "
+    "that phase at a stated voltage, or convert its amps to equivalent system power?",
     "On the 30 day way: was the building in use while it recorded, was the larger of the heating or cooling load "
     "running or added in, and does the service have solar, a generator in parallel, or any peak shaving?",
     "On a year of data: what demand interval does the record use, 15, 30, or 60 minutes?",
@@ -147,13 +148,13 @@ def _one_of(inputs, keys, where):
 
 
 def _va(row, where, k3, volts, *, prefix="") -> tuple[float, str]:
-    """A load's VA from kva, va, or amps (amps at the system's own voltage)."""
+    """A load's VA from kva, va, or amps at the supplied connection voltage and phase factor."""
     key = _one_of(row, (prefix + "kva", prefix + "va", prefix + "amps"), where)
     value = need(row, key, float, minimum=0, maximum=1e8)
     if key.endswith("kva"):
         return value * 1000, f"{fmt(value)} kVA"
     if key.endswith("amps"):
-        return value * k3 * volts, f"{fmt(value)} A"
+        return value * k3 * volts, f"{fmt(value)} A at {fmt(volts)} V, {'three' if k3 != 1 else 'single'}-phase"
     return value, f"{fmt(value)} VA"
 
 
@@ -228,12 +229,32 @@ def existing_plus_new_load(inputs: dict) -> Result:
                    f"{fmt(existing_va / 1000)} kVA")
         shown = {"existing_peak_kva": f"{fmt(raw)} kVA", "existing_peak_va": f"{fmt(raw)} VA",
                  "existing_peak_amps": f"{fmt(raw)} A"}[key]
+    on_highest = _tri(inputs, "existing_on_highest_phase")
+    power_basis = str(inputs.get("existing_power_basis", "")).strip().lower()
+    highest_power = (key != "existing_peak_amps" and on_highest == "yes" and (phase == 3 or volts >= 200))
+    if power_basis and not highest_power:
+        raise ValueError("Give existing_power_basis only for highest-phase power on a multi-leg system. "
+                         "Highest phase amps need no power conversion.")
+    if power_basis not in ("", "unknown", "one_phase", "system_equivalent"):
+        raise ValueError("Give existing_power_basis as 'one_phase', 'system_equivalent' or 'unknown'.")
+    if power_basis == "one_phase":
+        phase_volts = need(inputs, "existing_phase_volts", float, positive=True, maximum=volts)
+        phase_amps = existing_va / phase_volts
+        r.step("Highest phase amps", "one phase VA / voltage across that phase",
+               f"{fmt(existing_va)} / {fmt(phase_volts)}", f"{fmt(phase_amps)} A")
+        existing_va = phase_amps * k3 * volts
+        r.step("Equivalent system power", f"highest phase amps x {kname}line volts / 1000",
+               f"{fmt(phase_amps)} x {kname}{fmt(volts)} / 1000", f"{fmt(existing_va / 1000)} kVA")
+        shown += f" on one phase at {fmt(phase_volts)} V"
+    elif inputs.get("existing_phase_volts") not in (None, ""):
+        raise ValueError("Give existing_phase_volts only with existing_power_basis 'one_phase'.")
+    elif power_basis == "system_equivalent":
+        shown += " as equivalent system power from the highest phase"
     existing_amps = existing_va / (k3 * volts)
     if existing_amps > 4 * rating:
         raise ValueError(f"The existing figure ({shown}) is {fmt(existing_amps)} A, over four times the "
                          f"{fmt(rating)} A rating. No service carries that. Check the unit: VA typed as kVA, or W "
                          "as kW. Read it back and ask.")
-    on_highest = _tri(inputs, "existing_on_highest_phase")
     not_running = need(inputs, "load_not_running_kva", float, default=0.0, minimum=0, maximum=1e6) * 1000
     r.step("Existing figure", "as the source prints it", shown, f"{source} Record: {basis}.")
 
@@ -325,7 +346,17 @@ def existing_plus_new_load(inputs: dict) -> Result:
         where = f"new_loads row {i} "
         name = _text(row, "name", where)
         src = _text(row, "source", where)
-        connected, said = _va(row, f"new_loads row {i} ({name})", k3, volts)
+        lphase = phase_of(need(row, "phase", str), f"{where}phase")
+        if lphase == 3 and phase == 1:
+            raise ValueError(f"new_loads row {i} ({name}) is three-phase on a single-phase system. Read it back.")
+        lv = volts
+        if lphase == 1 and (phase == 3 or volts >= 200 or row.get("volts") not in (None, "")):
+            lv = need(row, "volts", float, minimum=100, maximum=35000, positive=True)
+            if lv > volts * 1.01:
+                raise ValueError(f"new_loads row {i} ({name}) is at {fmt(lv)} V on a {fmt(volts)} V system.")
+        elif row.get("volts") not in (None, ""):
+            raise ValueError(f"new_loads row {i} ({name}): volts goes with a single-phase load only.")
+        connected, said = _va(row, f"new_loads row {i} ({name})", 1.0 if lphase == 1 else k3, lv)
         demand_key = [k for k in ("demand_kva", "demand_va") if row.get(k) not in (None, "")]
         if len(demand_key) > 1:
             raise ValueError(f"new_loads row {i} ({name}) has demand_kva and demand_va. Give one.")
@@ -341,26 +372,11 @@ def existing_plus_new_load(inputs: dict) -> Result:
             if row.get("demand_basis") not in (None, ""):
                 raise ValueError(f"new_loads row {i} ({name}) has demand_basis but no demand_kva or demand_va.")
         continuous = yes_no(need(row, "continuous", str), f"{where}continuous")
-        lphase = phase_of(need(row, "phase", str), f"{where}phase")
         mult = CONT_MULT if continuous else 1.0
-        if lphase == 3 and phase == 1:
-            raise ValueError(f"new_loads row {i} ({name}) is three-phase on a single-phase system. Read it back.")
-        if lphase == 1 and phase == 3:
-            lv = need(row, "volts", float, minimum=100, maximum=35000, positive=True)
-            if lv > volts * 1.01:
-                raise ValueError(f"new_loads row {i} ({name}) is at {fmt(lv)} V on a {fmt(volts)} V system.")
-            # On one phase (or two), its amps are VA / its own volts; as three-phase VA on the worst phase that is
-            # amps x 1.732 x line-to-line volts.
-            factor = k3 * volts / lv
+        # Use the load's own VA above, then place its current on the worst phase only once.
+        factor = k3 * volts / lv if lphase == 1 else 1.0
+        if factor > 1:
             single_note.append(f"{name}: {fmt(demand * mult / lv)} A on its phase at {fmt(lv)} V")
-        else:
-            if row.get("volts") not in (None, "") and lphase == 1 and phase == 1:
-                lv = need(row, "volts", float, minimum=100, maximum=35000, positive=True)
-                factor = volts / lv
-            else:
-                if row.get("volts") not in (None, ""):
-                    raise ValueError(f"new_loads row {i} ({name}): volts goes with a single-phase load only.")
-                factor = 1.0
         new_base += demand * mult
         new_heavy += demand * mult * factor
         new_connected += connected * mult
@@ -394,6 +410,25 @@ def existing_plus_new_load(inputs: dict) -> Result:
             credit_heavy += va
         r.step(f"Coming out: {name}", "taken off at its figure, not at 1.25", f"{said} ({fbasis}). {src}",
                f"-{fmt(va / 1000)} kVA")
+
+    # Finish validating the other inputs even when the source cannot yet establish phase current.
+    if highest_power and power_basis in ("", "unknown"):
+        reason = ("Get the highest phase amps, or confirm how the source reports power. For one phase give "
+                  "existing_power_basis 'one_phase' and its existing_phase_volts. For a confirmed system "
+                  "equivalent give 'system_equivalent'.")
+        r.check("Highest phase power basis", True, "MARGINAL: " + reason)
+        failed = [c for c in r.checks if c.state == "fail"]
+        if failed:
+            r.answer["fits"] = "Does not fit: the record fails a required condition."
+            r.answer["why it does not fit"] = " ".join(f"{c.name}: {c.detail}" for c in failed)
+        else:
+            r.answer["fits"] = "MARGINAL: the highest phase power basis is unknown."
+        r.answer["what clears it"] = " ".join([reason, *reasons_condition])
+        r.answer["existing figure"] = f"{shown}, {source}"
+        r.answer["limit"] = f"{fmt(limit)} A, {limit_name}"
+        r.answer["room left, as the study counts it"] = "withheld until the phase current is established"
+        r.answer["rule followed"] = RULE_FOLLOWED
+        return r
 
     # ---------------------------------------------------------------- as the study counts it
     base_existing = (existing_va + not_running) * EXISTING_MULT

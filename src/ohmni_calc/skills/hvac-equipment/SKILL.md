@@ -29,7 +29,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - What they have: the wire (`conductor_size`, `conductor_sets`), the breaker or fuse (`device_amps` with `device_type`: fuse, breaker, or HACR breaker), the disconnect (`disconnect_amps`, `disconnect_hp`).
    - Where it runs: `wiring_method`, `location` (rooftop, outdoors, indoors), `length_ft`. On a roof, ask if the pipe is in the sun and how high off the roof (`rooftop_in_sun`, `height_above_roof_in`), and the insulation (`insulation`).
    - The short-circuit current rating off the plate (`sccr_amps`), if it shows.
-3. **Read the inputs back and get a yes before you run anything.** "480 three-phase, MCA 28.5, max fuse 45, fuse only, copper, lugs marked 75, number 10 in, 45 amp fuses. That what you have?"
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "480 three-phase, MCA 28.5, max fuse 45, fuse only, copper, lugs marked 75, number 10 in, 45 amp fuses. That what you have?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

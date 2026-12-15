@@ -11,6 +11,7 @@ import re
 from . import chicago, tables
 from .core import fmt, need, number_from_text, yes_no
 
+CC_MAX_AMPS = 30
 CC = "time-delay Class CC fuse"   # Table 430.52's note puts it in the non-time-delay column
 MULTISPEED = ("A multispeed motor is not in this calculator. Each winding has its own current, its own overload, and "
               "a breaker held to the smallest winding, and this calculator takes one current. Tell the user.")

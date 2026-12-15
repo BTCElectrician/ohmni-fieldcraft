@@ -6,20 +6,17 @@ and tool setup on their behalf within existing authorization, explain any
 required permission or installation, and give one concrete next step when
 blocked. Do not make users learn this terminology before their first task.
 
-Every plain-file workflow in [START-HERE](../../START-HERE.md) works with no
-account setup, no API key, and no installed CLI. This page covers only the
-*optional* capabilities a workflow can use when you want them, and what each
-one actually needs.
+Drawing questions can start as soon as your AI app can read the selected
+PDF and Fieldcraft instructions. No Ohmni account, key or calculator
+installation is required for a lookup. The AI app has its own access rules.
 
 ## The setup in one paragraph
 
-The agent (Claude Code, Codex, or Google Antigravity) runs on a computer
-with this folder open. Job files live in their own folder, usually in Google Drive or
-the company's file storage, connected to the agent. The phone is for quick
-questions, dropping photos into the job's Drive folder, and continuing a
-computer session remotely while the computer is on. The electrician's
-`my-shop.md` sits at the top of their headquarters folder, next to one
-`Inbox/` for everything they drop and a `Jobs/` folder with one folder per job.
+Open the extracted Fieldcraft folder in a compatible agent. Point it at
+one authorized job file in its existing location, outside this kit. If you
+use a phone or iPad, attach the file in a capable app or reach your computer
+session if supported. A shop profile, cloud connection or new job folder is
+optional. For help with a file, [start here](connections.md#help-me-get-the-prints).
 
 ## Recommend one way per capability
 
@@ -41,7 +38,7 @@ authorized local file access.
 
 | Term | What it is | What it is not |
 | --- | --- | --- |
-| **Skill** | A small entry point to the canonical workflow files in `workflows/`; transformer and visual discovery entries are provided | Not a copy of the logic or proof of native-host acceptance; broader starter-kit bindings remain deferred |
+| **Skill** | A small entry point to the canonical workflow files in `workflows/`; discovery entries cover print review, second opinions, commercial service, transformers and visuals | Not a copy of the logic or proof of native-host acceptance; broader starter-kit bindings remain deferred |
 | **CLI** (`fieldcraft`) | Runs Fieldcraft's checked calculators (units, concrete, transformer and power, conduit/box fill, rolling offsets) | Not required for any plain-file workflow |
 | **Connector** | Approved external access (Gmail, Drive, and equivalents) your host manages | Not a Fieldcraft-hosted service; Fieldcraft never stores your credentials |
 | **MCP** | An interface a host uses to expose tools/data | Not automatically a cloud requirement or an extra subscription |

@@ -335,6 +335,7 @@ class _Box:
         self.S = {"west": W, "east": W, "north": L, "south": L}
         self.L, self.W = L, W
         self.base = {}
+        self.stacked = []
         for w, es in by_wall.items():
             S, cons = self.S[w], []
             for e in es:
@@ -347,6 +348,10 @@ class _Box:
             for row in rows.values():
                 for p, q in zip(row, row[1:]):
                     cons.append(("sep", p["k"], q["k"], p["r"] + q["r"] + c))
+            if len(rows) > 1 and row_sp is not None:
+                # Physical clearance applies even to openings serving different pulls.
+                self.stacked.extend((a, b, c, "u") for a, b in itertools.combinations(es, 2)
+                                    if a["row"] != b["row"])
             self.base[w] = cons
 
     def near(self, e, end, p):
@@ -389,6 +394,7 @@ class _Box:
 
     def test(self, sc, budget=None):
         """('yes', positions), ('no', None) when no layout can work, or ('unknown', None)."""
+        sc = [*sc, *self.stacked]
         budget = [3000]
         exact = {w: list(self.base[w]) for w in self.by_wall}
         free_angle, cross_u, doubtful, missed = [], [], False, False
@@ -502,7 +508,31 @@ class _Box:
                     pos[e["id"]] = e["fix"]
         if not self.holds(sc, pos):
             return unsure()
-        return "yes", pos
+        return "yes", self.tape_marks(sc, pos)
+
+    def tape_marks(self, sc, pos):
+        """Only give rounded marks that still satisfy wall and pair spacing."""
+        free = [e["id"] for es in self.by_wall.values() for e in es if e["fix"] is None]
+        choices = []
+        for key in free:
+            x = 16 * pos[key]
+            neighbors = {math.floor(x), math.ceil(x)}
+            choices.append(sorted(neighbors, key=lambda n: (abs(n - x), n)))
+        for marks in itertools.islice(itertools.product(*choices), 64):
+            test = {**pos, **{key: mark / 16 for key, mark in zip(free, marks)}}
+            if not self.holds(sc, test):
+                continue
+            for wall, entries in self.by_wall.items():
+                constraints = list(self.base[wall])
+                for entry in entries:
+                    x = test[entry["id"]]
+                    constraints.extend([("lo", entry["k"], x), ("hi", entry["k"], x)])
+                if _solve(len(entries), constraints) is None:
+                    break
+            else:
+                return test
+        # A mathematically feasible layout can have no sixteenth-inch solution.
+        return pos
 
     def holds(self, sc, pos):
         for a, b, gap0, kind in sc:
@@ -844,6 +874,7 @@ def pull_box(inputs: dict) -> Result:
     draw_W = box_W if box_W is not None else (min_W or max(code_W or 0, lay_W, 12))
     spacing_state, spacing_words, placement, show_pairs = None, "", None, None
     has_spacing = any(p[3] != "straight" for sc in scenarios for p in sc)
+    stacked = any(len({e["row"] for e in entries_on_wall}) > 1 for entries_on_wall in by_wall.values())
     if checking:
         if box_L is None or box_W is None:
             miss = "width (north to south)" if box_W is None else "length (west to east)"
@@ -894,6 +925,21 @@ def pull_box(inputs: dict) -> Result:
                     e["fix"] is not None for e in by_wall[w]) else "The measured centers leave less than "
                     f"{fmt(c_fail)} in between pipes or to a wall."))
                 flags.append(("FAIL", f"{w.capitalize()} wall too short for the pipes"))
+
+        if stacked and box_L is not None and box_W is not None:
+            state, centers = Box(by_wall, draw_L, draw_W, c_pass).test([])
+            if row_sp is None and state == "yes":
+                state = "unknown"
+            if state == "no" and c_fail < c_pass and Box(by_wall, draw_L, draw_W, c_fail).test([])[0] != "no":
+                state = "unknown"
+            detail = {"yes": "Stacked openings clear one another at the modeled spacing.",
+                      "no": "Stacked openings interfere or lack clearance. Check the row spacing and hole centers.",
+                      "unknown": "MARGINAL: verify row_spacing_in, fitting clearances and the measured hole centers."}
+            r.check("Physical clearance between rows", state != "no", detail[state])
+            if state != "yes":
+                flags.append(("FAIL" if state == "no" else "MARGINAL", "Check stacked opening clearance"))
+            elif not has_spacing:
+                placement = centers
 
         # the spacing between openings of the same conductor; with a side missing it is in the size that side needs
         if has_spacing and box_L is not None and box_W is not None:
@@ -994,7 +1040,7 @@ def pull_box(inputs: dict) -> Result:
     else:
         if mode == "given" or (mode == "all" and len(scenarios) == 1):
             show_pairs = scenarios[0]
-        if sized and any(p[3] != "straight" for sc in scenarios for p in sc):
+        if sized and (has_spacing or stacked):
             bx = Box(by_wall, min_L, min_W, c_pass)
             if open_routing:
                 st, pos = bx.test(cands)
@@ -1003,6 +1049,9 @@ def pull_box(inputs: dict) -> Result:
                 st, pos = bx.test(scenarios[0])
                 placement = pos if st == "yes" else None
 
+    if stacked and row_sp is None:
+        placement = None
+        r.warn("Stacked rows need row_spacing_in to verify physical clearance. Plan dimensions alone do not establish it.")
     if placement is None:
         sp = Box(by_wall, draw_L, draw_W, c_pass).spread() or Box(by_wall, draw_L, draw_W, c_fail).spread()
         draw_pos = sp or {}
@@ -1012,10 +1061,18 @@ def pull_box(inputs: dict) -> Result:
         for e in entries:
             if e["fix"] is not None:
                 draw_pos[e["id"]] = e["fix"]
+    def center(e):
+        x = placement[e["id"]]
+        if x * 16 == round(x * 16):
+            return inches(x)
+        return f'{x:.10f}'.rstrip("0").rstrip(".") + '"'
+
     if placement:
+        if any(abs(x * 16 - round(x * 16)) > 1e-9 for x in placement.values()):
+            r.warn("Keep the decimal centers shown. Rounding to tape marks can lose spacing. Verify actual hole centers.")
         r.step("Where the pipes sit (centers)", "a placement that keeps every spacing; west and east walls measured "
                "from the north wall, north and south walls from the west wall",
-               "; ".join(f"{e['id']} {inches(placement[e['id']])}" for e in entries), "lays out")
+               "; ".join(f"{e['id']} {center(e)}" for e in entries), "lays out")
 
     # ---- the answer
     ans = {}
@@ -1056,7 +1113,7 @@ def pull_box(inputs: dict) -> Result:
         ans["between entries of the same conductor"] = " / ".join(f"{fmt(g)} in" for g in gaps) + " minimum"
     if placement:
         ans["where the pipes sit"] = "; ".join(
-            f"{e['id']} center {inches(placement[e['id']])} from the {FROM[e['wall']]} wall" for e in entries)
+            f"{e['id']} center {center(e)} from the {FROM[e['wall']]} wall" for e in entries)
     elif checking and spacing_state == "PASS" and has_spacing:
         ans["where the pipes sit"] = "depends on which pipes carry the same wires; give the pairs to place them"
     ans["not checked"] = ("box depth and cover room; the real fittings (rigid outside diameters and "
@@ -1078,12 +1135,13 @@ def pull_box(inputs: dict) -> Result:
            "with Table 312.6(A)) or a listed box sized by its maker (believed 314.28(A)(3)). Those take the "
            "maker's paper, not this calculator.")
     r.figure_svg = _figure(pull, by_wall, draw_pos, show_pairs, draw_L, draw_W, box_L, box_W, rng("x"), rng("y"),
-                           lay_L, lay_W, checking, fails, margs, flags, m_str, m_ang, gaps, mode, given, bool(sized))
+                           lay_L, lay_W, checking, fails, margs, flags, m_str, m_ang, gaps, mode, given, bool(sized),
+                           bool(placement) and not fails and not margs)
     return r
 
 
 def _figure(pull, by_wall, pos, pairs, L, W, box_L, box_W, code_L, code_W, lay_L, lay_W, checking, fails, margs,
-            flags, m_str, m_ang, gaps, mode, given, sized=True) -> str:
+            flags, m_str, m_ang, gaps, mode, given, sized=True, layout_verified=False) -> str:
     name = {"straight": "Straight pull", "angle": "Angle pull", "u": "U pull"}[pull]
     c = svg.Canvas(900, 560, "Pull box", f"{name}, plan view, north at the top, drawn to scale")
     rx0, ry0, rw, rh = 150.0, 156.0, 360.0, 256.0
@@ -1221,6 +1279,7 @@ def _figure(pull, by_wall, pos, pairs, L, W, box_L, box_W, code_L, code_W, lay_L
     if drawn:
         legend.append((svg.ACCENT, "conductor path"))
     c.legend(px, min(y + 10, c.bottom - 44), legend)
-    c.caption("Box and pipes to scale in plan. Knockout spots are one layout that works; real fittings decide."
-              if not unsure else "Dashed side was not given: drawn at the least it needs. Real fittings decide.")
+    c.caption("Dashed side was not given: drawn at the least it needs. Real fittings decide." if unsure else
+              "Box and pipes to scale in plan. Knockout spots are one layout that works; real fittings decide."
+              if layout_verified else "Plan view only. Do not use these knockout positions as a verified layout.")
     return c.render()

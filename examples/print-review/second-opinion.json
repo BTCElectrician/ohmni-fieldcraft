@@ -1,0 +1,142 @@
+{
+  "sheets": [
+    {
+      "document": "E-001_rev0_2026-11-18.pdf",
+      "sheet": "E-001",
+      "revision": "0",
+      "state": "current"
+    },
+    {
+      "document": "E-201_rev1_2026-11-18.pdf",
+      "sheet": "E-201",
+      "revision": "1",
+      "state": "current"
+    },
+    {
+      "document": "M-601_rev0_2026-11-18.pdf",
+      "sheet": "M-601",
+      "revision": "0",
+      "state": "current"
+    },
+    {
+      "document": "E-201_rev0_2026-11-04.pdf",
+      "sheet": "E-201",
+      "revision": "0",
+      "state": "superseded"
+    }
+  ],
+  "checks": [
+    {
+      "label": "AHU-2 running load, E-201 Rev 1",
+      "calculator": "voltage-drop-given-impedance",
+      "basis": "printed",
+      "sources": [
+        {
+          "document": "E-001_rev0_2026-11-18.pdf",
+          "sheet": "E-001",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+        },
+        {
+          "document": "E-201_rev1_2026-11-18.pdf",
+          "sheet": "E-201",
+          "revision": "1",
+          "locator": "PDF p. 1, detail 01, keynote [1] and revision record"
+        },
+        {
+          "document": "M-601_rev0_2026-11-18.pdf",
+          "sheet": "M-601",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 AHU-2 row and M-1"
+        }
+      ],
+      "inputs": {
+        "system": "balanced_three_phase",
+        "source_voltage_v": "480",
+        "current_a": "63",
+        "one_way_length_ft": "420",
+        "resistance_ohm_per_1000ft": "0.510",
+        "reactance_ohm_per_1000ft": "0.050",
+        "power_factor_lagging": "0.88",
+        "limit_percent": "3.0",
+        "scenario_id": "FG-26019-AHU-2-E-201-rev1",
+        "impedance_source_ref": "E-001_rev0_2026-11-18.pdf, PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis",
+        "limit_source_ref": "E-001_rev0_2026-11-18.pdf, PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+      },
+      "recheck": "Compared the 420 ft note to the route label on E-201 Rev 1. Reread the electrical basis on E-001 and the AHU-2 row on M-601.",
+      "second_readings": {
+        "source_voltage_v": {
+          "value": "480",
+          "unit": "V",
+          "source": {
+            "document": "E-001_rev0_2026-11-18.pdf",
+            "sheet": "E-001",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+          }
+        },
+        "current_a": {
+          "value": "63",
+          "unit": "A",
+          "source": {
+            "document": "M-601_rev0_2026-11-18.pdf",
+            "sheet": "M-601",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 AHU-2 row and M-1"
+          }
+        },
+        "one_way_length_ft": {
+          "value": "420",
+          "unit": "ft",
+          "source": {
+            "document": "E-201_rev1_2026-11-18.pdf",
+            "sheet": "E-201",
+            "revision": "1",
+            "locator": "PDF p. 1, detail 01, keynote [1] and revision record"
+          }
+        },
+        "resistance_ohm_per_1000ft": {
+          "value": "0.510",
+          "unit": "ohm/1000 ft",
+          "source": {
+            "document": "E-001_rev0_2026-11-18.pdf",
+            "sheet": "E-001",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+          }
+        },
+        "reactance_ohm_per_1000ft": {
+          "value": "0.050",
+          "unit": "ohm/1000 ft",
+          "source": {
+            "document": "E-001_rev0_2026-11-18.pdf",
+            "sheet": "E-001",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+          }
+        },
+        "power_factor_lagging": {
+          "value": "0.88",
+          "unit": "ratio",
+          "source": {
+            "document": "M-601_rev0_2026-11-18.pdf",
+            "sheet": "M-601",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 AHU-2 row and M-1"
+          }
+        },
+        "limit_percent": {
+          "value": "3",
+          "unit": "%",
+          "source": {
+            "document": "E-001_rev0_2026-11-18.pdf",
+            "sheet": "E-001",
+            "revision": "0",
+            "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+          }
+        }
+      },
+      "next_action": "Ask the design team to address the running drop on the revised route. The estimate and installed length remain unknown."
+    }
+  ]
+}

@@ -9,28 +9,35 @@ from ohmni_fieldcraft.contracts.service_protection import (
 
 
 def calculate(request: ServiceProtectionInput) -> ServiceProtectionValues:
-    reasons = []
+    scope_reasons = []
     for name in ("actual_device_standard_rating_voltage_poles_and_listing_confirmed",
-                 "actual_equipment_protection_limit_confirmed", "original_23090a_direct_path_independently_confirmed",
+                 "original_23090a_direct_path_independently_confirmed",
                  "single_service_ocpd_in_series_with_each_ungrounded_conductor_confirmed",
                  "installation_constraints_independently_confirmed"):
         if getattr(request, name) is not True:
-            reasons.append(f"{name}: not independently confirmed.")
+            scope_reasons.append(f"{name}: not independently confirmed.")
     for name in ("special_loads_multiple_disconnects_parallel_or_exception_reliance_present",
                  "adjustable_setting_series_rating_or_current_limiting_credit_requested"):
         if getattr(request, name) is not False:
-            reasons.append(f"{name}: present or unknown; unsupported.")
+            scope_reasons.append(f"{name}: present or unknown; unsupported.")
+    # These prerequisites establish the ampere envelope only. Fault ratings have their own evidence.
+    reasons = list(scope_reasons)
+    if request.actual_equipment_protection_limit_confirmed is not True:
+        reasons.append("actual_equipment_protection_limit_confirmed: not independently confirmed.")
     for phase in request.phase_conductors:
         if phase.service_specific_load_and_minimum_confirmed is not True:
             reasons.append(f"{phase.phase_id}: independent service-specific device minimum unconfirmed; feeder floor alone is insufficient.")
         if phase.actual_conductor_terminal_and_adjustment_basis_confirmed is not True:
             reasons.append(f"{phase.phase_id}: actual service conductor/termination/adjustment basis unconfirmed.")
-    if reasons:
+    if scope_reasons:
         return ServiceProtectionValues(disposition="withheld_scope_or_source", reasons=reasons)
-    lower = max(Decimal(p.required_device_minimum_a) for p in request.phase_conductors)
-    upper = min(min(Decimal(p.conductor_base_ampacity_a), Decimal(p.conductor_adjusted_ampacity_a)) for p in request.phase_conductors)
-    rating, equipment = Decimal(request.candidate_rating_a), Decimal(request.equipment_maximum_ocpd_a)
-    fits, _ = direct_service_current_comparison(rating, lower, upper, equipment)
+    lower = upper = fits = None
+    if not reasons:
+        lower = max(Decimal(p.required_device_minimum_a) for p in request.phase_conductors)
+        upper = min(min(Decimal(p.conductor_base_ampacity_a), Decimal(p.conductor_adjusted_ampacity_a))
+                    for p in request.phase_conductors)
+        rating, equipment = Decimal(request.candidate_rating_a), Decimal(request.equipment_maximum_ocpd_a)
+        fits, _ = direct_service_current_comparison(rating, lower, upper, equipment)
     fault_reasons = []
     interrupting = sccr = None
     if (request.available_fault_current_a is None or request.available_fault_at_device_and_equipment_line_terminals_confirmed is not True
@@ -46,9 +53,11 @@ def calculate(request: ServiceProtectionInput) -> ServiceProtectionValues:
             sccr = Decimal(request.equipment_sccr_a) >= fault
         else:
             fault_reasons.append("Actual-configuration equipment SCCR/source unconfirmed; equipment fault comparison withheld.")
-    return ServiceProtectionValues(disposition="direct_service_envelope_study_only", reasons=[],
-                                   required_device_minimum_a=format(lower, "f"), direct_conductor_upper_a=format(upper, "f"),
-                                   equipment_maximum_ocpd_a=request.equipment_maximum_ocpd_a,
+    return ServiceProtectionValues(disposition="withheld_scope_or_source" if reasons else "direct_service_envelope_study_only",
+                                   reasons=reasons,
+                                   required_device_minimum_a=format(lower, "f") if lower is not None else None,
+                                   direct_conductor_upper_a=format(upper, "f") if upper is not None else None,
+                                   equipment_maximum_ocpd_a=None if reasons else request.equipment_maximum_ocpd_a,
                                    candidate_within_direct_current_envelope=fits,
                                    interrupting_rating_not_below_available_fault=interrupting,
                                    equipment_sccr_not_below_available_fault=sccr, fault_comparison_reasons=fault_reasons)

@@ -306,7 +306,7 @@ TALK = [
     "the three-phase maximum figure, or on single-phase the 240 V line-to-line figure, not the line-to-ground one. "
     "If it gives one maximum and doesn't say which fault, ask the utility. Does it give an X/R?",
     "How much motor load is on this transformer: the full-load amps, or the horsepower of each motor (three-phase "
-    "only)? If you don't know, leave it off and I count the whole transformer as motors, which runs high. If there "
+    "only)? If you don't know, leave it off and I use the transformer full-load current as an estimate. If there "
     "are no motors, say 0 amps.",
     "Walk me down the feeders in order from the transformer. Is each board fed from the one before it? For each "
     "one: the name of the board at the end, the length in feet one way (not out and back), copper or aluminum, the "
@@ -555,10 +555,12 @@ def _is_ln_primary(pv: float) -> bool:
 
 
 # ---------------------------------------------------------------- the source
-def source(r: Result, src: dict, bus_motor_amps=None) -> dict:
+def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=False) -> dict:
     """Transformer, utility, and motors at the secondary, both figures. Writes steps on r.
 
     `bus_motor_amps` is the one-line study's motors given on its buses: a list of motor amps, a number, or None.
+    `full_motor_fallback` keeps that partial list for a separate heavy-motor check when the transformer
+    full-load estimate governs at the worked multiplier.
     """
     refuse_taken_out(src)
     ph = source_phase(src)
@@ -971,11 +973,16 @@ def source(r: Result, src: dict, bus_motor_amps=None) -> dict:
     else:
         bus_total = None
     motor_note, motor_defaulted = "", False
-    if src_motor is None and bus_total is None:
+    if src_motor is None and (bus_total is None or full_motor_fallback):
         motor, motor_defaulted = MotorAmps(fla, 0.0), True
-        r.step("Motor load (none given)", "the whole transformer full-load is counted as motors, the high side; the "
-               "answer shows the duty with no motors beside it", f"{fla:,.1f}", f"{fla:,.1f} A")
-        motor_note = ", none given so the whole transformer full-load was counted"
+        if full_motor_fallback:
+            r.step("Motor load (partial list)", "the transformer full-load estimate covers the listed contribution "
+                   "at the worked multiplier. Check motor sizes separately", "", f"{fla:,.1f} A")
+            motor_note = ", partial motor list so the whole transformer full-load was counted"
+        else:
+            r.step("Motor load (none given)", "the whole transformer full-load is counted as motors, the high side; the "
+                   "answer shows the duty with no motors beside it", f"{fla:,.1f}", f"{fla:,.1f} A")
+            motor_note = ", none given so the whole transformer full-load was counted"
     elif src_motor is None:
         motor = bus_total
         r.step("Motor load", "sum of the motor loads given on the buses", "", f"{fmt(motor)} A")
@@ -1001,7 +1008,7 @@ def source(r: Result, src: dict, bus_motor_amps=None) -> dict:
         r.warn(f"Motor load of {fmt(motor)} A is more than the transformer full-load of {fla:,.0f} A. It runs as "
                "given, since it raises the figure. Read it back.")
     big = getattr(motor, "big", 0.0)
-    m_isc = mult * (float(motor) - big) + big_mult * big
+    m_isc = _fed(motor, mult, big_mult)
     if motor > 0:
         if big > 0:
             r.step("Motor contribution, added at full value at every point (not reduced by the feeders)",
@@ -1067,14 +1074,24 @@ def source(r: Result, src: dict, bus_motor_amps=None) -> dict:
         out["nomotor_src"] = dict(out, motor_isc=0.0, utility_doubt=False, motor_defaulted=False, inf_src=None)
     # Motors given as one figure in amps: how big they are is not known. The heavy end takes them all as motors of
     # 50 hp or more, at the 6 times the horsepower list uses for those; the figure as worked is the light end.
-    unsized = float(getattr(motor, "unsized", 0.0))
+    # The transformer estimate and listed motors are alternatives. Compare their contributions
+    # independently at the heavy end instead of adding a motor increment to the full transformer.
+    listed = bus_total if full_motor_fallback and bus_total is not None else motor
+    unsized = float(getattr(listed, "unsized", 0.0))
+    heavy = _fed(listed, mult, big_mult) + (big_mult - mult) * unsized
     # On a single-phase source no motor is 50 hp or more, so motors in amps are worked at the 4 times figure only.
-    if unsized > 0 and big_mult > mult and ph == 3:
-        out["heavy_src"] = dict(out, motor_isc=m_isc + (big_mult - mult) * unsized, utility_doubt=False,
+    if heavy > m_isc + 1e-9 and ph == 3:
+        out["heavy_src"] = dict(out, motor_isc=heavy, utility_doubt=False,
                                 inf_src=None, nomotor_src=None, heavy_src=None, light_src=None)
-        r.step("Motors given in amps, worked both ways", "the sizes are not known: the light end at "
-               f"{mult:g} times, the heavy end as motors of 50 hp or more at {big_mult:g} times",
-               f"{mult:g} x {fmt(unsized)} against {big_mult:g} x {fmt(unsized)}",
+        if full_motor_fallback:
+            out["motor_note"] += (f" ({amps(m_isc)}). The listed motors alone could contribute {amps(heavy)} "
+                                  "if the unknown sizes are 50 hp or more")
+        r.step("Motors given in amps, worked both ways",
+               ("Compare the full-transformer estimate with the listed motors alone. " if full_motor_fallback else "")
+               + f"Unknown motor sizes at {mult:g} times or as motors of 50 hp or more at {big_mult:g} times",
+               (f"Transformer {amps(m_isc)} against listed {amps(_fed(listed, mult, big_mult))} + "
+                f"({big_mult:g} - {mult:g}) x {fmt(unsized)}" if full_motor_fallback else
+                f"{mult:g} x {fmt(unsized)} against {big_mult:g} x {fmt(unsized)}"),
                f"{amps(m_isc)} and {amps(out['heavy_src']['motor_isc'])} of motor contribution")
     # The line-to-neutral fault on a center-tapped winding depends on the winding. At 167 kVA and over the published
     # table gives 0.50 X of the full winding (1.0 on the half winding's base): that is the light end, beside the
@@ -1264,6 +1281,13 @@ def rating(d: dict, key: str = "interrupting_rating", dev=None, r: Result = None
     return v
 
 
+OTHER_DEVICE_RE = re.compile(r"\b(?:upstream|downstream|other breaker|line[- ]side|load[- ]side)\b", re.I)
+
+
+def _device_clauses(words):
+    return [part for part in re.split(r"[;\n]|,(?!\d)", str(words)) if not OTHER_DEVICE_RE.search(part)]
+
+
 def device_type(d: dict, key: str = "device_type", r: Result = None, where: str = ""):
     """'molded case', 'power breaker', 'fused power breaker', 'fuse', 'unknown', or None when not given.
 
@@ -1274,7 +1298,7 @@ def device_type(d: dict, key: str = "device_type", r: Result = None, where: str 
     if not given(d, key):
         return None
     raw = d.get(key)
-    t = _words(raw)
+    t = _words(" ".join(_device_clauses(raw)))
     fuse_word = bool(re.search(r"fus(e|es|ed|ible)\b", t))
     negated = bool(re.search(r"\b(non|not|un)\s*fus", t)) or _has(t, ("non", "not", "no", "without"))
     fused = fuse_word and not negated
@@ -1632,7 +1656,10 @@ def moved_reason(p: dict, mv: dict, mst: str) -> str:
 
 SERIES_RE = re.compile(r"\bseries\b", re.I)
 NOT_SERIES_RE = re.compile(r"\b(?:not|non)[\s-]*series\b", re.I)
-_FIG = r"(?:(\d+(?:\.\d+)?)\s*-?\s*k\s*a(?:ic)?|a\.?i\.?c\.?\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:a\.?i\.?c\.?|a|amps?))"
+# A frame or trip marking such as "400 A at 480 V" is not an interrupting rating.
+_FIG = (r"(?:(\d+(?:\.\d+)?)\s*-?\s*k\s*a(?:ic)?\b|\ba\.?\s*i\.?\s*c\.?\s*(\d[\d,]*)"
+        r"|(\d[\d,]*)\s*-?\s*a\.?\s*i\.?\s*c\b\.?)")
+KA_RE = re.compile(_FIG, re.I)
 AT_V_RE = re.compile(_FIG + r"\s*(?:@|at)\s*(\d{3})(?:\s*(?:y\s*)?/\s*(\d{3}))?(?:\s*-?\s*v(?:ac)?)?(?![\d])", re.I)
 
 
@@ -1668,9 +1695,13 @@ def rating_at_voltage(r: Result, words, rated, src: dict, where: str):
     if not words or rated is None:
         return rated, []
     pairs = []
-    for m in AT_V_RE.finditer(str(words)):
-        vv = max(int(m.group(4)), int(m.group(5) or 0))
-        pairs.append((_fig_amps(m), vv, vv >= src["v"] - 2.5))
+    cap = RATING_MAX_FUSE if device_type({"device_type": words}) == "fuse" else RATING_MAX
+    for clause in _device_clauses(words):
+        for m in AT_V_RE.finditer(clause):
+            a = _fig_amps(m)
+            if RATING_MIN <= a <= cap:
+                vv = max(int(m.group(4)), int(m.group(5) or 0))
+                pairs.append((a, vv, vv >= src["v"] - 2.5))
     # The rating that counts: the one at this system's line-to-line voltage (or a slash rating naming it); if none,
     # the one at the lowest stated voltage above it; if every stated voltage is under it, none (MARGINAL elsewhere).
     at_sys = [a for a, vv, _ in pairs if abs(vv - src["v"]) <= 2.5]
@@ -1684,6 +1715,10 @@ def rating_at_voltage(r: Result, words, rated, src: dict, where: str):
         mine = []
     if mine:
         use = mine[0]
+        # A higher figure in free text cannot clear a failure against the entered rating.
+        # Leave the disagreement with device_doubts until the actual marking is confirmed.
+        if use > rated:
+            return rated, []
         if abs(use - rated) > 0.005 * rated:
             r.step(f"Rating at {where} from the device's words", "the rating the words give at this system's line-to-line "
                    "voltage, or with none there at the lowest stated voltage above it, is the device's rating here "
@@ -1691,7 +1726,6 @@ def rating_at_voltage(r: Result, words, rated, src: dict, where: str):
                    f"{amps(use)} checked")
             return use, pairs
     return rated, pairs
-KA_RE = re.compile(r"(\d+(?:\.\d+)?)\s*-?\s*k\s*a(?:ic)?\b|(\d[\d,]*)\s*-?\s*a\.?\s*i\.?\s*c\b", re.I)
 
 
 def device_doubts(p: dict) -> list:
@@ -1708,14 +1742,7 @@ def device_doubts(p: dict) -> list:
                    "interrupting rating at this voltage, or the listed combination from the maker")
     pairs = p.get("dev_pairs") or []
     mine = [a for a, _, ok in pairs if ok]
-    figs = []
-    for m in KA_RE.finditer(str(words)):
-        if m.group(1):
-            figs.append(float(m.group(1)) * 1000.0)
-        else:
-            a = float(m.group(2).replace(",", ""))
-            figs.append(a * 1000.0 if a < 1000 else a)
-    figs = list(dict.fromkeys(figs))
+    figs = list(dict.fromkeys(_fig_amps(m) for m in KA_RE.finditer(str(words))))
     if p.get("rating_from_words"):
         out.append(f"the device's words give {amps(p['rating'])} at the voltage that counts here, so the check uses "
                    f"that, not "
@@ -1725,9 +1752,8 @@ def device_doubts(p: dict) -> list:
         out.append("the device's words give its rating only at " + ", ".join(f"{fmt(vv)} V" for _, vv, _ in pairs) +
                    f", under this system's {fmt(src['v'])} V line to line. An interrupting rating counts only at the "
                    f"system voltage or higher: give its rating at {fmt(src['v'])} V (believed to match 110.9)")
-    elif mine:
-        pass
-    elif figs and (len(figs) > 1 or abs(figs[0] - p["rating"]) > 0.005 * p["rating"]):
+    unmatched = set(figs) - {a for a, _, _ in pairs}
+    if any(abs(a - p["rating"]) > 0.005 * p["rating"] for a in unmatched):
         out.append(f"the device's words carry {', '.join(amps(f) for f in figs)} and the rating given is "
                    f"{amps(p['rating'])}. Which is the device's rating at this system's voltage? A breaker marked 65 kA "
                    "at 240 V may be 14 kA at 480 V (believed to match 110.9)")
@@ -1897,10 +1923,10 @@ def judge(r: Result, p: dict) -> None:
         hst = _base_state(hv)
         if RANK[hst] > RANK[st0]:
             p["heavy_shown"] = (hv["duty"], hv["duty"] / rated * 100.0, hst)
-            reasons.append(f"the motors were given as one figure in amps, so their sizes are not known. Taken as "
+            reasons.append(f"the listed motor totals in amps leave motor sizes unknown. Taken as "
                            f"motors of 50 hp or more, at 6 times, the duty here is {amps(hv['duty'])}, "
                            f"{edge_pct(hv['duty'] / rated * 100, DUTY_LINES)} percent, {'FAIL' if hst == 'fail' else 'MARGINAL'}. Give "
-                           "the motors as a list of horsepower (motors_hp) and the real figure is worked")
+                           "a list of horsepower (motors_hp) and confirm any unreported motor loads")
             if st == "ok":
                 st = "marginal"
     lt = p.get("ln_light")
@@ -2326,6 +2352,8 @@ def source_label(src: dict) -> str:
     if src["sec"] is not None:
         return f"utility letter {kA(src['sec'])} at secondary"
     if src["util"] is not None:
+        if src["util_high"] is not None:
+            return f"utility {fmt(src['util'] / 1000)}/{fmt(src['util_high'] / 1000)} MVA (low/high)"
         return f"utility {fmt(src['util'] / 1000)} MVA"
     return "infinite bus"
 

@@ -77,7 +77,18 @@ def quantity(value, where: str) -> Fraction:
 def decimal_text(value: Fraction, places: int = 3) -> str:
     """Exact when it ends within `places` decimals, else rounded up at `places`."""
     whole = ceil(value * 10**places)
-    return format(D(whole).scaleb(-places).normalize(), "f")
+    base, fraction = divmod(abs(whole), 10**places)
+    digits = f"{base}.{fraction:0{places}d}".rstrip("0").rstrip(".")
+    return ("-" if whole < 0 else "") + digits
+
+
+def _study_amount(totals, group, value: Fraction) -> str:
+    """Distribute a single 12-place ceiling across electrically equivalent legs."""
+    before = totals.get(group, Fraction(0))
+    after = totals[group] = before + value
+    scale = 10**12
+    units = ceil(after * scale) - ceil(before * scale)
+    return decimal_text(Fraction(units, scale), 12)
 
 
 def amps_text(value: Fraction) -> str:
@@ -111,7 +122,8 @@ def read_row(index: int, row, unit: Fraction) -> dict:
     number = row.get("circuit_number")
     if isinstance(number, bool) or not isinstance(number, (int, str)) or not str(number).strip():
         raise ValueError(f"Row {index} needs circuit_number as printed on the schedule.")
-    if text(row.get("load_name")) is None:
+    name = text(row.get("load_name"))
+    if name is None:
         raise ValueError(f"Row {index} (ckt {number}) needs load_name as printed on the schedule.")
     label = row_label(index, row)
     poles = row.get("poles")
@@ -131,15 +143,15 @@ def read_row(index: int, row, unit: Fraction) -> dict:
     pf, direction = row.get("power_factor"), row.get("reactive_direction")
     entry = {"index": index, "label": label, "circuit_number": str(number).strip(), "poles": poles, "trip": trip,
              "load_classification": classification, "phase_va": phase_va, "loaded": loaded, "source": source}
+    printed_phase = any(row.get(f"phase_{p.lower()}") not in (None, "") for p in PHASES)
     if empty_position:
-        printed_phase = any(row.get(f"phase_{p.lower()}") not in (None, "") for p in PHASES)
-        if (text(row.get("load_name")).casefold() != "space" or not re.fullmatch(r"[0-9]+", str(number).strip())
+        if (name.casefold() != "space" or not re.fullmatch(r"[0-9]+", str(number).strip())
                 or int(number) <= 0 or poles is not None or not empty_breaker_cell(trip)
                 or not all(empty_breaker_cell(row.get(key)) for key in ("poles_printed", "trip_printed"))
                 or classification or not source or loaded or not printed_phase):
             raise ValueError(f"{label}: an empty position needs a sourced SPACE at one circuit number, with an "
                              "explicit zero phase load and blank or dashed breaker cells.")
-        entry["empty_position"] = {"circuit_number": entry["circuit_number"], "load_name": text(row["load_name"]),
+        entry["empty_position"] = {"circuit_number": entry["circuit_number"], "load_name": name,
                                    "poles": None, "poles_printed": text(row.get("poles_printed")),
                                    "trip": None, "trip_printed": text(row.get("trip_printed")) or text(trip),
                                    "source": source}
@@ -147,7 +159,12 @@ def read_row(index: int, row, unit: Fraction) -> dict:
                                         if row.get(f"phase_{p.lower()}") not in (None, "")})
         return entry
     if not loaded:
-        return entry   # A spare or space prints no load and adds nothing to the study.
+        if not printed_phase and name.casefold() not in ("spare", "space"):
+            raise ValueError(f"{label} has no printed phase load. Check the schedule and enter the printed values. "
+                             "A blank row cannot establish zero load. Nothing was calculated.")
+        if name.casefold() not in ("spare", "space"):
+            entry["unresolved_zero"] = not (source and text(row.get("no_load_basis")))
+        return entry
     missing = [key for key, value in judgments.items() if value is None]
     if missing:
         raise ValueError(
@@ -233,6 +250,12 @@ def calculate(inputs, *, edition):
     rules = RULES[edition]
     result = Result("panel-schedule-loads", f"Panel schedule to study loads, NEC {edition}", {},
                     {"method_id": METHOD_ID})
+    unresolved = [e["label"] for e in entries if e.get("unresolved_zero")]
+    if unresolved:
+        result.check("Unresolved zero-load rows", False,
+                     f"{'; '.join(unresolved)}. Verify what the named circuits serve. Record a source and "
+                     "no_load_basis before excluding them from demand, or supply the missing loads. "
+                     "The totals cover only the populated rows.", state="hold")
     result.warn("The continuous, nonlinear and receptacle marks are the reader's judgment from the drawing. "
                 "Check them against the schedule and notes before relying on the study.")
 
@@ -248,6 +271,7 @@ def calculate(inputs, *, edition):
     neutral_demand = {p: Fraction(0) for p in PHASES}
     harmonic = {p: Fraction(0) for p in PHASES}
     neutral_harmonic = Fraction(0)
+    study_totals = {}
     totals = {"connected": Fraction(0), "demand": Fraction(0), "ln": Fraction(0),
               "nl_connected": Fraction(0), "nl_demand": Fraction(0), "nl_ln": Fraction(0)}
     for e in loaded:
@@ -281,7 +305,8 @@ def calculate(inputs, *, edition):
             if row_factor != 1:
                 source += (f" Receptacle demand applied: {decimal_text(leg_va)} VA x "
                            f"{decimal_text(row_factor, 6)} ({rules['receptacle']}).")
-            loads.append({"connection": leg, "apparent_va": decimal_text(leg_va * row_factor),
+            group = (leg, e["continuous"], e["power_factor"], e["reactive_direction"])
+            loads.append({"connection": leg, "apparent_va": _study_amount(study_totals, group, leg_va * row_factor),
                           "power_factor": e["power_factor"], "reactive_direction": e["reactive_direction"],
                           "classification": "continuous" if e["continuous"] else "noncontinuous",
                           "source": source})
@@ -306,7 +331,7 @@ def calculate(inputs, *, edition):
                          f"{MAX_STUDY_LOADS}. Split the study by panel.")
     skipped = [e["label"] for e in entries if not e["loaded"]]
     if skipped:
-        result.step("Rows with no load printed (spares and spaces), left out", "", "", "; ".join(skipped))
+        result.step("Printed zeros and blank spares or spaces left out", "", "", "; ".join(skipped))
 
     # The neutral counts only when nonlinear load is the major portion (more than half). Every measure is checked
     # and the neutral counts if any one of them is over half.
@@ -333,16 +358,15 @@ def calculate(inputs, *, edition):
     harmonic_text = {p: amps_text(harmonic[p]) for p in PHASES}
     per_phase = "; ".join(f"phase {p} {decimal_text(harmonic[p] * 2, 4)} A nonlinear x 0.5 = {harmonic_text[p]} A"
                           for p in PHASES)
-    if count == 3:
-        neutral_bound = "0"
-        neutral_words = (f"Neutral bound 0: the neutral is not counted ({rules['count']}), and the study's "
-                         f"three-conductor path requires a zero neutral harmonic bound. The real triplen current is "
-                         f"small but not zero: adding the line-to-neutral allowances to the neutral would raise its "
-                         f"bound by about 1.25 x {amps_text(neutral_harmonic)} A.")
-    else:
-        neutral_bound = amps_text(neutral_harmonic)
-        neutral_words = (f"Neutral bound {neutral_bound} A: every line-to-neutral nonlinear allowance is taken as "
-                         "triplen, so the three phases add in the neutral.")
+    neutral_bound = amps_text(neutral_harmonic)
+    neutral_words = (f"Neutral bound {neutral_bound} A: every line-to-neutral nonlinear allowance is taken as "
+                     "triplen, so the three phases add in the neutral.")
+    if count == 3 and neutral_harmonic:
+        result.check("Neutral exclusion from conductor count", False,
+                     "The schedule suggests three current-carrying conductors, but the modeled neutral harmonic "
+                     f"allowance is {neutral_bound} A. Verify neutral treatment and the harmonic basis before "
+                     "using a three-conductor service comparison. Do not replace the allowance with zero.",
+                     state="hold")
     label = "Assumed by Fieldcraft's panel-schedule-loads method; not the engineer's or utility's record."
     harmonic_basis = (f"{label} The drawing gives no harmonic data. Allowance: harmonic RMS current equal to 50% of "
                       f"the fundamental current of the rows marked nonlinear, from their connected load. {per_phase}. "
@@ -371,7 +395,7 @@ def calculate(inputs, *, edition):
         "system_basis": "ABC four-wire wye",
         "load_basis": load_basis,
         "load_basis_edition": edition,
-        "load_basis_established": True,
+        "load_basis_established": not unresolved,
         "loads": loads,
         "phase_harmonic_bound_a": harmonic_text,
         "neutral_harmonic_bound_a": neutral_bound,
@@ -380,7 +404,7 @@ def calculate(inputs, *, edition):
         "neutral_minimum_a": amps_text(neutral_min),
         "neutral_minimum_basis": neutral_basis,
     }
-    if count == 3:
+    if count == 3 and not neutral_harmonic:
         block["neutral_exclusion_basis"] = f"Fieldcraft reading of {schedule}, not the engineer's statement. {reason}"
     result.answer.update({
         "connected_va_by_phase": {p: decimal_text(connected[p]) for p in PHASES},

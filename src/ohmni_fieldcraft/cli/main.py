@@ -1,4 +1,4 @@
-"""Command-line adapter: read a JSON input file and run one shared calculator."""
+"""Command-line adapter for single calculations and grouped print checks."""
 
 import argparse
 import hashlib
@@ -9,9 +9,12 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from ohmni_calc.json_input import load_json
+from ohmni_calc.json_input import convert_number_tokens, load_json, read_number_tokens
 from ohmni_calc.meter_csv import MeterCsvCapture
+from ohmni_fieldcraft.cli import receive_prints
 from ohmni_fieldcraft.contracts.results import error_result
+from ohmni_fieldcraft.documents.print_checks import review_files
+from ohmni_fieldcraft.services.print_checks import PrintReview, run_review
 from ohmni_fieldcraft.services.tools import TOOLS, run
 from ohmni_fieldcraft.toolkit_paths import (
     CHECKOUT_ROOT,
@@ -44,6 +47,7 @@ class Parser(argparse.ArgumentParser):
 def parser():
     root = Parser(prog="fieldcraft")
     commands = root.add_subparsers(dest="command", required=True)
+    receive_prints.register(commands)
     commands.add_parser("agent-guide", help="Print Ohmni's SOUL.md, then the agent guide.")
     tools = commands.add_parser("tools", help="List calculators, or show one calculator's input schema and example.")
     tools.add_argument("name", nargs="?", choices=sorted(TOOLS))
@@ -54,6 +58,9 @@ def parser():
     calculate.add_argument("--format", choices=("json", "markdown", "svg"), default="json")
     calculate.add_argument("--json", action="store_true", help="Same as --format json.")
     calculate.add_argument("--output-directory", help="Save a new result folder outside the toolkit checkout.")
+    review = commands.add_parser("review", help="Run the agent's sourced checks for a set of prints.")
+    review.add_argument("--input", required=True, help="Job checks in JSON, prepared from the reviewed sheets.")
+    review.add_argument("--output-directory", help="Keep a new review folder with inputs, findings and worksheets.")
     return root
 
 
@@ -120,7 +127,45 @@ def save_calculation(result, output_directory, kind, *, meter_csv: MeterCsvCaptu
     return publish_packet(output_directory, f"calculation-{kind}-{digest}", files_to_write)
 
 
+def review_prints(args):
+    original = Path(args.input).read_bytes()
+    tokens = read_number_tokens(original.decode("utf-8"))
+    # Resolve exact service quantities only inside a runnable service study.
+    # Other checks (including their nested arrays) retain ordinary JSON types.
+    if isinstance(tokens, dict) and isinstance(tokens.get("checks"), list):
+        for row in tokens["checks"]:
+            if (isinstance(row, dict) and row.get("basis") in ("confirmed", "printed")
+                    and row.get("calculator") == "commercial-service-study" and "inputs" in row):
+                row["inputs"] = convert_number_tokens(row["inputs"], row["calculator"])
+    review = PrintReview.model_validate(convert_number_tokens(tokens))
+    result = run_review(review)
+    if args.output_directory:
+        files = review_files(original, result)
+        digest = hashlib.sha256(files["checks.json"]).hexdigest()
+        try:
+            result["artifact_refs"] = publish_packet(args.output_directory, f"review-{digest}", files)
+        except FileExistsError:
+            return finish(error_result("conflict", "output_directory", "These checks already have a review folder.",
+                                       "Keep the earlier review and use a new destination or revised inputs.", "conflict"))
+        except InsideCheckout as error:
+            return finish(error_result("invalid_input", "output_directory", str(error),
+                                       "Save the review in the job folder outside the Fieldcraft checkout."))
+        except (RuntimeError, OSError) as error:
+            return finish(error_result("operation_failed", "output_directory", str(error),
+                                       "Inspect the destination before retrying.", "failed"))
+    emit(result)
+    if result["status"] == "failed" and all(
+        (row["result"] or {}).get("status") != "failed" for row in result["checks"]
+    ):
+        return 1  # The review ran and found an out-of-limit comparison.
+    return EXIT_CODES[result["status"]]
+
+
 def dispatch(args):
+    if args.command == "receive-prints":
+        return receive_prints.run(args)
+    if args.command == "review":
+        return review_prints(args)
     if args.command == "agent-guide":
         soul_file, guide_file = (toolkit_file(name, name) for name in ("SOUL.md", "AGENT_GUIDE.md"))
         soul, guide = (path.read_text(encoding="utf-8") for path in (soul_file, guide_file))

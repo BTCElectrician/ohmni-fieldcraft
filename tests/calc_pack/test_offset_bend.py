@@ -9,6 +9,31 @@ def run(**kw):
 
 
 class OffsetBend(unittest.TestCase):
+    def test_stock_and_approach_have_to_hold_the_curves_even_when_marks_fit(self):
+        # Two 45 degree arcs at 6 in plus 3.5147 in between tangencies.
+        for profile in (dict(kind="offset", depth=6), dict(kind="rolling-offset", rise=3.6, roll=4.8)):
+            with self.subTest(kind=profile["kind"]):
+                e = dict(profile, angle=45, to_obstruction=8, shoe_radius_in=6, stick_length=11,
+                         trade_size="1/2", conduit_type="EMT")
+                r = run(**e)
+                self.assertEqual(state(r, "Marks fit on the stick"), "pass")
+                self.assertEqual(r.answer["marks"], '10-1/2" then 2" from the end')
+                self.assertIn("FAIL", r.figure_svg)
+                self.assertIn("12.939", r.answer["verdict"])
+                self.assertIn("10.971", r.answer["verdict"])
+                self.assertEqual(state(r, "Developed offset length"), "fail")
+                self.assertEqual(state(r, "Room before the obstruction"), "fail")
+                e["stick_length"] = 120
+                self.assertEqual(state(run(**e), "Room before the obstruction"), "fail")
+                e["to_obstruction"] = 24
+                self.assertTrue(all(c.state == "pass" for c in run(**e).checks))
+                del e["shoe_radius_in"]
+                e["to_obstruction"] = 10
+                r = run(**e)
+                self.assertEqual(state(r, "Room before the obstruction"), "marginal")
+                self.assertIn("shoe_radius_in", r.answer["verdict"])
+                self.assertIn("MARGINAL", r.figure_svg)
+
     def test_six_inch_offset_at_30_degrees(self):
         r = run(kind="offset", depth=6, angle=30, to_obstruction=24, trade_size="1/2", stick_length=120)
         # by hand: multiplier 1 / sin 30 = 2.000, so marks are 6 x 2 = 12.000 apart.

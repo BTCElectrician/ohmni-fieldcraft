@@ -236,9 +236,13 @@ class PullBox(unittest.TestCase):
     def test_astra_5_rows_are_kept(self):
         # Straight pull, two rows of two 2s on each wall, a 16 x 12 box. 8 x 2 = 16 in long.
         # Each row: 2 x 2.375 + 3 x 1.5 = 9.25 in, under 12. It used to flatten the rows to 17 in and fail.
-        r = run(pull="straight", walls={"west": [{"trade_size": "2", "count": 2, "row": 1}, {"trade_size": "2", "count": 2, "row": 2}],
+        job = dict(pull="straight", walls={"west": [{"trade_size": "2", "count": 2, "row": 1}, {"trade_size": "2", "count": 2, "row": 2}],
                                         "east": [{"trade_size": "2", "count": 2, "row": 1}, {"trade_size": "2", "count": 2, "row": 2}]},
                 box_length_in=16, box_width_in=12, splices="no")
+        unknown = run(**job)
+        self.assertIn("row_spacing_in", unknown.answer["box"])
+        self.assertEqual(unknown.answer["with room to lay out the entries"], "16 x 9.25 in")
+        r = run(**job, row_spacing_in=4)
         self.assertTrue(r.answer["box"].endswith("big enough"))
         self.assertEqual(r.answer["with room to lay out the entries"], "16 x 9.25 in")
         self.assertIn("depth", r.answer["not checked"])

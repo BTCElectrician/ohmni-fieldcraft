@@ -11,9 +11,9 @@ import re
 from . import local_codes, svg, tables
 from .calc_continuous_load import term_col, terminal_marking
 from .calc_hvac_equipment import ROUNDING_AMPS, _amps_list
-from .calc_motor_circuit import PLATE_HIGH, PLATE_HIGH_SLOW, PLATE_LOW, SLOW_RPM
+from .calc_motor_circuit import PLATE_HIGH, PLATE_HIGH_SLOW, PLATE_LOW, SLOW_RPM, _class_cc
 from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no
-from .motor_common import (CC, DRIVE_WORDS, _column, _hp, _min, _motor_type, _num, _row, duty_and_scope,
+from .motor_common import (CC, CC_MAX_AMPS, DRIVE_WORDS, _column, _hp, _min, _motor_type, _num, _row, duty_and_scope,
                            equipment_ground, hp_shown, location, site_checks, sz, wire_text)
 
 # Hand case 9 of the contract: Annex D Example D8, on non-time-delay fuses.
@@ -39,7 +39,7 @@ TALK = [
     "or blower? Then its nameplate amps.",
     "For the other loads: which run three hours or more (continuous), and which are electric heat?",
     "Is anything interlocked so it never runs with something else, like heat and cooling?",
-    "Is the feeder breaker a breaker or fuses? Copper or aluminum? Are the lugs marked 75 C?",
+    "Does the feeder use a breaker or fuses? What fuse class is marked? Copper or aluminum? Are the lugs marked 75 C?",
     "What is in now: the feeder wire size and sets, and the feeder breaker or fuse? I will check them.",
     "What does it run in, how long, and is it on a roof?",
 ]
@@ -129,10 +129,10 @@ def _branch_device(v, label):
     if "short circuit protector" in s:
         raise ValueError(f"Input '{label}' is {v!r}. A motor short-circuit protector (430.52(C)(7)) is not worked "
                          "here. Tell the user.")
+    if _class_cc(s, label):
+        return CC
     if "instantaneous" in s or "mcp" in s.split() or "motor circuit protector" in s:
         return INST
-    if "cc" in s.split():
-        return CC
     if "non" in s and "delay" in s:
         return "non-time-delay fuse"
     if "dual" in s or ("time delay" in s and "fuse" in s) or s == "time delay":
@@ -145,6 +145,8 @@ def _branch_device(v, label):
 
 def _feeder_device(v):
     s = " ".join(re.sub(r"[^a-z ]", " ", str(v).lower()).split())
+    if _class_cc(s, "feeder_device"):
+        return CC
     if "instantaneous" in s:
         raise ValueError(f"Input 'feeder_device' is {v!r}. A feeder is protected by fuses or an inverse-time "
                          "breaker. Ask the user which.")
@@ -300,8 +302,14 @@ def motor_feeder(inputs: dict) -> Result:
     material = tables.mat(need(inputs, "material", str))
     mat = "Cu" if material == "cu" else "Al"
     fkind = _feeder_device(need(inputs, "feeder_device", str))
-    fuses = fkind == "fuse"
+    fuses = fkind in ("fuse", CC)
+    cc_feeder = fkind == CC
     fcolumn = _feeder_column(inputs["feeder_device"], fkind)
+
+    def feeder_limit(amps):
+        # A larger conductor, alternate loading or interlock cannot increase the class rating.
+        return tables.prev_standard_ocpd(min(amps, CC_MAX_AMPS) if cc_feeder else amps, fuses=fuses)
+
     marked, only60 = terminal_marking(inputs)
     loc = location(inputs)
     length = need(inputs, "length_ft", float, positive=True) if inputs.get("length_ft") not in (None, "") else None
@@ -316,6 +324,8 @@ def motor_feeder(inputs: dict) -> Result:
                          "set.")
     dev = need(inputs, "device_amps", float, minimum=1, maximum=6000) if inputs.get("device_amps") not in (None, "") \
         else None
+    if cc_feeder and dev is not None and dev > CC_MAX_AMPS:
+        raise ValueError(f"Check the feeder fuse class and rating. Class CC stops at {CC_MAX_AMPS} A.")
 
     def rows_of(key):
         raw = inputs.get(key)
@@ -469,6 +479,8 @@ def motor_feeder(inputs: dict) -> Result:
                                  "drive maker calls for, as installed. It is the branch value 430.62(A) uses.")
             branch = need({f"{label}.branch_device_amps": row["branch_device_amps"]}, f"{label}.branch_device_amps",
                           float, positive=True)
+            if kind == CC and branch > CC_MAX_AMPS:
+                raise ValueError(f"{label}: check the Class CC marking and rating. Maximum {CC_MAX_AMPS} A.")
             cur = max(cur_m, d_in)
             how = (f"drive-fed: {fmt(cur)} A, the larger of the {fmt(cur_m)} A {'table' if src == 'table' else 'nameplate'} "
                    f"and the {fmt(d_in)} A drive input; branch {fmt(branch)} A as the drive maker calls for")
@@ -501,6 +513,10 @@ def motor_feeder(inputs: dict) -> Result:
                 branch = tables.next_standard_ocpd(cur_m * p / 100, fuses=("fuse" in kind))
                 how = (f"{p:g}% x {fmt(cur_m)} = {fmt(cur_m * p / 100)} A, next standard size up {branch} A ({kind}, "
                        f"{row_name})")
+            if (kind == CC or (kind == INST and cc_feeder)) and branch > CC_MAX_AMPS:
+                branch = CC_MAX_AMPS
+                how = (f"{p:g}% x {fmt(cur_m)} = {fmt(cur_m * p / 100)} A ({row_name}), "
+                       f"limited to {branch} A for Class CC")
         if src != "table":
             how = (f"nameplate {fmt(plate)} A" + (f" (table {fmt(flc)} A)" if flc is not None else "") + "; " + how)
         name = (f"{label} {hp_shown(key) if src != 'fan' else key} hp" if key is not None else f"{label}")
@@ -873,8 +889,8 @@ def motor_feeder(inputs: dict) -> Result:
         sure_loads, spread = best_arr[1], best_arr[2]
     got_best, dev_line_, dev_rows = heaviest(sure_loads)
     light_raw, heavy_raw, largest, top, tied, largest_h = got_best
-    light_dev = tables.prev_standard_ocpd(light_raw, fuses=fuses)
-    heavy_dev = tables.prev_standard_ocpd(heavy_raw, fuses=fuses)
+    light_dev = feeder_limit(light_raw)
+    heavy_dev = feeder_limit(heavy_raw)
     ranged = abs(heavy_raw - light_raw) > 1e-9
     if largest_h is largest:
         txt, o_sum = sum_text(dev_rows, largest, "both")
@@ -898,7 +914,8 @@ def motor_feeder(inputs: dict) -> Result:
            "215.3). Marked units among the others count from MCA/1.25 (light end) to the MCA (heavy end), or at the "
            "sum of their compressor and fan amps where given (440.22(B)(1)). Rounded "
            f"DOWN to a standard {'fuse' if fuses else 'breaker'} size"
-           + (", the fuse-only 601 A and the like counted" if fuses else ""), sub,
+           + (f", Class CC limited to {CC_MAX_AMPS} A" if cc_feeder else
+              ", the fuse-only 601 A and the like counted" if fuses else ""), sub,
            (f"{light_dev} A" if light_dev is not None else "no standard size that small")
            + (f" (heavy end {heavy_dev} A)" if ranged and heavy_dev != light_dev and heavy_dev is not None else ""))
     if len(tied) > 1:
@@ -944,7 +961,7 @@ def motor_feeder(inputs: dict) -> Result:
             local_codes.uses(size=wire, material=material, volts=volts, use="feeder", offer=True,
                              where="the feeder wire to pull", answer_key="feeder wire", circuit="power")
         if amp_ok and ga > need_amps + 1e-9:
-            b_ceiling = tables.prev_standard_ocpd(ga, fuses=fuses)
+            b_ceiling = feeder_limit(ga)
             r.step("Larger feeder wire", "where the wire carries more than 430.24 needs, the feeder device may be "
                    "based on the wire's ampacity (believed to match 430.62(B))",
                    f"{gtxt} carries {fmt(ga)} A, more than {_min(need_amps)} A", f"up to {b_ceiling} A")
@@ -952,7 +969,7 @@ def motor_feeder(inputs: dict) -> Result:
     # enough at 75 C is the MARGINAL wire check above), and 430.62(B) may allow more on it
     if (gsize is not None and par_ok and gtemp == "60C" and not only60 and marked is None
             and ga75 > max(ga, need_amps) + 1e-9):
-        b75 = tables.prev_standard_ocpd(ga75, fuses=fuses)
+        b75 = feeder_limit(ga75)
     use_b = b_ceiling is not None and (light_dev is None or b_ceiling > light_dev)
     ceil_l = max(light_dev or 0, b_ceiling) if use_b else light_dev
     if ceil_l is None:
@@ -963,7 +980,9 @@ def motor_feeder(inputs: dict) -> Result:
                          "(conductor_size): a wire that carries more than the load lets 430.62(B) set the breaker "
                          "from its ampacity. Tell the user.")
     ceil_h = max(heavy_dev or 0, ceil_l)
-    if ceil_l < need_amps - 1e-9:
+    if cc_feeder and ceil_l == CC_MAX_AMPS:
+        r.warn(f"Class CC stops at {CC_MAX_AMPS} A even on larger wire. Verify running and starting requirements.")
+    elif ceil_l < need_amps - 1e-9:
         r.warn(f"The most the feeder device may be at the light end, {ceil_l} A, is under the {_min(need_amps)} A the "
                "feeder wire is sized for. A device that small may not carry the load as worked here. Use a larger "
                "wire and 430.62(B), or put the other loads on a separate feeder.")
@@ -994,7 +1013,7 @@ def motor_feeder(inputs: dict) -> Result:
     act_raw, run_sure = together(sure_loads)
     band_top = None
     if floating:
-        st_dev = tables.prev_standard_ocpd(stacked[1], fuses=fuses) or 0
+        st_dev = feeder_limit(stacked[1]) or 0
         band_top = max(st_dev, ceil_h)
         r.step("If the single-phase motors share a line", "with their lines not said they may all be on one line; "
                "the maximum then rises, so a device over the least maximum and up to this one holds only for some "
@@ -1008,11 +1027,21 @@ def motor_feeder(inputs: dict) -> Result:
                    f"{fmt(run_load)} A floor")
 
     # ---- no standard size between what the loads draw running and the most the device may be
-    kind_word = "fuse" if fuses else "breaker"
+    kind_word = "Class CC fuse" if cc_feeder else fkind
     nofit = ceil_l < (run_sure if floating else run_load) - 1e-9
     up = None
     ways = []
-    if nofit:
+    if nofit and cc_feeder and run_load > CC_MAX_AMPS:
+        ways.append("verify loads and select a suitable protective device with the designer")
+        if dev is None:
+            if floating and run_sure <= CC_MAX_AMPS:
+                r.check("Class CC feeder loading", True, "MARGINAL. Confirm which lines carry each motor.")
+                pics.append(("marginal", "Class CC, confirm lines"))
+            else:
+                r.check(f"Class CC feeder limit {CC_MAX_AMPS} A", False,
+                        f"Below the {fmt(run_load)} A running load. Larger wire cannot raise the class limit.")
+                pics.append(("fail", "Class CC below running load"))
+    elif nofit:
         up = tables.up_to_standard_ocpd(run_load, fuses=fuses)
         target = max(up, need_amps + 0.01)     # 430.62(B): a wire carrying more than 430.24 needs, at least `up`
         circuit_b = max(up, circuit)
@@ -1028,7 +1057,7 @@ def motor_feeder(inputs: dict) -> Result:
                         "(440.22(B)(1)) instead of from MCA/1.25")
         ways.append(f"{wire_text(b_pick[0], b_pick[1], mat)} {'carry' if b_pick[0] > 1 else 'carries'} "
                     f"{fmt(b_amp)} A, more than the 430.24 load, so "
-                    f"430.62(B) allows up to {tables.prev_standard_ocpd(b_amp, fuses=fuses)} A on it: give it as "
+                    f"430.62(B) allows up to {feeder_limit(b_amp)} A on it: give it as "
                     "conductor_size")
         ways.append(f"{up} A, the next size up, is MARGINAL: " + (
             "it holds only if the marked units draw their MCA" if up <= ceil_h + 1e-9 else
@@ -1042,9 +1071,9 @@ def motor_feeder(inputs: dict) -> Result:
     # ---- interlocked rows add to the device and not to the wire: the device must still protect the wire
     w_amp = ga if (gsize is not None and amp_ok) else wire_amp
     w_txt = wire_text(gsets, gsize, mat) if (gsize is not None and amp_ok) else wtxt
-    act_dev = (tables.prev_standard_ocpd(act_raw, fuses=fuses) or 0) if groups else None
+    act_dev = (feeder_limit(act_raw) or 0) if groups else None
     by_interlock = act_dev is not None and ceil_l > act_dev and ceil_l > w_amp + 1e-9
-    keep = max(act_dev, tables.prev_standard_ocpd(w_amp, fuses=fuses) or 0) if by_interlock else None
+    keep = max(act_dev, feeder_limit(w_amp) or 0) if by_interlock else None
     if by_interlock:
         r.step("Interlocked loads in the device", "430.62 has no interlock exception, so the device counts every "
                "row; the wire counts them one at a time (430.24 Exception No. 3). Counting only the rows that run "
@@ -1099,7 +1128,7 @@ def motor_feeder(inputs: dict) -> Result:
                     "loads, or use the smaller device.")
             reasons.append("Holds only if the marked units draw up to their MCA")
             pics.append(("marginal", f"{fmt(dev)} A, over {ceil_l} A"))
-        elif nofit and dev <= up + 1e-9:
+        elif up is not None and dev <= up + 1e-9:
             r.check(dname, True, f"MARGINAL. No standard {kind_word} lies between the {fmt(run_load)} A the loads "
                     f"draw running and the {ceil_l} A maximum. {fmt(dev)} A is the next size up: over the maximum "
                     "(believed to match 430.62), so it is the inspector's call, or pull a larger wire and use "
@@ -1114,10 +1143,10 @@ def motor_feeder(inputs: dict) -> Result:
             pics.append(("fail", f"{fmt(dev)} A, over {top_} A max"))
 
     # ---- equipment ground: from the device given, else from the most the device may be (the heavy end)
-    g_dev = dev or max(ceil_h, up if nofit else 0, band_top or 0)
+    g_dev = dev or max(ceil_h, up or 0, band_top or 0)
     ground = equipment_ground(r, material, g_dev, sets, wire, gsets, gsize,
                               why="" if dev else (f", the next size up, {up} A, where no standard size fits"
-                                                  if nofit and up > max(ceil_h, band_top or 0) else
+                                                  if up is not None and up > max(ceil_h, band_top or 0) else
                                                   f", {band_top} A, the most it may be with the single-phase motors "
                                                   "on one line" if band_top and band_top > ceil_h else
                                                   ", the most it may be, at the heavy end"))
@@ -1167,7 +1196,7 @@ def motor_feeder(inputs: dict) -> Result:
     if use_b:
         dev_line += f" (430.62(B), on the {fmt(ga)} A wire; {light_dev} A by 430.62(A))"
     answer.update({
-        f"feeder {kind_word}": dev_line,
+        "feeder fuse" if fuses else "feeder breaker": dev_line,
         "feeder wire": f"{wtxt} at {temp} ({fmt(wire_amp)} A" + (" total" if sets > 1 else "")
                        + f", needs {_min(need_amps)} A).{lug_note} {BASIS}.",
         "ground": f"{sz(ground)} {mat}" + (" in each raceway" if par_sets > 1 else ""),

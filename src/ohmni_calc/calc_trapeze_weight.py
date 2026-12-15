@@ -1,7 +1,6 @@
 """Trapeze weight: what one tier of pipe weighs, what the worst hanger carries, and what each rod carries.
 
-Built to contracts/trapeze-weight.md, which is the authority. Every input it takes is on that page, and nothing else
-is read, so core.run refuses anything else by name.
+The longest gap sets the heavy load. Optional equal local spans set balancing credit only.
 
 Every weight has a heavy end and a light end. Weight that loads a rod is taken heavy, and weight that holds a rod
 down is taken light. A clean pass is earned at the heavy end, a FAIL is a failure at the light end, and between them
@@ -68,6 +67,8 @@ TALK = [
     "I'll read each one back to you in inches.",
     "No positions? Is every pipe between the two rods, or does any pipe hang outside a rod on the strut's tail? If "
     "any is outside, I need each pipe's position.",
+    "If a pipe hangs past a rod, which pipes have equal spans at this hanger? How many feet per span for each, "
+    "and which pipes end here? Leave unequal or unknown spans open.",
     "For two rods: single strut or back to back?",
     "Does anything else hang on these rods: another trade's pipe, a pull box, cable tray, a second tier? I don't count "
     "any of that. Only the pipes you list.",
@@ -369,6 +370,11 @@ def _rod_cases(items, xs, span, side, strut_opts, strut_mid):
     # A lift is a FAIL only when the rod lifts with either strut. This one is with the strut that holds it down most.
     fav_hold = sum(c * (h if c > 0 else l) for c, h, l in zip(lev, hi, lo)) + cs * s_hold[1]
     ends = sum(c * (e if c > 0 else h) for c, h, e in zip(lev, hi, end)) + cs * s_worst[1]
+    # A longest gap alone cannot guarantee the counterweight. For each extreme, remove
+    # only the favorable reactions whose equal local spans have not been established.
+    unknown = [(c, e) for c, e, it in zip(lev, end, items) if not it["span_given"]]
+    no_relief = most_end - sum(c * e for c, e in unknown if c < 0)
+    no_hold = ends - sum(c * e for c, e in unknown if c > 0)
     strut_entry = (cs, s_lo[1], s_hi[1])
     sh_b = _least_share([(c, l, h) for c, l, h in zip(lev, lo, hi)] + [strut_entry])
     sh_c = _least_share([(c, e, h) for c, e, h in zip(lev, end, hi)] + [strut_entry])
@@ -379,7 +385,7 @@ def _rod_cases(items, xs, span, side, strut_opts, strut_mid):
     return {"most": most, "most_end": most_end, "fav_hold": fav_hold, "s_hold": s_hold[0], "least": least,
             "least_w": least_w, "fav": fav, "ends": ends, "share_b": sh_b, "share_c": sh_c,
             "strut_worst": s_worst[0], "strut_b": strut_b, "strut_c": strut_c, "lifters": lifters,
-            "holders": holders, "cs": cs}
+            "holders": holders, "cs": cs, "no_relief": no_relief, "no_hold": no_hold}
 
 
 def _strut_note(word, strut_given, past):
@@ -462,14 +468,26 @@ def _split_check(r, name, case, cap, rod, strut_given, past, rests_on, b2b_lb, s
                             "through this hanger. A larger rod clears it, or move the heavy pipes toward the middle "
                             f"and run it again. {NOT_CHECKED}"), None
     if most1 > cap:
+        through = f" The load is {fmt(most1, 1)} lb with the outboard pipes running through." if end1 > most1 else ""
         r.check(title, True,
-                f"MARGINAL: {fmt(most1, 1)} lb at the heavy end of the weights, over the table by "
-                f"{fmt(most1 - cap, 1)} "
-                f"lb. {fmt(worst_lo1, 1)} lb at the light end, within it. It rests on {rests_on}: the maker's weights for "
+                f"MARGINAL: {fmt(end1, 1)} lb at the heavy end of the weights, over the table by "
+                f"{fmt(end1 - cap, 1)} lb.{through} {fmt(worst_lo1, 1)} lb at the light end, within it. "
+                f"It rests on {rests_on}: the maker's weights for "
                 f"them settle it. {NOT_CHECKED}.")
-        return "marginal", (f"Rod MARGINAL: the {name.lower()} {fmt(most1, 1)} lb at the heavy end of the weights, "
+        return "marginal", (f"Rod MARGINAL: the {name.lower()} {fmt(end1, 1)} lb at the heavy end of the weights, "
                f"over the {fmt(cap, 0)} lb rod table for {rod} in rod, and {fmt(worst_lo1, 1)} lb at the light "
                             f"end, within it. The maker's weights for {rests_on} settle it. {NOT_CHECKED}"), None
+    if case["no_relief"] > cap >= case["most_end"] or case["no_hold"] < -1e-9 <= case["ends"]:
+        risks = []
+        if case["no_relief"] > cap:
+            risks.append(f"{fmt(case['no_relief'], 1)} lb against {fmt(cap, 0)} lb without outboard relief")
+        if case["no_hold"] < -1e-9:
+            risks.append(f"{fmt(-case['no_hold'], 1)} lb of lift without the balancing pipes")
+        risk = " or ".join(risks)
+        ask = "Confirm the local spans and which pipes end here. The longest gap alone cannot establish relief."
+        r.check(title, True, f"MARGINAL: {fmt(end1, 1)} lb assumes equal spans. This rod could see {risk}. "
+                             f"{ask} {NOT_CHECKED}.")
+        return "marginal", f"Rod MARGINAL: {name.lower()} could see {risk}. {ask} {NOT_CHECKED}", None
     share_b, _, _, _ = case["share_b"]
     share_c, Lc, Hc, _ = case["share_c"]
     if share_b * 100 < MARGINAL_SHARE:
@@ -660,6 +678,16 @@ def trapeze_weight(inputs: dict) -> Result:
         it["pos_given"] = _given(rw, "position_in")
         if rods == 2 and it["pos_given"]:
             it["x"] = need(rw, "position_in", float)
+        it["span_given"] = _given(rw, "equal_span_ft")
+        it["relief_span"] = spacing
+        if it["span_given"]:
+            local_span = need(rw, "equal_span_ft", float)
+            if rods != 2 or not it["pos_given"] or not SPACING_FT[0] <= local_span <= spacing:
+                raise ValueError(f"Raceway {i}: equal_span_ft needs two rods, pipe positions and confirmed equal "
+                                 f"local spans between {SPACING_FT[0]} and {fmt(spacing)} ft.")
+            it["relief_span"] = local_span
+            r.step(f"Raceway {i}, equal local spans", "for balancing credit only. Heavy loads still use the "
+                   "longest spacing", "", f"{fmt(local_span)} ft")
         items.append(it)
     W = sum(it["w"] for it in items)
     r.step("Rack weight per foot", "sum of every raceway", " + ".join(f"{it['w']:.4f}" for it in items),
@@ -675,9 +703,9 @@ def trapeze_weight(inputs: dict) -> Result:
         light_hw = it["pipe"] * hw * spacing * end
         it["extra"] = max(0.0, heavy_hw - light_hw)
         it["P"] = base + it["extra"]
-        it["P_lo"] = it["w_lo"] * spacing * thru_f
+        it["P_lo"] = it["w_lo"] * it["relief_span"] * thru_f
         it["P_lo_w"] = it["w_lo"] * spacing * end
-        it["P_end"] = it["w_lo"] * spacing * ends_f
+        it["P_end"] = it["w_lo"] * it["relief_span"] * ends_f
     r.step("Each raceway, one spacing", "lb/ft x longest hanger spacing",
            "; ".join(f"{it['w']:.4f} x {fmt(spacing)}" for it in items), "; ".join(f"{it['one']:.2f} lb" for it in items))
     r.step("Each raceway on the worst hanger", f"one spacing x {fmt(end)}: pipe runs on over the hangers, and the "
@@ -695,7 +723,7 @@ def trapeze_weight(inputs: dict) -> Result:
     r.step("Each raceway, light end", f"holding a rod down: the pipe at its light weight with the {fmt(hw)}, x "
            f"{thru_f:g} if it runs through this hanger (the least a through hanger carries on equal spans), x "
            f"{ends_f:g} if it ends here",
-           "; ".join(f"{it['w_lo']:.4f} x {fmt(spacing)}" for it in items),
+           "; ".join(f"{it['w_lo']:.4f} x {fmt(it['relief_span'])}" for it in items),
            "; ".join(f"{it['P_lo']:.2f} or {it['P_end']:.2f} lb" for it in items))
     r.step("Each raceway on the worst hanger, light end", f"the pipe at its light weight with the {fmt(hw)}, x "
            f"{fmt(end)}. A rod over its table even here fails",
@@ -811,10 +839,14 @@ def trapeze_weight(inputs: dict) -> Result:
             lift_notes.append(_strut_note(case["strut_worst"], strut_given, past))
             if case["lifters"]:
                 r.step(f"{name}, ends of the weights",
-                       "pipes that load it at the heavy end and pipes that lift it at the light end, ending at this "
-                       "hanger (x 0.375); then running through; then the other way round", "",
+                       "on equal spans, pipes that load it at the heavy end and pipes that lift it at the light end, "
+                       "ending at this hanger (x 0.375); then running through; then the other way round", "",
                        f"{fmt(case['most_end'], 1)} lb at most, {fmt(case['most'], 1)} lb with every pipe running "
                        f"through, {fmt(case['least'], 1)} lb at least")
+                if case["no_relief"] > case["most_end"] or case["no_hold"] < case["ends"]:
+                    r.step(f"{name}, local spans unconfirmed",
+                           "omit favorable pipe reactions with no confirmed equal spans, one extreme at a time",
+                           "", f"{fmt(case['no_hold'], 1)} to {fmt(case['no_relief'], 1)} lb")
             state, line, used = _split_check(r, name, case, cap, rod, strut_given, past, rests_on, b2b_lb, strut_lo_lb)
             results.append((state, line))
             lift_notes[-1] = _strut_note(used, strut_given, past) if used else ""
@@ -887,6 +919,8 @@ def trapeze_weight(inputs: dict) -> Result:
     else:
         loads = f"one rod {fmt(H, 1)} lb"
     loads_line = f"{loads}. These are the numbers for the rod and its anchor"
+    if split and any(c["lifters"] for c in cases.values()) and any(not it["span_given"] for it in items):
+        loads_line = f"{loads}. These loads assume equal spans. Verify local spans before sizing rods or anchors."
     if failed:
         table_line = "FAIL: " + "; ".join(failed) + f". {NOT_CHECKED}"
     elif marginal:
@@ -982,6 +1016,9 @@ def _least_no_positions(items, span, rod_d, strut_opts):
 def _marginal_tag(line):
     """The short line across the top of the picture for a MARGINAL, and what clears it. The tag holds about 100
     characters."""
+    if "Confirm the local spans" in line:
+        return ("MARGINAL: verify local spans before taking relief.",
+                line.split("MARGINAL: ")[1].split(". Confirm")[0] + ".")
     m = re.match(r"Rod MARGINAL: the (left|right) rod can lift", line)
     if m:
         return (f"MARGINAL: the {m.group(1)} rod can lift at the light end of the weights.",

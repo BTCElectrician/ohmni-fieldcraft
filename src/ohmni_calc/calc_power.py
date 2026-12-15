@@ -73,6 +73,16 @@ def power_factor_input(inputs, key="power_factor", floor=0.2):
     return pf
 
 
+def input_kva(kw: float, power_factor: float) -> float:
+    """Apparent power from electrical input kW and supplied total power factor."""
+    return kw / power_factor
+
+
+def current_from_kva(kva: float, volts: float, phase_factor: float) -> float:
+    """Unrounded current for one single-phase or balanced three-phase load."""
+    return kva * 1000.0 / (phase_factor * volts)
+
+
 def _phase(inputs) -> int:
     return phase_of(need(inputs, "phase", str), "phase")
 
@@ -242,7 +252,7 @@ def power(inputs: dict) -> Result:
             used.add("S=kVI")
             r.step("Apparent power", f"kVA = {kname} x V x I / 1000", f"{kname} x {fmt(V)} x {fmt(I)} / 1000", f"{S:.2f} kVA")
         if S is None and P is not None and PF is not None:
-            S = P / PF
+            S = input_kva(P, PF)
             used.add("P=S*PF")
             r.step("Apparent power", "kVA = kW / PF", f"{P:.2f} / {PF}", f"{S:.2f} kVA")
         if PF is None and S is not None and P is not None and P <= S * 1.0001:
@@ -254,7 +264,7 @@ def power(inputs: dict) -> Result:
             used.add("P=S*PF")
             r.step("Real power", "kW = kVA x PF", f"{S:.2f} x {PF}", f"{P:.2f} kW")
         if I is None and S is not None and V is not None:
-            I = S * 1000.0 / (k * V)
+            I = current_from_kva(S, V, k)
             used.add("S=kVI")
             r.step("Current", f"I = kVA x 1000 / ({kname} x V)", f"{S:.2f} x 1000 / ({kname} x {fmt(V)})", f"{I:.1f} A")
         if V is None and S is not None and I is not None:
@@ -389,20 +399,21 @@ def power(inputs: dict) -> Result:
         scale = S / phase_sum if S > phase_sum else 1.0
         vln = V / SQRT3
         phase_amps = [v * scale * 1000.0 / vln for v in phase_kva]
-        r.step("Amps on each phase", "I = kVA on the phase x 1000 / (V / 1.732)",
+        r.step("Amps on each phase" if multipole is False else "Schedule allocation reference",
+               "I = kVA on the phase x 1000 / (V / 1.732)",
                ", ".join(f"{n} {v * scale:.2f} x 1000 / {vln:.1f}" for n, v in zip("ABC", phase_kva)),
                ", ".join(f"{n} {a:.1f} A" for n, a in zip("ABC", phase_amps)))
     phase_up = None   # the upper end when two-pole loads may be in the split, else None
     if phase_amps is not None and multipole is not False:
         phase_up = [a * 2 / SQRT3 for a in phase_amps]
-        r.step("Upper end on each phase, for two-pole loads split on the schedule",
-               "I up to = split amps x 2 / 1.732 (a two-pole load draws its kVA over line-to-line volts)",
+        r.step("Upper estimate for two-pole loads split equally on the schedule",
+               "Estimate = allocation amps x 2 / 1.732 (two-pole kVA over line-to-line volts)",
                ", ".join(f"{n} {a:.1f} x 1.155" for n, a in zip("ABC", phase_amps)),
                ", ".join(f"{n} {a:.1f} A" for n, a in zip("ABC", phase_up)))
         if multipole is None:
             r.check("Are any two-pole or three-pole loads in the per-phase numbers?", True,
-                    "MARGINAL. Are any two-pole or three-pole loads in the per-phase numbers? Not said, so each "
-                    "phase is given as a range and the answer leads with the upper end. Give multipole_loads: no "
+                    "MARGINAL. Are any two-pole or three-pole loads in the per-phase numbers? The schedule gives "
+                    "only an allocation reference and an upper estimate. Give multipole_loads as no "
                     "if every load is one-pole to neutral.")
 
     if ph == 3:
@@ -413,10 +424,9 @@ def power(inputs: dict) -> Result:
                    f"line to neutral would be {3 * I:.1f} A on that phase. For a panel or a mix of one-pole loads, "
                    "give the load on each phase.")
         elif phase_up is not None:
-            r.warn("Each phase is a range. The low end is its kVA over the line-to-neutral volts, exact for one-pole "
-                   "loads and balanced three-phase loads. A two-pole load the schedule splits half to each phase draws "
-                   "2 / 1.732 = 1.155 times that share on its lines, so the high end is 1.155 times the low. Clamp "
-                   "readings on each phase settle it.")
+            r.warn("A schedule allocation cannot establish actual line currents or which line carries the most. "
+                   "The upper estimate assumes equal halves of two-pole loads. Mixed loads can combine below the "
+                   "allocation reference. Get the connections and load details or measured line currents.")
         else:
             r.warn("The user said no two-pole or three-pole loads are in these numbers, so each phase's amps are its kVA "
                    "over the line-to-neutral volts. If a two-pole load is in there after all, its lines draw 1.155 "
@@ -449,13 +459,11 @@ def power(inputs: dict) -> Result:
     if phase_amps is not None:
         hi = max(range(3), key=lambda i: phase_amps[i])
         if phase_up is not None:
-            r.answer = {"amps": f"up to {phase_up[hi]:.1f} A on phase {'ABC'[hi]}, the highest phase, "
-                                f"{phase_amps[hi]:.1f} A as the schedule splits it",
-                        "amps on each phase": ", ".join(f"{n} {a:.1f} to {u:.1f} A" for n, a, u
-                                                        in zip("ABC", phase_amps, phase_up)),
-                        "why a range": ("two-pole loads split on the schedule draw 1.155 times their share"
-                                        + ("; you did not say whether any are in these numbers" if multipole is None
-                                           else "; you said some are in these numbers"))}
+            r.answer = {"amps": f"{phase_up[hi]:.1f} A upper estimate for the largest schedule allocation, "
+                                f"{phase_amps[hi]:.1f} A allocation reference. Actual line currents unresolved.",
+                        "allocation references": ", ".join(f"{n} {a:.1f} A" for n, a in zip("ABC", phase_amps)),
+                        "upper estimates for equal two-pole splits": ", ".join(
+                            f"{n} {u:.1f} A" for n, u in zip("ABC", phase_up))}
         else:
             r.answer = {"amps": f"{phase_amps[hi]:.1f} A on phase {'ABC'[hi]}, the highest phase",
                         "amps on each phase": ", ".join(f"{n} {a:.1f} A" for n, a in zip("ABC", phase_amps))}
@@ -514,18 +522,18 @@ def _figure_conflict(ph, conflicts, given_txt) -> str:
 
 
 def _figure(ph, S, P, Q, I, V, PF, theta, phase_amps=None, withheld=None, phase_up=None, multipole_unsaid=False) -> str:
-    sub = f"{ph}-phase, {fmt(V)} V, {I:.1f} A" + (" on each phase if balanced" if ph == 3 and phase_amps is None
-                                                   else "")
+    sub = f"{ph}-phase, {fmt(V)} V, {I:.1f} A" + (" on each phase if balanced" if ph == 3 else "")
     c = svg.Canvas(900, 560, "Power triangle", sub + (", drawn to scale" if P is not None else ""))
-    if multipole_unsaid:
-        c.tag(28, 108, "MARGINAL  two-pole loads in the phase numbers? Not said: upper end shown", svg.BG,
+    if phase_up is not None:
+        c.tag(28, 108, ("MARGINAL  Confirm pole counts. " if multipole_unsaid else "")
+              + "Schedule split only. Actual line currents unresolved.", svg.BG,
               svg.SECONDARY, svg.INK, 13, anchor="start")
     # Right panel: the numbers, headline first.
     px = 640
     if phase_amps is not None:
         hi = max(range(3), key=lambda i: phase_amps[i])
         if phase_up is not None:
-            head, head_label = f"up to {phase_up[hi]:.1f} A", f"Highest phase {'ABC'[hi]}, two-pole bound"
+            head, head_label = f"{phase_up[hi]:.1f} A", "Two-pole upper estimate"
         else:
             head, head_label = f"{phase_amps[hi]:.1f} A", f"Highest phase, {'ABC'[hi]}"
     else:
@@ -535,8 +543,8 @@ def _figure(ph, S, P, Q, I, V, PF, theta, phase_amps=None, withheld=None, phase_
     rows = []
     if phase_amps is not None:
         if phase_up is not None:
-            rows += [(f"Phase {n}", f"up to {u:.1f} A") for n, u in zip("ABC", phase_up)]
-            rows += [(f"{'ABC'[hi]} as split", f"{phase_amps[hi]:.1f} A")]
+            rows += [(f"{n} estimate", f"{u:.1f} A") for n, u in zip("ABC", phase_up)]
+            rows += [(f"{'ABC'[hi]} allocation", f"{phase_amps[hi]:.1f} A")]
         else:
             rows += [(f"Phase {n}", f"{a:.1f} A") for n, a in zip("ABC", phase_amps)]
     elif ph == 3:

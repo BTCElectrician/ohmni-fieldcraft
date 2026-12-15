@@ -4,16 +4,15 @@
 
 Keep one answer to "which sheet is current?" Building off a superseded sheet
 is rework money. When new drawings, spec sections, addenda or bulletins
-arrive, log them, set the old ones aside, and never lose either.
+arrive, compare them with the issue record. Preserve both versions.
 
 ## Bring
 
 - the new files (email attachment, Drive folder, download, or a photo of a
   title block); and
-- the drawing log, current sheet folders and superseded folder named in the
-  job's `PROJECT.md`. The default log is `02-Project/drawing-log.csv`.
-  Start a log from [templates/drawing-log.csv](../templates/drawing-log.csv)
-  in the agreed layout if one does not exist yet.
+- the existing drawing register, portal history or transmittal if available.
+  If none exists and the crew wants a log, offer [the template](../templates/drawing-log.csv)
+  in the location they approve. A comparison can stay in chat.
 
 ## Do it
 
@@ -21,18 +20,18 @@ arrive, log them, set the old ones aside, and never lose either.
    addendum, bulletin/ASI, RFI response), sheet or section number, title,
    revision, and revision date. Confirm anything blurry with the electrician
    instead of guessing. Record the day it was received and who sent it.
-2. Compare with the drawing log. A higher revision of the same sheet is a
+2. Compare with the available issue record. A higher revision of the same sheet is a
    candidate replacement. A same-revision file with different contents, or a
    revision that goes backward, is a conflict: keep both and ask.
-3. Show the proposed changes as a short table: new rows, rows that will be
-   marked `superseded` with `superseded_by`, and any conflicts. Wait for
-   approval.
-4. After approval: add the new rows as `current`, mark replaced rows
-   `superseded`, and move replaced files to the job's superseded folder
-   (default `02-Project/Superseded/`). Name new
-   files with the sheet or section number first, then revision and date, for
-   example `E-201_rev3_2026-09-23_power-plan-level-2.pdf`, so the set sorts by
-   sheet. Never delete a sheet and never overwrite a file.
+3. If asked only for differences, report them and stop. For filing,
+   preview the specific register entries, files and statuses affected.
+   Preserve the crew's names and issue process. Wait for approval.
+4. Apply only approved changes in the existing system. Preserve history,
+   including earlier revisions. If access is read-only, give them the
+   proposed changes in chat. Never create a parallel log, alter a linked
+   file or move an original to work around access. For an approved new
+   starter log use `current`, `superseded` and `superseded_by` only after
+   confirming which sheets govern. Never delete or overwrite a sheet.
 5. Say what changed in plain words ("E-201 went from rev 2 to rev 3; nothing
    else changed"). If the electrician wants, compare the two revisions and
    point out what moved, using clouds and revision notes on the sheet.
@@ -40,8 +39,7 @@ arrive, log them, set the old ones aside, and never lose either.
 
 ## Output
 
-An updated drawing log with dates, current and replaced sheets in the
-recorded locations, and a one-paragraph summary of what changed.
+What changed by sheet and issue, with any approved updates and open conflicts.
 
 **No-claim:** the log records what was received and what the title blocks
 say. Which revision governs the work is decided by the contract documents and

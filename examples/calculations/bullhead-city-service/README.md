@@ -19,9 +19,13 @@ labeled "assumed" or "Fieldcraft reconstruction" in its own basis field in
 engineer's calculation or a UniSource record. The example shows how the math
 runs on a real drawing. It does not check the engineer's design.
 
-## The result
+## Original assumed case
 
-All seven checks pass. Nothing is left open.
+The seven comparisons below pass **only under the example assumptions**.
+The job is still open. Verify the actual conductor and neutral treatment,
+installation conditions, utility fault data and equipment ratings before
+using this study for a decision. Keep the reconstructed inputs separate
+from confirmed project facts.
 
 | Check | Numbers | Result |
 | --- | --- | --- |
@@ -41,7 +45,7 @@ is good for exactly 200 A at its 75°C terminals, and the fuse is 200 A. That
 only works if the neutral is not counted as a current-carrying conductor. The
 next section shows why it is not counted here.
 
-## Why the neutral is not counted
+## Why the original case used three conductors
 
 Under 310.15(B)(5)(a), a neutral that carries only the unbalanced current is
 not counted. Under 310.15(B)(5)(c), the neutral of a 3-phase 4-wire wye counts
@@ -72,30 +76,24 @@ neutral current. Receptacles and refrigerators are treated as linear. By every
 measure the nonlinear loads are well under half, so the neutral is not
 counted and the service has three current-carrying conductors.
 
-The harmonic bounds match that reading. Each phase gets a generous allowance:
-harmonic current equal to 50% of its nonlinear loads' current (A 11.85 A,
-B 3.7625 A, C 3.34 A). The neutral bound is zero, because this method's
-three-conductor path requires it. The real triplen current is small but not
-zero. Adding all three phase allowances to the neutral would raise its bound
-by about 23.7 A, to about 147.6 A, still well under the neutral's 200 A.
+The original example assumed a zero neutral harmonic allowance to test
+the three-conductor case. The drawing does not establish zero. This makes
+the original [panel worksheet](panel-schedule-loads/sheet.md) a historical
+comparison only.
 
-## Getting the loads from the panel schedule
+## Current panel reconstruction
 
-The 20 load rows, the harmonic bounds, the neutral minimum and the conductor
-count above were first worked by hand. The
-[panel-schedule-loads](panel-schedule-loads/) folder does the same with the
-`panel-schedule-loads` calculator. Its [input](panel-schedule-loads/input.json)
-is the Panel A schedule written down row by row in kVA, with each row marked
-continuous, nonlinear and receptacle or not from E2.01 and E1.01. One row
-differs from the printed schedule: OU-A1 is entered as 1.145 kVA on each pole,
-splitting E1.01's 2.29 kVA, where E2.01 prints 1.14 kVA per pole.
+The [current worksheet](panel-harmonic-review/sheet.md) preserves the
+**18.95 A** assumed contribution from nonlinear line-to-neutral rows.
+The [input](panel-harmonic-review/input.json) records the printed loads
+and classifications used. OU-A1 uses half of E1.01’s 2.29 kVA on each pole
+where the panel schedule displays 1.14 kVA per pole.
 
-Merged into this study, its output gives the same loads, the same bounds,
-3 current-carrying conductors and the same result: 99.11 A phase floor,
-123.91 A neutral bound, all seven checks PASS. It states the nonlinear share
-the same three ways: 21.7% of connected, 22.3% of demand and 32.0% of
-line-to-neutral load. Its [worksheet](panel-schedule-loads/sheet.md) shows
-each row.
+The resulting phase floor is still 99.11 A. The modeled neutral requirement
+rises from 123.91 A to **147.59 A**. Excluding the neutral and the downstream
+service protection check both stay open. The calculated shares of nonlinear
+load are 21.7% of connected, 22.3% of demand and 32.0% of line-to-neutral
+load. Those shares alone cannot establish a zero harmonic current.
 
 ## What-if: the neutral counted
 

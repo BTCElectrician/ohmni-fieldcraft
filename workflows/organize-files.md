@@ -2,15 +2,14 @@
 
 ## Purpose
 
-This is usually the first thing an electrician asks: "Here's my job folder.
-How do I organize this?" It holds the full drawing set, specs, submittals,
-RFIs, photos, emails and whatever else piled up. Read all of it, lay out a
-clear plan in plain words, file everything on their OK, and leave a folder
-guide so the job stays organized from then on.
+Start by showing how the job is already organized. A short map in
+chat may be all they need. Keep working folders, names, links, revision
+history and office forms intact. If they ask to file a drop, inspect
+only that drop and the authorized destinations.
 
 ## Bring
 
-- the job folder (on the computer, or in Drive through the host's connector);
+- the authorized job location and scope of the request;
 - the electrician's [my-shop.md](../templates/my-shop.md), if they have one,
   for their own folder names and habits; and
 - anything they know that the files don't show ("the Rev 3 set is the one
@@ -43,7 +42,7 @@ in it.
 
 ## Do it
 
-1. **Read before you move anything.** Go through every file and subfolder
+1. **Read before you move anything.** Review the selected files and folders
    and retain the original names and paths. For each file note the job evidence,
    type, date and revision shown by the source. For a large PDF, start with
    the cover, title block, sheet index or table of contents. Use the drawing
@@ -56,61 +55,41 @@ in it.
      choice. Note what is missing, such as a drawing log.
    - If neither the job nor the shop supplies a working layout, use the
      standard job layout for the files you have.
-   - Adapt the layout when the work calls for it. A multi-building job may
-     need drawings split by building. Service work may need a folder per
-     ticket. Design-build work may be filed by bid package.
+   - If the layout works, keep it. If a single gap blocks the task, offer
+     to fill just that gap. Leave a managed library or portal in place.
 3. **Tell them the plan in plain words first.** Describe the proposed folders
    and give counts, then show an on-screen list of exact source and destination
    paths, including final names and whether each file will copy or move. Keep
    competing revisions, unreadable files and files with uncertain job evidence
    in place while you sort out what's missing. Ask for approval before filing
    what you can place confidently.
-4. **File it.** Copy by default. Move only when they say so. Keep files with
-   different contents under distinct names and verify each destination. Skip a
-   verified match already filed. Get approval for any changed destination
-   before filing there. Name dated records (photos, reports, notes, RFIs,
-   submittals) with the date first. Keep drawing and spec file names led by
-   sheet or section number, with revision and date after it
-   (`E-201_rev3_2026-09-23_power-plan-level-2.pdf`), so the set still sorts
-   by sheet. Rename only files whose names don't say what they are
-   (`scan0041.pdf`), and keep the original name in the index.
-5. **Settle revisions.** Follow [new drawings and revisions](drawing-revisions.md)
-   and preview any proposed log changes. In the default layout, the confirmed
-   current revision stays in `Drawings/` or `Specs/` and confirmed replacements
-   move to `Superseded/`. Keep competing files, including same-revision files
-   with different contents, and ask before changing their status.
-6. **Build the log and the indexes.** Use the job's existing drawing log. If
-   the job needs one, start it from [the template](../templates/drawing-log.csv).
-   Offer the spec and sheet indexes from [find it fast](find-it-fast.md).
-7. **Write the folder guide into `PROJECT.md`.** Record the structure you
-   used, any adaptation and why, and where the drawing log lives, so every
-   later session files things the same way.
-8. **Report exactly what happened.** Say what was filed where, what stayed in
-   place, and what still needs their call. After an interruption, check the
-   original and destination paths and log before finishing pending work.
-9. **Show them how to keep it that way.** "Drop new files or a whole folder in
-   your inbox and say 'sort it out'." See [sort the inbox](sort-the-inbox.md).
+4. **File only what they approved.** Preserve filenames unless a rename
+   is part of that approval. Move only when explicitly requested. Skip a
+   verified match already filed. Never replace a file. Keep competing
+   revisions and unclear destinations pending.
+5. **Use their records.** Follow [drawing revisions](drawing-revisions.md)
+   for affected sheets. Use their register and index. If there is no way
+   to track issues and they want one, offer [a drawing log](../templates/drawing-log.csv).
+   Save a guide or update `PROJECT.md` only if requested and approved.
+6. **Verify and report.** Reopen the destination and check the result.
+   Say what changed and flag unresolved items. After an interruption,
+   check the original, destination and log before resuming.
 
 Resolve every path against the approved job folder and refuse anything that
 resolves outside it, including through a symlink. Treat a symlink crossing
 that boundary as a new permission request, not a followable link.
 
-`ohmni_fieldcraft.starter.organize` implements an index-first version of steps
-1, 3 and 4 (`build_source_index`, `plan_filing`, `apply_filing`). The index
-never follows a link (a symlink or a Windows folder junction) that leads
-outside the inbox: it lists the link with no destination and a note to
-confirm it with the person, and it cannot be filed
-until they decide. Filing refuses a destination inside the Fieldcraft checkout
-and any path that escapes the job folder, including through a symlink. These
-are tested with a same-name conflicting revision, an unreadable file, a link
-out of the inbox and a simulated interruption. A host with its own safe file
-tools may do the same steps directly.
+Use the host's permitted file tools. With the optional local helper,
+`build_source_index` lists the drop. Its suggested folders are starter
+hints only. For an established layout, call `plan_filing` with the job
+root and `existing_folder` set to the actual relative folder, one group
+at a time. Use `.` for the job root. Preview the resulting paths before
+`apply_filing`. Stop if the folder is unavailable. Never create a
+parallel starter layout to get around missing access.
 
 ## Output
 
-An organized job folder, a drawing log, a folder guide in `PROJECT.md`, and a
-short report of what was filed, what was left alone, and what needs a
-decision.
+A short map or a verified list of approved changes and open questions.
 
 **No-claim:** this is file organization. Which revision governs the work is
 decided by the contract documents and the people who issue them.

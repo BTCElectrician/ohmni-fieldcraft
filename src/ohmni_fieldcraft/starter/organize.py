@@ -58,6 +58,7 @@ class FilingItem:
 class FilingPlan:
     items: tuple[FilingItem, ...]
     destination_root: str
+    create_folders: bool = False
 
 
 def _reject_inside_checkout(destination: Path) -> None:
@@ -231,11 +232,26 @@ def render_index_markdown(index: SourceIndex) -> str:
     return "\n".join(lines) + "\n"
 
 
-def plan_filing(index: SourceIndex, approved_paths: list[str], destination_root: str | Path, mode: str = "copy") -> FilingPlan:
+def plan_filing(
+    index: SourceIndex,
+    approved_paths: list[str],
+    destination_root: str | Path,
+    mode: str = "copy",
+    *,
+    existing_folder: str | None = None,
+) -> FilingPlan:
+    """Use the chosen job-relative folder. Only an empty job gets starter folders."""
     if mode not in {"copy", "move"}:
         raise OrganizeError(f"unsupported filing mode: {mode}")
     destination_root = Path(destination_root).expanduser().resolve()
     _reject_inside_checkout(destination_root)
+    if destination_root.exists() and not destination_root.is_dir():
+        raise OrganizeError("choose a job folder as the destination")
+    create_folders = existing_folder is None and (
+        not destination_root.exists() or not any(destination_root.iterdir())
+    )
+    if existing_folder is not None and not existing_folder.strip():
+        raise OrganizeError("name the existing folder, or use '.' for the job folder itself")
     by_path = {entry.original_path: entry for entry in index.entries}
     items = []
     for original in approved_paths:
@@ -244,8 +260,14 @@ def plan_filing(index: SourceIndex, approved_paths: list[str], destination_root:
             raise OrganizeError(f"approved path is not in the supplied index: {original}")
         if entry.proposed_destination is None:
             raise OrganizeError(f"file has no resolved destination; confirm its type before filing: {original}")
-        items.append(FilingItem(original_path=entry.original_path, destination_path=f"{entry.proposed_destination}/{entry.display_name}", mode=mode))
-    return FilingPlan(items=tuple(items), destination_root=str(destination_root))
+        folder = existing_folder if existing_folder is not None else entry.proposed_destination
+        directory = _safe_member(destination_root, folder)
+        _reject_inside_checkout(directory)
+        if not create_folders and not directory.is_dir():
+            raise OrganizeError("choose the existing folder for these files before filing")
+        relative = (Path(folder) / entry.display_name).as_posix()
+        items.append(FilingItem(original_path=entry.original_path, destination_path=relative, mode=mode))
+    return FilingPlan(tuple(items), str(destination_root), create_folders)
 
 
 def apply_filing(plan: FilingPlan, stop_after: int | None = None) -> dict:
@@ -267,7 +289,11 @@ def apply_filing(plan: FilingPlan, stop_after: int | None = None) -> dict:
             target = _safe_member(destination_root, item.destination_path)
             if target.exists():
                 raise OrganizeError(f"refusing to overwrite an existing destination file: {target}")
-            target.parent.mkdir(parents=True, exist_ok=True)
+            _reject_inside_checkout(target.parent)
+            if plan.create_folders:
+                target.parent.mkdir(parents=True, exist_ok=True)
+            elif not target.parent.is_dir():
+                raise OrganizeError("the selected folder changed; confirm its current location")
             source = Path(item.original_path)
             if item.mode == "copy":
                 shutil.copy2(source, target)

@@ -1,27 +1,144 @@
 # How to use Fieldcraft
 
-**Open Fieldcraft and tell Ohmni what you're working on.**
-
-Start in your own words, as you would with someone helping you on the job.
-You might say “Help me get ready for tomorrow's coordination meeting.” If
-another AI or tool would help, Ohmni can help you connect it when your app
-supports that connection.
+**Have the folder open already?** [Start with your drawings](#walk-me-through-the-service).
+If you're just looking around, [try one real public drawing set](examples/print-review/before-you-order.pdf).
 
 ## Set up once on your computer
 
-Real work happens on a computer. Your phone is for quick questions and photos.
+If you've never used GitHub, copy this into the AI app you're already using.
 
-1. Open the AI app you use on your computer: Claude Code, Codex, or Google
-   Antigravity.
-2. Get Fieldcraft onto the computer. On GitHub, choose **Code → Download ZIP**,
-   then unzip it somewhere you'll remember.
-3. Open the Fieldcraft folder in your app.
-4. Tell Ohmni what you need help with. Share a photo, drawing or other file
-   if it helps with that task.
+```text
+I'm a commercial electrician. Help me open Ohmni Fieldcraft.
+https://github.com/BTCElectrician/ohmni-fieldcraft
+Walk me through it one step at a time. Can this app open the folder
+and read a PDF? Help me check before we share any job files.
+```
+
+1. [Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip).
+   Unzip it. You don't need a GitHub account to download the public folder.
+2. In an app that can work with folders, such as Codex or Claude Code, open
+   **ohmni-fieldcraft-main**. Look for **START-HERE.md** inside. If you see
+   another folder with the same name, open that one.
+3. Ask **“Can you open the Fieldcraft instructions and read the title block
+   on one of the practice prints? Show me the sheet number.”** Check the
+   answer in the [practice folder](examples/print-review/Prints/).
+
+If the app only sees the name of the ZIP, it hasn't read the drawings.
+[Get help with your app](#setup-help-by-app). If it can only read individual
+attachments, you can ask about a PDF there. Open the whole folder in a
+compatible agent to use the Fieldcraft workflows and calculators.
+
+## Walk me through the service
+
+Attach the electrical PDF or point your agent to your shop's approved job
+folder. Keep private drawings outside Fieldcraft. Your AI app controls
+what it reads and how it handles your files. If you can't share this job,
+use [the public exercise](examples/print-review/before-you-order.pdf).
+
+```text
+Use Fieldcraft. Walk me through the service on these prints.
+Where's our main distribution? Follow one feed down to a panel.
+Show me the sheet and page. Tell me where the drawings disagree.
+```
+
+**Check one thing you know.** Open the cited one-line and follow the
+equipment tags. Then ask “What's on 2 and 12 of that panel? What's the
+breaker size? Is there a note?” Look at the rows together. If you're
+missing the one-line, ask what the panel schedule alone can establish.
+
+**Waiting on your prints?** Tell your agent where they are. “My PM
+emailed them to me. They're on my iPad. Help me get them open.” A single
+attachment is enough to begin. Keep using the crew's Drive, OneDrive,
+Procore or Fieldwire setup. [Get help with the next tap](docs/setup/connections.md#help-me-get-the-prints).
+
+**Ready to go further?** Point out any addenda, specifications and
+submittals your app can read. Ask “How many air handlers are on this job?
+Which ones are new?” Pick one. “Pull up the spec sheet for that one.”
+Compare the equipment tag and issue before relying on the answer.
+
+## Check a count
+
+> My takeoff has 24 Type A fixtures in Room 104. The estimate has 18 on
+> that line. Same issue. At $85 and half an hour each, what's the difference?
+
+That's six fixtures, $510 in material and three labor hours in this example.
+Check whether the six moved to another line or came out of scope. For your
+own check, give both counts, the item, area, issue and where each count
+came from. Leave out the rates if you only want the quantity.
+
+## Check the math
+
+**Just need a number?** Ask your usual AI app with Fieldcraft open.
+The calculators run without an Ohmni account or job upload. Your app may
+have its own fees or sign-in.
+
+> I have a 40 kW electrical load at 240 volts, single phase. Power factor
+> is 0.8. How many amps is that? Show me the math.
+
+**Checking a panel?** Give the agent the panel sheet and the panel feeding
+it. Ask “Do the printed totals match the categories? If the same gap shows
+up twice, show me both rows before anyone changes the load.” The calculator
+checks the entries your agent supplies. Ask to see the original rows too.
+
+**Before you ask for a gear quote**, give the agent your one-line and
+panel schedules. Say “Tell me which breaker or feeder quotes could change.
+Show me both rows, check the math and write the questions for my supplier.”
+The agent drafts the questions and leaves them with you.
+
+**Before you print circuit labels**, say “Compare the dedicated loads on
+this power plan with the panel schedule. Put both rows beside any tag
+that changed. Which labels should I hold?” Give your agent the current
+sheets. It can also show you a practice swap without opening your job.
+
+**Start with your prints and the next decision your crew has to make.**
+
+> Here are my prints. Put the engineering team on this. What should I
+> catch before we rough in or buy anything? Show me the math.
+
+Attach the PDFs or point your app at the job folder. Keep that folder
+separate from Fieldcraft. Add the specs, changes and equipment submittals
+you have. A drawing set alone is enough to start. Tell Ohmni which floor
+or release is coming first if that changes the priority.
+
+Ohmni checks the revisions, traces the feeds, compares the other trades'
+schedules and works through the calculations the records support. Confirm
+the job facts when asked. It brings back one brief with the sheet and
+detail for each finding, the math and the items still open. It will say
+what it couldn't read or check. Your app handles the files and any
+parallel workers it allows. Review what your shop permits you to share.
+
+**Try it first.** Ask Ohmni to review the four PDFs in the
+[practice Prints folder](examples/print-review/Prints/). Ask it to use only the
+current printed values for this fictional study and ignore the worked answer.
+Ask which order to hold and what changed on the air-handler run.
+[Compare your findings](examples/print-review/README.md).
+
+To try a real drawing, open the [Lockhart H3 bid example](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3)
+and give Ohmni the linked Addendum 1 PDF. Ask, “Trace H3 on the site plan.
+Mark the route on the actual sheet and show me where the pipe sizes disagree.”
+
+## Check an answer
+
+Give your agent the question and the original job files it can read
+with permission. Keep the proposed answer aside until the first check
+is done.
+
+> I need a second opinion. Read the current prints and show me the numbers
+> before I give you the other answer. Then check both and explain what
+> changes for the crew.
+
+If the draft is already in the conversation, the agent can still check
+the sources. Ask it to show what it reopened. Try the
+[practice review](examples/print-review/challenge.pdf) and its
+[marked answer](examples/print-review/marked-answer.pdf) with no setup.
+
+## Running a calculator for the first time
 
 The first time Ohmni runs a calculator, your app may ask permission to run
-a command that starts with `uv run fieldcraft`. Say yes: it runs the
-calculator on your computer and sends nothing anywhere.
+a local calculation. Review the request and confirm the job inputs.
+The calculators need Python 3.12 or newer and uv. The first run may need
+internet access to install the supporting software. Ask your agent to
+check the setup with the practice job before you head out to a site.
 
 If a step doesn't work, tell your agent what you see and ask for the next
 step in plain language. You shouldn't have to learn commands.
@@ -52,29 +169,26 @@ it handy. It can look for who issued it and ask for any facts it still needs.
 Ask it to save the code sources with that job so you can pick up where you
 left off.
 
-If you want help organizing a job, show Ohmni the folder you already use.
-It can look through the drawings, specs and submittals, suggest where things
-should go, and wait for your OK before filing them. It can set old revisions
-aside, start a drawing log, and add a short folder guide. It can also help
-you set up an inbox or job folders where you choose.
+For help organizing a job, show Ohmni how you handle one drawing or
+report today. It can use those same folders, filenames, logs and forms.
+If something needs to move, it shows you the plan and waits for your OK.
 
-Use your app's microphone or your device's dictation for any of this;
-Fieldcraft doesn't record audio itself.
+## From your phone or iPad
 
-## From your phone
+> The prints are in OneDrive under West Wing, Issued, Electrical.
+> What feeds panel L2? Show me the sheet.
 
-Your phone is the remote control. Take a photo or open a file, tap **Share**,
-pick Google Drive (or your company's storage app), and choose your `Inbox`
-folder. Do that all day. Later, from the phone or the computer, say:
+Your agent can use the file there if it has access. If you can open the
+drawing but your agent can't, select that PDF in the chat or ask for help
+opening the same folder. You can also reach the computer session from
+your phone if your app supports it.
 
-> “I just put some stuff in my Drive. Sort it out.”
+> Our daily reports go in Google Drive. Use Friday’s form and draft
+> today’s report from these notes.
 
-You can also drop a whole folder from your computer. Your agent reads the
-files, shows you where they would go, then files them on your OK. Anything it
-isn't sure about stays in the inbox with a note. Quick questions work from
-the phone too. For longer work,
-pick it up on the computer; if your app lets the phone reach a session running
-on your computer, leave the computer on.
+Use your app’s microphone, dictation or typing. Fieldcraft doesn’t record
+audio. If you have nowhere to keep a job yet, ask for help picking one
+place your shop approves.
 
 ## Tell it what you need
 
@@ -82,7 +196,7 @@ Say it your own way. These are examples, not scripts you have to memorize.
 
 | You say | Your agent helps you get |
 | --- | --- |
-| “Here's my job folder. How do I organize this?” | A clear folder plan, everything filed on your OK, and a drawing log. |
+| “Here's my job folder. How do I organize this?” | A plan using your existing folders, with only approved changes applied. |
 | “I put some stuff in my Drive. Sort it out.” | Each file in the right job and folder, named so you can find it. |
 | “I'm walking the second floor. Keep a punch list while I talk.” | A list organized by location, with missing details flagged. |
 | “Let's do my daily report. Here's what happened today.” | A report drafted from your account of the work. |

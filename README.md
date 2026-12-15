@@ -1,103 +1,134 @@
-![Ohmni Fieldcraft — By the trade. For the trade. Three electricians review drawings beside a laptop and an owl assistant.](docs/assets/ohmni-fieldcraft-hero.png)
-
 # Ohmni Fieldcraft
 
-[![check](https://github.com/BTCElectrician/ohmni-fieldcraft/actions/workflows/check.yml/badge.svg)](https://github.com/BTCElectrician/ohmni-fieldcraft/actions/workflows/check.yml)
-[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
-[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](licenses/CC-BY-4.0.txt)
+**Give your AI a set of prints. Ask it to walk you through the service.**
 
-**A second foreman for commercial electricians, built from field work and
-running inside the AI app you already use.**
+I'm Collin Velarde. I've been an IBEW commercial electrician for 20 years.
+If you handed me the prints on a new job, I'd start at the service.
+Where's the main distribution? What feeds what? How much of that can
+we follow all the way down to the equipment?
 
-Open this folder in Claude Code, Codex or Google Antigravity and talk through
-the job. Your agent becomes **Ohmni**, an owl who knows the work
-([meet Ohmni](SOUL.md)). It keeps the punch list while you walk, sorts the
-drawings, drafts the daily report and runs the electrical math with the code
-tables built in.
+I built Fieldcraft so you can ask your AI those same questions, put your
+finger on the exact spot on the drawing and check the math yourself.
+
+**[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
+[Help me get started](START-HERE.md) ·
+[Show me a real job](#which-sweeps-do-we-order-for-h3)
+
+## Try it on your prints
+
+1. Unzip the download. Open the **whole Fieldcraft folder** on your computer in
+   Codex, Claude Code or another AI app that can read folders and PDFs.
+2. Attach your electrical set or point the app to the job folder your shop
+   allows it to read. Leave the originals there, outside Fieldcraft.
+3. Say this or copy it into the chat.
 
 ```text
-Download:  GitHub → Code → Download ZIP, then unzip it
-Open:      the Fieldcraft folder in Claude Code, Codex or Antigravity
-Say:       "Help me get ready for tomorrow's coordination meeting."
+Use Fieldcraft. Walk me through the service on these prints.
+Where's our main distribution? Follow one feed down to a panel.
+Show me the sheet and page. Tell me where the drawings disagree.
 ```
 
-## The problem
+Now ask **“What's on circuits 2 and 12 of that panel? Show me the rows.”**
+Or pick a piece of equipment you know and work back to what feeds it.
+If all you have is one sheet, start there. Your agent should tell you
+where the trail ends and which sheet would pick it back up.
 
-A foreman's day is half paperwork: punch lists, daily reports, drawing logs,
-delivery tickets, a feeder to size before the 7 a.m. meeting. General-purpose
-AI can help, but it doesn't know how a job runs, it guesses at code values,
-and it won't tell you which numbers it made up.
+**First time on GitHub?** [Copy this setup request](START-HERE.md#set-up-once-on-your-computer).
+If the prints are [in email, on an iPad or behind a project link](docs/setup/connections.md#help-me-get-the-prints),
+start where you got them. You can skip the shop interview. Fieldcraft is
+free and needs no Ohmni account. Your AI app handles access and may charge for use.
 
-## What Fieldcraft adds
+## Which sweeps do we order for H3?
 
-| You get | What that means on the job |
+Here's a feeder to the equipment shed on a real set of public bid drawings
+from Lockhart, Texas. You'd order two different sizes depending on which
+sheet you opened first.
+
+[![H3 in Addendum 1. The site plan shows two 2-inch runs. The one-line shows two 3-inch runs. Open the comparison and sheet links.](docs/assets/h3-sweeps.png)](docs/assets/h3-sweeps.pdf)
+
+Check the [site plan, page 45](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=45)
+against the [one-line, page 48](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=48).
+The wire changes too. The [panel schedule, page 51](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=51)
+agrees with the one-line on the conductors. I'd hold the order and get
+the two details coordinated. These sheets don't tell us what was installed.
+
+**Try it without sharing your job.** Give your agent [the owner's Addendum 1](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf)
+and ask it to work from the drawings before looking at our answer.
+
+> Trace H3 to the equipment shed. Mark the run on a copy of the site plan
+> and show me where it splits from H2. What needs an answer before I order?
+
+**Want to see our marks on the actual drawing?** Once you've tried it,
+ask **“Put the Fieldcraft H3 marks on a copy of this addendum. Show me
+the split and the two pipe sizes.”** The download includes the transparent
+marks. The owner's PDF stays separate. Your agent needs PDF markup tools.
+[See how it works](examples/print-review/public-bids.md#put-the-marks-on-the-print)
+or [open the illustrated comparison](docs/assets/h3-sweeps.pdf).
+
+## What else can I ask?
+
+| When you're looking at | Try asking |
 | --- | --- |
-| Job workflows | Punch walks, daily reports, job takeovers, drawing revisions and delivery checks, each with a set way of working |
-| A calculator with its own code tables | 2023 and 2017 NEC tables, plus local checks for Chicago and DuPage. For jobs elsewhere, save who issued the permit and the local code sources so the worksheet can show what still needs checking. |
-| Results that say what they rest on | Every result names the code edition, the tables used and anything still unchecked, at the top |
-| Your shop's way of doing things | Your forms, folder names and the work you usually install, saved once in [my-shop.md](templates/my-shop.md) |
+| [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
+| [Gear](workflows/print-checks.md#before-the-gear-quote) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
+| [An upcoming pour](workflows/before-commitment.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
+| [A takeoff](START-HERE.md#check-a-count) | Did all 24 of these fixtures make it into the estimate? What would the difference cost us? |
+| [A revised set](workflows/drawing-revisions.md) | Which of yesterday's questions did this issue settle? What do I still need to ask? |
+| [Someone else's answer](START-HERE.md#check-an-answer) | Work it out from the prints first. Then check their answer against yours. |
 
-On your first chat, jump straight into a task or tell Ohmni what kind of work
-you do and where you usually take jobs. It asks before saving those answers.
+## The route got 180 feet longer. Can we still pull #6?
 
-## What you can say
+On our [fictional practice job](examples/print-review/README.md#what-the-crew-should-catch), the new plan routes
+the air handler feed around the production floor. Keep the same load and
+#6 copper and we're **over the job's 3% voltage-drop limit**.
 
-| Say this | You get back |
-| --- | --- |
-| "I'm walking the second floor. Keep a punch list while I talk." | A list by location, with missing details flagged |
-| "Let's do my daily report. Here's what happened today." | A report drafted from your account |
-| "New drawings came in. What changed?" | An updated drawing log, old sheets set aside, the changes in plain words |
-| "Here's the delivery ticket. Compare it with what we requested." | What arrived, what's short and what's unclear |
-| "I'm taking over this job. Help me figure out where we stand." | A handoff brief from the notes and documents you give it |
-| "The feeder route is 140 feet longer. How does voltage drop change?" | A side-by-side study once you confirm load, route and conductor |
-| "What does the spec say about MC cable in the offices?" | The answer, with the section, page and revision it came from |
+| AHU-2 feed | One-way run | Running voltage drop |
+| --- | ---: | ---: |
+| [Old plan](examples/print-review/Prints/E-201_rev0_2026-11-04.pdf) | 240 ft | 2.58% |
+| [Current plan](examples/print-review/Prints/E-201_rev1_2026-11-18.pdf) | 420 ft | **4.51%** |
 
-[Start Here](START-HERE.md) has the full list and a sample conversation.
+[![Fictional practice print. The marked route runs from MDP-1 in Electrical 101 to AHU-2 in Mechanical 109. Open the field brief for the current and superseded plans.](docs/assets/ahu-2-print-review.png)](examples/print-review/field-brief.pdf)
 
-## Look around first
+The same review turned up a reason to hold the exhaust fan order. Electrical
+shows **480 V**. Mechanical calls for a **208 V** package. You get the sheet
+and note on each side and a question you can take straight to coordination.
 
-Everything below is a made-up job, so click freely.
+[Try the four practice PDFs](examples/print-review/Prints/) ·
+[See the numbers and marked answer](examples/print-review/marked-answer.pdf) ·
+[Check a real pedestal on two different voltages](examples/print-review/public-bids.md#what-voltage-goes-to-the-food-truck-pedestal)
 
-- [A punch list from a walk](examples/warehouse/punch-list.csv) (GitHub shows it as a table)
-- [A daily report](examples/warehouse/daily-report.md)
-- [A transformer study sheet](modules/transformers/EXN75T3H.svg)
-- [The shop setup form](templates/my-shop.md) your agent fills in with you
-- [The whole fictional job](examples/warehouse/)
+For a calculation, ask the agent to check your setup and show the inputs
+and units alongside the result. Calculators run on your computer with
+Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). The first run may need internet access.
+A drawing question can start as soon as your app can read the PDF.
 
 ## The calculators
 
-You talk; the agent collects the job facts, confirms them with you, runs the
-calculator and explains the answer. You never type a command.
+You talk. The agent collects the job facts, confirms them with you, runs the
+calculator and explains the answer. You can ask in plain English.
 
 | Area | Calculators |
 | --- | --- |
+| Drawing checks | compare two readings of a printed quantity, reconcile printed panel load totals |
 | Services and feeders | commercial service study, existing load plus new load (from a printed load study), load study (from meter data), one-line study, panel schedule loads, continuous load |
 | Wire and raceway | voltage drop, wire derating, conduit fill, box fill, pull box, pulling tension, parallel racks, trapeze weight |
 | Equipment | transformer, motor circuit, motor feeder, air conditioning and refrigeration (HVAC) equipment, fault current, grounding, power, power factor and harmonics |
 | Layout and bending | lighting layout, offset bends |
-| Arc flash | gathers the data an engineer needs for a study; it does not calculate incident energy or PPE |
+| Arc flash | gathers inputs for a study. It does not calculate incident energy or select PPE |
 
-Try one: *"Walk me through Fieldcraft's sample transformer calculation. Ask
-me the questions like we're on a job, run the calculator, and explain the
-result."*
+## More ways to put it to work
 
-## How it works
+| Ask Ohmni | See an example |
+| --- | --- |
+| “Walk me through the service study. Which inputs did you have to assume?” | [Bullhead City service, panel and neutral studies](examples/calculations/bullhead-city-service/) |
+| “What changes if this transformer has to start a motor?” | [Transformer examples](examples/calculations/) |
+| “Compare the new drawing issue with the last one.” | [Revision review](workflows/review-print-set.md) |
+| “Keep a punch list while I walk the job.” | [Punch list](examples/warehouse/punch-list.csv) |
+| “Here's what we got done today. Draft my report.” | [Daily report](examples/warehouse/daily-report.md) |
 
-```text
- You (voice or typing)
-        │
-        ▼
- Your AI app ── reads ──▶ Fieldcraft: instructions, workflows, templates
-        │
-        ├── runs ──▶ calculator (code tables built in, runs on your computer)
-        │
-        ▼
- Your job folder (stays on your computer, or your own Drive)
-```
-
-Fieldcraft is files and a small local calculator. It has no server and no
-account, and it sends nothing anywhere. Voice, photos, file access and
-connections to Drive or email come from your AI app.
+Already have a report form or a way of filing prints? Show Ohmni one
+example. It can follow that on the spot. If you want to save preferences
+for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## Before you use it on a job
 
@@ -107,38 +138,12 @@ connections to Drive or email come from your AI app.
   Ohmni your permit and the code sources if you have them. It can use the
   supplied local record to select a supported edition and flag open local
   checks. See [a fictional local-code example](knowledge/calculations/job-code-profile.md#worked-example-from-commerce-city-colorado).
-- **Check it like any tool:** every result shows its work and the code
-  section it used. Check the numbers against your own code book before they
-  go on the job. A result isn't an approval or an inspection.
-- **Your files stay yours:** keep job records in your own folder or Drive.
-  Fieldcraft sends nothing anywhere.
-- **What it needs:** Claude Code, Codex or Google Antigravity, plus Python
-  3.12+ and [uv](https://docs.astral.sh/uv/) for the calculators. Ohmni will
-  walk you through it. See [Start Here](START-HERE.md).
-
-## Why I built this
-
-I started using AI on a job in 2023, running a crew, not writing software. I
-photographed something unfamiliar, talked it through before a meeting, and
-walked in better prepared. Later I used voice notes to build punch lists while
-walking the job, and organized specs and reference material so I could find
-them faster. That sequence (photo, question, dictated notes, organized
-records) is where these workflows came from. — Collin
-
-## Questions
-
-**Do I need to know how to code?** No. If a setup step doesn't work, tell your
-agent what you see and ask for the next step in plain words.
-
-**Does it work on my phone?** The work happens on a computer. Your phone is
-the remote: share photos and files to your Drive inbox, then say "Sort my
-inbox."
-
-**Which AI app should I use?** Whichever you already pay for: Claude Code,
-Codex or Google Antigravity.
-
-**Is my job information sent anywhere?** Fieldcraft sends nothing. Your AI app
-sees what you show it, under that app's own terms.
+- **Check it like any tool.** Review the cited drawings and assumptions.
+  Check the numbers against your own code book before they go on the job. A result isn't an approval or an inspection.
+- **Your files.** Keep the originals where the crew uses them, outside Fieldcraft.
+  Check what your AI app can access before you share.
+- **Phone or iPad.** [Use your app's voice or file tools](START-HERE.md#from-your-phone-or-ipad)
+  if available. A computer running the agent needs to stay awake for remote work.
 
 ## Help improve it
 
@@ -151,6 +156,10 @@ information private and say where any technical correction comes from.
 
 Created by Collin Velarde. Code is [Apache-2.0](LICENSE). Workflows,
 templates, examples, guidance and documentation are
-[CC BY 4.0](licenses/CC-BY-4.0.txt); your filled-in job records need no
-credit. The Ohmni names and the hero artwork are not licensed. See
+[CC BY 4.0](licenses/CC-BY-4.0.txt). Your filled-in job records need no
+credit. The Ohmni names and artwork in the assets folder are not licensed. See
 [LICENSING.md](LICENSING.md) for the exact split.
+
+[![check](https://github.com/BTCElectrician/ohmni-fieldcraft/actions/workflows/check.yml/badge.svg)](https://github.com/BTCElectrician/ohmni-fieldcraft/actions/workflows/check.yml)
+[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
+[![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](licenses/CC-BY-4.0.txt)

@@ -1,7 +1,13 @@
 """Fundamental RMS phasors; sourced code requirements remain separately supplied."""
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 
-from ohmni_calc.commercial_phasors import add, magnitude, wye_currents
+from ohmni_calc.commercial_phasors import (
+    CONTINUOUS_FACTOR,
+    add,
+    magnitude,
+    weighted_class_current,
+    wye_currents,
+)
 from ohmni_fieldcraft.calculations.ampacity_math import adjusted_ampacity
 from ohmni_fieldcraft.calculations.electrical_power import (
     PRECISION,
@@ -64,7 +70,9 @@ def calculate(request: CommercialUnbalancedInput) -> CommercialUnbalancedValues:
             result.phase_floor_reasons.append('All phase harmonic allowances and their source must be independently confirmed before presenting conductor load floors.')
         else:
             result.phase_conservative_feeder_floor_a = {
-                p: upward_current_display(magnitude(currents[p]['noncontinuous']) + D('1.25') * (magnitude(currents[p]['continuous']) + D(harmonics[p]))) for p in phases
+                p: upward_current_display(weighted_class_current(
+                    currents[p], raw.phase_magnitude_sums[p], D(harmonics[p])
+                )) for p in phases
             }
         candidate = request.neutral_candidate
         if candidate is None:
@@ -83,8 +91,10 @@ def calculate(request: CommercialUnbalancedInput) -> CommercialUnbalancedValues:
         if result.neutral_sizing_reasons:
             return result
         # Conservative sufficient comparison: no reductions, no claim that phasor current alone is an NEC load.
-        weighted_neutral_bound = magnitude(neutral_by_class['noncontinuous']) + D('1.25') * magnitude(neutral_by_class['continuous'])
-        harmonic = D('1.25') * D(candidate.harmonic_allowance_a)
+        weighted_neutral_bound = weighted_class_current(
+            neutral_by_class, raw.neutral_magnitude_sums, D(candidate.harmonic_allowance_a)
+        )
+        harmonic = CONTINUOUS_FACTOR * D(candidate.harmonic_allowance_a)
         if reduction is None:
             code_load = max(neutral_ln_bound.values()) + harmonic
         else:
@@ -96,7 +106,7 @@ def calculate(request: CommercialUnbalancedInput) -> CommercialUnbalancedValues:
                 return result
             result.neutral_reduction_22061b2_a = display(discount)
             code_load = baseline - discount
-        required = max(D(candidate.code_minimum_required_a), code_load, weighted_neutral_bound + harmonic)
+        required = max(D(candidate.code_minimum_required_a), code_load, weighted_neutral_bound)
         adjusted = adjusted_ampacity(None, candidate.adjustment_base_ampacity_a, candidate.temperature_factor, candidate.conductor_count_factor)
         result.neutral_comparison_required_a = upward_current_display(required)
         result.neutral_base_below_requirement = D(candidate.base_ampacity_a) < required

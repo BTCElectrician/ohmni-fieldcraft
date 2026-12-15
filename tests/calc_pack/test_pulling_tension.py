@@ -83,6 +83,7 @@ CASE2 = dict(conductors=[T(3, "4/0")], conduit_type="EMT", trade_size="2-1/2", a
              segments=[S(150), B(), S(50)])
 CASE3 = dict(conductors=[T(4, "600")], conduit_type="RMC", trade_size="4", attachment="eye", end_a="the 60 ft end",
              end_b="the gear", segments=[S(60), B(), S(200), B(), S(110), B(plane="vertical", turn="up"), S(10, 10)])
+SHORT_RISER = dict(CASE3, segments=CASE3["segments"][:-1] + [S(2, 2)])
 SEGS22 = [S(60), B(), S(60), B(), S(60), B(), S(70)]
 CASE22 = dict(conductors=[T(3, "500"), T(1, "1/0")], conduit_type="EMT", trade_size="4", attachment="eye",
               friction=0.25, segments=SEGS22)
@@ -146,9 +147,7 @@ class HandCases(unittest.TestCase):
         # Four: x = 1.051 / 2.999 = 0.3505, wc 1.05 + x = 1.4005, share 0.3 + x = 0.6505. Feed 208.6.
         # Nylon in rigid, so 0.40. Flat bends carry the weight (cosh form). At 0.40: 6,900 lb at the 60 ft end,
         # 13,619 the other way. Worst sidewall 0.6505 x 6,619.9 / 3 = 1,435. At 0.25: 2,665, worst sidewall 540.
-        # Fed by hand (41.7 lb): 1,141 at 0.40, 430 at 0.25. Passes only fed by hand at 0.25: MARGINAL, needs both.
-        # With 0.5 given: 12,337 and 27,718. Fed by hand 9,703 lb, so the tension is MARGINAL; bend 1 is 2,599 lb/ft
-        # and still 2,028 fed by hand: FAIL.
+        # Fed by hand (41.7 lb), the first ten feet subtract 83.4 lb. No later bend is established in that case.
         r = run(**CASE3)
         a = pieces(r, "the 60 ft end")
         self.assertEqual(step(r, "Which arrangement").result, "four")
@@ -161,23 +160,22 @@ class HandCases(unittest.TestCase):
         self.assertEqual(a[-2][3], 1435)
         self.assertEqual(checks(r, "Tension")[0].state, "pass")
         self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "41.7 lb")
-        self.assertTrue(r.answer["verdict"].startswith(
-            "MARGINAL: Sidewall at bend 1: 1,435 lb/ft at reel drag and 0.4, 430 lb/ft with the wire fed by hand at "
-            "0.25, against 500. It needs both: have a helper feed the wire into the pipe, and use a lube whose maker "
-            "lists 0.25 or better"), r.answer["verdict"])
-        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "marginal")
+        self.assertTrue(r.answer["verdict"].startswith("HOLD"))
+        self.assertIn("1,435 lb/ft against 500", r.answer["verdict"])
+        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "hold")
         self.assertIn("2,665 lb at the puller", r.answer["at friction 0.25"])
         self.assertIn("worst sidewall 540", r.answer["at friction 0.25"])
-        self.assertIn("feed tension 41.7 lb against 208.6 lb at reel drag", r.answer["fed by hand"])
+        self.assertIn("HOLD. At 41.7 lb feed tension", r.answer["fed by hand"])
         r5 = run(**dict(CASE3, friction=0.5))
         self.assertAlmostEqual(pieces(r5, "the 60 ft end")[-1][2], 12336.5, delta=0.5)
         self.assertAlmostEqual(pieces(r5, "the gear")[-1][2], 27718.0, delta=1)
-        self.assertEqual(checks(r5, "Tension")[0].state, "marginal")
-        self.assertIn("9,703 lb with the wire fed by hand", checks(r5, "Tension")[0].detail)
-        self.assertTrue(r5.answer["verdict"].startswith(
-            "FAIL: Sidewall 2,599 lb/ft at bend 1 with the puller at the 60 ft end, over 500 lb/ft, and still 2,028 "
-            "lb/ft with the wire fed by hand."))
-        self.assertIn("Neither end makes it", r5.answer["the other way"])
+        self.assertEqual(checks(r5, "Tension")[0].state, "hold")
+        self.assertIn("12,337 lb against 10,000 lb", r5.answer["verdict"])
+        self.assertIn("2,599 lb/ft against 500", r5.answer["verdict"])
+        self.assertNotIn("Neither end makes it", r5.answer["the other way"])
+        continuous = run(**SHORT_RISER)
+        self.assertTrue(continuous.answer["verdict"].startswith("MARGINAL: Sidewall at bend 1"))
+        self.assertIn("It needs both", continuous.answer["verdict"])
 
     def test_04_gentle_slope_change(self):
         # 2.29 deg, 5 or under: a gentle bend, no sidewall, counted in the bend total. wc 1.1292, feed 129.7.
@@ -224,6 +222,35 @@ class HandCases(unittest.TestCase):
         c = checks(r, "Clearance 0.033 in")[0]
         self.assertEqual(c.state, "marginal")
         self.assertTrue(r.answer["verdict"].startswith("FAIL: Fill"))
+        self.assertIn("No direction recommended", r.answer["pull from"])
+
+    def test_failed_route_keeps_the_comparison_but_never_selects_an_end(self):
+        data = dict(conductors=[T(4, "3/0"), T(1, "3")], conduit_type="PVC80", trade_size="2",
+                    attachment="eye", segments=[S(100)])
+        for reason, inputs in [
+            ("Fill", data),
+            ("Bends total", dict(data, conductors=[T(1, "12")], segments=[B()] * 5)),
+        ]:
+            with self.subTest(reason=reason):
+                r = run(**inputs)
+                self.assertTrue(r.answer["verdict"].startswith("FAIL: " + reason))
+                self.assertIn("No direction recommended", r.answer["pull from"])
+                self.assertEqual(step(r, "Which end").result, r.answer["pull from"])
+                self.assertNotIn("put the puller", r.worksheet())
+                self.assertNotIn("pass every check", r.worksheet())
+                self.assertNotIn("way to pull", r.figure_svg)
+                self.assertTrue(pieces(r, "end a") and pieces(r, "end b"))
+        self.assertIn("put the puller", run(**dict(data, trade_size="2-1/2")).answer["pull from"])
+
+    def test_different_diameters_do_not_get_same_size_rounding(self):
+        def trial(od):
+            return run(conductors=[T(6, "8", "USE-2", cable_od_in=0.254), T(1, "8", "USE-2", cable_od_in=od)],
+                       conduit_type="EMT", trade_size="1", attachment="eye", segments=[S(100)])
+
+        self.assertEqual(checks(trial(0.254), "Fill")[0].state, "pass")
+        mixed = trial(0.2540001)
+        self.assertEqual(checks(mixed, "Fill")[0].state, "fail")
+        self.assertIn("No direction recommended", mixed.answer["pull from"])
 
     def test_09_jam_marginal_clearance_passes(self):
         # Jam 1.05 x 2.067 / 0.711 = 3.05, and 2.91 plain: both in the window. At 0.40: 66.7 + 2.6697 x 100 x
@@ -605,6 +632,76 @@ class Inputs(unittest.TestCase):
             self.assertIn(words, text)
 
 
+class DirectionEvidence(unittest.TestCase):
+    def test_loss_of_tension_holds_the_run_and_later_bends(self):
+        data = dict(example(), conductors=[T(1, "350")], feed_tension_lb=50, puller_limit_lb=100,
+                    segments=[S(100, -100), B(90, 36, "vertical", "up"), B()])
+        r = run(**data)
+        self.assertTrue(r.answer["verdict"].startswith("HOLD"), r.answer)
+        self.assertNotIn("put the puller", r.answer["pull from"])
+        self.assertTrue(r.answer["highest tension in the run"].startswith("50 lb"))
+        self.assertIn("straight 1", r.answer["verdict"])
+        self.assertIn("365 lb", r.answer["the other way"])
+        self.assertEqual(outs(r, "the gear"), [0, 0.4, 3.8])
+        for name in ("Tension", "Bend 1 sidewall", "Bend 2 sidewall"):
+            self.assertEqual(checks(r, name)[0].state, "hold")
+        self.assertEqual(checks(r, "Fill")[0].state, "pass")
+        self.assertIn("HOLD", r.figure_svg)
+        self.assertNotIn("PASS", r.figure_svg)
+        self.assertNotIn("the way to pull", r.figure_svg)
+        self.assertNotIn(pt.svg.OK_TINT, r.figure_svg)
+        self.assertIn("unclamped -72.7 lb", r.worksheet())
+
+    def test_an_independent_failure_still_leads_when_tension_is_lost(self):
+        r = run(**dict(example(), conductors=[T(1, "350")], feed_tension_lb=50, puller_limit_lb=100,
+                       segments=[S(100, -100), B(90, 36, "vertical", "up"), B(), B(), B(), B()]))
+        self.assertTrue(r.answer["verdict"].startswith("FAIL"))
+        self.assertEqual(checks(r, "Bends total")[0].state, "fail")
+        self.assertEqual(checks(r, "Continuous pull")[0].state, "hold")
+        self.assertIn("HOLD", r.figure_svg)
+        self.assertNotIn("the way to pull", r.figure_svg)
+
+    def test_loss_inside_a_vertical_bend_stops_that_comparison(self):
+        r = run(**dict(CASE3, segments=CASE3["segments"][:-1] + [S(3, 3)]))
+        self.assertIn("lost tension at bend 3", r.answer["verdict"])
+        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "hold")
+
+    def test_zero_at_exit_excludes_that_direction_only(self):
+        data = dict(example(), conductors=[T(1, "350")])
+        boundary = run(**dict(data, segments=[S(25, -25)]))
+        self.assertIn("put the puller at the panel", boundary.answer["pull from"])
+        self.assertIn("lost tension", boundary.answer["verdict"])
+        self.assertTrue(checks(boundary, "Tension")[0].passed)
+        short = run(**dict(data, segments=[S(4, -4)]))
+        self.assertIn("put the puller at the gear", short.answer["pull from"])
+        self.assertEqual(outs(short, "the gear"), [25.8])
+
+    def test_rider_share_survives_a_weight_correction_crossover(self):
+        for od in (0.947, 0.948):
+            with self.subTest(od=od):
+                r = run(**dict(example(), conductors=[T(3, "500", "USE-2", cable_od_in=od), T(1, "1/0")],
+                               conduit_type="PVC40", friction=0.35, segments=[S(60), B(90, 24), B(90, 24), S(60)]))
+                self.assertIn("sidewall share 0.751", r.answer["arrangement"])
+                self.assertAlmostEqual(worst(r, "the gear"), 530, delta=1)
+                self.assertEqual(checks(r, "Bend 2 sidewall")[0].state, "marginal")
+                self.assertIn("MARGINAL", r.figure_svg)
+
+    def test_whole_direction_grade_precedes_tension_tiebreaker(self):
+        data = dict(example(), conductors=[T(2, "350"), T(1, "350", mat="aluminum")],
+                    segments=[S(20), B(90, 13), S(280), B()])
+        r = run(**data, puller_limit_lb=1700)
+        self.assertIn("put the puller at the gear", r.answer["pull from"])
+        self.assertTrue(r.answer["verdict"].startswith("MARGINAL"))
+        self.assertIn("1,428 lb", r.answer["fed by hand"])
+        self.assertIn("770 lb/ft", r.answer["the other way"])
+        self.assertNotIn("Neither end", r.worksheet())
+        self.assertIn(">MARGINAL", r.figure_svg)
+        self.assertTrue(run(**data, puller_limit_lb=1800).answer["verdict"].startswith("Every check passes"))
+        failed = run(**data, puller_limit_lb=1400)
+        self.assertTrue(failed.answer["verdict"].startswith("FAIL"))
+        self.assertNotIn("put the puller", failed.answer["pull from"])
+
+
 class Arithmetic(unittest.TestCase):
     def test_vertical_bend_force_balance_unchanged(self):
         # The closed form reviewers matched: W 8.342223, effective friction 0.49, R 3 ft, turning up from level.
@@ -621,9 +718,9 @@ class Arithmetic(unittest.TestCase):
         r = run(**CASE3)
         # At the heavy end the bend takes 2,746.0 lb in. The smallest whole inch R with 0.6505 x T out(R) / R under
         # 500, T out(R) = 2,746.0 cosh(0.8800) + sqrt(2,746.0^2 + (8.3422 R / 12)^2) sinh(0.8800): 104 in.
-        self.assertIn("Or a 104 in radius there clears it outright.", checks(r, "Bend 1 sidewall")[0].detail)
+        self.assertIn("104 in radius", checks(r, "Bend 1 sidewall")[0].detail)
         r5 = run(**dict(CASE3, friction=0.5))
-        self.assertIn("A 188 in radius there would bring it under", checks(r5, "Bend 1 sidewall")[0].detail)
+        self.assertIn("188 in radius", checks(r5, "Bend 1 sidewall")[0].detail)
         self.assertNotIn("allows", " ".join(c.detail for c in r.checks))
 
     def test_the_other_way_never_counts(self):
@@ -707,7 +804,7 @@ class SecondRead(unittest.TestCase):
                 self.assertIn("so it changes nothing", step(r, "Feed tension").formula)
                 self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "41.7 lb")
                 self.assertEqual(r.answer["verdict"], run(**CASE3).answer["verdict"])
-                self.assertTrue(r.answer["verdict"].startswith("MARGINAL: Sidewall at bend 1: 1,435 lb/ft"))
+                self.assertIn("1,435 lb/ft against 500", r.answer["verdict"])
 
     def test_u1_slope_changes_add_up_inside_10_ft(self):
         with self.assertRaisesRegex(ValueError, r"from straight 2 to straight 4 add up to 9\.3 degrees, with less "
@@ -766,8 +863,8 @@ class SecondRead(unittest.TestCase):
         self.assertEqual(r.answer["worst sidewall"], "no bends")
 
     def test_w2_neither_end_on_sidewall(self):
-        r = run(**dict(CASE3, friction=0.5))
-        self.assertTrue(any(w.startswith("Neither end makes it: the way it says to pull reaches") for w in r.warnings))
+        r = run(**dict(SHORT_RISER, friction=0.5))
+        self.assertTrue(any(w.startswith("Neither end makes it. The lower peak direction reaches") for w in r.warnings))
         self.assertNotIn("Do not pull from", r.answer["verdict"])
         r = saved("O6_four4_0_G4_2-1_2_emt_two_90s_eye")
         self.assertIn("Pulling from end a does not clear it", r.answer["verdict"])
@@ -826,8 +923,8 @@ class ClosingCheck(unittest.TestCase):
                                                           "428"),
                         over.answer["verdict"])
         r = saved("K3_case3_feed_208.7_just_over_reel")
-        self.assertTrue(r.answer["verdict"].startswith("MARGINAL: Sidewall at bend 1: 1,436 lb/ft at reel drag and "
-                                                       "0.4, 430 lb/ft with the wire fed by hand at 0.25"))
+        self.assertTrue(r.answer["verdict"].startswith("HOLD"))
+        self.assertIn("1,436 lb/ft against 500", r.answer["verdict"])
         # raising the heavy end can turn a pass into MARGINAL, never a MARGINAL into FAIL
         self.assertTrue(run(**CASE2).answer["verdict"].startswith("Every check passes"))
         self.assertTrue(run(**dict(CASE22, feed_tension_lb=1500)).answer["verdict"].startswith("MARGINAL"))
@@ -875,14 +972,16 @@ class OutsideReview(unittest.TestCase):
     def test_1_the_highest_tension_counts_the_entry(self):
         # Case 39: one #6, 1 in EMT, 100 ft straight down, 215 lb typed feed, friction 0.35. Limit 0.008 x 26,251 =
         # 210 lb. Coming out: 215 + 0.0987 x 100 x (0.35 x 0 - 1) = 205.1 lb, but the wire enters at 215. Over at
-        # reel drag; fed by hand it starts at 1 lb (the larger of 5 x 0.0987 and 1 x 1). MARGINAL, free the reel.
+        # reel drag. Fed by hand it starts at 1 lb and loses tension downhill. Only uphill is conditional.
         r = run(conductors=[T(1, "6")], conduit_type="EMT", trade_size="1", attachment="eye", feed_tension_lb=215,
                 friction=0.35, segments=[S(100, -100)])
         self.assertEqual(outs(r, "end b"), [205.1])
-        self.assertTrue(r.answer["highest tension in the run"].startswith("215 lb, where the wire enters the pipe"))
+        self.assertIn("the other way: 215 lb", r.answer["highest tension in the run"])
+        self.assertIn("put the puller at end a", r.answer["pull from"])
+        self.assertIn("lost tension", r.answer["the other way"])
         self.assertEqual(checks(r, "Tension")[0].state, "marginal")
         self.assertTrue(r.answer["verdict"].startswith(
-            "MARGINAL: Tension: 215 lb at reel drag, 1 lb with the wire fed by hand, against 210 lb allowed. Free the "
+            "MARGINAL: Tension: 225 lb at reel drag, 11 lb with the wire fed by hand, against 210 lb allowed. Free the "
             "reel"), r.answer["verdict"])
 
     def test_2_jam_is_a_doubt_on_either_ratio(self):
@@ -985,8 +1084,8 @@ class ConfirmingRead(unittest.TestCase):
         self.assertTrue(r.answer["verdict"].startswith(
             "MARGINAL: Tension: 83 lb at the heavy end, 65 lb at the light end (with the wire fed by hand), 44 lb with "
             "the wire fed by hand and with the two wires side by side (1.0553), against 60 lb allowed. How the two "
-            "wires lie is not known: at 1.40 one rides the other, at 1.0553 they lie side by side. A bigger pipe, a "
-            "shorter pull, or a lube figure clears it."), r.answer["verdict"])
+            "wires lie is not known: at 1.40 one rides the other, at 1.0553 they lie side by side. Rerun"),
+            r.answer["verdict"])
         # over even side by side is a FAIL: 400 ft each way
         r = run(conductors=[T(2, "6")], conduit_type="EMT", trade_size="1", attachment="eye", friction=0.35,
                 puller_limit_lb=60, segments=[S(400), B(90, 6), S(400)])
@@ -1006,8 +1105,7 @@ class ConfirmingRead(unittest.TestCase):
         c = checks(r, "Bend 1 sidewall")[0]
         self.assertEqual(c.state, "marginal")
         self.assertIn("282 lb/ft with the wire fed by hand and with the two wires side by side (1.1201)", c.detail)
-        self.assertIn("each takes half the squeeze in a bend. A bigger radius, a bigger pipe, a shorter pull, or a "
-                      "lube figure clears it.", c.detail)
+        self.assertIn("each takes half the squeeze in a bend. Rerun", c.detail)
         r = run(**dict(d, segments=[S(800), B(90, None), S(800)]))
         self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "fail")
 
@@ -1035,7 +1133,9 @@ class ConfirmingRead(unittest.TestCase):
                 puller_limit_lb=50, segments=[S(150)])
         self.assertEqual(checks(r, "Tension")[0].state, "marginal")
         self.assertIn("It passes only at the lube maker's 0.08, a lab figure", r.answer["verdict"])
-        self.assertIn("A bigger pipe, a shorter pull, or a pull point clears it outright", r.answer["verdict"])
+        self.assertIn("Rerun", r.answer["verdict"])
+        self.assertNotIn("clears it", r.worksheet())
+        self.assertNotIn("clears it", r.figure_svg)
         self.assertTrue(r.answer["friction"].startswith("0.08 given, a lab figure under the light end, so worked at "
                                                         "0.25"))
         # over at the typed figure too is a FAIL
@@ -1177,6 +1277,8 @@ PICTURE_CASES = {
     "case 2": CASE2,
     "case 3": CASE3,
     "case 3 at 0.5": dict(CASE3, friction=0.5),
+    "short riser": SHORT_RISER,
+    "short riser at 0.5": dict(SHORT_RISER, friction=0.5),
     "case 4": dict(conductors=[T(3, "500")], conduit_type="PVC40", trade_size="4", attachment="eye",
                    segments=[S(300), S(300, -12)]),
     "case 9": dict(conductors=[T(3, "250")], conduit_type="EMT", trade_size="2", attachment="eye", segments=[S(100)]),
@@ -1209,18 +1311,22 @@ class Picture(unittest.TestCase):
         for name in ("example", "case 1", "case 2", "case 4", "case 9", "case 23", "case 25", "case 29"):
             with self.subTest(name=name):
                 self.assertNotIn(pt.svg.RISK, run(**PICTURE_CASES[name]).figure_svg)
-        for name in ("case 3 at 0.5", "case 11"):
+        for name in ("short riser at 0.5", "case 11"):
             with self.subTest(name=name):
                 svg_text = run(**PICTURE_CASES[name]).figure_svg
                 self.assertIn(pt.svg.RISK, svg_text)
                 self.assertIn(">FAIL  ", svg_text)
         # A check that fails at reel drag and passes fed by hand or at the lower friction is MARGINAL: copper, no red.
-        for name in ("case 3", "case 22, no friction", "four 12 by hand"):
+        for name in ("short riser", "case 22, no friction", "four 12 by hand"):
             with self.subTest(name=name):
                 svg_text = run(**PICTURE_CASES[name]).figure_svg
                 self.assertNotIn(pt.svg.RISK, svg_text)
                 self.assertIn(">MARGINAL  ", svg_text)
                 self.assertNotIn("PASS", svg_text)
+        for name in ("case 3", "case 3 at 0.5"):
+            svg_text = run(**PICTURE_CASES[name]).figure_svg
+            self.assertIn(">HOLD  ", svg_text)
+            self.assertNotIn("the way to pull", svg_text)
 
     def test_marginal_never_shows_pass(self):
         r = run(**PICTURE_CASES["case 9"])
@@ -1229,9 +1335,9 @@ class Picture(unittest.TestCase):
         self.assertIn(pt.svg.COPPER, r.figure_svg)
 
     def test_failure_leads_the_picture(self):
-        r = run(**PICTURE_CASES["case 3 at 0.5"])
-        self.assertIn(">FAIL  Sidewall 2,599 lb/ft at bend 1", r.figure_svg)
-        self.assertIn(">2,599</text>", r.figure_svg)
+        r = run(**PICTURE_CASES["short riser at 0.5"])
+        self.assertIn(">FAIL  Sidewall 2,991 lb/ft at bend 1", r.figure_svg)
+        self.assertIn(">2,991</text>", r.figure_svg)
         r2 = run(**PICTURE_CASES["case 22, no friction"])
         self.assertIn(">MARGINAL  Sidewall 588 lb/ft at bend 2 at reel drag (+1 more): get a lube figure of 0.25 or "
                       "better", r2.figure_svg)

@@ -119,6 +119,36 @@ def drop(vals, ts, gone):
 #   Total 700.05 A against the 760 A conductors (lower than the 800 A service): 92.1 percent. Room 760 - 575.05 =
 #   184.95 A as counted.
 class HandCases(unittest.TestCase):
+    def test_utility_clamps_can_disprove_the_scale(self):
+        r = run(ex(data_source="utility", readings=[v / 2 for v in EX["readings"]], new_load_amps=200))
+        self.assertTrue(r.answer["answer"].startswith("MARGINAL"))
+        self.assertIn("222.5 A recorded, 445.0 A on the clamps", r.answer["scale"])
+        self.assertIn("not measured", r.answer["highest phase"])
+        self.assertEqual(check(r, "The scale").state, "marginal")
+        self.assertIn("withheld", r.answer["largest new load that fits"])
+        corrected = run(ex(data_source="utility", new_load_amps=200))
+        self.assertTrue(corrected.answer["answer"].startswith("does not fit"))
+        self.assertIn("825.1 A", corrected.answer["total against the limit"])
+        self.assertEqual(run(ex(data_source="utility")).answer["answer"], "fits")
+
+    def test_unplaced_numeric_peak(self):
+        readings = EX["readings"] + [400]
+        times = EX["timestamps"] + [""]
+        r = run(ex(readings=readings, timestamps=times))
+        self.assertTrue(r.answer["answer"].startswith("MARGINAL"))
+        for word in ("2881", "400 kW", "timestamp"):
+            self.assertIn(word, r.answer["answer"])
+        self.assertIn("700.1 A", r.answer["total against the limit"])
+        self.assertIn("withheld", r.answer["largest new load that fits"])
+        self.assertNotEqual(r.answer["holes"], "none")
+        failed = run(ex(readings=readings, timestamps=times, new_load_amps=200))
+        self.assertTrue(failed.answer["answer"].startswith("does not fit"))
+        corrected = run(ex(readings=readings, timestamps=EX["timestamps"] + ["2026-07-31 00:00"]))
+        self.assertTrue(corrected.answer["answer"].startswith("does not fit"))
+        self.assertIn("856.4 A", corrected.answer["total against the limit"])
+        footer = run(ex(readings=EX["readings"] + [""], timestamps=times))
+        self.assertEqual(footer.answer["answer"], "fits")
+
     def test_case_01_the_example(self):
         r = run(ex())
         self.assertEqual(r.answer["answer"], "fits")
@@ -799,18 +829,29 @@ class SecondRead(unittest.TestCase):
         # with "holes: none"; the true data does not fit.
         for name, total, truth in (("p3j_feeder_utility_peak_day_zero_filled", "641.9 A against the 760 A conductor "
                                     "ampacity (84%)", "p3k_feeder_utility_true"),
-                                   ("p11e_small_solar_peak_afternoon_zero_filled", "697.9 A against the 800 A service "
-                                    "rating (87%)", "p11d_small_solar_true")):
+                                   ("p11e_small_solar_peak_afternoon_zero_filled", "727.4 A against the 800 A service "
+                                    "rating (91%)", "p11d_small_solar_true")):
             # The zeros cover every busy hour of July 16 (12:00 to 16:00): a dark day, counted toward the year, and
             # always a doubt: MARGINAL.
             r = run(saved(name))
             self.assertEqual(r.answer["holes"], "none", name)
-            self.assertTrue(r.answer["answer"].startswith("MARGINAL: 2025-07-16 reads zero on every busy hour. The "
-                                                          "load never came on that day"), name)
+            self.assertTrue(r.answer["answer"].startswith("MARGINAL:"), name)
+            self.assertIn("2025-07-16 reads zero on every busy hour. The load never came on that day",
+                          r.answer["answer"], name)
             self.assertIn("Get that day from the utility, or run it on the twelve monthly bills, whose demand figure "
                           "has no holes", r.answer["answer"])
             self.assertEqual(r.answer["total against the limit"], total)
-            self.assertEqual(run(saved(truth)).answer["answer"], "does not fit")
+            full = saved(truth)
+            if truth == "p11d_small_solar_true":
+                # Both solar files have a second issue. 324.7 A at the clamp time conflicts with 445 A.
+                # The working allowance is 10%, and even the full data cannot establish phase balance.
+                self.assertIn("324.7 A recorded, 445.0 A on the clamps", r.answer["scale"])
+                unresolved = run(full)
+                self.assertTrue(unresolved.answer["answer"].startswith("MARGINAL"))
+                self.assertIn("838.5 A", unresolved.answer["total against the limit"])
+                # Control with aligned, synthetic clamps. The peak still overloads the service at 801.2 A.
+                full = dict(full, phase_amps=[314, 325, 335])
+            self.assertEqual(run(full).answer["answer"], "does not fit")
         # A recorder's 55 minutes at zero at the peak (U4): a hole, and the 31 days break at it.
         r = run(saved("p4_recorder_zero_55min_on_at_peak"))
         self.assertEqual(r.answer["holes"], "2026-07-16 14:00 to 2026-07-16 14:55 (55 min)")
@@ -1008,12 +1049,13 @@ class SecondRead(unittest.TestCase):
         self.assertEqual(r.answer["total against the limit"], "637.5 A against the 760 A conductor ampacity (84%)")
         self.assertIn("the clamps imply a power factor of 0.95, and it is worked at 0.95", r.answer["scale"])
         # 300, 310, 320: an implied 1.22, over 1.05: the scale doubt. Worked at the cap, 1.00: 314.5 / 0.8314 =
-        # 378.3 A x 320 / 310 = 390.5 A; x 1.25 + 125 = 613.1 A.
+        # 378.3 A x 1.10 x 1.25 + 125 = 645.1 A. Contradictory clamps cannot set the phase ratio.
         r = run(ex(power_factor=None, phase_amps=[300, 310, 320]))
         self.assertTrue(r.answer["answer"].startswith("MARGINAL: the recorder reads 314.5 kW at the clamp time, and the "
                                                       "clamps carry 257.73 kVA: a power factor of 1.22, over 1.05. The "
                                                       "recorder reads more power than the clamps can carry"))
-        self.assertEqual(r.answer["total against the limit"], "613.1 A against the 760 A conductor ampacity (81%)")
+        self.assertEqual(r.answer["total against the limit"], "645.1 A against the 760 A conductor ampacity (84.9%)")
+        self.assertIn("not measured", r.answer["highest phase"])
         # Halved readings: the clamps cannot tell a recorder reading low from a low power factor, and either way the
         # amps are the clamps'. 157.25 / 369.97 = 0.43; the peak is 445.0 A again, and 700.0 A.
         r = run(ex(power_factor=None, readings=[v / 2.0 for v in EX["readings"]]))
@@ -1433,6 +1475,20 @@ class Chicago(unittest.TestCase):
 
 
 class CsvFiles(unittest.TestCase):
+    def test_unplaced_numeric_csv_energy_keeps_its_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "meter.csv"
+            with path.open("w", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                writer.writerow(["Time", "Usage (kWh)"])
+                writer.writerows((t, v / 4) for t, v in zip(EX["timestamps"], EX["readings"]))
+                writer.writerow(["bad time", 100])
+            r = run(ex(readings=None, timestamps=None, csv_path=str(path), column="Usage (kWh)",
+                       time_column="Time", units="kWh"))
+            self.assertTrue(r.answer["answer"].startswith("MARGINAL"))
+            self.assertIn("reading 2881 has 100 kWh", r.answer["answer"])
+            self.assertIn("700.1 A", r.answer["total against the limit"])
+
     def test_a_utility_export_with_account_lines_and_two_time_columns(self):
         tmp = tempfile.mkdtemp()
         try:

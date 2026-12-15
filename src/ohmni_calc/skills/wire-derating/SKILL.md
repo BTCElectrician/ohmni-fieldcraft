@@ -37,7 +37,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - The load in amps, and whether it runs three hours or more. Mixed load? Get the continuous amps and the rest separately. Never guess which it is; the calculator stops and asks. Give one of `continuous_amps` and `noncontinuous_amps` and the other is a must-have too. Zero is an answer they give; left off is not.
    - A breaker already picked, in amps? It checks the wire against it, load or no load. Otherwise it uses the smallest standard breaker for the load.
    - Is it a multi-outlet receptacle circuit for cord-and-plug loads? Those don't get the next breaker size up. Send it as `multi_outlet_receptacle_circuit` yes or no. Not answered, and the next size up is what passes it: MARGINAL. A multi-outlet receptacle circuit is also rated 15, 20, 30, 40 or 50 A: a 10 A device on one fails (NEC 2023 210.18 Exception No. 2; NEC 2017 has no 10 A rating), and not answered with a device under 15 A it is MARGINAL. The largest device it offers for one is never under 15 A.
-3. **Read the inputs back and get a yes before you run anything.** "Number 12 copper THHN in EMT, 40 C, not on a roof, six current-carrying the whole run, dry, lugs not marked 75, 16 amps of lighting that runs all night. Right?"
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Number 12 copper THHN in EMT, 40 C, not on a roof, six current-carrying the whole run, dry, lugs not marked 75, 16 amps of lighting that runs all night. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

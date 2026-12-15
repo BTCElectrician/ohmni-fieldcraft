@@ -51,12 +51,20 @@ def test_nonlinear_majority_counts_the_neutral_and_says_why():
     assert checks and "hold" not in checks.values()
 
 
-def test_minor_nonlinear_share_keeps_three_conductors_with_a_zero_neutral_bound():
-    study = block(row("1", {"A": "1000"}, continuous=True, nonlinear=True), row("2", {"B": "3000"}))
+def test_minor_nonlinear_share_does_not_erase_the_neutral_allowance():
+    result = ohmni_calc.run(NAME, schedule(row("1", {"A": "9600"}, nonlinear=True), row("2", {"B": "10800"})))
+    study = result.answer["commercial_service_study_input"]
+    assert study["current_carrying_conductors"] == 3
+    assert study["neutral_harmonic_bound_a"] == "40"
+    assert "neutral_exclusion_basis" not in study
+    assert any(c.state == "hold" and "Neutral exclusion" in c.name for c in result.checks)
+
+
+def test_linear_schedule_keeps_zero_harmonic_allowance():
+    study = block(row("1", {"A": "1000"}, continuous=True), row("2", {"B": "3000"}))
     assert study["current_carrying_conductors"] == 3
     assert study["neutral_harmonic_bound_a"] == "0"
     assert "not the major portion" in study["neutral_exclusion_basis"]
-    assert "not the engineer's" in study["neutral_exclusion_basis"]
 
 
 def test_line_to_line_row_takes_its_connection_from_the_printed_phases():
@@ -128,6 +136,27 @@ def test_spares_need_no_marks_and_are_left_out():
     assert any("SPARE" in step.result for step in result.steps)
 
 
+@pytest.mark.parametrize(("index", "label"), [(0, "ckt 1 SALES LTG"), (3, "ckt 7,9,11 RTU-1")])
+def test_active_circuit_with_all_phase_cells_missing_cannot_establish_demand(index, label):
+    data = copy.deepcopy(REGISTRY[NAME]["example"])
+    entry = data["panel_circuits"][index]
+    for phase in "abc":
+        entry.pop(f"phase_{phase}", None)
+    with pytest.raises(ValueError, match=f"{label}.*no printed phase load"):
+        ohmni_calc.run(NAME, data)
+
+
+def test_blank_cells_are_not_a_printed_zero():
+    active = row("1", {"A": "600"})
+    other = row("3", {"A": None, "B": ""})
+    with pytest.raises(ValueError, match="ckt 3.*no printed phase load"):
+        block(active, other)
+    other["phase_b"] = 0
+    assert block(active, other)["load_basis_established"] is False
+    other["no_load_basis"] = "Fictional demolition plan E-1 confirms the load was removed."
+    assert block(active, other) == block(active)
+
+
 def test_misspelled_mark_stops_the_run():
     entry = row("1", {"A": "600"})
     entry["continous"] = entry.pop("continuous")
@@ -145,3 +174,25 @@ def test_unsupported_edition_holds_instead_of_guessing_the_rules():
     result = ohmni_calc.run(NAME, schedule(row("1", {"A": "600"}), edition=2020))
     assert [c.state for c in result.checks] == ["hold"]
     assert "commercial_service_study_input" not in result.answer
+
+
+def test_demand_rounds_once_per_electrical_group_before_service_handoff():
+    from fractions import Fraction
+
+    study = block(*(row(str(k), {"A": str(va)}, category="receptacle")
+                    for k, va in ((1, 5000), (7, 5000), (13, 4000))))
+    assert sum(Fraction(r["apparent_va"]) for r in study["loads"]) == 12000
+    merged = {**REGISTRY["commercial-service-study"]["example"], **study, "nec_edition": 2017,
+              "phase_conductor_size": "3", "neutral_conductor_size": "3",
+              "service_device_a": "100", "service_equipment_limit_a": "100"}
+    result = ohmni_calc.run("commercial-service-study", merged)
+    assert float(result.answer["phase_pre_adjustment_floors_a"]["A"]) == 100
+    assert not any(c.state == "fail" for c in result.checks)
+
+
+def test_citation_rewrite_cannot_change_a_numeric_payload_or_its_source():
+    entry = row("2", {"B": "1210.63"}, source="Panel 210.63, room E")
+    study = block(entry, edition=2023)
+    assert study["loads"][0]["apparent_va"] == "1210.63"
+    assert study["loads"][0]["source"] == "Panel 210.63, room E"
+    assert block(row("1", {"A": "210.63"}), edition=2023)["loads"][0]["apparent_va"] == "210.63"

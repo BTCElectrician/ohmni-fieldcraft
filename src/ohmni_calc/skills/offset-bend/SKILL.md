@@ -27,7 +27,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Back to back distance for back-to-backs. Width of the obstruction for a four-point. Rise and roll for a rolling offset. All in inches. Back to backs closer than two take-ups need the pipe size, because the smallest radius decides it.
    - Length of the piece they are bending, a must-have (`stick_length`): "How long is the piece, a 10 foot stick, a 20, or a cut piece?" Not given, it is refused. Every fit depends on it.
    - Inches can go in as they say them: "1-1/2", "4 ft 6", "4'-6\"". Do not convert them yourself. A number outside a plausible range is refused, and the message says if it looks like feet typed as inches.
-3. **Read the inputs back and get a yes before you run anything.** "Offset, 6 inches deep, 30 degrees, 24 inches from the end to the face, half inch EMT. Right?" A misheard depth makes a wrong mark look exact.
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Offset, 6 inches deep, 30 degrees, 24 inches from the end to the face, half inch EMT. Right?" A misheard depth makes a wrong mark look exact.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash
@@ -38,7 +38,8 @@ Talk first. It should feel like working the problem with another electrician, no
 
    `python3 -m ohmni_calc example offset-bend` prints the input shape. `kind` picks the bend: `offset`, `stub`, `back-to-back`, `three-point-saddle`, `four-point-saddle`, `rolling-offset`.
 5. Give the answer first, in one line: "First mark 25-5/8, second mark 13-5/8, both from the end. It shrinks 1-5/8." If the answer starts with a `verdict`, say that first. FAIL means it cannot be done this way, and the words say why and what works. MARGINAL means one thing they have not told you decides it, and the words lead with the question that settles it: ask it.
-6. Show the picture (`out/offset-bend.svg`). The top is the straight stick with every mark and its tape reading. The bottom is the same pipe bent, to scale, with the obstruction drawn. Every FAIL and MARGINAL is on it.
+   - For a rack, clear any fit question first. Copy the full numeric value of `parallel_rack_first_mark_in` into `first_mark` in `parallel-rack`. Keep the same depth and angle. Rounding that number to the tape can move the other marks. Check both readings on pipe 1 from the squared end. In this example, mark 2 reads 13-5/8 and the far mark reads 25-5/8. Bend the far mark first.
+6. Show the picture (`out/offset-bend.svg`). The straight stick shows each tape reading. Offsets below it use sharp corners to show the marks. Read the separate checks for the length of pipe and room before the obstruction. These allow for the two curves and the straight between them. They give minimums with no allowance for the bender to grip the ends.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every warning the calculator returned. Do not drop one. That includes which way the hook faces: on a stub the hook faces the end they measured from, the end that comes up; on the second 90 of a back to back the bender turns around and the hook faces the long end.
 9. Offer the next move: "Want it at 22-1/2 to spread the marks out? Want it with your bender's take-up? Want the rack version for six pipes?" Rerunning costs a second.

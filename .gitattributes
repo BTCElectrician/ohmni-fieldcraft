@@ -1,2 +1,4 @@
 # Reference identities hash exact bytes; Windows checkouts must preserve them.
 src/ohmni_fieldcraft/resources/references/*.json text eol=lf
+# PDF cross-reference offsets depend on the exact byte stream.
+*.pdf binary

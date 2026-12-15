@@ -1,0 +1,214 @@
+{
+  "nec_edition": 2017,
+  "line_to_line_voltage_v": "208",
+  "line_to_neutral_voltage_v": "120",
+  "system_basis": "ABC four-wire wye",
+  "schedule_source": "E2.01, the Panel A schedule of the Bullhead City Community Park Restroom sealed electrical drawings, bid 25-P-003 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2), permit set issued 2025-09-29, with equipment data from E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1)",
+  "phase_load_unit": "kVA",
+  "panel_circuits": [
+    {
+      "circuit_number": "1",
+      "load_name": "RR EF/LTG",
+      "poles": 1,
+      "phase_a": "0.144",
+      "continuous": true,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 1 RR EF/LTG, lighting part. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2) prints 0.744 kVA on phase A; E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) puts six 0.1 kVA exhaust fans EF-A1 to EF-A6 on A-1, leaving 0.144 kVA of lighting (E2.01 lighting 0.847 kVA = 0.144 + 0.703). Continuous: E2.01 takes lighting at 125%."
+    },
+    {
+      "circuit_number": "1",
+      "load_name": "RR EF/LTG",
+      "poles": 1,
+      "phase_a": "0.6",
+      "continuous": true,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 1 exhaust fans EF-A1 to EF-A6, 0.1 kVA each on A-1 per the E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1) equipment schedule. E1.01 calculates them at 125% (0.13 kVA each); E2.01 counts them at 100% under other motors. Fieldcraft reconstruction uses the larger, 125%, so continuous."
+    },
+    {
+      "circuit_number": "3",
+      "load_name": "STORGE/EX LTG",
+      "poles": 1,
+      "phase_b": "0.703",
+      "continuous": true,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 3 STORGE/EX LTG, 0.703 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). Continuous: E2.01 takes lighting at 125%."
+    },
+    {
+      "circuit_number": "5",
+      "load_name": "CLG. FAN",
+      "poles": 1,
+      "phase_c": "0.6",
+      "continuous": false,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 5 CLG. FAN, 0.6 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+    },
+    {
+      "circuit_number": "7",
+      "load_name": "CLG. FAN",
+      "poles": 1,
+      "phase_a": "0.9",
+      "continuous": false,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 7 CLG. FAN, 0.9 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group (1.9 kVA at 100%)."
+    },
+    {
+      "circuit_number": "9",
+      "load_name": "EXT.REC.GFCI",
+      "poles": 1,
+      "phase_b": "0.36",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 9 EXT.REC.GFCI, 0.36 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles 9.66 kVA at 100% (under 10 kVA)."
+    },
+    {
+      "circuit_number": "11",
+      "load_name": "EXT.REC.GFCI",
+      "poles": 1,
+      "phase_c": "0.36",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 11 EXT.REC.GFCI, 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "2",
+      "load_name": "CUSTODIAL STR REC.",
+      "poles": 1,
+      "phase_a": "0.54",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 2 CUSTODIAL STR REC., 0.54 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "4",
+      "load_name": "DRY STR REC.",
+      "poles": 1,
+      "phase_b": "0.54",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 4 DRY STR REC., 0.54 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "6",
+      "load_name": "T.M.B. REC.",
+      "poles": 1,
+      "phase_c": "0.36",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 6 T.M.B. REC., 0.36 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "8",
+      "load_name": "BLDG.SIGN.",
+      "poles": 1,
+      "phase_a": "1.2",
+      "continuous": true,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 8 BLDG.SIGN., 1.2 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 continuous 1.2 kVA at 125%."
+    },
+    {
+      "circuit_number": "10",
+      "load_name": "FACP",
+      "poles": 1,
+      "phase_b": "0.2",
+      "continuous": false,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 10 FACP, 0.2 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+    },
+    {
+      "circuit_number": "12",
+      "load_name": "TAMPER & FLOW",
+      "poles": 1,
+      "phase_c": "0.2",
+      "continuous": false,
+      "nonlinear": true,
+      "demand_category": "none",
+      "source": "Ckt 12 TAMPER & FLOW, 0.2 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 noncontinuous group at 100%."
+    },
+    {
+      "circuit_number": "14",
+      "load_name": "MISC. REF.",
+      "poles": 1,
+      "phase_a": "1.5",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 14 MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 counts it in receptacles at 100%."
+    },
+    {
+      "circuit_number": "16",
+      "load_name": "MISC. REF.",
+      "poles": 1,
+      "phase_b": "1.5",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 16 MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "18",
+      "load_name": "MISC. REF.",
+      "poles": 1,
+      "phase_c": "1.5",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 18 MISC. REF., 1.5 kVA on phase C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "20",
+      "load_name": "FUTURE MISC. REF.",
+      "poles": 1,
+      "phase_a": "1.5",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 20 FUTURE MISC. REF., 1.5 kVA on phase A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "22",
+      "load_name": "FUTURE MISC. REF.",
+      "poles": 1,
+      "phase_b": "1.5",
+      "continuous": false,
+      "nonlinear": false,
+      "demand_category": "receptacle",
+      "source": "Ckt 22 FUTURE MISC. REF., 1.5 kVA on phase B. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E2.01 receptacles at 100%."
+    },
+    {
+      "circuit_number": "35/37",
+      "load_name": "WH-A",
+      "poles": 2,
+      "trip": "30",
+      "phase_c": "2.25",
+      "phase_a": "2.25",
+      "continuous": true,
+      "nonlinear": false,
+      "demand_category": "none",
+      "source": "Ckts 35/37 WH-A water heater, 30/2, 2.25 kVA on phases C and A. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 21.63 A, 4.5 kVA, calc 5.63 kVA. E2.01 takes it as the largest motor at 125%, so continuous."
+    },
+    {
+      "circuit_number": "39/41",
+      "load_name": "OU-A1",
+      "poles": 2,
+      "trip": "20",
+      "phase_b": "1.145",
+      "phase_c": "1.145",
+      "continuous": true,
+      "nonlinear": false,
+      "demand_category": "none",
+      "source": "Ckts 39/41 OU-A1 outdoor unit, 20/2, 1.14 kVA on phases B and C. Panel A schedule on sheet E2.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=2). E1.01 (https://www.bullheadcityaz.gov/media/x5hjqlh1/06-electrical-fbo.pdf#page=1): 208 V 2P, 11 A, 2.29 kVA, calc 2.86 kVA at 125%. E2.01 counts it at 100% under other motors; Fieldcraft reconstruction uses the larger, E1.01's 2.29 kVA at 125%, so continuous."
+    }
+  ]
+}

@@ -74,6 +74,10 @@ KVA_RE = re.compile(r"\d+(?:\.\d+)?\s*-?\s*kva\b", re.I)
 FEED_WORDS = ("feeds", "feeding", "serves", "serving", "supplies")
 ARTICLES = ("the", "a", "an")
 BY_WORDS = ("via", "through", "from", "by", "fed", "off", "behind", "after", "below", "under")
+_SUPPLY_BREAK = r"[;:\n)]|\.(?!\d)|\b(?:incoming|incomer|input|supplied|supply|fed|from|source)\b"
+FEED_BREAK = re.compile(_SUPPLY_BREAK + r"|,|\bprimary\b", re.I)
+# The primary and secondary voltages of a transformer this board feeds belong together.
+XF_FEED_BREAK = re.compile(_SUPPLY_BREAK + r"|,(?!\s*secondary\b)", re.I)
 TAP_RE = re.compile(r"\btap(?:s|ped)?\b", re.I)
 LN_RE = re.compile(r"line[\s-]*to[\s-]*neutral|\bl\s*[-/]\s*n\b|\b(?:one|1)[\s-]*hot\b|\bhot\s+and\s+(?:the\s+)?neutral\b",
                    re.I)
@@ -221,7 +225,7 @@ TALK = [
     "to line, or amps at this transformer's secondary? Does it give an X/R?",
     "How much motor load is on this transformer: the full-load amps, or the horsepower of each motor (three-phase "
     "only)? One total is easiest, or give the motors on the boards they sit on, 0 where there are none. If you don't "
-    "know, leave it off and I count the whole transformer as motors, which runs high.",
+    "know, leave it off. I'll show how I estimated the missing motor load.",
     "Then the boards, one at a time. For each board: its name off the drawings, which board feeds it, and the "
     "feeder from there: the length in feet one way (not out and back), copper or aluminum, the wire size, how many "
     "parallel sets (one run is 1), and the raceway in your words. Read every length back digit by digit. Or is the "
@@ -272,7 +276,7 @@ def _bus_kind(fd):
 def _after_feed_word(text: str, start: int, right_before: bool = False) -> bool:
     """True when the words that follow describe what the board feeds: feeds, feeding, serves, serving, or supplies
     right before (an article between allowed), or for a kVA size or a voltage, within the three words before."""
-    words = re.findall(r"[a-z]+", text[:start].lower())
+    words = re.findall(r"[a-z]+", FEED_BREAK.split(text[:start])[-1].lower())
     if right_before:
         while words and words[-1] in ARTICLES:
             words.pop()
@@ -299,7 +303,7 @@ def _other_voltage(text: str, v: float, ph: int):
     for m in VOLT_RE.finditer(text):
         if _after_feed_word(text, m.start()):
             continue
-        if any(e <= m.start() for e in excused):
+        if any(e <= m.start() and not XF_FEED_BREAK.search(text, e, m.start()) for e in excused):
             continue  # a voltage after a transformer word a feed word excused describes that transformer
         pair = {int(x) for x in (m.group(1), m.group(2)) if x}
         if m.group(2) and not pair <= set(SYSTEM_VOLTS):
@@ -842,6 +846,7 @@ def one_line_study(inputs: dict) -> Result:
     silent = [n["name"] for n in nodes if n["motor"] is None]
     bus_motors = motors if motors else None
     held = None
+    full_motor_fallback = False
     if silent and not src_has_m:
         fla0 = _fla_of(src_in, ph0, v0)
         mult0 = _mult_of(src_in)
@@ -852,7 +857,11 @@ def one_line_study(inputs: dict) -> Result:
         board_isc = fc._fed(MotorAmps(sum(float(x) for x in motors), listed_big), mult0, max(6.0, mult0)) \
             if motors else 0.0
         # Held to the job's load, the motors of 50 hp or more that are listed still feed in at 6 times.
-        held_m = MotorAmps(whole, min(listed_big, whole)) if whole < fla0 - 1e-9 else MotorAmps(whole, 0.0)
+        held_big = min(listed_big, whole) if whole < fla0 - 1e-9 else 0.0
+        # Only the listed amp totals have unknown motor sizes. Keep their heavy-end
+        # comparison without counting a silent board or a known large motor twice.
+        unsized = sum(x.unsized for x in motors)
+        held_m = MotorAmps(whole, held_big, unsized=min(unsized, whole - held_big))
         whole_isc = fc._fed(held_m, mult0, max(6.0, mult0))
         use_boards = board_isc > whole_isc + 1e-9
         big_txt = (f"{max(6.0, mult0):g} x {fmt(held_m.big)} + {mult0:g} x {fmt(whole - held_m.big)}" if held_m.big > 0
@@ -873,13 +882,14 @@ def one_line_study(inputs: dict) -> Result:
                 held = whole
                 bus_motors = [held_m]
             else:
-                bus_motors = None
+                full_motor_fallback = bool(motors)
         if motors:
             r.warn("Motors were given on some boards and not on " + ", ".join(silent) + ", with none at the source. "
                    "Silence is never read as no motors: " + ("the boards' motors feed more, so they were used."
-                   if use_boards else "the whole transformer was counted as motors, which runs high.") + " Give "
+                   if use_boards else "the worked estimate uses the transformer current limited to the known load."
+                   if held is not None else "the worked estimate uses the transformer full-load current.") + " Give "
                    "motor_load_amps on every board (0 where there are none), or one total at the source.")
-    src = source(r, src_in, bus_motors)
+    src = source(r, src_in, bus_motors, full_motor_fallback=full_motor_fallback)
     if held is not None:
         src["motor_note"] = ", the whole transformer held to the job's whole load (every board gave its load)"
         src["motor_defaulted"] = True
@@ -1508,9 +1518,9 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
     ph = "single" if src["phase"] == 1 else "three"
     c = svg.Canvas(900, height, "One-line study",
                    f"{tname} {fmt(src['kva'])} kVA, {fmt(src['v'])} V {ph}-phase, {fmt(src['z'], 4) if src['z'] else '-'}"
-                   f"% Z, {source_label(src)}. {n_rows} boards. Drop: 3% passes, over 5% fails.")
-    c.text(28, 84, figure_basis(src) + ". Fault tag: high figure x X/R factor.", 12, svg.SECONDARY)
-    n_checked, n_all = checked_count([n["p"] for n in nodes])
+                   f"% Z, {source_label(src)}. {n_rows} board{'s' if n_rows != 1 else ''}.")
+    c.text(28, 84, figure_basis(src) + ". Rated points show duty with the X/R factor.", 12, svg.SECONDARY)
+    n_checked, n_all = checked_count([tp, *(n["p"] for n in nodes)])
 
     labels = []
     for n in nodes:
@@ -1528,7 +1538,7 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
             step = min(step, (TREE_RIGHT - (TRUNK_T - 14) - lw) / (n["depth"] + 1))
     step = max(step, 24.0)
 
-    rated_sub = "duty vs rating" + ("" if n_checked == n_all else f", {n_checked} of {n_all} rated")
+    rated_sub = "duty vs rating" if n_checked == n_all else f"{n_checked} of {n_all} rated"
     load_sub = ("vs ampacity at 75 C" if all(n["col"] in ("75C", None) for n in nodes)
                 else "vs terminal column")
     for cx, head, sub in ((C1, "Fault current", rated_sub),
@@ -1544,9 +1554,10 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
            svg.RISK if m_state == "fail" else (svg.ACCENT if m_state == "marginal" else svg.SECONDARY))
     c.line(TRUNK_T + 24 + 190, Y0, TREE_RIGHT, Y0, svg.MUTED, 1, dash="2 4")
     fill, stroke = status_colors(tp["status"])
-    c.tag(C1, Y0 + 4, kA(tp["duty"]), fill, stroke, svg.INK, 13)
-    c.text(C1, Y0 + 28, f"lower {_k(tp['isc_low'])}, terminals" + (", L-G" if tp["unbalanced"] and "ground" in
-           tp["kind"] else (", L-N" if tp["unbalanced"] else "")), 11, svg.SECONDARY, "middle")
+    c.tag(C1, Y0 + 4, kA(tp["duty"] if tp["rating"] else tp["isc_high"]), fill, stroke, svg.INK, 13)
+    terminal_sub = f"lower {_k(tp['isc_low'])}, terminals" + (", L-G" if tp["unbalanced"] and "ground" in
+                   tp["kind"] else (", L-N" if tp["unbalanced"] else ""))
+    c.text(C1, Y0 + 28, terminal_sub if tp["rating"] else "raw high, not checked", 11, svg.SECONDARY, "middle")
     c.text(C2, Y0 + 5, "source", 12, svg.MUTED, "middle")
     if t_state is None:
         c.tag(C3, Y0 + 4, "no load", svg.BG, svg.MUTED, svg.INK, 13)
@@ -1582,8 +1593,8 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
         c.text(x + 24, y + 18, _label(n), 11, svg.RISK if wire_bad else svg.SECONDARY)
         c.line(x + BAR + 6, y, TREE_RIGHT, y, svg.MUTED, 1, dash="2 4")
         fill, stroke = status_colors(n["ir"])
-        c.tag(C1, y + 4, kA(p["duty"]), fill, stroke, svg.INK, 13)
-        sub = f"lower {_k(p['isc_low'])}, " + (f"rated {p['rating'] / 1000:g}" if p["rating"] else "no rating")
+        c.tag(C1, y + 4, kA(p["duty"] if p["rating"] else p["isc_high"]), fill, stroke, svg.INK, 13)
+        sub = f"lower {_k(p['isc_low'])}, rated {p['rating'] / 1000:g}" if p["rating"] else "raw high, not checked"
         c.text(C1, y + 28, sub, 11,
                svg.RISK if n["ir"] == "fail" else (svg.ACCENT if n["ir"] == "marginal" else svg.SECONDARY), "middle")
         fill, stroke = status_colors(n["vd_state"])
@@ -1646,8 +1657,7 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
     elif every_checked:
         c.verdict(28, vy, True, f"all {n_rows} boards inside every limit checked")
     else:
-        n_brk = sum(1 for n in nodes if n["brk"] is not None)
-        c.tag(28, vy, f"No board over a limit; not every check ran ({n_brk} of {n_rows} with a breaker)", svg.BG,
+        c.tag(28, vy, "Some checks are open. See the worksheet.", svg.BG,
               svg.MUTED, svg.INK, 14, anchor="start")
     lx = 470
     for color, label in ((svg.OK, "passes"), (svg.ACCENT, "marginal"), (svg.RISK, "fails"),

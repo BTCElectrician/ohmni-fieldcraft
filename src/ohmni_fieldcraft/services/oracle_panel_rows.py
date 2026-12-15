@@ -36,6 +36,11 @@ METHOD_ID = "oracle-panel-rows-v2"
 HEADER_KEYS = ("voltage", "volts_phase", "phase_wire", "main", "bus_size", "supply_from", "fed_from",
                "aic_rating", "location")
 MARKS = ("continuous", "nonlinear", "demand_category")
+POSITION_EVIDENCE = (
+    "trip", "trip_raw", "poles", "poles_raw", "printed_breaker_source", "load_classification",
+    "load_name", "load_name_raw", "load_name_norm", "load_name_mark_raw", "printed_description_mark",
+    "load_value", "load_value_raw", "load_value_mark_raw", "unverified_load_raw",
+)
 MAX_LISTED = 40
 def _sheet_number(document: dict) -> str | None:
     meta = document.get("DRAWING_METADATA")
@@ -108,6 +113,25 @@ def _phase_values(circuit: dict) -> dict[str, str | None]:
     return {phase: source_text(loads.get(phase)) for phase in PHASES}
 
 
+def _roster_issues(panel: dict, positions: Counter[str]) -> list[str]:
+    """Compare physical positions before joining poles or omitting spares. Never infer a numbered sequence."""
+    read = panel.get("raster_panel_read")
+    if not isinstance(read, dict) or read.get("status") != "agreed" or "circuit_numbers" not in read:
+        return []
+    numbers = read["circuit_numbers"]
+    if not isinstance(numbers, list) or any(type(n) not in (int, str) or not normalized_text(n) for n in numbers):
+        return ["The agreed circuit roster is unreadable. Check the printed schedule."]
+    expected = Counter(normalized_text(n) for n in numbers)
+    issues = []
+    for kind, difference in (("is missing", expected - positions), ("lists unexpected", positions - expected)):
+        if difference:
+            noun = "position" if difference.total() == 1 else "positions"
+            labels = ", ".join(n or "(blank)" for n in difference.elements())
+            issues.append(f"Compared with the agreed circuit roster, the export {kind} {noun} {labels}. "
+                          "Check the printed schedule.")
+    return issues
+
+
 def _rows(panel: dict, request: OraclePanelRowsInput, cite: str):
     raw_circuits = panel.get("circuits")
     circuits = [c for c in raw_circuits if isinstance(c, dict)] if isinstance(raw_circuits, list) else []
@@ -117,6 +141,7 @@ def _rows(panel: dict, request: OraclePanelRowsInput, cite: str):
         issues.append("The export has unreadable circuit records. Check the printed schedule roster.")
     no_load = {normalized_text(n) for n in request.confirmed_no_load_circuits}
     positions = Counter(normalized_text(c.get("circuit_number")) for c in circuits)
+    issues.extend(_roster_issues(panel, positions))
     primaries = {normalized_text(c.get("circuit_number")) for c in circuits if c.get("continuation_state") != "continuation"}
     for repeated in sorted(n for n, count in positions.items() if n and count > 1):
         issues.append(f"ckt {repeated} appears more than once in the export.")
@@ -200,8 +225,11 @@ def _rows(panel: dict, request: OraclePanelRowsInput, cite: str):
         standalone = (standalone_no_load(circuit, panel, number, request.phase_load_unit)
                       if number and not loaded and len(members) == 1 and positions[normalized_text(number)] == 1 else None)
         if not printed:
-            if name and standalone is None and normalized_text(number) not in no_load:
-                issues.append(f"{label} ({name}) has no phase load in the export. Read it on the printed sheet. "
+            # A position number can survive even when the reader lost its name and phase values.
+            occupied = name or any(not empty_breaker_cell(m.get(key)) for m in members for key in POSITION_EVIDENCE)
+            if occupied and standalone is None and normalized_text(number) not in no_load:
+                description = name or "unnamed, with breaker or load evidence"
+                issues.append(f"{label} ({description}) has no phase load in the export. Read it on the printed sheet. "
                               "If the sheet prints no load there, add it to confirmed_no_load_circuits.")
             else:
                 skipped += 1
@@ -323,8 +351,9 @@ def oracle_panel_rows(request: OraclePanelRowsInput) -> OraclePanelRowsOutput:
         ]
     to_confirm.insert(0, "Every row is a machine reading. Confirm values that drive decisions on the printed schedule.")
     if "printed_totals_disagree_with_rows" in transcription["source_review_notes"]:
-        to_confirm.append("Oracle flagged a printed-total comparison. Check the footer against the circuit rows before relying "
-                          "on the study. The printed totals remain in the transcription.")
+        to_confirm.append("Oracle flagged a printed-total comparison. Compare like totals in the same units and account "
+                          "for printed rounding. Resolve any remaining difference before using these rows for demand. "
+                          "Keep the footer separate from the circuit loads.")
     record = {"method_id": METHOD_ID, "input_snapshot": request.model_dump(mode="json"), **source,
               "source_sha256": hashlib.sha256(raw).hexdigest(), "rows_copied": len(rows) if skeleton else 0,
               "positions_transcribed": len(transcription["rows"]), "calculation_status": outcome,

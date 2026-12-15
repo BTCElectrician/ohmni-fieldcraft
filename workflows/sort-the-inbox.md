@@ -1,5 +1,8 @@
 # Workflow: sort the inbox
 
+For a single drawing question, [open the prints](receive-prints.md) first.
+A request to read a sheet alone never authorizes filing it.
+
 ## Purpose
 
 The electrician can drop individual files or a whole folder into the inbox.
@@ -10,7 +13,7 @@ than one job.
 ## Bring
 
 - the approved inbox and job folders, through the host's file tools or storage
-  connector. Use `Inbox/` at headquarters or the job's own inbox;
+  connector. The selected folder can have any name;
 - their [my-shop.md](../templates/my-shop.md), when available, for the inbox
   location, existing job folders and filing preferences;
 - email, only when they ask ("check my email for the new drawings too"); see
@@ -33,12 +36,10 @@ than one job.
    capture date when known. If you file it by upload date, label that date as
    the upload date and leave the capture date unknown. Use only readable or
    confirmed locations, rooms, circuits and panel names.
-3. Follow each job's `PROJECT.md` and the shop's filing conventions. Find
-   existing destinations in the approved jobs location and plan new subfolders
-   only for files that need them. If a confirmed job has no folder, include
-   [starting it](start-a-job.md) in the plan for approval. For an existing job
-   without a layout, use the filing layout in
-   [organize a job folder](organize-files.md) to choose where the new files go.
+3. Use each job's actual destinations and naming rules. Keep shared
+   links and portal records in place. If a destination is unclear, ask
+   where the crew normally puts that item. Only [start a job](start-a-job.md)
+   or [propose a layout](organize-files.md) when one is missing and needed.
 4. Say what goes to each job and what's pending. Show an on-screen list of
    exact source and destination paths, including final names, proposed folders
    and whether each file will move or copy. Follow the job's naming rules. In
@@ -63,13 +64,13 @@ than one job.
    - a nameplate or unfamiliar equipment → [learn from a photo](learn-from-a-photo.md);
    - the day's progress → the [daily report](daily-report.md).
 7. Report exactly what went where, what stayed in the inbox, and why. For
-   filed photos, add to the day's index in the job's photo folder. Record the
+   filed photos, update an existing photo index only if approved. Record the
    file, time and location when known, and what the photo shows.
 
 ## Output
 
 Items filed in the right job folders with names that sort by date or sheet,
-an updated drawing log when drawings came in, a short report, and the
+any approved updates to the drawing register, a short report, and the
 follow-ups offered.
 
 **No-claim:** a photo shows what was in frame at that moment. It does not

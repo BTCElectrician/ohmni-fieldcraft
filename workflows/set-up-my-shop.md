@@ -1,10 +1,9 @@
-# Workflow: set up my shop and headquarters
+# Workflow: set up my shop
 
 ## Purpose
 
-Learn how the electrician works, then set up one place for the things they
-bring to the job. If they came in with a real task, help with it first. Offer
-to save useful preferences afterward.
+Help with the task first. Follow the crew's way of working.
+Use the questions below only if they want help with shop setup.
 
 ## Bring
 
@@ -30,53 +29,40 @@ entries intact.
 | --- | --- |
 | "What are you always chasing down or doing twice?" | Pick the first useful workflow. A foreman chasing drawings can start with [drawing revisions](drawing-revisions.md). A service electrician can start with [service photos and notes](learn-from-a-photo.md). |
 | "On those jobs, what do you usually run for branch work? Does it change by job or area?" | Capture the crew's own terms and the scope they give, such as MC and nonmetallic boxes on some buildouts, EMT and metal boxes on others. Use these to ask relevant questions and show examples. Confirm the actual installation separately. |
-| "Where do you go for the current drawings or last service ticket?" | Use the file home and existing system they name. Ask for the approved place to create an inbox if needed. |
+| "Where do you go for the current drawings or last service ticket?" | Use the file home and existing system they name. Keep different systems in their existing roles. |
 | "Got an example of what you hand in?" | Use their form, who reviews it and what needs to come first. |
 | "Would you like the short answer or the steps as we go?" | Set the presentation default. Offer every supported skill and change the detail as asked. |
 
 Read back the reusable answers in two or three lines, including any limits
-they gave. Put these in [my-shop.md](../templates/my-shop.md). For details
+they gave. Save preferences in [my-shop.md](../templates/my-shop.md) only with approval. For details
 about one job, follow [start a job](start-a-job.md) and keep them with it.
 Treat usual wiring and work areas as preferences. For actual wiring, box
 details, permits or code, ask about the current job and follow the applicable
 [calculation workflow](engine-calculations.md).
 
-## Set up their files and do one useful task
+## Start with one example
 
-1. Confirm which private folder they want to use. If they already have a
-   system, use it and name its actual intake and jobs locations in the
-   profile. Otherwise propose this layout and create it on their OK:
-
-   ```text
-   Headquarters/
-     my-shop.md      who they are and how they like things
-     Inbox/          one place to dump everything, from the phone or anywhere
-     Jobs/           one folder per job
-     Reference/      their own reference binder, kept across jobs (optional)
-     Knowledge/      recorded lessons from veterans, kept private (optional)
-   ```
-
-   Use a local folder or the company storage they already use with a host
-   that has the needed access. Resolve the destination outside this checkout
-   before writing.
-2. Save the confirmed profile at headquarters. Keep existing settings and
-   files. If they're changing one preference, update that answer in place
-   with their approval, including when the existing profile uses older
-   headings. If access is read-only, give them the draft in chat and tell
-   them where it can go.
-3. Show them where to drop loose files or a whole folder. Say, "Drop it here
-   and tell me 'sort the inbox.' I'll show you where everything goes." See
-   [sort the inbox](sort-the-inbox.md).
-4. Use the first need they named to offer one action they can do now, such as
-   [compare the new drawings](drawing-revisions.md),
-   [organize a job folder](organize-files.md), or
-   [start a job](start-a-job.md). Confirm the folders and files actually
-   created and any access still needed.
+1. Follow their existing process for the first useful task. Use their
+   instructions, job folder, register or form. If you don't know where
+   to look and need to, ask “Where would you normally get that?”
+2. Keep separate sources separate. For example, check the issue in the
+   drawing register, open the sheet where the crew reads it and use the
+   office form for a report. Skip any step unrelated to today's request.
+3. If they want to save preferences, keep their existing record. Confirm
+   the exact edit. Preserve other entries, including older headings. If
+   read-only, give them a draft in chat. Skip a second profile.
+4. If there is no system for the task, suggest only the missing piece.
+   One folder in an approved location may be enough. An optional inbox
+   makes sense if they regularly receive loose files and want help
+   [sorting them](sort-the-inbox.md). Use [start a job](start-a-job.md)
+   for a new workspace or [organize the job](organize-files.md) when asked.
+   Confirm the destination outside Fieldcraft and get approval before
+   creating or changing anything.
 
 ## Output
 
-A saved `my-shop.md`, a headquarters folder with an inbox and a jobs folder,
-and one clear next step.
+Complete the requested task. Mention what was saved and where only
+if something changed. A shop profile and new folders are optional.
 
 **No-claim:** `my-shop.md` records preferences the electrician supplied. It
 does not establish licensing, code edition, or company policy on its own.

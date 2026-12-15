@@ -55,7 +55,8 @@ TALK = [
     "How many pipes in the rack?",
     "Center to center, how far apart are they, in inches?",
     "What angle is the bend, in degrees?",
-    "Where is the first mark on the inside pipe, in inches from where the pipe ends line up?",
+    "Where is the mark nearest the squared ends on the inside pipe, in inches? From offset-bend, use "
+    "parallel_rack_first_mark_in for the unrounded mark 2. The bend made first is farther away.",
     "Is it an offset? If so, how deep, in inches, so I can give you the second marks too.",
     "What size pipe, and EMT, rigid, or IMC? Is it coated? Without the size I cannot check that the pipes clear "
     "each other or that the bends fit.",
@@ -499,6 +500,9 @@ def parallel_rack(inputs: dict) -> Result:
                 "pipes clear each other": clear_ans}
     if second:
         r.answer["second marks"] = ", ".join(inches(m) for m in second)
+        r.answer["mark order"] = ("From the squared ends, marks are near and second marks are far. "
+                                  "For an offset, bend the far mark first. Check both against the inside pipe. "
+                                  "If either differs, recheck the unrounded near mark from offset-bend.")
     if conc:
         r.answer["concentric radii"] = ", ".join(inches(c[0]) for c in conc)
     if radius_ans:
@@ -636,7 +640,8 @@ def _figure(n, spacing, angle, marks, second, depth, shift, od, ts, ctype, clear
     _vdim(c, sp, sx - 22, p2y, p1y, f"{inches(spacing)} c-c", side=-1, off=14, size=12)
     # first mark from the square line, above pipe 1
     y_dim = sy_top - 18
-    _hdim(c, sp, sx, ca[0], sy_top, ca[1] - odpx / 2 - 2, y_dim, f"first mark {inches(marks[0])}", above=True,
+    datum = "near" if depth else "first"
+    _hdim(c, sp, sx, ca[0], sy_top, ca[1] - odpx / 2 - 2, y_dim, f"{datum} mark {inches(marks[0])}", above=True,
           size=12)
     # each pipe's mark, in the gap above it, just short of its bend
     placed_all = True
@@ -682,9 +687,9 @@ def _figure(n, spacing, angle, marks, second, depth, shift, od, ts, ctype, clear
         x0 = c.w - 28 - table_w + 16
         y = 150
         c.text(x0, y, "pipe", 12, svg.SECONDARY, "start", "700")
-        c.text(x0 + 52, y, "mark" if not depth else "1st", 12, svg.SECONDARY, "start", "700")
+        c.text(x0 + 52, y, "mark" if not depth else "near", 12, svg.SECONDARY, "start", "700")
         if depth:
-            c.text(x0 + 118, y, "2nd", 12, svg.SECONDARY, "start", "700")
+            c.text(x0 + 118, y, "far", 12, svg.SECONDARY, "start", "700")
         c.line(x0, y + 7, x0 + table_w - 20, y + 7, svg.BORDER, 1)
         step = min(22.0, (470 - y - 20) / n)
         for i, m in enumerate(marks):

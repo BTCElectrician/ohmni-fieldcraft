@@ -55,6 +55,28 @@ class Base(unittest.TestCase):
 
 
 class HandCases(Base):
+    def test_class_cc_keeps_its_own_maximum_and_ceiling(self):
+        e = dict(CASE1, hp=15, nameplate_fla=21, fuse_type="Class CC", fuse_amps=30)
+        r = run(e)
+        self.assertEqual(r.checks[0].state, "pass")
+        self.assertIn("Class CC fuse against 30 A maximum", r.checks[0].name)
+        self.assertIn("30 A maximum Class CC fuse", r.answer["fuse"])
+        self.assertIn("40 A maximum dual-element fuse", r.answer["dual-element fuse"])
+        self.assertEqual(r.answer["non-time-delay fuse"], "70 A maximum")
+        self.assertIn("Class CC 30 A max", r.figure_svg)
+        self.assertNotIn("Fuse 40 A max", r.figure_svg)
+        self.assertIn("Dual-element", run(CASE1).figure_svg)
+        self.assertIn("30 A maximum Class CC fuse", run(drop(e, "fuse_amps")).answer["fuse"])
+        r = run(dict(e, hp=5, nameplate_fla=7.2))
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("25 A maximum", r.checks[0].detail)
+        self.assertIn("30 A starting ceiling", r.checks[0].detail)
+        self.assertNotIn("30.4 A starting ceiling", r.checks[0].detail)
+        self.assertIn("Class CC", r.checks[0].detail)
+        self.assertIn("Class CC", run(dict(CASE1, fuse_type="Class CC")).answer["FAILED"])
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            run(dict(e, fuse_type="not Class CC"))
+
     def test_case_01_the_built_in_example(self):
         r = run(CASE1)
         # Wire 34 x 1.25 = 42.5 A, 75 C, #8 (50 A)
@@ -844,7 +866,7 @@ class HandCases(Base):
         with self.assertRaises(ValueError) as cm:
             run(dict(drop(self.ASTRA, "breaker_amps"), fuse_type="class CC", fuse_amps=60))
         self.assertIn("read the class and the amps off the fuse again", str(cm.exception))
-        # 30 A Class CC runs: 34 x 3 = 102, so 110 A maximum; 30 A is under the 32 A nameplate: FAIL, a real fuse.
+        # The 30 A Class CC limit is under the 32 A nameplate: FAIL, a real fuse.
         self.assertEqual(run(dict(drop(self.ASTRA, "breaker_amps"), fuse_type="class CC", fuse_amps=30))
                          .checks[0].state, "fail")
 

@@ -36,6 +36,35 @@ CASE13 = dict(B, feeder_device="breaker", mca_equipment=[dict(mca=32, mocp=45), 
 
 
 class HandCases(unittest.TestCase):
+    def test_class_cc_feeder_stops_at_30_even_when_the_wire_would_allow_more(self):
+        e = dict(B, feeder_device="Class CC fuse", motors=[m(15, device="Class CC"), m(5, device="breaker")])
+        with self.assertRaisesRegex(ValueError, "Class CC.*30 A"):
+            run(dict(e, device_amps=35))
+        for mixed in ("breaker or Class CC fuse", "Class CC not permitted"):
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                run(dict(e, feeder_device=mixed))
+        for kind in ("Class CC fuse", "Class CC", "time delay Class CC fuses"):
+            r = run(dict(e, feeder_device=kind, device_amps=30, conductor_size="3"))
+            self.assertEqual(r.answer["feeder fuse"], "30 A maximum Class CC fuse")
+            self.assertIn("Class CC", r.checks[-1].name)
+            self.assertEqual(r.checks[-1].state, "pass")
+            self.assertIn("Class CC", r.figure_svg)
+            self.assertIn("30 A", next(s.result for s in r.steps if s.label == "Larger feeder wire"))
+            self.assertFalse(any("Use a larger wire" in w for w in r.warnings))
+        self.assertEqual(run(dict(e, feeder_device="fuse")).answer["feeder fuse"], "35 A maximum fuse")
+        r = run(dict(e, motors=[m(15, device="instantaneous-trip breaker"), m(5)]))
+        self.assertTrue(r.answer["largest branch"].startswith("30 A"))
+        self.assertEqual(r.answer["feeder fuse"], "30 A maximum Class CC fuse")
+
+    def test_large_running_load_does_not_suggest_nonexistent_class_cc_fuses(self):
+        e = dict(B, feeder_device="Class CC fuse", motors=[m(25), m(5)])
+        r = run(e)
+        self.assertIn("Class CC", r.answer["FAILED"])
+        self.assertIn("41.6 A", r.answer["feeder fuse"])
+        self.assertNotIn("next size up", r.answer["feeder fuse"])
+        self.assertFalse(any("Use a larger wire" in w for w in r.warnings))
+        self.assertIn("FAIL", r.figure_svg)
+
     def test_case_9_annex_d_example_d8(self):
         # Wire: 1.25 x 40 + 40 + 34 = 124 A (Annex D Example D8). Lugs not said: #14 to #1 is 60 C on a circuit of
         # any rating (a terminal for 14 AWG through 1 AWG, 110.14(C)(1)(a)), so #1 is 110 A, short; 1/0 on a circuit

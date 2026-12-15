@@ -2,8 +2,7 @@
 
 <!-- For the agent: fill this in through a short conversation, one question at
 a time in voice. Leave anything they skip blank. Save the filled copy
-at the top of their headquarters folder (for example `Headquarters/my-shop.md`),
-or at the root of a company's own copy of Fieldcraft. Read it before any report, list or
+in their approved shop location or at the root of a company's own copy of Fieldcraft. Read it before any report, list or
 sheet you make for them, and apply it. Never publish it. -->
 
 This file tells your agent who you are and how your shop does things, so every
@@ -40,7 +39,7 @@ date, wiring and source details in its project folder.
 
 ## Our brand
 
-- Logo file (path or Drive link):
+- Logo file (approved location):
 - How the company name should appear on reports:
 - Colors or header style, if any:
 - Anything that must appear on every sheet (license number, phone, address):
@@ -60,9 +59,9 @@ date, wiring and source details in its project folder.
 
 ## Where things live
 
-- Headquarters folder (Drive or computer):
-- Inbox the phone shares into (default `Headquarters/Inbox/`):
-- Jobs folder (default `Headquarters/Jobs/`):
+- Existing work locations and what we use each one for:
+- Where new drawings or field notes arrive, if helpful:
+- Where we check which issue applies:
 - Our own folder layout for a job, if we already have one:
 - Where the crew goes for current drawings, specs or service history:
 - Our own forms or templates (list them; the agent uses these instead of

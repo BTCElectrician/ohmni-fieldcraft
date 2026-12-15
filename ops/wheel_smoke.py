@@ -4,7 +4,9 @@ import json
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
+import zipfile
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -235,8 +237,20 @@ assert e.joinpath('verified.json').is_file() and e.joinpath('verified_2023.json'
     command([str(python), "-c", script], root)
 
 
+def check_public_files(names: list[str]) -> None:
+    for name in names:
+        if ".maintainer" in Path(name).parts:
+            raise SystemExit("private maintainer material found in a distribution")
+
+
 def main() -> None:
     wheel = max((ROOT / "dist").glob("ohmni_fieldcraft-*.whl"), key=lambda path: path.stat().st_mtime)
+    with zipfile.ZipFile(wheel) as package:
+        check_public_files(package.namelist())
+    source = wheel.with_name(wheel.name.rsplit("-", 3)[0] + ".tar.gz")
+    if source.is_file():
+        with tarfile.open(source) as archive:
+            check_public_files(archive.getnames())
     with tempfile.TemporaryDirectory(prefix="fieldcraft wheel ") as temporary:
         root = Path(temporary)
         venv = root / "venv"
@@ -252,10 +266,10 @@ def main() -> None:
                             "conduit-fill-2023", "lighting-load-2023", "receptacle-demand-2023",
                             "commercial-feeder-2023", "commercial-service-2023", "feeder-protection-2023",
                             "commercial-unbalanced-2023", "service-protection-2023", "commercial-addition",
-                            "oracle-panel-rows"}
+                            "oracle-panel-rows", "count-gap", "reading-check", "circuit-crosscheck", "match-line-count", "panel-directory", "panel-reconciliation"}
         if {item["name"] for item in listing} != fieldcraft_tools | ENGINE_TOOLS:
             raise SystemExit(f"wheel calculator listing mismatch: {listing}")
-        for name in ("voltage-drop-given-impedance", "conductor-options", "load-schedule", "cable-pull", "cable-sidewall", "cable-bend", "cable-incline", "cable-route", "motor-start", "branch-ampacity-2023", "feeder-ampacity", "conduit-fill-2023", "lighting-load-2023", "receptacle-demand-2023", "commercial-feeder-2023", "commercial-service-2023", "feeder-protection-2023", "commercial-unbalanced-2023", "service-protection-2023", "commercial-addition"):
+        for name in ("count-gap", "reading-check", "circuit-crosscheck", "match-line-count", "panel-directory", "panel-reconciliation", "voltage-drop-given-impedance", "conductor-options", "load-schedule", "cable-pull", "cable-sidewall", "cable-bend", "cable-incline", "cable-route", "motor-start", "branch-ampacity-2023", "feeder-ampacity", "conduit-fill-2023", "lighting-load-2023", "receptacle-demand-2023", "commercial-feeder-2023", "commercial-service-2023", "feeder-protection-2023", "commercial-unbalanced-2023", "service-protection-2023", "commercial-addition"):
             request = root / f"{name}.json"
             write_json(request, json_command([str(cli), "tools", name], root)["example"])
             result = json_command([str(cli), "calculate", name, "--input", str(request),
@@ -443,6 +457,48 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
                 raise SystemExit(f"wheel agent-guide missing unique {label}")
             locations[label] = Path(matches[0])
         workflow = locations["Calculation workflows"] / "commercial-addition.md"
+        toolkit = workflow.parent.parent
+        practice = toolkit / "examples/print-review"
+        for asset in ("workflows/before-commitment.md", "workflows/drawing-revisions.md",
+                      "workflows/review-print-set.md", "workflows/print-checks.md", "workflows/job-questions.md",
+                      "workflows/receive-prints.md", "examples/print-review/public-bids.md",
+                      "examples/print-review/H3-marks.pdf", "docs/assets/h3-sweeps.pdf",
+                      "docs/setup/connections.md",
+                      "skills/fieldcraft-print-review/SKILL.md", "examples/print-review/README.md",
+                      "skills/fieldcraft-second-opinion/SKILL.md", "workflows/second-opinion.md",
+                      "examples/print-review/before-you-order.pdf", "examples/print-review/pedestal-check.json", "templates/drawing-log.csv",
+                      "examples/print-review/challenge.pdf", "examples/print-review/marked-answer.pdf"):
+            if not (toolkit / asset).is_file():
+                raise SystemExit(f"wheel print-review asset missing: {asset}")
+        if len(list((practice / "Prints").glob("*.pdf"))) != 4:
+            raise SystemExit("wheel practice drawing set incomplete")
+        inbox = root / "Job inbox"
+        inbox.mkdir()
+        intake = [str(cli), "receive-prints", "--from", "email", "--inbox", str(inbox),
+                  "--file", str(practice / "before-you-order.pdf")]
+        plan = json_command(intake, root)
+        assert plan["status"] == "preview" and not list(inbox.iterdir())
+        saved = json_command([*intake, "--approve", plan["approval"]], root)
+        assert saved["status"] == "saved"
+        check = json_command([str(cli), "receive-prints", "--check", saved["destination"]], root)
+        assert check["status"] == "checked" and check["selection"] == plan["selection"]
+        reviewed = json_command([str(cli), "review", "--input", str(practice / "checks.json"),
+                                 "--output-directory", str(root / "practice job")], root, 1)
+        if ([row["status"] for row in reviewed["checks"]] != ["failed", "completed", "conflict", "incomplete"]
+                or reviewed["release_authorized"] or not all(Path(p).is_file() for p in reviewed["artifact_refs"])):
+            raise SystemExit("wheel print review lost a finding or failed to save the packet")
+        second = practice / "second-opinion.json"
+        check = json_command([str(cli), "review", "--input", str(second)], root, 1)
+        if not check["checks"][0]["result"]["data"]["values"]["exceeds_supplied_limit"]:
+            raise SystemExit("wheel missed the supplied limit on the current print")
+        wrong = json.loads(second.read_text(encoding="utf-8"))
+        wrong["checks"][0]["inputs"]["one_way_length_ft"] = "240"
+        altered = root / "stale-footage.json"
+        write_json(altered, wrong)
+        conflict = json_command([str(cli), "review", "--input", str(altered)], root, 4)
+        row = conflict["checks"][0]
+        if row["status"] != "conflict" or row["result"] is not None or conflict["release_authorized"]:
+            raise SystemExit("wheel calculated using superseded footage despite a conflicting second reading")
         service_skill = locations["Calculation workflows"].parent / "skills/fieldcraft-commercial-service/SKILL.md"
         if not service_skill.is_file():
             raise SystemExit("wheel commercial-service skill missing")
@@ -465,7 +521,8 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
         if (locations["Agent guide file"].read_text(encoding="utf-8").strip() != agent_guide
                 or not workflow.is_file() or "commercial-addition" not in workflow.read_text(encoding="utf-8")
                 or not locations["Calculation references"].is_dir() or not locations["Calculation examples"].is_dir()
-                or (locations["Calculation workflows"] / "organize-files.md").exists()
+                or not (locations["Calculation workflows"] / "organize-files.md").is_file()
+                or (locations["Calculation workflows"] / "use-your-reference-binder.md").exists()
                 or "General workflows not packaged here require a source checkout." not in guide
                 or ROOT in workflow.resolve().parents):
             raise SystemExit("wheel agent-guide locations or checkout boundary are wrong")

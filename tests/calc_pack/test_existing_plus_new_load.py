@@ -13,6 +13,7 @@ BASE = {
     "service_or_feeder": "service", "phase": 3, "volts": 480, "rating_amps": 800,
     "existing_basis": "30 day", "existing_source": "Fictional E-601 load schedule, peak demand row.",
     "existing_peak_kva": 300, "existing_on_highest_phase": "yes", "recording_days": 31,
+    "existing_power_basis": "system_equivalent",
     "building_in_use": "yes", "heating_cooling_included": "yes", "onsite_generation_or_peak_shaving": "no",
     "new_loads": [{"name": "Panel DP-2", "source": "Fictional E-601 added load row.", "kva": 100,
                    "continuous": "no", "phase": 3}],
@@ -34,6 +35,45 @@ def check(r, name):
 
 
 class ExistingPlusNewLoad(unittest.TestCase):
+    def test_highest_phase_power_needs_a_basis(self):
+        r = ohmni_calc.run(NAME, job(existing_power_basis=None, existing_peak_kva=None,
+                                     existing_peak_w=33240, existing_power_factor=0.8,
+                                     existing_power_factor_basis="measured", rating_amps=200,
+                                     existing_source="Fictional 277 V phase B peak",
+                                     new_loads=[{"name": "Pump", "source": "Fictional P1", "amps": 20,
+                                                 "continuous": "no", "phase": 3}]))
+        self.assertTrue(r.answer["fits"].startswith("MARGINAL"))
+        self.assertIn("highest phase amps", r.answer["what clears it"])
+        self.assertIn("withheld", r.answer["room left, as the study counts it"])
+
+    def test_highest_phase_power_matches_amps(self):
+        base = job(existing_peak_kva=None, existing_power_basis=None, rating_amps=200,
+                   existing_source="Fictional 277 V phase B peak",
+                   new_loads=[{"name": "Pump", "source": "Fictional P1", "amps": 20,
+                               "continuous": "no", "phase": 3}])
+        direct = ohmni_calc.run(NAME, dict(base, existing_peak_amps=150))
+        self.assertTrue(direct.answer["fits"].startswith("Does not fit: 207.5 A"))
+        pf = dict(existing_power_factor=0.8, existing_power_factor_basis="measured")
+        for power in (dict(existing_peak_w=33240, **pf), dict(existing_peak_kw=33.24, **pf),
+                      dict(existing_peak_va=41550), dict(existing_peak_kva=41.55)):
+            with self.subTest(power=power):
+                r = ohmni_calc.run(NAME, dict(base, existing_power_basis="one_phase",
+                                              existing_phase_volts=277, **power))
+                self.assertEqual(r.answer["fits"], direct.answer["fits"])
+                self.assertIn("277 V", r.answer["existing figure"])
+
+    def test_highest_phase_power_rejects_contradictory_or_missing_inputs(self):
+        for data in (job(existing_power_basis="one_phase"),
+                     job(existing_power_basis="one_phase", existing_phase_volts=600),
+                     job(existing_power_basis="total"),
+                     job(existing_phase_volts=277),
+                     job(existing_on_highest_phase="no"),
+                     job(existing_peak_kva=None, existing_peak_amps=150)):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                ohmni_calc.run(NAME, data)
+        failed = ohmni_calc.run(NAME, job(existing_power_basis="unknown", recording_days=20))
+        self.assertTrue(failed.answer["fits"].startswith("Does not fit"))
+
     def test_fits_clean(self):
         r = ohmni_calc.run(NAME, job())
         # 300 kVA x 1.25 = 375 kVA. + 100 kVA = 475 kVA. 475,000 / 831.3844 = 571.339 A of 800 A = 71.4 percent.
@@ -75,7 +115,7 @@ class ExistingPlusNewLoad(unittest.TestCase):
         self.assertTrue(measured.answer["fits"].startswith("Fits: 740.4 A"))
 
     def test_not_from_the_highest_phase_is_raised_at_the_heavy_end(self):
-        r = ohmni_calc.run(NAME, job(existing_on_highest_phase="unknown",
+        r = ohmni_calc.run(NAME, job(existing_on_highest_phase="unknown", existing_power_basis=None,
                                      new_loads=[dict(BASE["new_loads"][0], kva=230)]))
         # Base: 375 + 230 = 605 kVA / 831.3844 = 727.70 A. Heavy: 300 x 1.10 = 330 x 1.25 = 412.5 + 230 = 642.5 kVA
         # = 772.81 A. Both under 800 A, so it fits clean even with the allowance.
@@ -133,6 +173,20 @@ class ExistingPlusNewLoad(unittest.TestCase):
         # 375 + 75.035 = 450.035 kVA = 541.31 A.
         self.assertTrue(r.answer["fits"].startswith("Fits: 481.13 A"))
         self.assertIn("541.31 A", r.answer["at the heavy end"])
+
+    def test_single_phase_new_amps_use_the_load_voltage_once(self):
+        for phase, volts, load_volts, counted, heavy in ((3, 480, 277, "109.41 A", "117.75 A"),
+                                                         (1, 240, 120, "370.83 A", "377.08 A")):
+            data = job(phase=phase, volts=volts, rating_amps=600, existing_peak_kva=70)
+            row = dict(name="Heater", source="Fictional H1", continuous="yes", phase=1, volts=load_volts)
+            amps = ohmni_calc.run(NAME, dict(data, new_loads=[dict(row, amps=10)]))
+            va = ohmni_calc.run(NAME, dict(data, new_loads=[dict(row, va=10 * load_volts)]))
+            self.assertEqual(amps.answer["fits"], va.answer["fits"])
+            self.assertIn(counted, amps.answer["total, as the study counts it"])
+            self.assertIn(heavy, amps.answer["at the heavy end"])
+            with self.assertRaises(ValueError):
+                ohmni_calc.run(NAME, dict(data, new_loads=[dict(row, amps=10, demand_va=10 * load_volts + 1,
+                                                              demand_basis="Fictional value above connected")]))
 
     def test_design_demand_on_new_load_shows_the_connected_total(self):
         r = ohmni_calc.run(NAME, job(new_loads=[dict(BASE["new_loads"][0], kva=100, demand_kva=60,

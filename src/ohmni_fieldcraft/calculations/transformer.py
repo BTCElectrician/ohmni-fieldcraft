@@ -24,7 +24,17 @@ def calculate(request: TransformerInput) -> TransformerValues:
         load = power_values(request.load) if request.load is not None else None
         kva = apparent_power(request.load) if request.load is not None else None
         result = TransformerValues(load=load, disposition="withheld", reasons=reasons)
+        unbalanced_current = (
+            request.system == "balanced_three_phase" and request.application.unbalanced_load is True
+            and request.load is not None and request.load.basis == "current_a"
+        )
+        if unbalanced_current:
+            result.load = None
+            result.reasons.append("Cannot infer an unbalanced three-phase load from one line current. "
+                                  "Check the individual phase loads and their connections.")
         if request.mode == "size_from_load":
+            if unbalanced_current:
+                return result
             if kva is None or request.reserve_fraction is None:
                 raise ValueError("sizing requires load and explicit user reserve fraction")
             required = kva * (1 + Decimal(request.reserve_fraction))
@@ -49,6 +59,8 @@ def calculate(request: TransformerInput) -> TransformerValues:
         result.rated_kva = request.rated_kva
         result.rated_primary_current_a = display(rating * 1000 / (factor * Decimal(request.primary_voltage_v)))
         result.rated_secondary_current_a = display(rating * 1000 / (factor * Decimal(request.secondary_voltage_v)))
+        if unbalanced_current:
+            return result
         if kva is not None:
             result.loading_percent = display(kva / rating * 100)
             result.capacity_exceeded = kva > rating

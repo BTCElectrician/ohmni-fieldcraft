@@ -14,6 +14,10 @@ from ohmni_fieldcraft.contracts.cable_incline import CableInclineInput, CableInc
 from ohmni_fieldcraft.contracts.cable_pull import CablePullInput, CablePullOutput
 from ohmni_fieldcraft.contracts.cable_route import CableRouteInput, CableRouteOutput
 from ohmni_fieldcraft.contracts.cable_sidewall import CableSidewallInput, CableSidewallOutput
+from ohmni_fieldcraft.contracts.circuit_crosscheck import (
+    CircuitCrosscheckInput,
+    CircuitCrosscheckOutput,
+)
 from ohmni_fieldcraft.contracts.commercial_addition import (
     CommercialAdditionInput,
     CommercialAdditionOutput,
@@ -38,6 +42,7 @@ from ohmni_fieldcraft.contracts.conduit_fill_study import (
     ConduitFillStudyInput,
     ConduitFillStudyOutput,
 )
+from ohmni_fieldcraft.contracts.count_gap import CountGapInput, CountGapOutput
 from ohmni_fieldcraft.contracts.electrical import (
     PowerOutput,
     PowerRequest,
@@ -52,8 +57,15 @@ from ohmni_fieldcraft.contracts.feeder_protection import (
 )
 from ohmni_fieldcraft.contracts.lighting_load import LightingLoadInput, LightingLoadOutput
 from ohmni_fieldcraft.contracts.load_schedule import LoadScheduleInput, LoadScheduleOutput
+from ohmni_fieldcraft.contracts.match_line import MatchLineInput, MatchLineOutput
 from ohmni_fieldcraft.contracts.motor_start import MotorStartInput, MotorStartOutput
 from ohmni_fieldcraft.contracts.oracle_panel_rows import OraclePanelRowsInput, OraclePanelRowsOutput
+from ohmni_fieldcraft.contracts.panel_directory import PanelDirectoryInput, PanelDirectoryOutput
+from ohmni_fieldcraft.contracts.panel_reconciliation import (
+    PanelReconciliationInput,
+    PanelReconciliationOutput,
+)
+from ohmni_fieldcraft.contracts.reading_check import ReadingCheckInput, ReadingCheckOutput
 from ohmni_fieldcraft.contracts.receptacle_demand import (
     ReceptacleDemandInput,
     ReceptacleDemandOutput,
@@ -80,12 +92,14 @@ from ohmni_fieldcraft.services.cable_incline import cable_incline
 from ohmni_fieldcraft.services.cable_pull import cable_pull
 from ohmni_fieldcraft.services.cable_route import cable_route
 from ohmni_fieldcraft.services.cable_sidewall import cable_sidewall
+from ohmni_fieldcraft.services.circuit_crosscheck import circuit_crosscheck
 from ohmni_fieldcraft.services.commercial_addition import commercial_addition
 from ohmni_fieldcraft.services.commercial_feeder import commercial_feeder
 from ohmni_fieldcraft.services.commercial_service import commercial_service
 from ohmni_fieldcraft.services.commercial_unbalanced import commercial_unbalanced
 from ohmni_fieldcraft.services.conductor_options import conductor_options
 from ohmni_fieldcraft.services.conduit_fill_study import conduit_fill_study
+from ohmni_fieldcraft.services.count_gap import count_gap
 from ohmni_fieldcraft.services.electrical import electrical_power, transformer_capacity
 from ohmni_fieldcraft.services.engine import (
     engine_example,
@@ -98,8 +112,11 @@ from ohmni_fieldcraft.services.feeder_ampacity import feeder_ampacity
 from ohmni_fieldcraft.services.feeder_protection import feeder_protection
 from ohmni_fieldcraft.services.lighting_load import lighting_load
 from ohmni_fieldcraft.services.load_schedule import load_schedule
+from ohmni_fieldcraft.services.match_line import match_line
 from ohmni_fieldcraft.services.motor_start import motor_start
 from ohmni_fieldcraft.services.oracle_panel_rows import oracle_panel_rows
+from ohmni_fieldcraft.services.panel_directory import panel_directory
+from ohmni_fieldcraft.services.panel_reconciliation import panel_reconciliation
 from ohmni_fieldcraft.services.quantities import (
     ConcreteVolumeInput,
     ConcreteVolumeOutput,
@@ -108,6 +125,7 @@ from ohmni_fieldcraft.services.quantities import (
     concrete_volume,
     unit_convert,
 )
+from ohmni_fieldcraft.services.reading_check import reading_check
 from ohmni_fieldcraft.services.receptacle_demand import receptacle_demand
 from ohmni_fieldcraft.services.service_protection import service_protection
 from ohmni_fieldcraft.services.visual import conduit_visual, rolling_visual
@@ -303,6 +321,76 @@ TOOLS: dict[str, Tool] = {
             {"label": "load B", "connected_va": "5000", "demand_factor": "0.8",
              "source_ref": "fictional drawing", "demand_source_ref": "fictional factor"}]},
     ),
+    "match-line-count": Tool(
+        "Check a quantity across adjacent sheets using one owning view per physical symbol.",
+        MatchLineInput, MatchLineOutput, match_line,
+        {"item": "Type X", "area": "Training bay", "issue": "Fictional bid", "claimed_each": 3,
+         "marks": [
+             {"mark_id": key, "role": role, "source": {
+                 "document": "Sample.pdf", "sheet": sheet, "revision": "B", "locator": location,
+             }}
+             for key, role, sheet, location in (
+                 ("west-1", "owner", "L1", "Grid B2, north light"),
+                 ("west-1", "repeat", "L2", "Left of match line, B2"),
+                 ("east-1", "owner", "L2", "Grid C2, north light"),
+             )
+         ]},
+    ),
+    "circuit-crosscheck": Tool(
+        "Compare cited dedicated equipment tags, panels and all printed positions on a plan and schedule.",
+        CircuitCrosscheckInput, CircuitCrosscheckOutput, circuit_crosscheck,
+        {"scenario_id": "fictional-heater-circuits",
+         "plan": {"scope": "new", "area_id": "Shop", "issue_id": "Bid 2", "entries": [
+             {"tag": "UH-1", "panel_id": "HP", "positions": [1, 3],
+              "source": {"document": "Practice.pdf", "sheet": "E-201", "revision": "2",
+                         "locator": "Grid B2 UH-1 callout"}},
+             {"tag": "UH-2", "panel_id": "HP", "positions": [5, 7],
+              "source": {"document": "Practice.pdf", "sheet": "E-201", "revision": "2",
+                         "locator": "Grid D2 UH-2 callout"}}]},
+         "schedule": {"scope": "new", "area_id": "Shop", "issue_id": "Bid 2", "entries": [
+             {"tag": "UH-1", "panel_id": "HP", "positions": [5, 7],
+              "source": {"document": "Practice.pdf", "sheet": "E-601", "revision": "2",
+                         "locator": "HP rows 5,7"}},
+             {"tag": "UH-2", "panel_id": "HP", "positions": [1, 3],
+              "source": {"document": "Practice.pdf", "sheet": "E-601", "revision": "2",
+                         "locator": "HP rows 1,3"}}]}},
+    ),
+    "panel-directory": Tool(
+        "Check each position against an independent panel roster for blank loads, gaps and repeated labels.",
+        PanelDirectoryInput, PanelDirectoryOutput, panel_directory,
+        {"scenario_id": "fictional-room-labels",
+         "roster": {"scope_id": "East type A", "issue_id": "Bid 2", "independent_confirmed": True,
+                    "panel_ids": ["A1", "A2"], "positions": [13, 15],
+                    "source": {"document": "Practice.pdf", "sheet": "E6", "revision": "2",
+                               "locator": "Type A headers and position columns"}},
+         "readings": {"scope_id": "East type A", "issue_id": "Bid 2", "panels": [
+             {"panel_id": "A1", "source": {"document": "Practice.pdf", "sheet": "E6",
+              "revision": "2", "locator": "A1 schedule"},
+              "cells": [[13, "loaded", "Bedroom"], [15, "loaded", "Bedroom"]]},
+             {"panel_id": "A2", "source": {"document": "Practice.pdf", "sheet": "E6",
+              "revision": "2", "locator": "A2 schedule"},
+              "cells": [[13, "loaded", "Bedroom"], [15, "loaded", ""]]}]}},
+    ),
+    "panel-reconciliation": Tool(
+        "Compare printed connected and demand VA totals with the cited category rows on each panel.",
+        PanelReconciliationInput, PanelReconciliationOutput, panel_reconciliation,
+        {"scenario_id": "fictional-panel-review", "panels": [
+            {"panel_id": "LP-1", "categories": [
+                {"category_id": "Lighting", "connected_va": "2400", "demand_va": "3000",
+                 "source_ref": "Practice.pdf, E-601, Rev 2, LP-1 Lighting"},
+                {"category_id": "Receptacles", "connected_va": "12000", "demand_va": "11000",
+                 "source_ref": "Practice.pdf, E-601, Rev 2, LP-1 Receptacles"}],
+             "printed_total": {"connected_va": "14760", "demand_va": "14360",
+                               "source_ref": "Practice.pdf, E-601, Rev 2, LP-1 Total"}},
+            {"panel_id": "LP-2", "categories": [
+                {"category_id": "Lighting", "connected_va": "1600", "demand_va": "2000",
+                 "source_ref": "Practice.pdf, E-601, Rev 2, LP-2 Lighting"},
+                {"category_id": "Receptacles", "connected_va": "3200", "demand_va": "3200",
+                 "source_ref": "Practice.pdf, E-601, Rev 2, LP-2 Receptacles"}],
+             "printed_total": {"connected_va": "5160", "demand_va": "5200",
+                               "source_ref": "Practice.pdf, E-601, Rev 2, LP-2 Total"}},
+        ]},
+    ),
     "conductor-options": Tool(
         "Compare supplied ampacity constraints and voltage drop; no code-derived wire selection.",
         ConductorOptionsInput, ConductorOptionsOutput, conductor_options,
@@ -362,6 +450,29 @@ TOOLS: dict[str, Tool] = {
         "Convert a supplied quantity between supported compatible units, including A and kA.",
         UnitConvertInput, UnitConvertOutput, unit_convert,
         {"value": "27", "source_unit": "ft3", "target_unit": "yd3"},
+    ),
+    "count-gap": Tool(
+        "Check one supplied takeoff and estimate line in each units with optional rates. No app access.",
+        CountGapInput, CountGapOutput, count_gap,
+        {"takeoff": {"item": "Type A", "area": "Room 104", "issue": "Sample A",
+                     "source": "Fictional takeoff row 1", "unit": "each", "count": 24},
+         "estimate": {"item": "Type A", "area": "Room 104", "issue": "Sample A",
+                      "source": "Fictional estimate row 4", "unit": "each", "count": 18},
+         "material_usd_per_each": "85", "hours_per_each": "0.5"},
+    ),
+    "reading-check": Tool(
+        "Compare two supplied readings of the same printed quantity. Check HOLD reasons before using it.",
+        ReadingCheckInput, ReadingCheckOutput, reading_check,
+        {"checks": [{
+            "question": "How deep is the trough?",
+            "target": {"object": "trough", "quantity": "depth", "unit": "in"},
+            "first": {"object": "trough", "quantity": "depth", "value": "12", "unit": "in",
+                      "file": "Practice.pdf", "page": 2, "sheet": "P-2", "revision": "1",
+                      "location": "Note 3", "phrase": "Trough depth 12 in"},
+            "second": {"object": "trap seal", "quantity": "depth", "value": "3", "unit": "in",
+                       "file": "Practice.pdf", "page": 2, "sheet": "P-2", "revision": "1",
+                       "location": "Note 3", "phrase": "Trap seal depth 3 in"},
+        }]},
     ),
     "concrete-volume": Tool(
         "Rectangular concrete quantity (such as a duct bank) from supplied geometry and allowance.",

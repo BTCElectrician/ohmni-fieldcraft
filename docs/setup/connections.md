@@ -1,45 +1,78 @@
-# Optional connections — what to connect, and per host
+# Open your drawings
 
-Local files and every plain-file workflow work with no connection at all.
-Connect something only when a workflow actually needs it — today that is
-[prepare-from-email.md](../../workflows/prepare-from-email.md) and
-[sort-the-inbox.md](../../workflows/sort-the-inbox.md).
+## Help me get the prints
 
-## What a connection is for, in this repo's terms
+> My PM sent the prints. Help me open them here. Give me one step at a time.
 
-| The job | What a connection saves you | Without any connection |
-| --- | --- | --- |
-| Get source material *in* | The drawing, RFI thread, or submittal is already in email or Drive; the agent reads it where it lives instead of you re-downloading and re-uploading it into `01-Inbox` | Paste or supply the file directly; identical result, one more step |
-| Get finished work *out* | The punch list or panel schedule lands where the office already looks, instead of staying on your laptop | Export to `05-Exports` and send it yourself |
-| Keep the record | The source stays linked by name/ID to whatever you produced from it | Note the source by hand in the export's `source_ref` column |
+Try that in the AI app your shop allows, whether you use Claude Code,
+ChatGPT, Codex or Gemini. Tell it what you see. If you already have a
+readable PDF in the chat, go straight to the question. You can use the
+free [drawing workflow](../../workflows/receive-prints.md) without a cloud account.
 
-One recommendation per capability, not a catalog. If your host already has
-authorized local file access, do not add a second filesystem connector.
+| Where are they? | First move |
+| --- | --- |
+| In an email | Select the PDF attachment. If your agent can read work email and you want help finding it, give it the job and sender. |
+| In Mail on my iPad | Hold the attachment and choose **Save to Files**. If it is already in Files, choose that PDF when attaching it in your approved app. [Apple's instructions](https://support.apple.com/guide/ipad/download-email-attachments-ipad09ffdc70/27/ipados/27) |
+| In Procore | Open the right project's **Drawings** list. Select the sheets and use **Download** if permitted. Check whether you need the original or published markups. [Procore’s guide](https://v2.support.procore.com/product-manuals/drawings-project/tutorials/download-drawings) |
+| In Fieldwire | On the web, open the plan and look for **Actions** and **Export as PDF**. Keep the whole sheet when the title block matters. [Fieldwire’s guide](https://help.fieldwire.com/hc/en-us/articles/204043144-How-to-Export-and-Print-Plans-as-PDFs-and-View-Markups) |
+| Already in the company folder | Point your agent at the selected file. Ask it to read the job and issue off the sheet before you go further. |
 
-## Recommended per host
+Can't get in? Have your agent draft a request for the missing PDF. Nobody
+needs your password in chat. Leave the original in place.
 
-| Host | Worth connecting | Why it complements this repo | Observed status |
-| --- | --- | --- | --- |
-| **Claude Code** | Google Workspace (Gmail + Drive). Calendar only if you actually run meeting prep | Drive is the practical route for both jobs above: sources in, exports out | `available_but_unverified` — Gmail, Drive, and Calendar tools were present in an authorized Claude Code session on 2026-09-15; not exercised against live mail or files in this delivery |
-| **Codex** | Gmail + Google Drive, including Drive write | Same two jobs; Drive write is how a finished export gets back to the office without a manual send | `available_but_unverified` — reported by the repo owner from their own use (September 2026); not tested as part of this delivery |
+## Find it from the truck tomorrow
 
-A Microsoft-based shop substitutes the supported Outlook/SharePoint
-counterparts for the same two jobs; that path was not assessed here either.
+Try opening the same file on the other device first. If that works, you're
+done. If it only shows a filename, ask your agent to check access to that
+same file. No need to upload the drawing again or switch apps.
 
-## Check what you actually have — do not trust this table
+If your PM sent a new file and you want to save it, use the crew’s usual
+destination. Check who can open it. If you have no agreed place yet, ask
+which work location the shop approves. Use the instructions below only
+when you actually need to put a new file there.
 
-Connector availability changes with your host, your plan, and your
-authentication mode, and any table in a repository goes stale. Before relying
-on a connection for real work:
+- [Google Drive on iPad](https://support.google.com/drive/answer/2424368?co=GENIE.Platform%3DiOS&hl=en-GB) — Use **Add**, choose **File upload**, then confirm the work folder.
+- [OneDrive on iPad](https://support.microsoft.com/en-us/onedrive/manually-upload-files-or-photos-to-onedrive-in-ios) — Open the work folder, tap **Add** and choose the file upload option.
 
-1. Ask your agent, in the session you will actually work in, to list the
-   tools it currently has.
-2. Try one low-stakes read first — a single message or file you already know
-   the contents of — and confirm it returned the real content, not just a
-   filename or a summary.
-3. If it cannot reach something, take that at face value. "The content is not
-   available through this connection" is the correct answer; a guess from a
-   filename is not.
+Then try this on the other device. “Open the one-line for North Shop.
+Read back the sheet number and issue date.” Check them against the original.
+Seeing a filename alone doesn't mean the agent can read the print.
+You can always use an approved local copy instead.
+
+## When to connect an account
+
+Use a connection when it saves you work. For example, [prepare from email](../../workflows/prepare-from-email.md)
+or [sort the inbox](../../workflows/sort-the-inbox.md).
+
+Use the work system you already have. For Google shops, start with
+the approved Drive folder. For Microsoft shops, try the team's OneDrive
+or SharePoint location. If email is easier, let your agent read only the
+work message you choose. You can always select the file yourself.
+If the app can already open the file, skip the connector.
+
+## If your app needs access to the existing folder
+
+> Can you help me use my work OneDrive or Google Drive with this chat?
+> Start with the folder for this job. Tell me what you can actually open.
+
+Have your agent check what's available in your app. If it offers a
+connection, sign in yourself with the approved work account and check the
+access it requests. If the app wants more than your shop permits, cancel
+and use the file picker instead. A computer agent may already have access
+to your synced work folder. It can use that with your permission.
+
+## Check access in this chat
+
+The same app can have different tools, plans and work permissions on
+different devices.
+
+1. Say “Can you open this file here?” Give the agent one approved PDF or
+   point it at the confirmed job folder.
+2. Ask for the actual printed title, number and issue. Check those on
+   your copy. If it sees only a filename, select the PDF directly.
+3. For “save it in our job folder,” preview the folder and files first.
+   Permission to read a drawing doesn't include permission to share it.
+   Confirm the destination copy opens before relying on it.
 
 ## Data and write permissions
 

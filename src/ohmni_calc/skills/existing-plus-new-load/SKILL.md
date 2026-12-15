@@ -50,6 +50,14 @@ with them). A condition nobody stated is MARGINAL, not a pass.
      "Power factor assumed to be 0.9" is `assumed`.
    - `existing_on_highest_phase`: yes, no, or unknown. A three-phase total
      from a power logger is not the highest phase.
+   - For a highest-phase reading on a system with more than one leg, use
+     `existing_peak_amps` directly when the source gives it. If the source
+     gives W, kW, VA or kVA for that phase alone, set `existing_power_basis`
+     to `one_phase` and give the measured phase voltage as `existing_phase_volts`.
+     Use `system_equivalent` only when the source already converted the highest
+     phase current to equivalent system power. If the basis is unclear, give
+     `unknown` and ask for the meter row or highest phase amps. Withhold
+     capacity until the source resolves it.
    - On the 30 day way: `building_in_use`, `heating_cooling_included`, yes, no,
      or unknown. If something big was off, `load_not_running_kva`.
    - `onsite_generation_or_peak_shaving`: yes, no, or unknown. A standby
@@ -71,7 +79,7 @@ with them). A condition nobody stated is MARGINAL, not a pass.
    - Every load the job adds to this board, not only the ones the printed
      study lists. Check the one-line and the board's own schedule for added
      breakers the study left out, and add them as new loads.
-3. Read the inputs back and get a yes.
+3. For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).
 4. Write them to a JSON file and run it. Never do the arithmetic yourself.
 
    ```bash
@@ -82,6 +90,7 @@ with them). A condition nobody stated is MARGINAL, not a pass.
 5. Give the answer first, exactly as it came back: fits, MARGINAL, or does not
    fit, with the amps and percent as counted and at the heavy end. Then the
    limit and which limit. For MARGINAL, say each reason and what clears it.
+   If phase current is unresolved, leave out the totals and the comparison bar.
 6. When you are checking a printed study, say whether the "as the study counts
    it" total matches the sheet's printed total. A mismatch is an RFI item.
 7. Say every warning. Offer what-ifs: a load marked continuous, the connected

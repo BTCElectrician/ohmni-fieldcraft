@@ -15,6 +15,19 @@ def run(**kw):
 
 
 class LightingLayout(unittest.TestCase):
+    def test_orientation_requires_one_complete_direction(self):
+        base = dict(OFFICE, fixture_length_ft=6, spacing_criterion=0.75)
+        across = run(**base, fixture_orientation="across")
+        self.assertEqual(across.answer["fixtures"], "12 (3 rows of 4)")
+        self.assertIn("FAILED", across.answer)
+        self.assertEqual(run(**base, fixture_orientation="Along the ROOM width").answer, across.answer)
+        along = run(**base, fixture_orientation="along")
+        self.assertEqual(along.answer["fixtures"], "20 (4 rows of 5)")
+        self.assertEqual(run(**base, fixture_orientation="along the room length").answer, along.answer)
+        for value in ("along or across", "across or along", "alongside", "width and length", False):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "fixture_orientation"):
+                run(**base, fixture_orientation=value)
+
     def test_office_30_by_20(self):
         r = run(**OFFICE)
         # by hand: area 30 x 20 = 600 sq ft. One fixture lands 4000 x 0.65 x 0.8 = 2080 lm.

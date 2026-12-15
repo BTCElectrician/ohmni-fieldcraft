@@ -36,6 +36,11 @@ Then mark each loaded row from the drawing. Never from the load name alone.
   counts with receptacles, otherwise `none`. A receptacle row cannot also be
   continuous; mark a continuous receptacle load `none`.
 
+For a named circuit showing zero, trace the feeder, transfer or demolition
+note. Give its `source` and the independent `no_load_basis` if confirmed
+empty. Without that evidence, keep the row, report only the populated
+totals and hold the demand decision. Never invent a zero for a blank cell.
+
 Spares and spaces with no load need no marks. If you keep a sourced `SPACE`
 that prints a zero phase load and has blank or dashed breaker cells, give it
 `empty_position: true`, `poles: null` and the printed zero. Use `poles_printed`
@@ -61,8 +66,9 @@ link), and the same `nec_edition` or `jurisdiction` you will give the study.
   than half by any of them; otherwise the count is 3. The reason is written
   out.
 - Writes a harmonic allowance labeled assumed: 50% of each phase's nonlinear
-  current. With 3 conductors the neutral bound is 0, as the study requires;
-  with 4 the line-to-neutral allowances add in the neutral.
+  current. Line-to-neutral allowances add in the neutral regardless
+  of conductor count. A count of 3 with a nonzero allowance keeps the
+  exclusion and dependent service checks open.
 - Writes the 220.61(A) neutral minimum from the largest phase's
   line-to-neutral demand.
 
@@ -71,9 +77,10 @@ link), and the same `nec_edition` or `jurisdiction` you will give the study.
 `commercial_service_study_input` in the answer is ready to merge into the
 `commercial-service-study` input. It carries `load_basis` ("Fieldcraft
 reconstruction from <sheet>, not the engineer's phase calculation"),
-`load_basis_established: true`, the `loads`, the harmonic fields, the
-conductor count, `neutral_exclusion_basis` when the count is 3, and the
-neutral minimum. Use that conductor count. Do not change it by hand.
+`load_basis_established` (false for unresolved zero rows), the `loads`, the harmonic fields, the
+conductor count, neutral minimum and an exclusion basis only when a count
+of 3 has a zero neutral allowance. Never carry a prior exclusion basis
+into a new study. Keep reconstructed load rows separate from field evidence.
 
 Save both runs in the job folder. The
 [Bullhead City example](../../../../examples/calculations/bullhead-city-service/README.md)

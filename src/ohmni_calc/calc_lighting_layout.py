@@ -64,8 +64,10 @@ RANGES = {"length_ft": (2, 1000), "width_ft": (2, 1000), "mounting_height_ft": (
           "fixture_length_ft": (0.1, 16), "fixture_width_ft": (0.1, 16)}
 MAX_FIXTURES = 2000     # more than this in one room is a slip in the inputs, not a layout
 CU_RANGE = (0.1, 1.2)   # over 1.0 is real on some sheets at a low room cavity ratio
-ALONG = ("along", "with", "lengthwise", "long way")
-ACROSS = ("across", "crosswise", "short way")
+ALONG = ("along", "with", "lengthwise", "long way", "along the room", "along the length", "along the room length",
+         "along the room's length", "room length", "length", "with the length", "with the room length")
+ACROSS = ("across", "crosswise", "short way", "across the room", "along the width", "along the room width",
+          "along the room's width", "room width", "width", "across the width", "across the room width")
 
 
 def _num(inputs: dict, key: str, default=None) -> float:
@@ -192,19 +194,23 @@ def lighting_layout(inputs: dict) -> Result:
                          "its diameter as both fixture_length_ft and fixture_width_ft. Ask the user.")
     f_len = _num(inputs, "fixture_length_ft", 4.0)
     f_wid = _num(inputs, "fixture_width_ft", 2.0)
-    orient = " ".join(str(inputs.get("fixture_orientation") or "along").strip().lower().split())
-    if orient.startswith(ACROSS):
+    raw_orientation = inputs.get("fixture_orientation")
+    orient = ("along" if raw_orientation in (None, "") else
+              " ".join(str(raw_orientation).lower().replace("’", "'").split()))
+    if orient in ACROSS:
         across = True
-    elif orient.startswith(ALONG):
+    elif orient in ALONG:
         across = False
     else:
-        raise ValueError(f"Input 'fixture_orientation' is {orient!r}. It takes 'along' (long side runs with the "
-                         "room's length) or 'across'. Ask.")
+        raise ValueError(f"Input 'fixture_orientation' is {orient!r}. Does the long side run with the room "
+                         "length ('along') or the room width ('across')? Give one direction.")
     if inputs.get("fixture_length_ft") in (None, ""):
         r.warn("No fixture size given, so I drew a 2 by 4. Size changes the picture and the fit check, not the count.")
     if inputs.get("fixture_orientation") in (None, ""):
         r.step("Fixture direction", "not given", "", "long side along the room's length. It moves the fit check "
                "and which spacing criterion goes which way")
+    else:
+        r.step("Fixture direction", "long side of fixture", orient, "room width" if across else "room length")
 
     area = length * width
     r.step("Floor area", "length x width", f"{fmt(length)} x {fmt(width)}", f"{fmt(area)} sq ft")

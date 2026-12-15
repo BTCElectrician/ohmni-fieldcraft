@@ -1,0 +1,119 @@
+{
+  "sheets": [
+    {
+      "document": "City of Concord Bid 2684 plans",
+      "sheet": "E0.1",
+      "revision": "2025-05-21",
+      "state": "current"
+    },
+    {
+      "document": "City of Concord Bid 2684 plans",
+      "sheet": "E2.0",
+      "revision": "2025-05-21",
+      "state": "current"
+    },
+    {
+      "document": "City of Concord Bid 2684 plans",
+      "sheet": "E0.2",
+      "revision": "2025-05-21",
+      "state": "current"
+    }
+  ],
+  "checks": [
+    {
+      "label": "Pedestal current if the same 16.6 kVA is supplied at 208 V",
+      "calculator": "electrical-power",
+      "basis": "printed",
+      "sources": [
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.1",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 58, FT symbol in the legend"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E2.0",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 62, FT callout and ARRS-24 leader"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.2",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 59, ARRS L-L header and two-pole pedestal row starting at 24"
+        }
+      ],
+      "recheck": "Read the two 8.3 kVA cells on the pedestal side of ARRS, then checked the two-pole row against the FT leader. The header and legend state different voltages. This scenario assumes both kVA entries add and the single-phase load stays fixed.",
+      "inputs": {
+        "system": "single_phase",
+        "voltage_basis": "across_single_phase_load",
+        "voltage_v": "208",
+        "basis": "apparent_power_kva",
+        "value": "16.6",
+        "scenario_id": "published-2684-ft-208"
+      }
+    },
+    {
+      "label": "Pedestal current if the same 16.6 kVA is supplied at 240 V",
+      "calculator": "electrical-power",
+      "basis": "printed",
+      "sources": [
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.1",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 58, FT symbol in the legend"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E2.0",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 62, FT callout and ARRS-24 leader"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.2",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 59, ARRS L-L header and two-pole pedestal row starting at 24"
+        }
+      ],
+      "recheck": "Read the two 8.3 kVA cells on the pedestal side of ARRS, then checked the two-pole row against the FT leader. The header and legend state different voltages. This scenario assumes both kVA entries add and the single-phase load stays fixed.",
+      "inputs": {
+        "system": "single_phase",
+        "voltage_basis": "across_single_phase_load",
+        "voltage_v": "240",
+        "basis": "apparent_power_kva",
+        "value": "16.6",
+        "scenario_id": "published-2684-ft-240"
+      }
+    },
+    {
+      "label": "Pedestal supply and equipment decision",
+      "calculator": "electrical-power",
+      "basis": "conflict",
+      "sources": [
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.1",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 58, FT symbol in the legend"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E2.0",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 62, FT callout and ARRS-24 leader"
+        },
+        {
+          "document": "City of Concord Bid 2684 plans",
+          "sheet": "E0.2",
+          "revision": "2025-05-21",
+          "locator": "PDF p. 59, ARRS L-L header and two-pole pedestal row starting at 24"
+        }
+      ],
+      "reason": "FT calls for 240 V single phase. The plan points to ARRS-24 and ARRS lists 208 V line to line. Neither current comparison resolves which voltage the equipment needs.",
+      "next_action": "Confirm the equipment, supply voltage and receptacles against the approved submittal and current drawings before committing the work."
+    }
+  ]
+}

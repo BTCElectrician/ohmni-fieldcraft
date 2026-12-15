@@ -39,7 +39,7 @@ TALK = [
     "Are the breakers and the gear marked 75 C? On 100 amps and under I use the 60 C column unless they are. "
     "Over 100 amps I use 75 C unless the lug says 60 C only. Read me the number on the lug: 60 or 75.",
     "Do you know the load in kVA? I can tell you the next standard transformer size.",
-    "On three-phase, what is the load on each phase, A, B and C, off the panel schedule? kVA per phase, or amps "
+    "On three-phase, are these winding loads or a schedule splitting two-pole loads? Give verified winding kVA or amps "
     "per phase on the secondary. One heavy phase can overload its winding while the total looks fine.",
     "Does that load run three hours or more at a time? Yes or no. Continuous load needs wire at 125 percent.",
     "Already have a secondary wire size picked, and how many parallel sets? I'll check it against the secondary "
@@ -346,6 +346,14 @@ def transformer(inputs: dict) -> Result:
     vln = vs / SQRT3
 
     # ---- the load: total, heaviest phase, and the currents it makes on each side
+    if inputs.get("multipole_loads") not in (None, "") and yes_no(inputs["multipole_loads"], "multipole_loads"):
+        if ph_kva_in is None:
+            raise ValueError("Use multipole_loads with panel phase_loads_kva only, not with measured line currents.")
+        r.check("Secondary winding loading", False,
+                "Panel kVA split across poles does not establish winding current. Obtain the actual connections "
+                "and per-winding loads. Only independent nameplate and protection comparisons follow.", state="hold")
+        pics.append(("marginal", "winding and load comparisons withheld"))
+        phases_in = load = cont = None
     ph_kva = None
     if phases_in is not None:
         ph_kva = list(phases_in) if ph_kva_in is not None else [a * vln / 1000 for a in phases_in]
@@ -815,13 +823,15 @@ def transformer(inputs: dict) -> Result:
     r.warn("The secondary is a new source, a separately derived system. It needs its own system bonding jumper "
            "and its own grounding electrode conductor. This calculator does not size the grounding electrode "
            "conductor.")
-    if sec:
+    if given or sec:
+        bond_size, bond_sets = (given, gsets) if given else (sec[1], sec[0])
+        bond_basis = "the supplied secondary" if given else "a comparison size only"
         r.warn("The bond wire run with the secondary conductors, from the transformer to its first disconnect, is the "
                "supply-side bonding jumper. It is sized from the secondary conductors, not from the breaker, and it "
                "comes out bigger than the ground by breaker size (believed to match 250.30(A)(2) and Table "
                "250.102(C)(1)). Do not use the ground by breaker size here. Run grounding with bonding_for "
-               f"\"transformer secondary\", secondary_conductor_size \"{sec[1]}\", secondary_sets {sec[0]}, "
-               f"secondary_material \"{material}\", and the jumper material. If the sets are in more than one "
+               f"\"transformer secondary\", secondary_conductor_size \"{bond_size}\", secondary_sets {bond_sets}, "
+               f"secondary_material \"{material}\", and the jumper material. This uses {bond_basis}. If the sets are in more than one "
                "raceway, give the number of raceways too.")
     else:
         r.warn("The bond wire run with the secondary conductors is the supply-side bonding jumper, sized from the "

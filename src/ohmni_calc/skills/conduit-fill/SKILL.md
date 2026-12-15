@@ -22,7 +22,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Number 8 and larger: "Is any of it compact? It says COMPACT on the jacket or the reel tag." Put `"compact": "no"` or `"compact": "yes"` on the row. Compact is smaller than the table, so a compact row needs `"od_in"`, its outside diameter in inches off the cable sheet. Left unsaid, a run that fails only at the standard size comes back MARGINAL asking this question.
    - A type the pack has no table for (RHW, USE, THW): ask for `"od_in"` off the cable sheet. With it the row runs.
    - Is it a nipple, 24 inches or shorter? A plain yes or no.
-3. **Read the inputs back and get a yes before you run anything.** "EMT, 3 inch, four 500 THHN and one number 3 THHN. Right?" A misheard size makes a wrong answer look exact.
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "EMT, 3 inch, four 500 THHN and one number 3 THHN. Right?" A misheard size makes a wrong answer look exact.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

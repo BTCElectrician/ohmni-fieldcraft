@@ -80,6 +80,7 @@ def table_edition(basis: dict) -> int:
             authority = basis["job_code"]["adoption"]["authority"]
             why = f"NEC {edition}: the supplied adoption record for {authority} matches the job's permit evidence."
         else:
+            held = adopted not in keyed or calculation not in (None, adopted)
             job_edition = (f"The supplied adoption record lists NEC {adopted} for this job" if adopted is not None
                            else "The job's edition is unresolved")
             why = f"{job_edition}. NEC {edition} tables are shown for provisional comparison."
@@ -262,9 +263,13 @@ def _hold(result) -> None:
         for key in ("box", "code minimum", "capacitor wire"):
             if key in result.answer:
                 result.answer[key] = f"Provisional comparison: {result.answer[key]}"
-    if result.calc == "conduit-fill" and result.answer.get("fits") is True:
-        result.answer["fits"] = None
-        result.answer["fit comparison"] = "Fits on the provisional calculation."
+    if result.calc == "conduit-fill":
+        if result.answer.get("fits") in (True, "yes"):
+            result.answer["fits"] = None
+            result.answer["fit comparison"] = "Fits on the provisional calculation."
+        if "smallest pipe that works" in result.answer:
+            size = result.answer["smallest pipe that works"]
+            result.answer["smallest pipe that works"] = f"Provisional comparison: {size}"
     for key in ("big enough", "Chicago voltage drop limit", "Wiring method in Chicago"):
         if result.answer.get(key) == "yes":
             result.answer[key] = "On hold. The provisional comparison passed."
@@ -276,9 +281,3 @@ def _hold(result) -> None:
 
 def _flag_provisional_job_answer(result) -> None:
     result.answer["code decision"] = "Overall local code review is on hold."
-    if result.calc == "conduit-fill":
-        if result.answer.get("fits") == "yes":
-            result.answer["fits"] = None
-            result.answer["fit comparison"] = "Fits on the provisional calculation."
-        if "smallest pipe that works" in result.answer:
-            result.answer["smallest pipe that works"] = f"Provisional comparison: {result.answer['smallest pipe that works']}"

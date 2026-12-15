@@ -1,0 +1,131 @@
+{
+  "checks": [
+    {
+      "label": "AHU-2 current 420 ft route, running-load voltage drop",
+      "calculator": "voltage-drop-given-impedance",
+      "basis": "confirmed",
+      "sources": [
+        {
+          "document": "E-001_rev0_2026-11-18.pdf",
+          "sheet": "E-001",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis"
+        },
+        {
+          "document": "E-201_rev1_2026-11-18.pdf",
+          "sheet": "E-201",
+          "revision": "1",
+          "locator": "PDF p. 1, detail 01, keynote [1] and revision record"
+        },
+        {
+          "document": "M-601_rev0_2026-11-18.pdf",
+          "sheet": "M-601",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 AHU-2 row and M-1"
+        }
+      ],
+      "inputs": {
+        "system": "balanced_three_phase",
+        "source_voltage_v": "480",
+        "current_a": "63",
+        "one_way_length_ft": "420",
+        "resistance_ohm_per_1000ft": "0.510",
+        "reactance_ohm_per_1000ft": "0.050",
+        "power_factor_lagging": "0.88",
+        "limit_percent": "3.0",
+        "scenario_id": "FG-26019-AHU-2-E-201-rev1",
+        "impedance_source_ref": "E-001_rev0_2026-11-18.pdf, PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis",
+        "limit_source_ref": "E-001_rev0_2026-11-18.pdf, PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis",
+        "source_refs": [
+          "E-001_rev0_2026-11-18.pdf, E-001, Rev 0, PDF p. 1, detail 01 and AHU-2 Voltage-Drop Basis",
+          "E-201_rev1_2026-11-18.pdf, E-201, Rev 1, PDF p. 1, detail 01, keynote [1] and revision record",
+          "M-601_rev0_2026-11-18.pdf, M-601, Rev 0, PDF p. 1, detail 01 AHU-2 row and M-1"
+        ]
+      }
+    },
+    {
+      "label": "T-1 nameplate current and LP-1 demand loading",
+      "calculator": "transformer-capacity",
+      "basis": "confirmed",
+      "sources": [
+        {
+          "document": "E-001_rev0_2026-11-18.pdf",
+          "sheet": "E-001",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 and T-1 Nameplate Check Basis"
+        }
+      ],
+      "inputs": {
+        "mode": "check_nameplate",
+        "system": "balanced_three_phase",
+        "voltage_basis": "line_to_line",
+        "primary_voltage_v": "480",
+        "secondary_voltage_v": "208",
+        "rated_kva": "75",
+        "scenario_id": "FG-26019-T-1-E-001-rev0",
+        "load": {
+          "system": "balanced_three_phase",
+          "voltage_basis": "line_to_line",
+          "voltage_v": "208",
+          "basis": "current_a",
+          "value": "185"
+        },
+        "application": {
+          "unbalanced_load": false,
+          "motor_starting": false,
+          "nonlinear_load": false,
+          "special_requirements": false
+        },
+        "source_refs": [
+          "E-001_rev0_2026-11-18.pdf, E-001, Rev 0, PDF p. 1, detail 01 and T-1 Nameplate Check Basis"
+        ]
+      }
+    },
+    {
+      "label": "EF-4 branch and disconnect sizing",
+      "calculator": "motor-circuit",
+      "basis": "conflict",
+      "sources": [
+        {
+          "document": "E-001_rev0_2026-11-18.pdf",
+          "sheet": "E-001",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 DS-EF-4 > EF-4 branch"
+        },
+        {
+          "document": "E-201_rev1_2026-11-18.pdf",
+          "sheet": "E-201",
+          "revision": "1",
+          "locator": "PDF p. 1, detail 01 and keynote [2]"
+        },
+        {
+          "document": "M-601_rev0_2026-11-18.pdf",
+          "sheet": "M-601",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 EF-4 schedule row, M-2 and detail index"
+        }
+      ],
+      "reason": "Electrical calls for 480 V three-phase from MDP-1. Mechanical specifies a 208 V three-phase package without a step-down transformer. Resolve the package and source before sizing."
+    },
+    {
+      "label": "EF-4 routed length and running drop",
+      "calculator": "voltage-drop-given-impedance",
+      "basis": "incomplete",
+      "sources": [
+        {
+          "document": "E-201_rev1_2026-11-18.pdf",
+          "sheet": "E-201",
+          "revision": "1",
+          "locator": "PDF p. 1, detail 01 and keynote [2]"
+        },
+        {
+          "document": "M-601_rev0_2026-11-18.pdf",
+          "sheet": "M-601",
+          "revision": "0",
+          "locator": "PDF p. 1, detail 01 EF-4 schedule row, M-2 and detail index"
+        }
+      ],
+      "reason": "Detail 4/M-503, routed length and elevation are missing. Confirm the supply, route, impedance, power factor and criterion before running a drop check."
+    }
+  ]
+}

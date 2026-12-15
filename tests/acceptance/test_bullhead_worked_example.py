@@ -90,7 +90,7 @@ def test_inputs_not_on_the_drawing_are_labeled_in_their_own_fields(folder):
     assert "jurisdiction" not in data  # Fieldcraft has no Bullhead City adoption record; this is a national study.
 
 
-PANEL = EXAMPLE / "panel-schedule-loads"
+PANEL = EXAMPLE / "panel-harmonic-review"
 
 
 def test_panel_schedule_rows_replay_exactly(tmp_path):
@@ -105,13 +105,13 @@ def test_panel_schedule_rows_replay_exactly(tmp_path):
         assert path.read_text(encoding="utf-8") == (PANEL / name).read_text(encoding="utf-8"), name
 
 
-def test_panel_schedule_rows_rebuild_the_worked_example_and_its_result():
+def test_panel_schedule_rebuild_keeps_the_harmonic_assumption_open():
     from ohmni_fieldcraft.services.tools import run as run_tool
 
     study = saved(PANEL)["answer"]["commercial_service_study_input"]
     example = saved(EXAMPLE, "input.json")
     assert study["loads"] == example["loads"]
-    for key in ("phase_harmonic_bound_a", "neutral_harmonic_bound_a", "current_carrying_conductors",
+    for key in ("phase_harmonic_bound_a", "current_carrying_conductors",
                 "neutral_minimum_a", "load_basis_edition", "system_basis"):
         assert study[key] == example[key], key
     assert "Fieldcraft reconstruction from E2.01" in study["load_basis"]
@@ -119,7 +119,9 @@ def test_panel_schedule_rows_rebuild_the_worked_example_and_its_result():
         "connected load": "21.7%", "demand load": "22.3%", "line-to-neutral connected load": "32.0%"}
     merged = run_tool(NAME, dict(example, **study))
     assert merged.status == "completed"
-    expected = saved(EXAMPLE)
-    assert merged.data["answer"] == expected["answer"] and merged.data["checks"] == expected["checks"]
+    assert study["neutral_harmonic_bound_a"] == "18.95"
+    assert "neutral_exclusion_basis" not in study
+    holds = {item["name"] for item in merged.data["checks"] if item["state"] == "hold"}
+    assert {"Neutral exclusion from conductor count", "Direct service protection"} <= holds
     assert merged.data["answer"]["phase_pre_adjustment_floors_a"]["A"] == "99.10576923077"
-    assert merged.data["answer"]["conservative_neutral_requirement_a"] == "123.90625"
+    assert merged.data["answer"]["conservative_neutral_requirement_a"] == "147.59375"

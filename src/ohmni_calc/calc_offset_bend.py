@@ -215,6 +215,35 @@ def _depth_two_bends(radius: float, angle: float) -> float:
     return 2 * radius * (1 - math.cos(math.radians(angle)))
 
 
+def _offset_room(r: Result, depth: float, angle: float, radius: tuple, stick: float, approach: float) -> list:
+    """Minimum centerline stock and run with no straight tails. Both increase with bend radius.
+    The depth check already covers radii too large to make the offset at all."""
+    a = math.radians(angle)
+    upper = min(radius[1], depth / _depth_two_bends(1.0, angle))
+    radius = ("R", max(upper, radius[2]), *radius[2:])
+
+    def lengths(R):
+        straight = max(0.0, depth - _depth_two_bends(R, angle)) / math.sin(a)
+        return 2 * R * a + straight, 2 * R * math.sin(a) + straight * math.cos(a), straight
+
+    for R in dict.fromkeys(radius[1:3]):
+        developed, travel, straight = lengths(R)
+        r.step(f"Offset at {R:g} in radius, no straight tails",
+               "straight = (depth - rise of both arcs) / sin(angle). Stock = two arcs + straight. "
+               "Run = two arc projections + straight x cos(angle)",
+               f"{depth:g} in depth, {a:.5f} radians, {straight:.3f} in between arcs",
+               f"{developed:.3f} in of pipe, {travel:.3f} in before the obstruction")
+
+    def compare(name, index, available, unit, short):
+        def detail(v):
+            return (f"The curves and straight between them need at least {lengths(v['R'])[index]:.3f} in "
+                    f"{unit} at {v['R']:g} in radius. You have {available:g} in.")
+        return _fit(r, name, lambda R: lengths(R)[index] <= available + 1e-9, [radius], detail, detail, short)
+
+    return [compare("Developed offset length", 0, stick, "of pipe", "piece too short"),
+            compare("Room before the obstruction", 1, approach, "before the obstruction", "approach too short")]
+
+
 @register("offset-bend", "Marks from the pipe end for an offset, stub 90, back-to-back, saddles, or a rolling offset.",
           EXAMPLE, TALK)
 def offset_bend(inputs: dict) -> Result:
@@ -275,7 +304,7 @@ def offset_bend(inputs: dict) -> Result:
         return ("R", heavy, code, "What centerline radius is on your bender's shoe or its chart? Give shoe_radius_in.",
                 "the shoe radius", f"That is at the code's smallest radius, {inches(code)}, so no shoe makes it."), code
 
-    def offset_radius(depth: float, angle: float, what: str, saddle3: bool = False) -> tuple:
+    def offset_radius(depth: float, angle: float, what: str, saddle3: bool = False, approach=None) -> tuple:
         """Two opposite bends take 2 R (1 - cos A) of depth with nothing straight between them. A three-point
         saddle's rise takes the same test at 22-1/2, each half being an outer bend and half the center 45."""
         unknown, code = bend_radius(f"The tightest bend the pipe can take decides how small a {what} can be.")
@@ -298,11 +327,15 @@ def offset_bend(inputs: dict) -> Result:
             return (f"A {inches(depth)} {what} at {_deg(angle)} degrees cannot be bent at a radius of {inches(rad)}: "
                     f"two bends take {inches(need_d)} by themselves. Bend {fmt(top, 1)} degrees or less" +
                     (f"; {_deg(works)} works." if works else "."))
-        return _fit(r, "Bend radius room", lambda R: depth >= _depth_two_bends(R, angle) - 1e-9, [unknown],
+        fit = _fit(r, "Bend radius room", lambda R: depth >= _depth_two_bends(R, angle) - 1e-9, [unknown],
                     lambda v: f"{inches(depth)} {what} against the {inches(_depth_two_bends(v['R'], angle))} two "
                               f"bends take at a radius of {inches(v['R'])}.",
                     fails, f"{inches(depth)} is under the {inches(_depth_two_bends(unknown[2], angle))} "
                            f"two {_deg(angle)}s need")
+        if approach is not None and fit[0] != "fail":
+            outcomes.extend(item for item in _offset_room(r, depth, angle, unknown, stick, approach)
+                            if item[0] != "pass")
+        return fit
 
     if kind in ("offset", "rolling-offset", "four-point-saddle"):
         angle = angle_input(inputs)
@@ -359,7 +392,7 @@ def offset_bend(inputs: dict) -> Result:
         r.step("Where the far end of the stick lands along the run", "stick length - shrink",
                f"{stick:g} - {shrink:.3f}", f"{far:.3f} in ({feet_inches(far)})")
         room_first("Room for the first bend", m2, 2)
-        res = offset_radius(depth, angle, "offset" if kind == "offset" else "true offset")
+        res = offset_radius(depth, angle, "offset" if kind == "offset" else "true offset", approach=x_obs)
         if res[0] != "pass":
             outcomes.append(res)
         if between < 6:
@@ -381,7 +414,8 @@ def offset_bend(inputs: dict) -> Result:
                         "roll the bends": f"{tilt:.0f} degrees off plumb",
                         "distance between marks": inches(between), "shrink": inches(shrink),
                         "far end of the stick lands at": feet_inches(far)}
-        headline = f'Marks {inches(m1)} and {inches(m2)} from the end. Shrink {inches(shrink)}'
+        r.answer["bend order"] = "Mark 1 is the far bend, made first. Mark 2 is nearest the pipe end."
+        headline = f'1 far {inches(m1)}, 2 near {inches(m2)}. Shrink {inches(shrink)}'
         geo = {"angle": angle, "depth": depth, "between": between, "x_obs": x_obs, "label": (
             f'offset {inches(depth)}' if kind == "offset" else f'true offset {inches(depth)}')}
         if kind == "rolling-offset":
@@ -706,6 +740,12 @@ def offset_bend(inputs: dict) -> Result:
         else:
             lead = margs[0][1] + "".join(" " + o[1][len("MARGINAL. "):] for o in margs[1:])
         r.answer = dict([("verdict", lead)] + list(r.answer.items()))
+    elif kind == "offset":
+        r.answer["near mark for parallel-rack"] = inches(m2)
+        # Keep the tape reading for layout. The rack needs the original mark to avoid rounding twice.
+        r.answer["parallel_rack_first_mark_in"] = m2
+        r.answer["rack transfer"] = ("Use the full number in parallel_rack_first_mark_in for first_mark. "
+                                     "Use the tape readings to check both marks on pipe 1.")
     fail_text = "; ".join(dict.fromkeys(o[2] for o in fails))
     marg_text = "; ".join(dict.fromkeys(o[2] for o in margs))
     r.figure_svg = _figure(kind, sub, headline, geo, marks, od, fail_text, marg_text)

@@ -9,6 +9,40 @@ def run(**kw):
 
 
 class ParallelRack(unittest.TestCase):
+    def test_offset_handoff_uses_the_mark_nearest_the_square_ends(self):
+        offset = ohmni_calc.run("offset-bend", ohmni_calc.REGISTRY["offset-bend"]["example"])
+        e = dict(ohmni_calc.REGISTRY["parallel-rack"]["example"], offset_depth=6)
+        # Taking the first bend made as the rack input shifts both marks by a full 12 inches.
+        wrong = run(**dict(e, first_mark=25.625))
+        self.assertEqual(wrong.answer["second marks"].split(", ")[0], '37-5/8"')
+        self.assertEqual(offset.answer["near mark for parallel-rack"], '13-5/8"')
+        rack = run(**dict(e, first_mark=offset.answer["parallel_rack_first_mark_in"]))
+        pairs = list(zip(rack.answer["marks"].split(", "), rack.answer["second marks"].split(", ")))
+        self.assertEqual(pairs[0], ('13-5/8"', '25-5/8"'))
+        self.assertEqual(pairs[1], ('14-1/8"', '26-1/8"'))
+        self.assertEqual(pairs[3], ('15-3/16"', '27-3/16"'))
+        self.assertEqual(pairs[-1], ('16-5/16"', '28-5/16"'))
+        self.assertIn("near", rack.answer["mark order"])
+        self.assertIn("far", rack.answer["mark order"])
+        self.assertIn("near", rack.figure_svg)
+        self.assertIn("far", rack.figure_svg)
+
+    def test_offset_handoff_rounds_only_the_final_marks(self):
+        pipe = dict(angle=22.5, shoe_radius_in=6, trade_size="1/2", conduit_type="EMT")
+        args = dict(pipe, kind="offset", depth=4, to_obstruction=24, stick_length=120)
+        offset = ohmni_calc.run("offset-bend", args)
+        self.assertEqual(offset.answer["marks"], '24-13/16" then 14-5/16" from the end')
+        rack = dict(pipe, pipes=2, spacing=2, offset_depth=4)
+        rounded = run(**rack, first_mark=offset.answer["near mark for parallel-rack"])
+        self.assertEqual(rounded.answer["second marks"].split(", ")[0], '24-3/4"')
+        first = offset.answer["parallel_rack_first_mark_in"]
+        self.assertAlmostEqual(first, 14.34314575050762, places=12)
+        correct = run(**rack, first_mark=first)
+        self.assertEqual(correct.answer["marks"], '14-5/16", 14-3/4"')
+        self.assertEqual(correct.answer["second marks"], '24-13/16", 25-3/16"')
+        self.assertNotIn("parallel_rack_first_mark_in",
+                         ohmni_calc.run("offset-bend", dict(args, stick_length=12)).answer)
+
     def test_six_pipes_at_two_inches_30_degrees(self):
         r = run(pipes=6, spacing=2, angle=30, first_mark=20, trade_size="1/2", conduit_type="EMT")
         # by hand: shift = 2 x tan 15 = 2 x 0.26795 = 0.5359 per pipe.

@@ -27,7 +27,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Things that never run together, like heat and cooling: give them the same `interlock_group` word on each row in that group.
    - The feeder device kind (`feeder_device`: breaker or fuse) and copper or aluminum (`material`). Lug marking (`terminals_marked_75c`).
    - What they have: feeder wire (`conductor_size`, `conductor_sets`) and the feeder breaker or fuse (`device_amps`). Wiring method, length, location if they have them.
-3. **Read the inputs back and get a yes before you run anything.**
+3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
    ```bash

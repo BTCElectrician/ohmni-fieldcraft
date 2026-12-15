@@ -71,8 +71,8 @@ BREAKER_WORDS = {"hacr", "breaker", "breakers", "brk", "brks", "bkr", "bkrs", "b
 # (Collin, 2026-12-10). Spelled out, 'max fuse' still reads as fuse only.
 MFA_WORDS = {"mfa"}
 # Said plainly that a breaker is not allowed: fuse only, fuses only, only fuses, no breaker, not a breaker.
-FUSE_ONLY_WORDS = re.compile(r"\bfuses? only\b|\bonly (time delay )?fuses?\b|\bno (circuit |ckt )?(breaker|brk|bkr|cb)s?\b"
-                             r"|\bnot (a |an )?(hacr )?(circuit |ckt )?(breaker|brk|bkr|cb)s?\b")
+FUSE_ONLY_WORDS = re.compile(r"\bfuses? only\b|\bonly (time delay )?fuses?\b|\bno (hacr )?(circuit |ckt )?(breaker|brk|brkr|bkr|cb)s?\b"
+                             r"|\bnot (a |an )?(hacr )?(circuit |ckt )?(breaker|brk|brkr|bkr|cb)s?\b")
 # The maker's MCA is worked to the amp, then printed rounded up: to the tenth (Carrier, Goodman), or to the whole amp
 # (Trane, Lennox, and a test-data MCA). An MCA under 1 A over the motors' own figure is that rounding, not a load.
 ROUNDING_AMPS = 1.0
@@ -158,8 +158,12 @@ def _marking(v):
     maker's instructions say a breaker (Fujitsu, Samsung). Words that say fuse only win over any breaker word."""
     s = " ".join(re.sub(r"[^a-z/ ]", " ", str(v).lower().replace(".", "")).split())      # 'M.F.A.' is 'mfa'
     words = set(re.findall(r"[a-z]+", s))
-    if FUSE_ONLY_WORDS.search(s):
+    if FUSE_ONLY_WORDS.search(s) or re.search(r"\b(breaker|brk|brkr|bkr|cb)s? (not (allowed|permitted)|prohibited)\b", s):
+        if "fuse" not in s and "fuses" not in s:
+            raise ValueError("Read the complete plate. A breaker prohibition alone does not identify the permitted device.")
         return "fuse only"
+    if re.search(r"\b(breaker|brk|brkr|bkr|cb)s? only\b|\bonly (an? )?(hacr )?(circuit |ckt )?(breaker|brk|brkr|bkr|cb)s?\b|\bno fuses?\b", s):
+        return "HACR breaker only" if "hacr" in words else "breaker only"
     if words & MFA_WORDS:
         return "fuse or HACR breaker"
     if words & BREAKER_WORDS and "fuse" not in s and "hacr" not in words:
@@ -367,7 +371,7 @@ def hvac_equipment(inputs: dict) -> Result:
                                  f"{fmt((mca - ROUNDING_AMPS) / 1.25)} A). No plate prints that: the two come from "
                                  "different rows, or one was misread. Ask the user to read both off the same row.")
             disc_held = d_fla < 1.15 * (mca - ROUNDING_AMPS) / 1.25 - 0.5
-        if comp:
+        if comp or fans:
             motors_given = sum(comp) + sum(fans)
             if d_fla < motors_given - 0.5:
                 raise ValueError(f"disconnect_fla {fmt(d_fla)} A is under the {fmt(motors_given)} A the compressor and "
@@ -481,8 +485,13 @@ def hvac_equipment(inputs: dict) -> Result:
         # under it (240.6(A), this edition's list), with the marking beside it. The device check still holds to
         # the marking itself, and the ground and terminal column still read from it.
         mocp_std, std_kind = tables.prev_standard_ocpd(mocp, fuses=fuses), ""
-        if mocp_std is None and dtype in (None, "fuse"):      # every plate allows a fuse: 2017's 10 A is a fuse
+        breaker_only = marking in ("breaker only", "HACR breaker only")
+        if mocp_std is None and dtype in (None, "fuse") and not breaker_only:
             mocp_std, std_kind = tables.prev_standard_ocpd(mocp, fuses=True), " fuse"
+        if mocp_std is None and breaker_only:
+            r.check("Standard breaker rating", False, "No standard breaker at or below this marking in the selected "
+                    "table. Verify the device and edition. A fuse rating cannot substitute.", state="hold")
+            pics.append(("marginal", "standard breaker rating unresolved"))
         if mocp_std is not None and abs(mocp_std - mocp) > 1e-9:
             mocp_shown = mocp_std
             mocp_note = (f" (the plate marks {fmt(mocp)} A; {fmt(mocp_std)} A is the largest standard{std_kind} size "
@@ -680,14 +689,14 @@ def hvac_equipment(inputs: dict) -> Result:
                 r.check(f"{name} against the plate's kind", False, "The plate says max fuse: fuse only. A breaker "
                         "is not allowed on it (believed to match 110.3(B) and 440.4(B)). Use fuses.")
                 pics.append(("fail", f"{fmt(dev)} A {dtype} on a fuse-only plate"))
-            elif marking == "breaker only" and dtype == "fuse":
+            elif marking in ("breaker only", "HACR breaker only") and dtype == "fuse":
                 r.check(f"{name} against the plate's kind", False, "The plate names a breaker only. A fuse departs "
                         "from the maker's marking and instructions (believed to match 110.3(B) and 440.4(B)). Use a "
                         "breaker.")
                 pics.append(("fail", f"{fmt(dev)} A fuse on a breaker-only plate"))
-            elif marking == "fuse or HACR breaker" and dtype == "breaker":
-                r.check(f"{name} against the plate's kind", True, "MARGINAL. The plate allows a fuse or an HACR "
-                        "breaker. Read the breaker for the HACR marking.")
+            elif marking in ("fuse or HACR breaker", "HACR breaker only") and dtype == "breaker":
+                r.check(f"{name} against the plate's kind", True, f"MARGINAL. The plate says {marking}. "
+                        "Read the breaker for the HACR marking.")
                 reasons.append("Read the breaker for the HACR marking")
                 pics.append(("marginal", f"{fmt(dev)} A breaker: read for HACR"))
             else:
@@ -1074,7 +1083,7 @@ def hvac_equipment(inputs: dict) -> Result:
                         + f": read the fan horsepower or locked-rotor amps off {_its(est_fans)} "
                         + ("plate" if len(est_fans) == 1 else "plates"))
         if inside:
-            disc_txt = (f"at least {_min(d_need, 1)} A for a sure pass ({_min(d_low, 1)} A at the light end), and "
+            disc_txt = (f"at least {_min(d_need, 1)} A for the high-end current comparison ({_min(d_low, 1)} A at the light end), and "
                         + hp_txt + " at the heavy end; the MCA holds a load besides the motors"
                         + (" and the heater" if heater is not None else "") + ", so read its amps" + fan_note)
         else:
@@ -1086,7 +1095,7 @@ def hvac_equipment(inputs: dict) -> Result:
                f"1.15 x {fmt(mca)} / 1.25 to 1.15 x {fmt(mca)}", f"{_min(d_low, 1)} to {_min(d_need, 1)} A")
         r.step("Disconnect horsepower", "needs the rated-load and locked-rotor currents", "MCA only",
                "not checked: needs RLA and LRA")
-        disc_txt = (f"at least {_min(d_need, 1)} A for a sure pass ({_min(d_low, 1)} A at the light end); "
+        disc_txt = (f"at least {_min(d_need, 1)} A for the high-end current comparison ({_min(d_low, 1)} A at the light end); "
                     "horsepower not checked: needs RLA and LRA")
     hp_sure = hp_need is not None and not inside
     other = "the other load's" if heater is not None else "the heater or other load's"

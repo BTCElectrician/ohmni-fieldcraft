@@ -23,9 +23,10 @@ identity, corrections, or uncertainty along the way.
    `owner` blank until someone has actually assigned it. A note that
    something "looks done" is not verified completion — leave `status` as
    `open` unless the user states otherwise.
-3. Start from [templates/punch-list.csv](../templates/punch-list.csv) for a
-   new list, or the job's existing `punch-list.csv` in `03-Work/` to update
-   one.
+3. Use the job's punch list or tracking app, retaining its columns,
+   status names and IDs. Preview edits and get approval before writing.
+   If read-only, return proposed rows in chat. Only start from the
+   [CSV template](../templates/punch-list.csv) if they need a new list.
 4. When a new observation repeats one already on the list (same location and
    wording), do not add a duplicate row — attach the new source reference to
    the existing item instead. If the wording is only *similar*, not the same
@@ -53,7 +54,8 @@ export whose header no longer starts with `item_id` is rejected by
 
 ## Output
 
-An editable `punch-list.csv` (columns: `item_id`, `date_found`, `location`,
+Use the crew’s format first. The optional `punch-list.csv` uses columns
+(`item_id`, `date_found`, `location`,
 `observation`, `proposed_action`, `owner`, `status`, `last_updated`,
 `source_ref`, `open_question`) plus a
 concise Markdown view for reading with the crew

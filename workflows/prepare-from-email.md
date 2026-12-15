@@ -1,5 +1,8 @@
 # Workflow: use email and files to prepare for work
 
+For “my PM sent the drawings,” [open the prints and answer the job question](receive-prints.md).
+Apply the same email and write permissions below.
+
 ## Purpose
 
 Turn authorized messages and files into a coordination brief or reply draft,

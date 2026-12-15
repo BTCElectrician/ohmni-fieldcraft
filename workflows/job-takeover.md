@@ -14,13 +14,13 @@ plain handoff brief. This is coordination, not an electrical design review.
   [use an Oracle export](use-an-oracle-export.md) says, and record its date
   and any run id under **Sources received**.
 
-Start with [job-takeover-brief.md](../templates/job-takeover-brief.md). See the
+Use the shop’s handoff form if available. Otherwise start with [job-takeover-brief.md](../templates/job-takeover-brief.md). See the
 fictional [input notes](../examples/warehouse/input-notes.md) and completed
 [handoff brief](../examples/warehouse/job-takeover-brief.md).
 
 ## Do it
 
-1. Copy the template into the private job folder and give it a date/revision.
+1. Draft the brief with a date and revision. Ask before saving it in the agreed location.
 2. Put each received item under **Sources received**. Use its actual filename,
    sender, or note ID; do not create a source reference for something you have
    not seen.

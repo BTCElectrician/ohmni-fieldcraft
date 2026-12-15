@@ -55,6 +55,31 @@ def _invalid_constant(token: str):
     raise ValueError(f"{token} is not a finite JSON value; use null for unknown")
 
 
+def read_number_tokens(text: str):
+    """Defer decimal conversion until the calculator for a JSON object is known."""
+    try:
+        return json.loads(text, parse_float=Decimal, object_pairs_hook=_object,
+                          parse_constant=_invalid_constant)
+    except InvalidOperation as error:
+        raise ValueError("A JSON number is outside the supported decimal range.") from error
+
+
+def convert_number_tokens(value, calculator: str = ""):
+    """Apply the standalone reader's rules to one part of a mixed request."""
+    if isinstance(value, Decimal):
+        if calculator == "commercial-service-study":
+            return _study_float(str(value))
+        number = float(value)
+        if not math.isfinite(number) or (number == 0 and not value.is_zero()):
+            raise ValueError("A JSON number is outside the supported numeric range.")
+        return number
+    if isinstance(value, list):
+        return [convert_number_tokens(item, calculator) for item in value]
+    if isinstance(value, dict):
+        return _object([(key, convert_number_tokens(item, calculator)) for key, item in value.items()])
+    return value
+
+
 def load_json(path, calculator: str = ""):
     parse_float = _study_float if calculator == "commercial-service-study" else float
     return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_object,

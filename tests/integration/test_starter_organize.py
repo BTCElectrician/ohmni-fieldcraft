@@ -331,3 +331,47 @@ def test_index_does_not_read_through_a_junction_out_of_the_inbox(tmp_path):
     assert "private.txt" not in by_name
     assert by_name["junction"].proposed_destination is None and by_name["junction"].sha256 == ""
     assert "outside the inbox" in by_name["junction"].uncertainty
+
+
+@pytest.mark.parametrize("relative", ["Issued/Electrical", "Prints for crew", "."])
+def test_use_actual_job_folders_without_creating_a_second_layout(tmp_path, relative):
+    inbox = tmp_path / "PM"
+    inbox.mkdir()
+    original = inbox / "E01.pdf"
+    original.write_bytes(b"issued drawing")
+    job = tmp_path / "Job"
+    (job / "Office").mkdir(parents=True)
+    destination = job / relative
+    destination.mkdir(parents=True, exist_ok=True)
+    before = set(job.rglob("*"))
+    index = build_source_index(inbox)
+    args = index, [str(original)], job
+    with pytest.raises(OrganizeError, match="choose the existing folder"):
+        plan_filing(*args)
+    plan = plan_filing(*args, existing_folder=relative)
+    assert set(job.rglob("*")) == before
+    result = apply_filing(plan)
+    received = destination / original.name
+    assert result["completed"] == [received.relative_to(job).as_posix()]
+    assert set(job.rglob("*")) == before | {received}
+    assert original.read_bytes() == received.read_bytes()
+
+
+def test_approved_folder_disappearing_never_recreates_it_or_files_elsewhere(tmp_path):
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Client"
+    actual = job / "Latest drawings"
+    actual.mkdir(parents=True)
+    args = build_source_index(inbox), [str(source)], job
+    for wrong in ["", "unknown", "../Mail", str(inbox)]:
+        with pytest.raises(OrganizeError):
+            plan_filing(*args, existing_folder=wrong)
+    plan = plan_filing(*args, mode="move", existing_folder=actual.name)
+    actual.rename(job / "Renamed")
+    with pytest.raises(OrganizeError, match="selected folder changed"):
+        apply_filing(plan)
+    assert source.read_bytes() == b"original"
+    assert list(job.rglob("*")) == [job / "Renamed"]

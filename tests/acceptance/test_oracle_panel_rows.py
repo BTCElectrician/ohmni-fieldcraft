@@ -74,8 +74,14 @@ def test_skeleton_refuses_in_panel_schedule_loads_until_the_rows_are_marked():
         raise AssertionError("an unmarked skeleton must not calculate")
 
 
-def test_marked_skeleton_reproduces_the_hand_written_schedule():
-    skeleton = run("oracle-panel-rows", request()).data["panel_schedule_loads_input"]
+@pytest.mark.parametrize("agreed_roster", [False, True])
+def test_marked_skeleton_reproduces_the_hand_written_schedule(tmp_path, agreed_roster):
+    def add_roster(circuits, document):
+        numbers = [str(c["circuit_number"]) for c in reversed(circuits)]
+        document["ELECTRICAL"]["PANELS"][0]["raster_panel_read"] = {"status": "agreed", "circuit_numbers": numbers}
+
+    path = export_copy(tmp_path, add_roster) if agreed_roster else str(EXPORT)
+    skeleton = run("oracle-panel-rows", request(export_directory=path)).data["panel_schedule_loads_input"]
     marks = {row["circuit_number"]: row for row in PANEL_EXAMPLE["panel_circuits"]}
     for row in skeleton["panel_circuits"]:
         for key in ("continuous", "nonlinear", "demand_category"):
@@ -87,7 +93,45 @@ def test_marked_skeleton_reproduces_the_hand_written_schedule():
     strip = lambda block: [{k: v for k, v in load.items() if k not in ("source", "label")}
                            for load in block["loads"]]
     assert strip(from_export) == strip(by_hand)
+    assert len(from_export["loads"]) == 6
     assert from_export["current_carrying_conductors"] == by_hand["current_carrying_conductors"]
+
+
+@pytest.mark.parametrize("footer_flag", [False, True])
+def test_export_missing_a_whole_multipole_load_on_the_agreed_roster_holds_before_marking(tmp_path, footer_flag):
+    def drop(circuits, document):
+        panel = document["ELECTRICAL"]["PANELS"][0]
+        panel["raster_panel_read"] = {"status": "agreed", "circuit_numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]}
+        circuits[:] = [c for c in circuits if c["circuit_number"] not in (7, 9, 11)]
+        if footer_flag:
+            panel["printed_panel_details"] = {
+                "summary": {"connected": {"amount": "16.740", "unit": "kVA"}},
+                "second_reader_reasons": ["printed_totals_disagree_with_rows"],
+            }
+
+    path = export_copy(tmp_path, drop)
+    result = run("oracle-panel-rows", request(export_directory=path, purpose="transcription"))
+    assert result.status == "completed"
+    assert result.data["calculation_status"] == "held"
+    assert result.data["panel_schedule_loads_input"] is None
+    assert any("missing" in hold and "7, 9, 11" in hold for hold in result.data["calculation_holds"])
+    transcript = result.data["panel_transcription"]
+    assert [row["circuit_number"] for row in transcript["rows"]] == [1, 2, 3, 4, 5, 6, 8]
+    if footer_flag:
+        assert transcript["printed_summary"]["connected"]["amount"] == "16.740"
+    refused(run("oracle-panel-rows", request(export_directory=path)), "missing", "7, 9, 11")
+
+
+@pytest.mark.parametrize(("numbers", "reason"), [
+    ([1, 2, 3, 5, 6, 7, 8, 9, 11], "unexpected position 4"),
+    ([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 11], "missing position 11"),
+    ("1,2,3", "unreadable"),
+])
+def test_agreed_roster_checks_physical_positions_including_confirmed_spares(tmp_path, numbers, reason):
+    def edit(_, document):
+        document["ELECTRICAL"]["PANELS"][0]["raster_panel_read"] = {"status": "agreed", "circuit_numbers": numbers}
+
+    refused(run("oracle-panel-rows", request(export_directory=export_copy(tmp_path, edit))), reason)
 
 
 def test_a_named_row_with_no_load_refuses_until_confirmed_on_the_sheet():
@@ -102,6 +146,48 @@ def test_missing_load_is_never_invented(tmp_path):
     message = refused(run("oracle-panel-rows", request(export_directory=export_copy(tmp_path, drop))),
                       "ckt 1 (SALES LTG) has no phase load")
     assert "1800" not in message
+
+
+def test_agreed_roster_cannot_hide_an_unnamed_load_with_unverified_text(tmp_path):
+    def edit(circuits, document):
+        panel = document["ELECTRICAL"]["PANELS"][0]
+        panel["raster_panel_read"] = {"status": "agreed", "circuit_numbers": [c["circuit_number"] for c in circuits]}
+        circuit(circuits, 1).update(load_name=None, load_name_raw="", load_name_norm="",
+                                    phase_loads=dict.fromkeys("ABC"), unverified_load_raw="1800")
+
+    path = export_copy(tmp_path, edit)
+    result = run("oracle-panel-rows", request(export_directory=path, purpose="transcription"))
+    assert result.data["calculation_status"] == "held"
+    assert result.data["panel_schedule_loads_input"] is None
+    rows = result.data["panel_transcription"]["rows"]
+    assert len(rows) == 10 and rows[0]["unverified_load_raw"] == "1800"
+    assert rows[0]["phase_loads"] == dict.fromkeys("ABC")
+    assert len(result.data["calculation_holds"]) == 1
+    refused(run("oracle-panel-rows", request(export_directory=path)), "ckt 1", "no phase load")
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("trip", 20), ("poles", 1), ("trip_raw", "20 A"), ("poles_raw", "1"), ("load_classification", "L"),
+    ("unverified_load_raw", "1800"), ("load_value_raw", "1800"), ("load_value", 1800),
+])
+def test_unnamed_position_with_evidence_is_not_a_blank_space(tmp_path, field, value):
+    def edit(circuits, _):
+        circuit(circuits, 6)[field] = value
+
+    path = export_copy(tmp_path, edit)
+    refused(run("oracle-panel-rows", request(export_directory=path)), "ckt 6", "no phase load")
+
+
+def test_targeted_no_load_confirmation_and_blank_dashed_position_can_still_be_omitted(tmp_path):
+    def edit(circuits, _):
+        circuit(circuits, 6).update(trip=20, poles=1)
+        circuit(circuits, 8).update(trip_raw="—", poles_raw="-")
+
+    path = export_copy(tmp_path, edit)
+    result = run("oracle-panel-rows", request(export_directory=path, confirmed_no_load_circuits=["4", "6"]))
+    assert result.data["calculation_status"] == "ready_for_marks"
+    rows = result.data["panel_schedule_loads_input"]["panel_circuits"]
+    assert [row["circuit_number"] for row in rows] == ["1", "2", "3,5", "7,9,11"]
 
 
 def test_missing_poles_unreadable_value_and_broken_chain_refuse(tmp_path):

@@ -286,6 +286,9 @@ def conduit_fill(inputs: dict) -> Result:
             else:
                 big = max(known, key=lambda z: z[1])
                 d_fat = d_thin = max(od, big[1])
+                # A larger stated OD must never reduce the printed area through rounding.
+                if d_fat > big[1]:
+                    printed[round(d_fat, 6)] = max(max(printed.values()), tables.wire_area_from_d(d_fat))
                 lab_fat = lab_thin = label_one or big[0]
                 r.step(f"Diameter of one {size} {lab_fat}", "the larger of the typed OD and the table's; a typed "
                        "figure only moves toward the safe side. If the wire is compact, say compact yes",
@@ -341,8 +344,10 @@ def conduit_fill(inputs: dict) -> Result:
         against the permitted area Table 4 prints for this pipe and this fill percent. Note 7 only where every wire
         has the same area for certain."""
         # Note 7 only where every area is certain: no wire whose construction is still open (compact not said).
-        same = len({round(d, 9) for d in dd}) == 1 and not any(row["build_open"] for row in rows)
-        f = tables.fill_check(kind, ts, limit, [(_aof(row, d), row["count"]) for d, row in zip(dd, rows)], same)
+        items = [(_aof(row, d), row["count"]) for d, row in zip(dd, rows)]
+        same = (len({area for area, _ in items}) == 1 and len(set(dd)) == 1
+                and not any(row["build_open"] for row in rows))
+        f = tables.fill_check(kind, ts, limit, items, same)
         note7 = f["note7"] + (f["allowed"],) if f["note7"] else None
         return f["total"], f["total"] / area * 100.0, f["ok"], note7
 

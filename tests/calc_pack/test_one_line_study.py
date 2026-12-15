@@ -1187,6 +1187,91 @@ class AstraConfirmingRead(unittest.TestCase):
         refused(self, e, "from another system than this study's")
 
 
+class OneLineReview(unittest.TestCase):
+    def test_full_transformer_and_listed_motors_compete_at_both_ends(self):
+        mcc = {"name": "MCC", "phase": 3, "feeder": "close coupled", "motor_load_amps": 1680}
+        lp = {"name": "LP", "phase": 3, "interrupting_rating": 14000,
+              "feeder": {"length_ft": 275, "material": "cu", "size": "3", "conduit": "EMT", "sets": 1}}
+        e = {"source": dict(SOURCE, main_amps=2000), "buses": [mcc, lp]}
+        r = ol(e)
+        c = check(r, "LP:")
+        self.assertTrue(duty(r, "LP").startswith("11,608 A"))
+        self.assertEqual(c.state, "marginal", c.detail)
+        self.assertIn("14,471 A", c.detail)
+        self.assertIn("7,217 A and 10,080 A", step(r, "Motors given in amps").result)
+        self.assertIn("7,217 A", r.answer["motor load counted"])
+        self.assertIn("10,080 A", r.answer["motor load counted"])
+        self.assertNotIn("none given", r.answer["motor load counted"])
+        self.assertFalse(any("runs high" in w for w in r.warnings))
+        mcc["motor_load_amps"] = 960
+        self.assertEqual(check(ol(e), "LP:").state, "pass")
+        del mcc["motor_load_amps"]
+        mcc["motors_hp"] = [200] * 7
+        r = ol(e)
+        self.assertTrue(duty(r, "LP").startswith("14,471 A"))
+        self.assertEqual(check(r, "LP:").state, "fail")
+
+    def test_outgoing_transformer_primary_secondary_parenthesis(self):
+        e = one_bus({"length_ft": 80, "material": "cu", "size": "3/0", "conduit": "steel", "sets": 1},
+                    90, description="Feeds XFMR T-4 (primary 480 V, secondary 208Y/120 V)")
+        self.assertTrue(ol(e).checks)
+        e["buses"][0]["description"] += ", incoming 208Y/120 V"
+        refused(self, e, "another system", "208 V")
+
+    def test_silent_sibling_does_not_erase_unsized_motors(self):
+        mcc = {"name": "MCC", "phase": 3, "feeder": "close coupled", "motor_load_amps": 960}
+        lp = {"name": "LP", "phase": 3, "load_amps": 20, "interrupting_rating": 10000,
+              "feeder": {"length_ft": 275, "material": "cu", "size": "3", "conduit": "EMT", "sets": 1}}
+        e = {"source": dict(SOURCE, main_amps=2000), "buses": [mcc, lp]}
+        r = ol(e)
+        self.assertTrue(duty(r, "LP").startswith("8,311 A"))
+        c = check(r, "LP:")
+        self.assertEqual(c.state, "marginal", c.detail)
+        self.assertIn("10,231 A", c.detail)
+        lp["motor_load_amps"] = 0
+        self.assertIn("10,151 A", check(ol(e), "LP:").detail)
+        mcc["motor_load_amps"] = 0
+        self.assertTrue(duty(ol(e), "LP").startswith("4,391 A"))
+        del mcc["motor_load_amps"], lp["motor_load_amps"]
+        mcc["motors_hp"] = [200] * 4
+        self.assertEqual(check(ol(e), "LP:").state, "fail")
+
+    def test_terminal_rating_and_utility_basis_are_visible(self):
+        e = ex1()
+        e["source"].update(motor_load_amps=400, utility_fault_amps=4000, utility_primary_volts=7200)
+        msb = e["buses"][0]
+        del msb["children"]
+        msb.update(phase=3, load_amps=800, breaker_amps=2000)
+        r = ol(e)
+        self.assertIn("31.3 kA", r.figure_svg)
+        self.assertIn("raw high", r.figure_svg)
+        self.assertIn("not checked", r.figure_svg)
+        self.assertIn("1 of 2 rated", r.figure_svg)
+        self.assertNotIn("every limit checked", r.figure_svg)
+        self.assertIn("49.88", r.figure_svg)
+        self.assertIn("86.4 MVA", r.figure_svg)
+        e["source"]["terminals_rating"] = 35000
+        r = ol(e)
+        self.assertEqual(check(r, "T1:").state, "fail")
+        self.assertIn("35,948 A", check(r, "T1:").name)
+        self.assertNotIn("raw high", r.figure_svg)
+        e["source"]["terminals_rating"] = 42000
+        r = ol(e)
+        self.assertEqual(check(r, "T1:").state, "marginal")
+        self.assertIn("43,384 A", check(r, "T1:").detail)
+        e["source"]["utility_primary_volts"] = 12470
+        self.assertIn("utility 86.39 MVA", ol(e).figure_svg)
+
+    def test_incoming_voltage_after_outgoing_equipment_is_still_checked(self):
+        for desc in ("Serves offices; incoming 208Y/120 V", "Feeds XFMR T-3; this panel is supplied at 208Y/120 V",
+                     "Feeds XFMR T-3. 208Y/120 V panel", "Feeds XFMR T-3 incoming 208Y/120 V",
+                     "Serves offices supplied at 208Y/120 V"):
+            with self.subTest(description=desc):
+                e = one_bus({"length_ft": 80, "material": "cu", "size": "3/0", "conduit": "steel", "sets": 1},
+                            90, description=desc)
+                refused(self, e, "another system", "208 V")
+
+
 class Chicago(unittest.TestCase):
     """The City of Chicago's amendments (Municipal Code 14E), on a Chicago run and the same input off it."""
 

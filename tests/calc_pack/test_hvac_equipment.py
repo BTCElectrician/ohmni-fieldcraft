@@ -165,7 +165,7 @@ class ReviewFixes(unittest.TestCase):
         self.assertEqual(c.state, "fail")
         self.assertIn("Short of 55.2 A", c.detail)
         self.assertEqual(check(r, "2 hp disconnect against 10 hp").state, "fail")
-        self.assertTrue(r.answer["disconnect"].startswith("at least 69 A for a sure pass (55.2 A at the light end)"))
+        self.assertTrue(r.answer["disconnect"].startswith("at least 69 A for the high-end current comparison (55.2 A at the light end)"))
         # 60 A sits between the ends: MARGINAL. 70 A clears the heavy end, and horsepower stays MARGINAL.
         r = run({"volts": 240, "phase": 1, "material": "cu", "mca": 60, "mocp": 60,
                  "mocp_marking": "fuse or HACR breaker", "compressor_rla": 8, "compressor_lra": 40, "fan_amps": 2,

@@ -58,6 +58,12 @@ def service_protection(request: ServiceProtectionInput) -> ServiceProtectionOutp
              f"- Device interrupting rating meets available fault: {shown(values.interrupting_rating_not_below_available_fault)}.",
              f"- Equipment short-circuit rating meets available fault: {shown(values.equipment_sccr_not_below_available_fault)}.",
              "- This is a study of supplied values; no device or installation is approved."]
+    if values.interrupting_rating_not_below_available_fault is not None:
+        rows.append(f"- Device interrupting comparison uses {amps(request.interrupting_rating_a)} versus "
+                    f"{amps(request.available_fault_current_a)} available.")
+    if values.equipment_sccr_not_below_available_fault is not None:
+        rows.append(f"- Equipment short-circuit comparison uses {amps(request.equipment_sccr_a)} versus "
+                    f"{amps(request.available_fault_current_a)} available.")
     rows += [f"- {literal(r)}" for r in values.reasons + values.fault_comparison_reasons]
     rows += ["", "## Comparison method", "", "- Lower bound: maximum of independently established service-specific phase device minima.",
              "- Direct conductor upper: minimum of every actual phase's applicable base/terminal and adjusted ampacity.",

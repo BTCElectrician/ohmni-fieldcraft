@@ -230,6 +230,10 @@ def _drop(mode, volts, heavy, light, length, sets, rx, rxn, pf):
     return d[0], volts / 2.0
 
 
+class _UnsettledDrop(ValueError):
+    """The split-leg iteration did not produce a usable solution."""
+
+
 def _split_drop(volts, la, lb, length, sets, rx, rxn, pa, pb):
     """120/240 three-wire, exact: (drop on the worse leg, neutral amps). Each leg's current lags its own load
     voltage by its own power factor angle. The neutral carries the phasor sum of the leg currents. Load volts, leg
@@ -237,6 +241,9 @@ def _split_drop(volts, la, lb, length, sets, rx, rxn, pa, pb):
     f = length / 1000.0 / sets
     z, zn = complex(rx[0], rx[1]) * f, complex(rxn[0], rxn[1]) * f
     vs = volts / 2.0
+    if la == 0 or lb == 0:
+        current, pf = (la, pa) if la else (lb, pb)
+        return _phasor_drop(vs, current * (z + zn).real, current * (z + zn).imag, pf), current
     vas, vbs = complex(vs, 0.0), complex(-vs, 0.0)
     va, vb = vas, vbs
     i_n = 0j
@@ -251,6 +258,8 @@ def _split_drop(volts, la, lb, length, sets, rx, rxn, pa, pb):
         va, vb = va2, vb2
         if settled:
             break
+    else:
+        raise _UnsettledDrop("The split-leg voltage solution did not converge. Check the run and loads.")
     return min(vs, max(vs - abs(va), vs - abs(vb))), abs(i_n)
 
 
@@ -349,13 +358,21 @@ def _sizes_from(m, floor):
     return [s for s in tables.SIZES[start:] if s in tables.TABLES["impedance_" + m]["values"]]
 
 
-def _smallest(m, kind, mode, volts, heavy, light, length, pf, sets, target, floor=None):
+def _smallest(m, kind, mode, volts, heavy, light, length, pf, sets, target, floor=None, neutral_column=None):
     """Smallest size whose worst drop holds the target. Aluminum conduit reads the steel column here, and the line
     says so. A 120/240 three-wire run takes a full-size neutral here."""
     look = "steel" if kind in ("alconduit", "other", "nm", "steel") else "pvc"
     for s in _sizes_from(m, floor):
         rx = tables.impedance(m, s, look)
-        _, (vd, _p) = _span(mode, volts, heavy, light, length, sets, rx, rx, pf)
+        try:
+            if mode == "split" and neutral_column:
+                _, (vd, _p), (_, peak) = _split_span(volts, heavy, light, length, sets, rx, rx, pf)
+                if tables.ampacity(m, s, neutral_column(s)) * sets < peak - 1e-9:
+                    continue
+            else:
+                _, (vd, _p) = _span(mode, volts, heavy, light, length, sets, rx, rx, pf)
+        except _UnsettledDrop:
+            continue
         base = volts / 2.0 if mode == "split" else volts
         if vd / base * 100.0 <= target + 1e-9:
             return s, vd, base
@@ -888,12 +905,18 @@ def voltage_drop(inputs: dict) -> Result:
                 + ("The drop is fine, but " if drop_state == "pass" else "") + "this wire cannot carry the load. "
                 "Go up in size.")
     parallel_ok = True
+    neutral_parallel_ok = True
     if sets > 1:
         parallel_ok = tables.size_index(s) >= tables.size_index(tables.PARALLEL_MIN_SIZE)
         r.check(f"Parallel sets of {size_name(s)}", parallel_ok,
                 f"{size_name(s)} is 1/0 or larger." if parallel_ok else
                 f"Parallel sets have to be 1/0 or larger (believed to match 310.10(H)). {size_name(s)} is not. "
                 "Go to 1/0 or run one set of a bigger wire.")
+        if split and ns != s:
+            neutral_parallel_ok = tables.size_index(ns) >= tables.size_index(tables.PARALLEL_MIN_SIZE)
+            r.check(f"Parallel neutral sets of {size_name(ns)}", neutral_parallel_ok,
+                    "Neutral size meets the modeled 1/0 parallel minimum." if neutral_parallel_ok else
+                    f"{size_name(ns)} neutral is below the modeled 1/0 parallel minimum.")
     neutral_state = None
     if split:
         n_txt = f"{in_hi:.1f} A" if in_hi - in_lo < 0.05 else f"{in_lo:.1f} to {in_hi:.1f} A"
@@ -952,11 +975,24 @@ def voltage_drop(inputs: dict) -> Result:
                "column is at or over the load, and not over its small-conductor limit; plain ampacity, before the "
                "125 percent and before derating", since,
                f"{size_name(ca)} at {cfor(ca)}" if ca else "none in the table. Add sets.")
-        both[mm] = (sm if tables.size_index(sm) >= tables.size_index(ca) else ca) if (sm and ca) else None
+        def combined(amp_floor, column, sm=sm, mm=mm, word=word):
+            if not sm or not amp_floor:
+                return None
+            if not split and tables.size_index(sm) >= tables.size_index(amp_floor):
+                return sm
+            # Ampacity tables include sizes without an impedance row. Check the actual candidate.
+            candidate, _, _ = _smallest(mm, kind, mode, volts, ia_, ib_, length, pf, sets, size_to, amp_floor, column)
+            if candidate and candidate != amp_floor:
+                r.warn(f"{size_name(amp_floor)} {word} meets plain phase ampacity. "
+                       f"{size_name(candidate)} is the first checked size meeting drop and ampacity"
+                       + (" with a full-size neutral." if split else "."))
+            return candidate
+
+        both[mm] = combined(ca, cfor)
         if both[mm] and not nm and marked is None and not only60:
             # the marking was not said: the wire named works at 60 C; name the smaller one 75 C lugs would allow
             ca75 = _smallest_for_amps(mm, amps, sets, "75C", floor)
-            b75 = (sm if tables.size_index(sm) >= tables.size_index(ca75) else ca75) if ca75 else None
+            b75 = combined(ca75, lambda _: "75C")
             if b75 and tables.size_index(b75) < tables.size_index(both[mm]):
                 alt75[mm] = b75
         if sm and ca and tables.size_index(sm) < tables.size_index(ca):
@@ -1042,8 +1078,13 @@ def voltage_drop(inputs: dict) -> Result:
         if pick[metal]:
             local_codes.uses(material=metal, size=pick[metal], volts=volts, offer=True, answer_key=key,
                              where=key.replace("smallest ", "the smallest "))
+    if split:
+        r.answer["carries the amps"] = f"Phase conductors: {carry_txt}. Neutral: {neutral_state}."
+        r.answer["neutral current"] = f"{n_txt} against {fmt(n_carry)} A at {n_col}. Sizing alternatives use a full-size neutral."
     if sets > 1 and not parallel_ok:
         r.answer["parallel sets"] = f"no, {size_name(s)} is under 1/0; parallel sets are 1/0 and larger"
+    if not neutral_parallel_ok:
+        r.answer["parallel neutral"] = f"no, {size_name(ns)} neutral is under 1/0"
     if kind != "pvc" and kind != "steel":
         r.answer["raceway"] = (f"{method}, run in the steel column (the worse of steel and PVC)" if kind != "alconduit"
                                else "aluminum conduit: PVC reactance, R " + (f"{fmt(typed_r)} as read from Table 9"
@@ -1094,6 +1135,8 @@ def voltage_drop(inputs: dict) -> Result:
                       + ("read the lugs" if carry < amps - 1e-9 else f"over the {lim} A small-wire limit")))
     if not parallel_ok:
         marks.append(("fail", "parallel sets under 1/0"))
+    if not neutral_parallel_ok:
+        marks.append(("fail", "parallel neutral under 1/0"))
     if neutral_state == "fail":
         marks.append(("fail", f"{size_name(ns)} neutral cannot carry {in_lo:.1f} A"))
     elif neutral_state == "marginal":
@@ -1166,7 +1209,8 @@ def _figure(mode, base, lo_d, hi_d, lo_p, hi_p, target, drop_state, length, m, s
     cu, al = best["cu"], best["al"]
     if len(shown) < 4:   # four verdicts fill the space; the sizes are in the answer
         ty = spots[len(shown)] if len(shown) < 3 else 512
-        c.text(60, ty, "Smallest for the drop and the plain amps:", 13.5, svg.SECONDARY, "start", "600")
+        label = "Drop and amps with full-size neutral:" if split else "Smallest for the drop and the plain amps:"
+        c.text(60, ty, label, 13.5, svg.SECONDARY, "start", "600")
         c.text(400, ty, f"copper {size_name(cu) if cu else 'none'}    aluminum {size_name(al) if al else 'none'}",
                13.5, svg.INK, "start", "700")
     c.caption("Drop is for this run only. Sizes are plain ampacity in each size's terminal column, before the 125 "

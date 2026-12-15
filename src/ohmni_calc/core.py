@@ -715,7 +715,10 @@ def _recite(result: Result) -> None:
     for check in result.checks:
         check.name, check.detail = nec2023.cite(check.name), nec2023.cite(check.detail)
     result.warnings = [nec2023.cite(w) for w in result.warnings]
-    result.answer = {key: nec2023.cite_all(value) for key, value in result.answer.items()}
+    # The panel method already selects edition-specific citations. The nested
+    # handoff contains machine quantities and literal source identifiers.
+    result.answer = {key: value if key == "commercial_service_study_input" else nec2023.cite_all(value)
+                     for key, value in result.answer.items()}
 
 
 def _select_calculation_edition(name: str, basis: dict, supported: tuple[int, ...], default: int) -> None:

@@ -11,7 +11,7 @@ from . import svg, tables
 from . import local_codes
 from .calc_continuous_load import term_col, terminal_marking
 from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no
-from .motor_common import (CC, DRIVE, MULTISPEED, _column, _fuse_type, _hp, _min, _motor_type,  # noqa: F401
+from .motor_common import (CC, CC_MAX_AMPS, DRIVE, MULTISPEED, _column, _fuse_type, _hp, _min, _motor_type,  # noqa: F401
                            _num, _row)
 
 # Hand case 1 of the contract.
@@ -127,6 +127,16 @@ def _down(x: float) -> float:
     return math.floor(x * 10 + 1e-6) / 10
 
 
+def _class_cc(words, field):
+    """Reject a mixed or excluded fuse class instead of selecting a device from it."""
+    tokens = set(re.findall(r"[a-z]+", str(words).lower()))
+    if "cc" not in tokens:
+        return False
+    if tokens & {"not", "no", "except", "excluding", "prohibited", "or", "breaker", "mcp", "instantaneous"}:
+        raise ValueError(f"Input '{field}' is ambiguous. Confirm whether the device is a Class CC fuse.")
+    return True
+
+
 @register("motor-circuit", "One three-phase motor branch: wire, breaker or fuse, overload, disconnect.",
           EXAMPLE, TALK, contract=True)
 def motor_circuit(inputs: dict) -> Result:
@@ -207,13 +217,14 @@ def motor_circuit(inputs: dict) -> Result:
         brk = _num(inputs, "breaker_amps", minimum=1, maximum=6000)
     ftype, td_word = None, False
     if inputs.get("fuse_type") not in (None, ""):
+        _class_cc(inputs["fuse_type"], "fuse_type")
         ftype, td_word = _fuse_type(inputs["fuse_type"])
     fuse = None
     if inputs.get("fuse_amps") not in (None, ""):
         fuse = _num(inputs, "fuse_amps", minimum=1, maximum=6000)
-        if ftype == CC and fuse > 30:
-            raise ValueError(f"A Class CC fuse rated {fmt(fuse)} A does not exist: Class CC stops at 30 A. Ask the user to "
-                             "read the class and the amps off the fuse again.")
+        if ftype == CC and fuse > CC_MAX_AMPS:
+            raise ValueError(f"A Class CC fuse rated {fmt(fuse)} A does not exist: Class CC stops at "
+                             f"{CC_MAX_AMPS} A. Ask the user to read the class and the amps off the fuse again.")
         if ftype is None:
             raise ValueError(f"You gave a {fmt(fuse)} A fuse but not what kind. A dual-element fuse and a non time "
                              "delay fuse have different limits. Ask the user: dual element (time delay) or non time delay?")
@@ -494,6 +505,9 @@ def motor_circuit(inputs: dict) -> Result:
             key = kind
         c_pct = tables.lookup("motor_starting_ceiling_percent", key)
         ceiling = cur * c_pct / 100
+        if kind == CC:
+            mx = min(mx, CC_MAX_AMPS)
+            ceiling = min(ceiling, CC_MAX_AMPS)
         if amps < plate - 1e-9:      # the floor is the motor's own amps, whichever current sets the maximum
             state = "under"
         elif amps <= mx:
@@ -542,12 +556,14 @@ def motor_circuit(inputs: dict) -> Result:
                    "read the starter label")
             pics.append(("pass", f"{fmt(amps)} A {label}"))
         elif state == "marginal":
+            limit = (f"limited by Class CC to {CC_MAX_AMPS} A" if kind == CC and ceiling == CC_MAX_AMPS
+                     else f"{c_pct:g}% of {fmt(sc)} A")
             r.check(name, True, f"MARGINAL. Over the {mx} A maximum, and at or under the {fmt(ceiling)} A starting "
-                    f"ceiling ({c_pct:g}% of {fmt(sc)} A). Allowed only where the motor will not start on the "
+                    f"ceiling ({limit}). Allowed only where the motor will not start on the "
                     f"{mx} A device (believed to match 430.52(C)(1) Exception 2).")
             reasons.append("Allowed only where the motor will not start on the maximum")
             pics.append(("marginal", f"{fmt(amps)} A {label}, over {mx} A max"))
-        elif td_word and kind == "dual-element fuse" and amps <= 30 and verdict(amps, CC, sc)[0] in ("pass",
+        elif td_word and kind == "dual-element fuse" and amps <= CC_MAX_AMPS and verdict(amps, CC, sc)[0] in ("pass",
                                                                                                     "marginal"):
             cc = verdict(amps, CC, sc)
             r.check(name, True, f"MARGINAL. Over the {mx} A maximum and the {fmt(ceiling)} A ceiling for a "
@@ -563,7 +579,10 @@ def motor_circuit(inputs: dict) -> Result:
     if brk is not None:
         device_check("inverse-time breaker", brk, "inverse-time breaker")
     if fuse is not None:
-        device_check(ftype, fuse, ftype)
+        device_check("Class CC fuse" if ftype == CC else ftype, fuse, ftype)
+    elif ftype == CC and plate > CC_MAX_AMPS:
+        r.check(f"Class CC fuse limit {CC_MAX_AMPS} A", False, f"Under the {fmt(plate)} A nameplate current.")
+        pics.append(("fail", "Class CC below nameplate amps"))
     elif ftype is not None:
         r.step("Fuse kind", "given with no fuse size", ftype, "nothing to check")
     if gsize is not None:
@@ -653,6 +672,10 @@ def motor_circuit(inputs: dict) -> Result:
 
     br, de, ntd, inst = (dev[k] for k in ("inverse-time breaker", "dual-element fuse", "non-time-delay fuse",
                                           "instantaneous-trip breaker"))
+    cc_max = min(ntd[2], CC_MAX_AMPS) if ftype == CC else None
+    if cc_max is not None:
+        r.step("Class CC fuse", "non-time-delay column, subject to the Class CC rating limit",
+               f"{ntd[2]} A table size, {CC_MAX_AMPS} A class limit", f"{cc_max} A maximum")
     fails = [c.name for c in r.checks if not c.passed]
     margs = [c.name for c in r.checks if c.state == "marginal"]
     cmp_branch = False
@@ -683,26 +706,31 @@ def motor_circuit(inputs: dict) -> Result:
         "breaker and fuses from": f"{fmt(sc)} A, {why_sc}",
         "motor type": mtype,
     })
+    if cc_max is not None:
+        answer["dual-element fuse"] = answer["fuse"]
+        answer["fuse"] = f"{cc_max} A maximum Class CC fuse"
     r.answer = answer
     if cmp_branch and str(inputs["conductor_size"]) != str(wire):
         local_codes.table_value(r, "branch wire", "the smallest wire the motor needs",
                                 f"the {_sz(inputs['conductor_size'])} you gave is the wire checked")
     r.figure_svg = _figure(key, volts, flc, plate, big, sc, need_amps, sets, wire, wire_amp, mat, temp, br, de, ol,
-                           ol_pct, pics)
+                           ol_pct, pics, cc_max)
     return r
 
 
 def _figure(hp, volts, flc, plate, big, sc, need_amps, sets, wire, wire_amp, mat, temp, br, de, ol, ol_pct,
-            checks) -> str:
+            checks, cc_max=None) -> str:
     short = f"{_sz(wire)} {mat}" if sets == 1 else f"{sets} x {_sz(wire)} {mat}"
     c = svg.Canvas(900, 560, "Motor branch circuit", f"{hp} hp, {fmt(volts)} V, three-phase")
-    c.tag(40, 112, f"Breaker {br[2]} A max   Fuse {de[2]} A max   Wire {_wire(sets, wire, mat)} {temp}   "
+    fuse_kind = "Class CC" if cc_max is not None else "Dual-element"
+    fuse_max = cc_max if cc_max is not None else de[2]
+    c.tag(40, 112, f"Breaker {br[2]} A max   {fuse_kind} {fuse_max} A max   Wire {_wire(sets, wire, mat)} {temp}   "
           f"Overload trips at or under {ol:.1f} A", anchor="start", size=14)
     y = 230
     c.line(40, y, 130, y, svg.INK, 2)
     c.text(40, y - 12, "source", 11, svg.MUTED)
     c.rect(130, y - 22, 60, 44, svg.WHITE, svg.INK, 2, rx=4)
-    c.text(160, y + 5, "CB", 14, svg.INK, "middle", "700")
+    c.text(160, y + 5, "CC" if cc_max is not None else "CB", 14, svg.INK, "middle", "700")
     c.line(190, y, 470, y, svg.ACCENT, 4)
     c.text(330, y - 14, f"{short} branch wire", 12.5, svg.ACCENT, "middle", "600")
     c.rect(470, y - 22, 70, 44, svg.WHITE, svg.INK, 2, rx=4)
@@ -716,9 +744,10 @@ def _figure(hp, volts, flc, plate, big, sc, need_amps, sets, wire, wire_amp, mat
             c.text(x, 318 + i * 24, txt, 13.5 if i == 0 else 13, svg.INK if strong else svg.SECONDARY, "middle",
                    "700" if i == 0 else ("600" if strong else "400"))
 
+    fuse_basis = "Class CC fuse" if cc_max is not None else f"Dual {de[0]:g}%: {fmt(de[1])} A"
     column(160, [("Breaker or fuse", True), (f"from {fmt(sc)} A", False),
                  (f"Breaker {br[0]:g}%: {fmt(br[1])} A", False), (f"Use up to {br[2]} A", True),
-                 (f"Fuse {de[0]:g}%: {fmt(de[1])} A", False), (f"Use up to {de[2]} A", True)])
+                 (fuse_basis, False), (f"Maximum {fuse_max} A", True)])
     column(338, [("Branch wire", True), (f"125% x {fmt(big)} A", False), (f"= {_min(need_amps)} A", False),
                  (f"{short} {temp}", True), (f"carries {fmt(wire_amp)} A" + (" total" if sets > 1 else ""), False)])
     column(515, [("Overload", True), (f"{ol_pct:g}% x {fmt(plate)} A", False), (f"trips at or under {ol:.1f} A", True),

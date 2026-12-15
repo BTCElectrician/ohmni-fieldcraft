@@ -1264,8 +1264,15 @@ def pulling_tension(inputs: dict) -> Result:
         t_detail = pct + " Over" + (still(tv, allow, " lb") if not grip_over else "") + "." + eye_words
     else:
         t_detail = f"MARGINAL: {figures(t_need, tv, allow, ' lb')}, against {a_s} lb allowed. {remedy[t_need]}"
+    # A lighter case that lost tension cannot excuse a reel-drag figure that stayed continuous and is over: lead with it.
+    reel_over = t_need == "hold" and not R["held"] and not R["t_ok"]
+    if reel_over:
+        t_detail += " Feeding by hand cannot be counted on here."
     r.check(f"Tension with the puller at {R['puller']}: highest {t_s} lb against {a_s} lb allowed, {governs}",
-            t_need != "fail", t_detail, state="hold" if t_need == "hold" else "")
+            t_need != "fail" and not reel_over, t_detail, state="hold" if t_need == "hold" and not reel_over else "")
+    if reel_over:
+        fails.append(f"Tension {t_s} lb at reel drag with the puller at {R['puller']}, over the {a_s} lb allowed.")
+        short.append(f"Tension {t_s} lb at reel drag, over {a_s}")
     if t_need == "fail":
         fails.append(f"Tension {t_s} lb with the puller at {R['puller']}, over the {a_s} lb allowed, {governs}"
                      + (still(tv, allow, " lb") if not grip_over else "") + "."
@@ -1277,7 +1284,7 @@ def pulling_tension(inputs: dict) -> Result:
 
     # sidewall at each bend
     rec_rows = R["rows"] if rec == "b" else list(reversed(R["rows"]))
-    sw_state, sw_fail = {}, []
+    sw_state, sw_fail, sw_reel_over = {}, [], []   # sw_reel_over: over at reel drag, lighter case lost tension
     for s, ti, to, sw, _ in rec_rows:
         if sw is None:
             continue
@@ -1287,12 +1294,18 @@ def pulling_tension(inputs: dict) -> Result:
         if n == "hold":
             sw_state[k] = "hold"
             detail = "Continuous tension through this bend is unresolved. Diagnostic figures only."
+            over = k not in R["open_bends"] and sw > sw_lim + 1e-9
             if k not in R["open_bends"]:
                 detail = f"At reel drag {_lb0(sw)} lb/ft exceeds {_lb0(sw_lim)} lb/ft. The lighter case lost tension."
                 need_in = _radius_to_pass(s, ti, to, W, mu_eff, share, sw_lim)
                 if need_in is not None:
                     detail += f" A {need_in} in radius would bring this bend under the limit at reel drag only."
-            r.check(f"Bend {k} sidewall, puller at {R['puller']}", False, detail, state="hold")
+            if over:
+                # The reel-drag figure stayed continuous through this bend and is over: a failure, not a hold.
+                sw_state[k] = "fail"
+                detail += " Feeding by hand cannot be counted on here."
+                sw_reel_over.append((k, sw))
+            r.check(f"Bend {k} sidewall, puller at {R['puller']}", False, detail, state="" if over else "hold")
             continue
         sw_state[k] = "pass" if n == "pass" else "fail" if n == "fail" else "marginal"
         s_s, l_s = _pair(sw, sw_lim)
@@ -1325,6 +1338,17 @@ def pulling_tension(inputs: dict) -> Result:
             fails.insert(0, f"Sidewall over {l_s} lb/ft at {where} with the puller at {R['puller']}, worst "
                             f"{w_s} lb/ft at bend {worst_k}{still(worst_sv, sw_lim, ' lb/ft')}.")
             short.insert(0, f"Sidewall over {l_s} lb/ft at {len(ks)} bends, worst {w_s} at bend {worst_k}")
+
+    if sw_reel_over:
+        worst_k, worst_v = max(sw_reel_over, key=lambda kv: kv[1])
+        w_s, l_s = _pair(worst_v, sw_lim)
+        if len(sw_reel_over) == 1:
+            fails.insert(0, f"Sidewall {w_s} lb/ft at bend {worst_k} at reel drag with the puller at {R['puller']}, "
+                            f"over {l_s} lb/ft.")
+        else:
+            fails.insert(0, f"Sidewall over {l_s} lb/ft at {len(sw_reel_over)} bends at reel drag with the puller at "
+                            f"{R['puller']}, worst {w_s} lb/ft at bend {worst_k}.")
+        short.insert(0, f"Sidewall {w_s} lb/ft at bend {worst_k} at reel drag, over {l_s}")
 
     # what the whole pull needs, from the two mixed cases
     h1_note = h1_pic = ""

@@ -160,16 +160,23 @@ class HandCases(unittest.TestCase):
         self.assertEqual(a[-2][3], 1435)
         self.assertEqual(checks(r, "Tension")[0].state, "pass")
         self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "41.7 lb")
-        self.assertTrue(r.answer["verdict"].startswith("HOLD"))
+        # Over at reel drag with continuous tension: a FAIL leads; the lighter case's lost tension follows as HOLD.
+        self.assertTrue(r.answer["verdict"].startswith(
+            "FAIL: Sidewall 1,435 lb/ft at bend 1 at reel drag with the puller at the 60 ft end, over 500 lb/ft."))
+        self.assertIn("HOLD. The lighter case lost tension", r.answer["verdict"])
         self.assertIn("1,435 lb/ft against 500", r.answer["verdict"])
-        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "hold")
+        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "fail")
+        self.assertIn("Feeding by hand cannot be counted on here.", checks(r, "Bend 1 sidewall")[0].detail)
+        self.assertEqual(checks(r, "Continuous pull")[0].state, "hold")
         self.assertIn("2,665 lb at the puller", r.answer["at friction 0.25"])
         self.assertIn("worst sidewall 540", r.answer["at friction 0.25"])
         self.assertIn("HOLD. At 41.7 lb feed tension", r.answer["fed by hand"])
         r5 = run(**dict(CASE3, friction=0.5))
         self.assertAlmostEqual(pieces(r5, "the 60 ft end")[-1][2], 12336.5, delta=0.5)
         self.assertAlmostEqual(pieces(r5, "the gear")[-1][2], 27718.0, delta=1)
-        self.assertEqual(checks(r5, "Tension")[0].state, "hold")
+        self.assertEqual(checks(r5, "Tension")[0].state, "fail")
+        self.assertIn("Tension 12,337 lb at reel drag with the puller at the 60 ft end, over the 10,000 lb allowed.",
+                      r5.answer["verdict"])
         self.assertIn("12,337 lb against 10,000 lb", r5.answer["verdict"])
         self.assertIn("2,599 lb/ft against 500", r5.answer["verdict"])
         self.assertNotIn("Neither end makes it", r5.answer["the other way"])
@@ -664,7 +671,8 @@ class DirectionEvidence(unittest.TestCase):
     def test_loss_inside_a_vertical_bend_stops_that_comparison(self):
         r = run(**dict(CASE3, segments=CASE3["segments"][:-1] + [S(3, 3)]))
         self.assertIn("lost tension at bend 3", r.answer["verdict"])
-        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "hold")
+        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "fail")
+        self.assertEqual(checks(r, "Continuous pull")[0].state, "hold")
 
     def test_zero_at_exit_excludes_that_direction_only(self):
         data = dict(example(), conductors=[T(1, "350")])
@@ -923,7 +931,8 @@ class ClosingCheck(unittest.TestCase):
                                                           "428"),
                         over.answer["verdict"])
         r = saved("K3_case3_feed_208.7_just_over_reel")
-        self.assertTrue(r.answer["verdict"].startswith("HOLD"))
+        self.assertTrue(r.answer["verdict"].startswith("FAIL: Sidewall 1,436 lb/ft at bend 1 at reel drag"))
+        self.assertIn("HOLD. The lighter case lost tension", r.answer["verdict"])
         self.assertIn("1,436 lb/ft against 500", r.answer["verdict"])
         # raising the heavy end can turn a pass into MARGINAL, never a MARGINAL into FAIL
         self.assertTrue(run(**CASE2).answer["verdict"].startswith("Every check passes"))
@@ -1323,9 +1332,13 @@ class Picture(unittest.TestCase):
                 self.assertNotIn(pt.svg.RISK, svg_text)
                 self.assertIn(">MARGINAL  ", svg_text)
                 self.assertNotIn("PASS", svg_text)
+        # Over at reel drag while the lighter case lost tension: the reel-drag failure leads in red, HOLD follows.
         for name in ("case 3", "case 3 at 0.5"):
             svg_text = run(**PICTURE_CASES[name]).figure_svg
-            self.assertIn(">HOLD  ", svg_text)
+            self.assertIn(pt.svg.RISK, svg_text)
+            self.assertIn(">FAIL  Sidewall", svg_text)
+            self.assertIn("at reel drag", svg_text)
+            self.assertIn("HOLD. Lighter case lost tension", svg_text)
             self.assertNotIn("the way to pull", svg_text)
 
     def test_marginal_never_shows_pass(self):

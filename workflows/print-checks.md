@@ -67,6 +67,19 @@ under `checks`. Give each row a distinct label and the calculator name.
   in each calculation. A supplied sheet list also applies to confirmed
   rows. The runner checks the citations against your list. It cannot see
   the PDFs or verify that the list or second read is correct.
+- For a calculation relying on a returned submittal, RFI or other
+  versioned record, include a top-level `records` list alongside `sheets`.
+  Identify the exact package and issue on every record citation. For example,
+  a return marked “revise and resubmit” that leaves the input open gets
+  `{"document":"Submittal 26 24 16","revision":"2","state":"unresolved"}` in the list.
+  Cite it as `{"kind":"record","document":"Submittal 26 24 16","revision":"2","locator":"p. 3, schedule row 1"}`.
+  Use the printed issue date if it has no revision number. A supplied list
+  covers all cited records. Keep superseded, missing and unreadable issues
+  distinct. Mark an issue `current` only when established for this study.
+  This never establishes approval. Preserve exact review comments and
+  [check their scope](../skills/fieldcraft-submittal-review/SKILL.md).
+  Without a list, a single unversioned record can still support a confirmed
+  input by document and locator, but its currency hasn't been checked.
 - Where a decision is waiting, give a short `next_action` with the exact
   question and when it matters. The saved index puts those actions first.
 - Omit the top-level `inputs.source_refs`. When a calculator uses that list,

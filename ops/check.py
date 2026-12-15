@@ -29,6 +29,34 @@ def validate_workflow_routes(root: Path | None = None) -> None:
     routed = {target.split("#", 1)[0] for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", guide)}
     for path in sorted((root / "workflows").glob("*.md")):
         if f"workflows/{path.name}" not in routed: fail(f"workflow not linked from AGENT_GUIDE.md: workflows/{path.name}")
+    for path in sorted((root / "skills").glob("*/SKILL.md")):
+        route = path.relative_to(root).as_posix()
+        if route not in routed:
+            fail(f"skill not linked from AGENT_GUIDE.md: {route}")
+
+
+def validate_skill_discovery(root: Path | None = None) -> None:
+    """Both host folders advertise the same skills and point to the shared instructions."""
+    root = root or ROOT
+    canonical = {}
+    for path in (root / "skills").glob("*/SKILL.md"):
+        name = path.parent.name
+        header, sep, _ = path.read_text(encoding="utf-8").partition("\n---\n")
+        if not sep or not re.fullmatch(rf"---\nname: {re.escape(name)}\ndescription: \S.*", header):
+            fail(f"invalid discovery header: {path}")
+        canonical[name] = header
+    for host in (".agents", ".claude"):
+        wrappers = {p.parent.name: p for p in (root / host / "skills").glob("fieldcraft-*/SKILL.md")}
+        mismatch = sorted(canonical.keys() ^ wrappers.keys())
+        if mismatch:
+            fail(f"{host} skills differ from canonical skills: {mismatch}")
+        for name, wrapper in wrappers.items():
+            metadata, _, body = wrapper.read_text(encoding="utf-8").partition("\n---\n")
+            if metadata != canonical[name]:
+                fail(f"discovery header differs from canonical skill: {wrapper}")
+            links = re.findall(r"\[[^]]+\]\(([^)]+)\)", body)
+            if links != [f"../../../skills/{name}/SKILL.md"]:
+                fail(f"wrong canonical skill link: {wrapper}")
 
 
 def validate_instruction_files() -> None:
@@ -83,6 +111,7 @@ def run(command: list[str]) -> None: subprocess.run(command, cwd=ROOT, check=Tru
 
 
 def main() -> None:
+    validate_skill_discovery()
     validate_relative_links(); validate_workflow_routes(); validate_instruction_files(); validate_architecture()
     run([sys.executable, "-m", "ruff", "check", "."]); run([sys.executable, "-m", "pytest"]); run(["git", "diff", "--check"]); print("Fieldcraft checks passed")
 

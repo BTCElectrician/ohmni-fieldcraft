@@ -336,6 +336,70 @@ def test_printed_study_needs_a_second_reading_and_a_drawing():
     assert all(x["status"] == "incomplete" and x["result"] is None for x in result["checks"])
 
 
+RECORD = {"kind": "record", "document": "Submittal 26 24 16", "locator": "p. 3, schedule row 1"}
+ISSUE = {"document": RECORD["document"], "revision": "2", "state": "current"}
+
+
+@pytest.mark.parametrize(("sources", "status"), [
+    ([RECORD], "completed"),
+    ([{**RECORD, "revision": "2"}], "completed"),
+    ([{**RECORD, "document": "?"}], "incomplete"),
+    ([{**RECORD, "locator": "unknown"}], "incomplete"),
+    ([{**RECORD, "revision": "TBD"}], "incomplete"),
+    ([{**RECORD, "revision": "1"}, {**RECORD, "revision": "2"}], "conflict"),
+    ([{**RECORD, "revision": "1"}, RECORD], "incomplete"),
+])
+def test_record_without_issue_list_preserves_simple_citations_and_holds_uncertainty(sources, status):
+    check = {**confirmed("power"), "sources": sources}
+    result = run_review(PrintReview.model_validate({"checks": [check]}))
+    assert result["status"] == status
+    assert "records" not in result
+    assert (result["checks"][0]["result"] is None) == (status != "completed")
+    assert result["release_authorized"] is False
+
+
+@pytest.mark.parametrize("basis", ["confirmed", "printed"])
+@pytest.mark.parametrize(("records", "revision", "status"), [
+    ([ISSUE], "2", "completed"),
+    ([ISSUE, {**ISSUE, "revision": "1", "state": "superseded"}], "2", "completed"),
+    ([], "2", "incomplete"),
+    ([ISSUE], None, "incomplete"),
+    ([ISSUE], "1", "conflict"),
+    ([{**ISSUE, "document": "Another record"}], "2", "incomplete"),
+    ([{**ISSUE, "state": "unresolved"}], "2", "conflict"),
+    ([{**ISSUE, "state": "missing"}], "2", "incomplete"),
+    ([{**ISSUE, "state": "unreadable"}], "2", "incomplete"),
+    ([ISSUE, {**ISSUE, "revision": "3"}], "2", "conflict"),
+    ([ISSUE, {**ISSUE, "state": "superseded"}], "2", "conflict"),
+])
+def test_record_issue_list_applies_even_with_a_valid_printed_drawing(basis, records, revision, status):
+    sheet = {"document": SOURCE["document"], "sheet": "E-601", "revision": "2", "state": "current"}
+    check = {**confirmed("power"), "basis": basis, "recheck": "Reread schedule.",
+             "sources": [SOURCE, {**RECORD, "revision": revision}]}
+    result = run_review(PrintReview.model_validate({"checks": [check], "records": records, "sheets": [sheet]}))
+    row = result["checks"][0]
+    assert result["records"] == records
+    assert row["status"] == status and row["sources"][1]["revision"] == revision
+    assert (row["result"] is None) == (status != "completed")
+    assert result["release_authorized"] is False
+
+
+def test_current_record_does_not_replace_drawing_or_grant_approval():
+    from ohmni_fieldcraft.documents.print_checks import review_files
+
+    check = {**confirmed("power"), "sources": [{**RECORD, "revision": "2"}]}
+    printed = {**check, "basis": "printed", "label": "No print", "recheck": "Read twice."}
+    request = {"checks": [check, printed], "records": [ISSUE]}
+    original = json.dumps(request, indent=4).encode()
+    result = run_review(PrintReview.model_validate(request))
+    assert [row["status"] for row in result["checks"]] == ["completed", "incomplete"]
+    files = review_files(original, result)
+    assert files["checks.json"] == original and json.loads(files["result.json"])["records"] == [ISSUE]
+    assert b"selected for this study" in files["review.md"]
+    for filename in ("review.md", "check-01.md"):
+        assert b"Submittal 26 24 16" in files[filename] and b"approval" in files[filename]
+
+
 def test_local_inspection_failure_and_protection_hold_both_reach_review():
     job = json.loads(Path("examples/calculations/commerce-city-underground-fill.json").read_text())
     obs = job["job_code"]["underground_inspection"]

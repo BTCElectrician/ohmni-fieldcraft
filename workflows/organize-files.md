@@ -65,7 +65,10 @@ in it.
    what you can place confidently.
 4. **File only what they approved.** Preserve filenames unless a rename
    is part of that approval. Move only when explicitly requested. Skip a
-   verified match already filed. Never replace a file. Keep competing
+   verified match already filed. Recheck the actual file against the
+   approved contents and location before each action. If a file, link or
+   destination changed, leave it pending and preview it again. A matching
+   filename isn't enough. Never replace a file. Keep competing
    revisions and unclear destinations pending.
 5. **Use their records.** Follow [drawing revisions](drawing-revisions.md)
    for affected sheets. Use their register and index. If there is no way
@@ -81,7 +84,10 @@ that boundary as a new permission request, not a followable link.
 
 Use the host's permitted file tools. With the optional local helper,
 `build_source_index` lists the drop. Its suggested folders are starter
-hints only. For an established layout, call `plan_filing` with the job
+hints based on extensions. Open the documents before grouping them.
+Keep the index and the exact plan that the crew reviewed. Rebuilding a
+plan after approval could silently include a replacement file.
+For an established layout, call `plan_filing` with the job
 root and `existing_folder` set to the actual relative folder, one group
 at a time. Use `.` for the job root. Preview the resulting paths before
 `apply_filing`. Stop if the folder is unavailable. Never create a

@@ -375,3 +375,136 @@ def test_approved_folder_disappearing_never_recreates_it_or_files_elsewhere(tmp_
         apply_filing(plan)
     assert source.read_bytes() == b"original"
     assert list(job.rglob("*")) == [job / "Renamed"]
+
+
+@pytest.mark.parametrize("mode", ["copy", "move"])
+@pytest.mark.parametrize("change", ["bytes", "replacement", "file_link", "folder_link", "job_link"])
+def test_preview_does_not_authorize_a_different_source_or_redirected_job(tmp_path, mode, change):
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Job"
+    job.mkdir()
+    other = tmp_path / "Other"
+    other.mkdir()
+    redirected = other / source.name
+    redirected.write_bytes(b"original")
+    plan = plan_filing(build_source_index(inbox), [str(source)], job, mode=mode)
+    if change == "bytes":
+        source.write_bytes(b"revision")
+    elif change == "replacement":
+        source.rename(inbox / "old.pdf")
+        source.write_bytes(b"original")
+    else:
+        path = {"file_link": source, "folder_link": inbox, "job_link": job}[change]
+        path.rename(tmp_path / "before")
+        try:
+            path.symlink_to(redirected if path == source else other, target_is_directory=path != source)
+        except (OSError, NotImplementedError):
+            pytest.skip("this system will not create symlinks")
+
+    with pytest.raises(OrganizeError) as error:
+        apply_filing(plan)
+    assert error.value.completed == [] and error.value.remaining == [str(source)]
+    assert source.read_bytes() == (b"revision" if change == "bytes" else b"original")
+    assert redirected.read_bytes() == b"original"
+    assert not (job / "02-Project").exists()
+
+
+def test_changed_since_index_stops_only_the_unverified_part_of_the_batch(tmp_path):
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    sources = [inbox / name for name in ("A.txt", "B.txt", "C.txt")]
+    for source in sources:
+        source.write_bytes(b"original")
+    index = build_source_index(inbox)
+    sources[1].write_bytes(b"new version")
+    job = tmp_path / "Job"
+    plan = plan_filing(index, list(map(str, sources)), job)
+    with pytest.raises(OrganizeError, match="changed") as error:
+        apply_filing(plan)
+    assert error.value.completed == ["02-Project/A.txt"]
+    assert error.value.remaining == list(map(str, sources[1:]))
+    assert list((job / "02-Project").iterdir()) == [job / "02-Project/A.txt"]
+    assert all(source.exists() for source in sources)
+
+
+@pytest.mark.parametrize("mode", ["copy", "move"])
+def test_destination_appears_after_preview_and_initial_check(tmp_path, monkeypatch, mode):
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Job"
+    target = job / "02-Project" / source.name
+    plan = plan_filing(build_source_index(inbox), [str(source)], job, mode=mode)
+    real_open = Path.open
+
+    def other_writer(path, mode="r", *args, **kwargs):
+        if path == target and mode == "xb":
+            target.write_bytes(b"saved by someone else")
+        return real_open(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", other_writer)
+    with pytest.raises(OrganizeError, match="refusing to overwrite"):
+        apply_filing(plan)
+    assert target.read_bytes() == b"saved by someone else"
+    assert source.read_bytes() == b"original"
+
+
+@pytest.mark.parametrize("mode", ["copy", "move"])
+def test_verify_the_saved_bytes_before_reporting_success_or_removing_original(tmp_path, monkeypatch, mode):
+    import shutil
+
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Job"
+    plan = plan_filing(build_source_index(inbox), [str(source)], job, mode=mode)
+    monkeypatch.setattr(shutil, "copyfileobj", lambda src, dst, **kw: dst.write(b"truncated"))
+    with pytest.raises(OrganizeError, match="Inspect") as error:
+        apply_filing(plan)
+    assert error.value.completed == [] and error.value.remaining == [str(source)]
+    assert source.read_bytes() == b"original"
+    assert str(job / "02-Project" / source.name) in str(error.value)
+
+
+def test_do_not_move_into_a_different_folder_at_the_same_location(tmp_path):
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Job"
+    folder = job / "Issued"
+    folder.mkdir(parents=True)
+    plan = plan_filing(build_source_index(inbox), [str(source)], job, mode="move", existing_folder="Issued")
+    folder.rename(job / "Former")
+    folder.mkdir()
+    with pytest.raises(OrganizeError, match="folder changed"):
+        apply_filing(plan)
+    assert source.read_bytes() == b"original" and not list(folder.iterdir())
+
+
+@pytest.mark.parametrize("changed", ["source", "target"])
+def test_move_checks_both_files_after_copying_metadata(tmp_path, monkeypatch, changed):
+    import shutil
+
+    inbox = tmp_path / "Mail"
+    inbox.mkdir()
+    source = inbox / "E01.pdf"
+    source.write_bytes(b"original")
+    job = tmp_path / "Job"
+    target = job / "02-Project" / source.name
+    plan = plan_filing(build_source_index(inbox), [str(source)], job, mode="move")
+
+    def edited(src, dst, **kwargs):
+        (src if changed == "source" else dst).write_bytes(b"updated")
+
+    monkeypatch.setattr(shutil, "copystat", edited)
+    with pytest.raises(OrganizeError, match="Inspect") as error:
+        apply_filing(plan)
+    assert error.value.completed == [] and error.value.remaining == [str(source)]
+    assert source.read_bytes() == (b"updated" if changed == "source" else b"original")
+    assert target.read_bytes() == (b"updated" if changed == "target" else b"original")

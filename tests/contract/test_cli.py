@@ -257,6 +257,31 @@ def test_print_review_real_job_path_and_private_packet(tmp_path):
     assert files["review.md"].read_text(encoding="utf-8") == "Foreman's notes"
 
 
+def test_review_keeps_raw_record_and_holds_only_checks_using_unresolved_issue(tmp_path):
+    inputs = {key: value for key, value in TOOLS["power"].example.items() if key != "source_refs"}
+    records = [{"document": "M-08", "revision": "2", "state": "unresolved"},
+               {"document": "M-09", "revision": "1", "state": "current"}]
+    checks = [
+        {"label": item["document"], "calculator": "power", "basis": "confirmed", "inputs": inputs,
+         "sources": [{"kind": "record", "document": item["document"], "revision": item["revision"],
+                      "locator": "p. 3, EF-1 row"}]}
+        for item in records
+    ]
+    path = tmp_path / "record-study.json"
+    original = json.dumps({"records": records, "checks": checks}, indent=4).encode()
+    path.write_bytes(original)
+    code, output = cli("review", "--input", str(path), "--output-directory", str(tmp_path))
+    assert code == 4 and output["release_authorized"] is False
+    held, current = output["checks"]
+    assert held["status"] == "conflict" and held["result"] is None
+    assert current["status"] == "completed" and current["result"] is not None
+    files = {Path(p).name: Path(p) for p in output["artifact_refs"]}
+    assert files["checks.json"].read_bytes() == original and "check-01.md" not in files
+    assert json.loads(files["result.json"].read_bytes())["records"] == records
+    assert b"unresolved" in files["review.md"].read_bytes()
+    assert b"approval" in files["check-02.md"].read_bytes()
+
+
 def test_review_rejects_checkout_bad_input_and_untrusted_markup(tmp_path):
     path = tmp_path / "job.json"
     path.write_text('{"checks":[],"checks":[]}', encoding="utf-8")

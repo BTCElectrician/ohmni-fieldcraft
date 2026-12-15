@@ -1,6 +1,8 @@
 # How to use Fieldcraft
 
-**Have the folder open already?** [Start with your drawings](#walk-me-through-the-service).
+**Have the folder open already?** [Start with your drawings](#walk-me-through-the-service),
+[sort a batch from the PM](#sort-the-new-files) or
+[check a purchase against a submittal](#did-the-submittal-change-our-order).
 If you're just looking around, [try one real public drawing set](examples/print-review/before-you-order.pdf).
 
 ## Set up once on your computer
@@ -55,6 +57,73 @@ Procore or Fieldwire setup. [Get help with the next tap](docs/setup/connections.
 submittals your app can read. Ask “How many air handlers are on this job?
 Which ones are new?” Pick one. “Pull up the spec sheet for that one.”
 Compare the equipment tag and issue before relying on the answer.
+
+## Sort the new files
+
+Give your agent access to just the files your shop allows it to read.
+Show it one example of how the crew files a document. If you just need an
+answer, ask right there. You can leave everything where it is.
+
+> I just took over this job. Read what the PM sent, including the attachments.
+> What belongs here? What's new, what's a duplicate and what can't you place?
+> Show me the old and new paths before you touch anything.
+
+Check the job, dates and destinations. Approve the specific copies or moves
+you want. Ask for a list of what actually landed and what stayed behind.
+If the app can only read, use its list to file the documents yourself.
+Ask it to use your existing folders and logs. If you're starting from
+scratch, [set up only what you need](#get-help-with-your-shop-or-job-folders).
+
+## Did the submittal change our order?
+
+Try this with the [three-page fictional West Annex job](examples/print-review/fan-order.pdf).
+Or use your released order, returned equipment package and written answers
+from the job. Open them in your app and try this question.
+
+> Did we buy any disconnects that already come on the fans? Check the
+> options they actually selected. Show me the order line and the note side
+> by side. Who do I need to call before they ship?
+
+<details>
+<summary>Check the West Annex answer</summary>
+
+**Check EF-1 with purchasing before shipment.** Review note 3 calls for
+coordination with the equipment supplier. Confirm whether the crew needs
+the extra disconnect before anyone changes the order.
+
+| Released order, page 1 | Returned submittal, page 2 | What it means |
+| --- | --- | --- |
+| PO-184 line 14, EF-1 | M-08 Rev 2 includes a factory disconnect | Possible duplicate purchase |
+| PO-184 line 15, EF-2 | M-08 Rev 2 excludes it | No duplicate shown for EF-2 |
+
+Both models offer that option. Only one has it selected. The order shows
+a planned ship date, so check with purchasing for actual shipment status.
+
+**Ask again** — “They closed RFI-27. Who's wiring the controls?”
+
+Page 3 settles disconnect supply. It leaves control wiring for a separate
+answer. Ask for that response before assigning the work.
+
+</details>
+
+On your own job, ask “Where did we leave this last week? What did the new
+package change about what we ordered, laid out or already installed?”
+Point the agent to the crew's record of the last decision. Ask it to show
+the exact line behind each change. If the order is missing, it can still
+show what comes with the equipment. It can't tell you what you bought.
+
+## Check the work across trades
+
+| Job | Try asking |
+| --- | --- |
+| Generator | Which accessories in the released package are also on our separate order? |
+| Elevator | Compare the returned shop drawings with our layout and last written answer. Which floors changed? |
+| Hospital | Did any room numbers change after we sent the panel directories to prefab? Show the old and new rooms. |
+| Industrial | Which terminals come prewired on the revised skid? What's left for our crew? |
+| Low voltage | Match test reports to the room, rack and port list. Show me missing drops and retests separately. |
+| Fire alarm | Did the door hardware response settle who provides the interface and who makes the connection? |
+| Residential | Did the owner's appliance change make it into the plan and our order for this unit? |
+| Turnover | Compare the closeout list with what's in the folder. Which reports are missing, and which still need acceptance? |
 
 ## Check a count
 

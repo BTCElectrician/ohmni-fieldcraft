@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from ops.check import validate_architecture, validate_workflow_routes
+from ops.check import validate_architecture, validate_skill_discovery, validate_workflow_routes
 
 
 def test_source_checks_read_utf8_on_legacy_locale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -20,6 +20,51 @@ def test_source_checks_read_utf8_on_legacy_locale(tmp_path: Path, monkeypatch: p
 
 def test_every_workflow_is_routed_from_the_agent_guide() -> None:
     validate_workflow_routes()
+
+
+def test_both_hosts_discover_the_canonical_skills() -> None:
+    validate_skill_discovery()
+
+
+@pytest.mark.parametrize(
+    ("fault", "error"),
+    [
+        ("missing", ".agents skills differ"),
+        ("orphan", ".claude skills differ"),
+        ("description", "discovery header differs"),
+        ("misroute", "wrong canonical skill link"),
+        ("guide", "skill not linked"),
+    ],
+)
+def test_misconfigured_skill_discovery_fails(tmp_path: Path, fault: str, error: str) -> None:
+    route = Path("skills/fieldcraft-example/SKILL.md")
+    header = "---\nname: fieldcraft-example\ndescription: Read an example.\n---\n"
+    path = tmp_path / route
+    path.parent.mkdir(parents=True)
+    path.write_text(header + "Shared procedure.\n", encoding="utf-8")
+    codex, claude = tmp_path / ".agents" / route, tmp_path / ".claude" / route
+    link = f"[Read](../../../{route.as_posix()})\n"
+    for wrapper in (codex, claude):
+        wrapper.parent.mkdir(parents=True)
+        wrapper.write_text(header + link, encoding="utf-8")
+    guide = tmp_path / "AGENT_GUIDE.md"
+    guide.write_text(f"[Example]({route.as_posix()})\n", encoding="utf-8")
+    validate_skill_discovery(tmp_path)
+    validate_workflow_routes(tmp_path)
+
+    if fault == "missing":
+        codex.unlink()
+    elif fault == "orphan":
+        claude.parent.rename(claude.parent.with_name("fieldcraft-orphan"))
+    elif fault == "description":
+        claude.write_text(header.replace("Read an", "Edit an") + link, encoding="utf-8")
+    elif fault == "misroute":
+        claude.write_text(header + "[Read](../../../skills/other/SKILL.md)\n", encoding="utf-8")
+    else:
+        guide.write_text("No links.\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match=error):
+        validate_skill_discovery(tmp_path)
+        validate_workflow_routes(tmp_path)
 
 
 def test_an_orphan_workflow_fails_the_route_check(tmp_path: Path) -> None:

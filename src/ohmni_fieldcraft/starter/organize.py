@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.resources
+import os
 import shutil
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -39,6 +40,7 @@ class IndexEntry:
     sha256: str
     uncertainty: str | None
     conflict_group: str | None = None
+    file_id: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,9 @@ class FilingItem:
     original_path: str
     destination_path: str
     mode: str
+    sha256: str = ""
+    file_id: tuple[int, int] | None = None
+    folder_id: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -68,21 +73,25 @@ def _reject_inside_checkout(destination: Path) -> None:
         raise OrganizeError(f"project {exc}") from exc
 
 
+def _has_link(path: Path) -> bool:
+    return any(p.is_symlink() or p.is_junction() for p in (path, *path.parents))
+
+
 def _contained_path(root: Path, relative: str) -> Path:
     """Resolve a relative path inside root without absolute paths, `..`, or symlinks."""
     if Path(relative).is_absolute() or PureWindowsPath(relative).drive or ".." in relative.replace("\\", "/").split("/"):
         raise ValueError("path must be relative and contained")
     path = root / relative
+    if _has_link(path):
+        raise ValueError("path must not traverse symlinks or junctions")
     if not path.resolve().is_relative_to(root.resolve()):
         raise ValueError("path escapes the root")
-    if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent != root and parent.is_relative_to(root)):
-        raise ValueError("path must not traverse symlinks")
     return path
 
 
 def _safe_member(root: Path, relative: str) -> Path:
     try:
-        return _contained_path(root.resolve(), relative)
+        return _contained_path(root, relative)
     except ValueError as exc:
         raise OrganizeError(f"destination escapes the approved root: {relative} ({exc})") from exc
 
@@ -145,12 +154,17 @@ def _guess_type(path: Path) -> tuple[str, str | None]:
     return "unknown", f"unrecognized file type {suffix or '(no extension)'}; confirm type and destination"
 
 
-def _hash_or_none(path: Path) -> tuple[str | None, str | None]:
+def _file_id(info: os.stat_result) -> tuple[int, int]:
+    return info.st_dev, info.st_ino
+
+
+def _hash_or_none(path: Path) -> tuple[str | None, tuple[int, int] | None, str | None]:
     """A file the process cannot read stays visible in the index as unreadable, not silently dropped or invented."""
     try:
-        return hashlib.sha256(path.read_bytes()).hexdigest(), None
+        identity = _file_id(path.stat())
+        return hashlib.sha256(path.read_bytes()).hexdigest(), identity, None
     except OSError as exc:
-        return None, f"could not be read ({exc.strerror or exc}); type and destination need human confirmation"
+        return None, None, f"could not be read ({exc.strerror or exc}); type and destination need human confirmation"
 
 
 def _resolves_inside(link: Path, inbox: Path) -> bool:
@@ -181,12 +195,12 @@ def build_source_index(inbox: str | Path) -> SourceIndex:
     conflicts: list[str] = []
     for name, paths in sorted(by_name.items()):
         hashes = {path: _hash_or_none(path) for path in paths}
-        distinct = {digest for digest, _ in hashes.values() if digest is not None}
+        distinct = {digest for digest, _, _ in hashes.values() if digest is not None}
         conflict_group = name if len(distinct) > 1 else None
         if conflict_group:
             conflicts.append(name)
         for path in paths:
-            digest, read_error = hashes[path]
+            digest, identity, read_error = hashes[path]
             document_type, note = (("unknown", read_error) if read_error else _guess_type(path))
             uncertainty = note
             if conflict_group:
@@ -201,6 +215,7 @@ def build_source_index(inbox: str | Path) -> SourceIndex:
                     sha256=digest or "",
                     uncertainty=uncertainty,
                     conflict_group=conflict_group,
+                    file_id=identity,
                 )
             )
     for path in links_out:
@@ -266,8 +281,66 @@ def plan_filing(
         if not create_folders and not directory.is_dir():
             raise OrganizeError("choose the existing folder for these files before filing")
         relative = (Path(folder) / entry.display_name).as_posix()
-        items.append(FilingItem(original_path=entry.original_path, destination_path=relative, mode=mode))
+        selected = destination_root if create_folders else directory
+        folder_id = _file_id(selected.stat()) if selected.is_dir() else None
+        items.append(FilingItem(entry.original_path, relative, mode, entry.sha256, entry.file_id, folder_id))
     return FilingPlan(tuple(items), str(destination_root), create_folders)
+
+
+def _check_identity(path: Path, identity: tuple[int, int] | None) -> None:
+    if _has_link(path) or not path.is_file() or _file_id(path.stat()) != identity:
+        raise OrganizeError(f"File changed or redirected. Review it again: {path}")
+
+
+def _verify_file(path: Path, identity: tuple[int, int] | None, digest: str) -> None:
+    _check_identity(path, identity)
+    with path.open("rb") as stream:
+        if (_file_id(os.fstat(stream.fileno())) != identity
+                or hashlib.file_digest(stream, "sha256").hexdigest() != digest):
+            raise OrganizeError(f"File changed. Review it again: {path}")
+
+
+def _file_item(item: FilingItem, target: Path, plan: FilingPlan) -> None:
+    """Use an exclusive destination even for moves, including across volumes."""
+    if item.mode not in {"copy", "move"}:
+        raise OrganizeError(f"unsupported filing mode: {item.mode}")
+    source = Path(item.original_path)
+    _verify_file(source, item.file_id, item.sha256)
+    selected = Path(plan.destination_root) if plan.create_folders else target.parent
+    if item.folder_id is not None and (not selected.is_dir() or _file_id(selected.stat()) != item.folder_id):
+        raise OrganizeError("the selected folder changed; confirm its current location")
+    if plan.create_folders:
+        target.parent.mkdir(parents=True, exist_ok=True)
+    elif not target.parent.is_dir():
+        raise OrganizeError("the selected folder changed; confirm its current location")
+    created = False
+    try:
+        if _has_link(source) or _has_link(target):
+            raise OrganizeError("A path changed. Review the filing plan again.")
+        with source.open("rb") as src:
+            if _file_id(os.fstat(src.fileno())) != item.file_id:
+                raise OrganizeError(f"Source changed: {source}")
+            try:
+                destination = target.open("xb")
+            except FileExistsError as exc:
+                raise OrganizeError(f"refusing to overwrite an existing destination file: {target}") from exc
+            with destination:
+                created = True
+                copied_id = _file_id(os.fstat(destination.fileno()))
+                shutil.copyfileobj(src, destination, length=1024 * 1024)
+        _check_identity(target, copied_id)
+        _check_identity(source, item.file_id)
+        shutil.copystat(source, target, follow_symlinks=False)
+        _verify_file(target, copied_id, item.sha256)
+        _verify_file(source, item.file_id, item.sha256)
+        if item.mode == "move":
+            _check_identity(target, copied_id)
+            _check_identity(source, item.file_id)
+            source.unlink()
+    except (OSError, OrganizeError) as exc:
+        if created:
+            raise OrganizeError(f"Filing incomplete. Inspect {target} and {source} before retrying. {exc}") from exc
+        raise
 
 
 def apply_filing(plan: FilingPlan, stop_after: int | None = None) -> dict:
@@ -280,7 +353,6 @@ def apply_filing(plan: FilingPlan, stop_after: int | None = None) -> dict:
     is not itself a failure mode.
     """
     destination_root = Path(plan.destination_root)
-    _reject_inside_checkout(destination_root)
     completed: list[str] = []
     for index, item in enumerate(plan.items):
         if stop_after is not None and index >= stop_after:
@@ -290,15 +362,7 @@ def apply_filing(plan: FilingPlan, stop_after: int | None = None) -> dict:
             if target.exists():
                 raise OrganizeError(f"refusing to overwrite an existing destination file: {target}")
             _reject_inside_checkout(target.parent)
-            if plan.create_folders:
-                target.parent.mkdir(parents=True, exist_ok=True)
-            elif not target.parent.is_dir():
-                raise OrganizeError("the selected folder changed; confirm its current location")
-            source = Path(item.original_path)
-            if item.mode == "copy":
-                shutil.copy2(source, target)
-            else:
-                shutil.move(str(source), str(target))
+            _file_item(item, target, plan)
         except OrganizeError as exc:
             exc.completed, exc.remaining = list(completed), [i.original_path for i in plan.items[index:]]
             raise

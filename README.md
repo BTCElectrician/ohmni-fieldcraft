@@ -1,6 +1,6 @@
 # Ohmni Fieldcraft
 
-**Give your AI a set of prints. Ask it to walk you through the service.**
+**Give your AI the job folder. Ask it what changed before the crew orders, lays out or installs anything.**
 
 I'm Collin Velarde. I've been an IBEW commercial electrician for 20 years.
 If you handed me the prints on a new job, I'd start at the service.
@@ -9,18 +9,26 @@ we follow all the way down to the equipment?
 
 I built Fieldcraft so you can ask your AI those same questions, put your
 finger on the exact spot on the drawing and check the math yourself.
+Then the PM sends a new batch of files. Ask your agent to sort them,
+find the answer you got last week and flag anything that changes the work.
 
 **[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
-[Help me get started](START-HERE.md) ·
-[Show me a real job](#which-sweeps-do-we-order-for-h3)
+[How to use Fieldcraft](START-HERE.md) ·
+[Try a real drawing](#which-sweeps-do-we-order-for-h3)
+
+## Did we buy that twice?
+
+The disconnects are on order. Mechanical just sent back the fan submittal.
+One fan comes with a disconnect. The other doesn't. Which line do you call
+about before the supplier ships?
+
+[Try the three-page practice job](examples/print-review/fan-order.pdf) ·
+[Check your answer and try it on your own order](START-HERE.md#did-the-submittal-change-our-order)
 
 ## Try it on your prints
 
-1. Unzip the download. Open the **whole Fieldcraft folder** on your computer in
-   Codex, Claude Code or another AI app that can read folders and PDFs.
-2. Attach your electrical set or point the app to the job folder your shop
-   allows it to read. Leave the originals there, outside Fieldcraft.
-3. Say this or copy it into the chat.
+With the [folder open in your AI app](START-HERE.md#set-up-once-on-your-computer),
+attach a print your shop allows it to read. Ask this out loud or paste it into chat.
 
 ```text
 Use Fieldcraft. Walk me through the service on these prints.
@@ -33,10 +41,8 @@ Or pick a piece of equipment you know and work back to what feeds it.
 If all you have is one sheet, start there. Your agent should tell you
 where the trail ends and which sheet would pick it back up.
 
-**First time on GitHub?** [Copy this setup request](START-HERE.md#set-up-once-on-your-computer).
-If the prints are [in email, on an iPad or behind a project link](docs/setup/connections.md#help-me-get-the-prints),
-start where you got them. You can skip the shop interview. Fieldcraft is
-free and needs no Ohmni account. Your AI app handles access and may charge for use.
+Fieldcraft is free and needs no Ohmni account. Your AI app handles access
+and may charge for use.
 
 ## Which sweeps do we order for H3?
 
@@ -69,6 +75,9 @@ or [open the illustrated comparison](docs/assets/h3-sweeps.pdf).
 
 | When you're looking at | Try asking |
 | --- | --- |
+| [A folder from the PM](START-HERE.md#sort-the-new-files) | Which files belong on this job? Show me where they'd go before you file anything. |
+| [A returned submittal](START-HERE.md#did-the-submittal-change-our-order) | Did they answer the whole question? Show me what changes for our crew. |
+| [Turnover](START-HERE.md#check-the-work-across-trades) | Which data drops still need matching test reports? |
 | [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
 | [Gear](workflows/print-checks.md#before-the-gear-quote) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
 | [An upcoming pour](workflows/before-commitment.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |

@@ -123,6 +123,13 @@ page and attach the remaining checks, discarded candidates and coverage.
 No approval, automatic sending or order. Keep a dated copy in the approved
 job folder when authorized.
 
+When a return, substitution or clarification arrives, check the
+[actual commitment](../skills/fieldcraft-change-impact/SKILL.md) even
+if every sheet is still current. Compare the selected option with the
+released line, prefab list or dated field record. A quote alone doesn't
+establish a purchase. If only one item changed, say which others still
+stand. Don't reopen closed work on a catalog option alone.
+
 On the next issue, reopen the affected questions by tag and location, mark
 each carried, changed, closed with evidence or still unverified, and redo
 only the dependent checks. Follow [drawing revisions](drawing-revisions.md).

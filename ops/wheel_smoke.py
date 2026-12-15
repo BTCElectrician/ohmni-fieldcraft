@@ -459,10 +459,14 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
         workflow = locations["Calculation workflows"] / "commercial-addition.md"
         toolkit = workflow.parent.parent
         practice = toolkit / "examples/print-review"
+        for source in (ROOT / "skills").glob("fieldcraft-*/SKILL.md"):
+            installed = toolkit / source.relative_to(ROOT)
+            if not installed.is_file() or installed.read_bytes() != source.read_bytes():
+                raise SystemExit(f"wheel missing or stale skill: {source.parent.name}")
         for asset in ("workflows/before-commitment.md", "workflows/drawing-revisions.md",
                       "workflows/review-print-set.md", "workflows/print-checks.md", "workflows/job-questions.md",
                       "workflows/receive-prints.md", "examples/print-review/public-bids.md",
-                      "examples/print-review/H3-marks.pdf", "docs/assets/h3-sweeps.pdf",
+                      "examples/print-review/fan-order.pdf", "examples/print-review/H3-marks.pdf", "docs/assets/h3-sweeps.pdf",
                       "docs/setup/connections.md",
                       "skills/fieldcraft-print-review/SKILL.md", "examples/print-review/README.md",
                       "skills/fieldcraft-second-opinion/SKILL.md", "workflows/second-opinion.md",

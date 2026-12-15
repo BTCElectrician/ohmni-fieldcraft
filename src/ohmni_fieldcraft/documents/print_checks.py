@@ -25,11 +25,16 @@ def review_files(original: bytes, result: dict) -> dict[str, bytes]:
             if row.get("reason"):
                 lines.extend(f"  - {literal(part)}" for part in row["reason"].splitlines() if part)
         lines.append("")
-    if result.get("sheets"):
-        lines += ["## Drawing issues used for this study", ""]
-        for sheet in result["sheets"]:
-            issue = " · ".join(literal(sheet[field]) for field in ("sheet", "revision", "document"))
-            state = "selected for this study" if sheet["state"] == "current" else literal(sheet["state"])
+    for key, heading, fields in (
+        ("sheets", "Drawing issues used for this study", ("sheet", "revision", "document")),
+        ("records", "Record issues supplied for this study", ("document", "revision")),
+    ):
+        if not result.get(key):
+            continue
+        lines += [f"## {heading}", ""]
+        for entry in result[key]:
+            issue = " · ".join(literal(entry[field]) for field in fields)
+            state = "selected for this study" if entry["state"] == "current" else literal(entry["state"])
             lines.append(f"- {issue} · {state}")
         lines.append("")
     if any(row.get("next_action") for row in result["checks"]):
@@ -55,11 +60,17 @@ def review_files(original: bytes, result: dict) -> dict[str, bytes]:
         if check.get("depends_on"):
             names = ", ".join(literal(label) for label in check["depends_on"])
             basis += [f"Requires a completed check — {names}. Inputs were supplied separately.", ""]
+        if any(source["kind"] == "record" for source in check["sources"]):
+            basis += ["Record citations identify the inputs. They do not establish approval.", ""]
         lines.extend(basis)
+        record_lines = []
         for source in check["sources"]:
             revision = f"Rev {source['revision']}" if source.get("revision") else None
             parts = [source["document"], source.get("sheet"), revision, source["locator"]]
-            lines.append("- " + " · ".join(literal(part) for part in parts if part))
+            citation = "- " + " · ".join(literal(part) for part in parts if part)
+            lines.append(citation)
+            if source["kind"] == "record":
+                record_lines.append(citation)
         lines.append("")
         if check["reason"]:
             lines.extend("- " + literal(line) for line in check["reason"].splitlines() if line.strip())
@@ -76,6 +87,8 @@ def review_files(original: bytes, result: dict) -> dict[str, bytes]:
             name = f"check-{number:02d}.md"
             # A comparison sheet may be separated from the index and its revision context.
             title = [f"**{literal(check['label'])}**", ""] if check["basis"] == "printed" else []
+            if record_lines:
+                basis += [*record_lines, ""]
             files[name] = ("\n".join([*title, *basis, sheet])).encode()
             lines += ["", f"[Open worksheet]({name})"]
         else:

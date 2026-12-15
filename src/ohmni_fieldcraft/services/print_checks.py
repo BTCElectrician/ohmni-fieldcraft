@@ -26,6 +26,7 @@ from ohmni_fieldcraft.services.tools import TOOLS, run
 
 ReviewText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Basis = Literal["printed", "confirmed", "incomplete", "conflict", "unsupported"]
+IssueState = Literal["current", "superseded", "unresolved", "missing", "unreadable"]
 _UNKNOWN = {"", "?", "-", "unknown", "tbd", "n/a", "unconfirmed", "missing", "conflicting", "unreadable"}
 
 
@@ -37,7 +38,17 @@ class SheetIssue(StrictModel):
     document: ReviewText
     sheet: ReviewText
     revision: ReviewText
-    state: Literal["current", "superseded", "unresolved", "missing", "unreadable"]
+    state: IssueState
+
+
+class RecordIssue(StrictModel):
+    """A named record selected by the host for a study. Selection grants no approval."""
+
+    model_config = ConfigDict(strict=True)
+
+    document: ReviewText
+    revision: ReviewText
+    state: IssueState
 
 
 class PrintSource(StrictModel):
@@ -99,6 +110,7 @@ class PrintReview(StrictModel):
 
     checks: Annotated[list[PrintCheck], Field(min_length=1)]
     sheets: list[SheetIssue] = Field(default_factory=list)
+    records: list[RecordIssue] | None = None
 
     @model_validator(mode="after")
     def require_distinct_labels(self):
@@ -293,39 +305,51 @@ def _assessment(result: ResultEnvelope) -> tuple[str, str | None]:
     return status, "\n".join(notes) or None
 
 
-def _source_issue(sources: list[PrintSource], sheets: list[SheetIssue]) -> tuple[str, str] | None:
-    """Keep different drawing issues out of a single calculation basis."""
-    issues: dict[str, str] = {}
+def _source_issue(sources: list[PrintSource], review: PrintReview) -> tuple[str, str] | None:
+    """Check each cited issue for this calculation against the supplied lists."""
+    issues: dict[tuple[str, str], str] = {}
     for source in sources:
+        if source.document.casefold() in _UNKNOWN or source.locator.casefold() in _UNKNOWN:
+            return "incomplete", "Identify the document and exact location for each source."
+        matches: list[RecordIssue] | list[SheetIssue] | None
         if source.kind == "record":
             if source.sheet is not None:
                 return "conflict", "Cite sheet evidence as a drawing with its governing revision."
-            continue
-        if (source.sheet or "").casefold() in _UNKNOWN:
-            return "incomplete", f"Identify the sheet in {source.document} or cite a non-drawing record."
-        assert source.sheet is not None
-        sheet = source.sheet.casefold()
+            name, register = source.document, "record list"
+            matches = None if review.records is None else [
+                entry for entry in review.records if entry.document.casefold() == name.casefold()
+            ]
+        else:
+            if source.sheet is None or source.sheet.casefold() in _UNKNOWN:
+                return "incomplete", f"Identify the sheet in {source.document} or cite a non-drawing record."
+            name, register = source.sheet, "sheet list"
+            matches = [
+                entry for entry in review.sheets if entry.sheet.casefold() == name.casefold()
+            ] if review.sheets else None
         revision = (source.revision or "").casefold()
-        if revision in _UNKNOWN:
-            return "incomplete", f"Identify the drawing issue or revision of {source.sheet} before running this check."
-        if issues.setdefault(sheet, revision) != revision:
+        previous = issues.setdefault((source.kind, name.casefold()), revision)
+        # A simple unversioned record may still be cited by document and exact locator.
+        if source.kind == "record" and matches is None and source.revision is None and not previous:
+            continue
+        if revision in _UNKNOWN or not previous:
+            return "incomplete", f"Identify the {source.kind} issue or revision of {name} before running this check."
+        if previous != revision:
             return "conflict", (
-                f"Different revisions of {source.sheet} cited for one check. Establish the governing issue "
+                f"Different revisions of {name} cited for one check. Establish the governing issue "
                 "or compare the revisions as separate checks."
             )
-        if sheets:
-            matches = [entry for entry in sheets if entry.sheet.casefold() == sheet]
+        if matches is not None:
             active = [entry for entry in matches if entry.state == "current"]
             if any(entry.state == "unresolved" for entry in matches) or len(active) > 1:
-                return "conflict", f"Resolve competing issues of {source.sheet} in the sheet list."
+                return "conflict", f"Resolve competing issues of {name} in the {register}."
             if not active or any(entry.state in ("missing", "unreadable") for entry in matches):
-                return "incomplete", f"Establish a readable current issue of {source.sheet} in the sheet list."
+                return "incomplete", f"Establish a readable current issue of {name} in the {register}."
             if (active[0].document != source.document or active[0].revision.casefold() != revision
                     or any(entry.state == "superseded" and entry.document == source.document
                            and entry.revision.casefold() == revision for entry in matches)):
                 return "conflict", (
-                    f"Recheck {source.sheet} against {active[0].document}, Rev {active[0].revision}. "
-                    "The cited issue is superseded or differs from the sheet list."
+                    f"Recheck {name} against {active[0].document}, Rev {active[0].revision}. "
+                    f"The cited issue is superseded or differs from the {register}."
                 )
     return None
 
@@ -437,7 +461,7 @@ def _embedded_source_issue(check: PrintCheck) -> str | None:
 
 
 
-def _review_check(check: PrintCheck, sheets: list[SheetIssue], prior: dict[str, str]) -> dict:
+def _review_check(check: PrintCheck, review: PrintReview, prior: dict[str, str]) -> dict:
     row = check.model_dump(mode="json")
     if "depends_on" not in check.model_fields_set:
         del row["depends_on"]
@@ -450,7 +474,7 @@ def _review_check(check: PrintCheck, sheets: list[SheetIssue], prior: dict[str, 
         return {**row, "status": "incomplete", "result": None,
                 "reason": "Resolve these checks first: " + ", ".join(blocked)}
     if check.basis == "printed" or check.calculator == "panel-directory":
-        if not sheets or not any(source.kind == "drawing" for source in check.sources):
+        if not review.sheets or not any(source.kind == "drawing" for source in check.sources):
             return {**row, "status": "incomplete", "result": None,
                     "reason": "Supply the sheet list and cite the drawing used for this printed study."}
         if not check.recheck or check.recheck.casefold() in _UNKNOWN:
@@ -464,7 +488,7 @@ def _review_check(check: PrintCheck, sheets: list[SheetIssue], prior: dict[str, 
             **row, "status": "unsupported", "result": None,
             "reason": "Use the standalone calculator to read source files, then cite that result in the review.",
         }
-    if issue := _source_issue(check.sources, sheets):
+    if issue := _source_issue(check.sources, review):
         return {**row, "status": issue[0], "result": None, "reason": issue[1]}
     if mismatch := _embedded_source_issue(check):
         return {**row, "status": "conflict", "result": None, "reason": mismatch}
@@ -495,11 +519,14 @@ def run_review(review: PrintReview) -> dict:
     checks = []
     prior: dict[str, str] = {}
     for check in review.checks:
-        result = _review_check(check, review.sheets, prior)
+        result = _review_check(check, review, prior)
         prior[check.label] = result["status"]
         checks.append(result)
     statuses = {check["status"] for check in checks}
     priority = ("failed", "conflict", "incomplete", "unsupported", "invalid_input")
     status = next((state for state in priority if state in statuses), "completed")
-    return {"scope": "engineering_review", "release_authorized": False, "status": status, "checks": checks,
-            "sheets": [sheet.model_dump(mode="json") for sheet in review.sheets]}
+    result = {"scope": "engineering_review", "release_authorized": False, "status": status, "checks": checks,
+              "sheets": [sheet.model_dump(mode="json") for sheet in review.sheets]}
+    if review.records is not None:
+        result["records"] = [record.model_dump(mode="json") for record in review.records]
+    return result

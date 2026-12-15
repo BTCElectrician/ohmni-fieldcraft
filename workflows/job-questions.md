@@ -21,6 +21,10 @@ the sheet, page and relevant conflicting readings on screen.
 If asked to mark it, [mark the supplied
 print](review-print-set.md#mark-a-route-on-the-print) on a separate copy.
 
+When the answer depends on whether two drawings, schedules, sequences or
+written scope agree, [compare the deciding sources](../skills/fieldcraft-trade-coordination/SKILL.md).
+Show the original evidence next to the conclusion where the host supports it.
+
 ## Find the right issue
 
 Use the actual set, specifications, accepted changes and addenda available

@@ -123,6 +123,9 @@ page and attach the remaining checks, discarded candidates and coverage.
 No approval, automatic sending or order. Keep a dated copy in the approved
 job folder when authorized.
 
+Use the [coordination evidence steps](../skills/fieldcraft-trade-coordination/SKILL.md#put-the-proof-beside-the-call)
+for marked comparisons and any requested draft.
+
 When a return, substitution or clarification arrives, check the
 [actual commitment](../skills/fieldcraft-change-impact/SKILL.md) even
 if every sheet is still current. Compare the selected option with the

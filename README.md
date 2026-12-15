@@ -2,7 +2,8 @@
 
 **Give your AI the job folder. Ask it what changed before the crew orders, lays out or installs anything.**
 
-I'm Collin Velarde. I've been an IBEW commercial electrician for 20 years.
+I'm Collin Velarde, a former foreman with 20 years in commercial electrical
+work through the IBEW. I got the idea for Fieldcraft using ChatGPT on the job.
 If you handed me the prints on a new job, I'd start at the service.
 Where's the main distribution? What feeds what? How much of that can
 we follow all the way down to the equipment?

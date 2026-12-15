@@ -467,6 +467,7 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
                       "workflows/review-print-set.md", "workflows/print-checks.md", "workflows/job-questions.md",
                       "workflows/receive-prints.md", "examples/print-review/public-bids.md",
                       "examples/print-review/fan-order.pdf", "examples/print-review/H3-marks.pdf", "docs/assets/h3-sweeps.pdf",
+                      "examples/print-review/coordination.md", "examples/print-review/baymist-coordination.pdf",
                       "docs/setup/connections.md",
                       "skills/fieldcraft-print-review/SKILL.md", "examples/print-review/README.md",
                       "skills/fieldcraft-second-opinion/SKILL.md", "workflows/second-opinion.md",

@@ -21,5 +21,10 @@ Read SOUL and the agent guide in the checkout or via `fieldcraft agent-guide`.
    to the commitment. Say what still stands, what needs review, who can
    settle it if known and which unanswered question matters next.
 
+Use the [coordination evidence steps](../fieldcraft-trade-coordination/SKILL.md#put-the-proof-beside-the-call)
+to show the deciding excerpts or mark the drawn change. For a requested
+[PM draft](../fieldcraft-trade-coordination/SKILL.md#draft-the-handoff-when-asked),
+carry over links and attribute field observations inside the draft.
+
 Reopen only dependent checks. Keep prior evidence intact. A review gives
 no authority to change records, direct work, send, buy, cancel or release.

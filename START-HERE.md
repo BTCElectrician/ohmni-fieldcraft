@@ -116,14 +116,22 @@ show what comes with the equipment. It can't tell you what you bought.
 
 | Job | Try asking |
 | --- | --- |
-| Generator | Which accessories in the released package are also on our separate order? |
+| Mechanical | Does the sequence call for heat that's missing from the equipment and panel schedules? |
+| Generator and switchgear | Which accessories in the released package are also on our separate order? |
 | Elevator | Compare the returned shop drawings with our layout and last written answer. Which floors changed? |
+| Lighting | Does our fixture order include the drivers and dimming option they approved? |
+| Service | Where does the utility's work stop? Show me what that leaves for our crew. |
 | Hospital | Did any room numbers change after we sent the panel directories to prefab? Show the old and new rooms. |
 | Industrial | Which terminals come prewired on the revised skid? What's left for our crew? |
+| Controls | Who provides power to the controllers and who lands the signals? Show me the scope row. |
 | Low voltage | Match test reports to the room, rack and port list. Show me missing drops and retests separately. |
 | Fire alarm | Did the door hardware response settle who provides the interface and who makes the connection? |
 | Residential | Did the owner's appliance change make it into the plan and our order for this unit? |
 | Turnover | Compare the closeout list with what's in the folder. Which reports are missing, and which still need acceptance? |
+
+[Try a fictional rough-in and controls check](examples/print-review/coordination.md).
+On your job, ask “Put those findings in an unsent draft for my PM. Keep the
+links beside each item and say what came from me.”
 
 ## Check a count
 

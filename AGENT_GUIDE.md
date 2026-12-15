@@ -83,7 +83,8 @@ Select the task's instructions yourself:
 | "Did we ever settle who supplies the controls?" | [Find the decision](skills/fieldcraft-decision-lookup/SKILL.md) and what stayed open. |
 | "Does the returned submittal match what they specified?" | [Check the selection and review comments](skills/fieldcraft-submittal-review/SKILL.md). |
 | "Does this change affect what we already released or laid out?" | [Trace the impact](skills/fieldcraft-change-impact/SKILL.md) to the actual work. |
-| "Who wires and tests the door contacts?" | [Check the connection across trades](skills/fieldcraft-trade-coordination/SKILL.md). |
+| "Do the mechanical sequence and panel agree?" / "Who wires and tests the door contacts?" | [Check the connection across trades](skills/fieldcraft-trade-coordination/SKILL.md). Show the deciding excerpts with the answer when the host supports them. |
+| "Put those findings in a draft for my PM." | [Draft the handoff with its sources](skills/fieldcraft-trade-coordination/SKILL.md#draft-the-handoff-when-asked) for the coordination findings already under review. |
 | "Compare the delivery with what we ordered." | [Trace the order lines](skills/fieldcraft-material-review/SKILL.md) and [compare requests and receipts](workflows/material-request-reconciliation.md). |
 | "Can you match every drop on the print to a rack port?" | [Compare both lists](skills/fieldcraft-record-reconciliation/SKILL.md). |
 | "What’s missing for turnover in this building?" | [Check closeout evidence](skills/fieldcraft-turnover/SKILL.md). |

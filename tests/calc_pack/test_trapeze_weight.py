@@ -590,6 +590,18 @@ def at(kind, size, x=None, loaded=False):
 class AstraReview(unittest.TestCase):
     """The outside review by GPT-6 Astra, 2026-11-20: one test per finding, Astra's own inputs."""
 
+    def test_outboard_rack_cannot_pass_on_unsourced_pvc_counterweight(self):
+        # The old 1.989 lb/ft lower estimate gave a clean pass here. JM Eagle's September 2026
+        # submittal lists 1.670 lb/ft for the same size and schedule in its cellular-core product.
+        pipes = [at("PVC40", "4", x) for x in (3, 8, 13, 18)] + [at("EMT", "4", 27.8)]
+        for pipe in pipes:
+            pipe["equal_span_ft"] = 6
+        r = astra(pipes, hanger_spacing_ft=6)
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("can lift", r.answer["rod table"])
+        step = next(s for s in r.steps if s.label == "PVC balancing weight")
+        self.assertEqual(step.result, "conductor weight only")
+
     def test_1_pvc_is_weighed_as_pvc_and_the_rack_rocks(self):
         # Three empty 4" PVC 40 at 3, 8, 13 and a loaded 4" EMT, 7 ft. Astra had the EMT at 36; with relief from a
         # pipe running through taken at 0.929, at 36 in the rod keeps 10.5 lb and is not a FAIL, so the EMT sits at 40.
@@ -724,12 +736,12 @@ class AstraConfirmingRead(unittest.TestCase):
         self.assertEqual(r.checks[0].state, "marginal")
         self.assertIn("241.6 lb at the heavy end of the weights", r.checks[0].detail)
         self.assertIn("232.3 lb at the light end", r.checks[0].detail)
-        # Every size is from the sheet: it loads a rod at the sheet's weight and holds one down 0.85 x.
+        # Ordinary hangers retain the sheet weight and the 0.85 low planning estimate.
         # 2" PVC 40: 0.76 and 0.76 x 0.85 = 0.646 lb/ft.
         r = astra([at("PVC40", "2", 12)])
         step = [s for s in r.steps if s.label.endswith("weighed as PVC")][0]
         self.assertIn("JM Eagle's published sheet", step.formula)
-        self.assertIn("holds one down at 0.85 times", step.formula)
+        self.assertIn("low estimate uses 0.85 times it for ordinary hangers", step.formula)
         self.assertEqual(step.result, "0.760 and 0.646 lb/ft")
 
     def test_3_spacing_down_to_a_quarter_foot(self):

@@ -597,26 +597,26 @@ def voltage_drop(inputs: dict) -> Result:
     base_name = "120 V" if split else f"{fmt(volts)} V"
 
     in_chicago = chicago.on()
+    chicago_drop_limits = in_chicago and volts <= 600
     upstream = None
-    if in_chicago:
+    if chicago_drop_limits:
         r.use_table("chicago_voltage_drop")
         cvd = tables.TABLES["chicago_voltage_drop"]["values"]
         c_one, c_total = cvd["branch circuit or feeder, percent"], cvd["feeder and branch circuit together, percent"]
-        if inputs.get("upstream_drop_percent") not in (None, ""):
-            upstream = _num(inputs, "upstream_drop_percent", minimum=0, maximum=20,
-                            hint="Give it in percent: 2 for 2 percent, not 0.02.")
-    elif local_codes.drop_limit() and inputs.get("upstream_drop_percent") not in (None, ""):
+    if (in_chicago or local_codes.drop_limit()) and inputs.get("upstream_drop_percent") not in (None, ""):
         upstream = _num(inputs, "upstream_drop_percent", minimum=0, maximum=20,
                         hint="Give it in percent: 2 for 2 percent, not 0.02.")
-    if not target_given and in_chicago:
+    if not target_given and chicago_drop_limits:
         r.warn("No target given, so I held it to 3 percent. In the City of Chicago that is code, not advice: 3 "
                "percent on a branch circuit or a feeder and 5 percent on the two together (210.19(A) and "
                "215.2(A)(1)(b) as amended by Chicago).")
+    elif not target_given and in_chicago:
+        r.warn("No target given, so this run uses a 3 percent study target. Confirm the project’s target.")
     elif not target_given:
         r.warn("No target given, so I held it to 3 percent on this run. The common recommendation is 3 percent "
                "on a branch or a feeder and 5 percent total (believed to match the informational notes in "
                "210.19(A) and 215.2(A); those are advice, not a requirement; check your book and your spec).")
-    elif in_chicago and target > c_one + 1e-9:
+    elif chicago_drop_limits and target > c_one + 1e-9:
         r.warn(f"Your {fmt(target)} percent target is looser than Chicago's {fmt(c_one)} percent. The run is held to "
                f"{fmt(c_one)} percent or less when sizing for the Chicago limits.")
     if "sets" not in inputs:
@@ -713,7 +713,7 @@ def voltage_drop(inputs: dict) -> Result:
     # Every percent printed against a line it is judged by (the target, and Chicago's limits) shows enough decimals
     # to land on its true side: a drop of 3.002 percent against 3 reads 3.002, never 3.00 beside a FAIL.
     town_lim = local_codes.drop_limit()
-    vd_lines = ((target,) + ((c_one, c_total) if in_chicago else ())
+    vd_lines = ((target,) + ((c_one, c_total) if chicago_drop_limits else ())
                 + ((float(town_lim["percent"]),) if town_lim else ()))
 
     def pc(x):
@@ -798,7 +798,7 @@ def voltage_drop(inputs: dict) -> Result:
 
     # the City of Chicago
     chi_marks = []
-    if in_chicago:
+    if chicago_drop_limits:
         cite = "210.19(A) and 215.2(A)(1)(b) as amended by Chicago"
         if hi_p is not None and hi_p <= c_one + 1e-9:
             c_state = "pass"
@@ -848,6 +848,16 @@ def voltage_drop(inputs: dict) -> Result:
             r.check(tname, False, "Give the other run’s drop on the same voltage basis to the farthest applicable "
                     "outlet. The result for this run alone cannot establish the total.", state="hold")
             chi_marks.append(("marginal", "Chicago total drop needs the other run"))
+    elif in_chicago:
+        scope_detail = (
+            "Chicago’s cited 3% and 5% limits cover branch circuits and feeders at 600 V or less "
+            "(210.19(A) and 215.2(A)(1)(b) as amended). Verify the applicable limits for this run. "
+            "The study target is applied to this run alone."
+        )
+        r.check("Chicago voltage drop scope", False, scope_detail, state="hold")
+        chi_marks.append(("marginal", "Chicago voltage drop limits above 600 V need review"))
+
+    if in_chicago:
         raw_c = inputs.get("conduit")
         if chicago.method(raw_c)[0] is None and method:   # "AC" alone reads as AC cable, as the pack reads it
             raw_c = method
@@ -957,8 +967,8 @@ def voltage_drop(inputs: dict) -> Result:
             r.check(nname, True, "MARGINAL. " + " ".join(n_ask) + tail)
 
     # what size it takes
-    size_to = min(target, c_one) if in_chicago else target
-    if in_chicago and upstream is not None and upstream <= c_one + 1e-9:
+    size_to = min(target, c_one) if chicago_drop_limits else target
+    if chicago_drop_limits and upstream is not None and upstream <= c_one + 1e-9:
         size_to = min(size_to, c_total - upstream)
         r.step("Drop available for this run", "smaller of target, single-run limit and remaining total",
                f"{fmt(target)}%, {fmt(c_one)}%, {fmt(c_total)}% minus {pc(upstream)}%", f"{pc(size_to)}%")
@@ -1107,7 +1117,7 @@ def voltage_drop(inputs: dict) -> Result:
                                                                               else "not in this pack"))
     if nm:
         r.answer["NM or UF cable"] = "checked in the 60 C column whatever the terminals"
-    if in_chicago:
+    if chicago_drop_limits:
         if upstream is not None and upstream > c_one + 1e-9:
             r.answer["Chicago other run"] = f"no, {pc(upstream)}% exceeds {fmt(c_one)}%. Correct that run first."
             for key in r.answer:
@@ -1123,6 +1133,9 @@ def voltage_drop(inputs: dict) -> Result:
             if tot and tot[0].state != "hold" else
             "not checked. Give upstream_drop_percent: the drop already on the feeder ahead of this "
                         "branch circuit, or on the branch circuit after this feeder, in percent")
+    elif in_chicago:
+        r.answer["Chicago voltage drop scope"] = scope_detail
+    if in_chicago:
         meth = [c for c in r.checks if c.name == "Wiring method in Chicago"]
         if meth:
             words = meth[0].detail.replace("MARGINAL. ", "")

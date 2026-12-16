@@ -125,7 +125,8 @@ TALK = [
     "through.",
     "Single-phase or three-phase, and the volts line to line?",
     "If the readings are kW: do you know the building's power factor, as a decimal like 0.92?",
-    "What is the new load: amps, kVA, or kW, one of them only? Is it continuous, running three hours or more, yes or "
+    "What is the new load: amps, kVA, or kW, one of them only? Is it a continuous load, with its maximum current "
+    "expected to continue for three hours or more, yes or "
     "no?",
     "If the new load is in kW, what is its own power factor off the nameplate, as a decimal? If it is in kVA or kW on "
     "a three-phase system, is it single-phase or three-phase? If it is single-phase on a system with more than one "
@@ -180,8 +181,9 @@ tables.TABLES["load_study_rule"] = {
 }
 tables.TABLES["load_study_continuous_new_load"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own reading of the feeder and service rules, not a figure 220.87 gives: a new "
-                         "load that runs three hours or more is counted at 125 percent.",
+    "believed_to_match": "Not a code value: this pack's own application of 125 percent to new continuous load, "
+                         "informed by ordinary feeder and service conductor sizing under NEC 215.2 and 230.42. Continuous load means its "
+                         "maximum current is expected to continue for three hours or more under Article 100.",
     "values": {"continuous new load multiplier": 1.25},
 }
 tables.TABLES["load_study_phase_allowance"] = {
@@ -239,34 +241,25 @@ tables.TABLES["load_study_holes"] = {
 }
 tables.TABLES["load_study_coarse_raise"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, set over the usual 3 to 10 percent, not code values. Half-hour and "
-                         "hourly figures sit under the 15 minute peak, so on a year of data and on bills the peak is "
-                         "raised this much. An interval is judged with 1 percent and 1 second of slack for a drifting "
-                         "clock.",
+    "believed_to_match": "Not a code value: this pack's own estimates for half-hour and hourly readings. The raises "
+                         "do not reconstruct the recorded 15-minute peak. Interval classification allows 1 percent and 1 second for clock drift.",
     "values": {"over 15 up to 30 minutes, percent": 10, "over 30 up to 60 minutes, percent": 15,
                "slack, times the interval": 1.01, "slack, seconds": 1},
 }
 tables.TABLES["load_study_power_factor"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, not code values. A kW reading with no power factor given is worked "
-                         "at the first figure, the low end of a real building, which gives the most amps. A power "
-                         "factor over the second is worked at the second.",
+    "believed_to_match": "Not a code value: this pack's own estimate of 0.80 for unknown power factor. It caps a "
+                         "higher stated value at 0.95 unless the worksheet's clamp comparison supports that value.",
     "values": {"when not given": 0.80, "highest worked": 0.95},
 }
 
 tables.TABLES.setdefault("load_study_heavy_ends", {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own bounds, unverified. Each figure nobody measured has a heavy end that is the "
-                         "worst case, not a larger estimate. Between phases: every amp on one phase, so the highest "
-                         "phase is up to 3 times the average phase on a three-phase total and 2 times on a 120/240 "
-                         "single-phase total. Coarse data: the 15 minute peak inside a half hour can be 2 times the "
-                         "half-hour demand and inside an hour 4 times the hourly demand. Power factor of kW readings "
-                         "not given: 0.50, the bottom this calculator takes, with a light end of 1.0. The total is "
-                         "worked again with every one of them at its heavy end. Fits there: a clean fit. Over there and "
-                         "at or under at the figures: MARGINAL, naming the reading that settles it. A measured figure "
-                         "has no heavy end: clamps at 60 percent of the peak or more settle the phases, 15 minute data "
-                         "or bills on a 15 minute demand need no raise, and a given power factor, kVA, or amp readings "
-                         "need none.",
+    "believed_to_match": "Not a code value: Fieldcraft sensitivity scenarios for unmeasured inputs. The largest "
+                         "nonnegative phase current can be at most 3 times a three-leg mean or 2 times a two-leg mean. A nonnegative "
+                         "15-minute window wholly inside a half-hour or hour has an average at most 2 or 4 times "
+                         "that period's average, respectively. For unknown power factor, 0.50 and 1.0 are scenario "
+                         "inputs. Confirm the actual inputs at the job before relying on the combined comparison.",
     "values": {"highest phase over the average phase, not measured, three-phase: heavy end, times": 3,
                "highest phase over the average phase, not measured, 120/240 single-phase: heavy end, times": 2,
                "15 minute peak over a half-hour demand: heavy end, times": 2,
@@ -1681,9 +1674,9 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                        f"{fmt(w0[1], 2)} / {fmt(ref0 * div_unit, 2)} = {pf_implied:.2f}", f"{pf:.2f}")
             else:
                 pf = PF_DEFAULT
-                r.step("Power factor", f"not given, so {PF_DEFAULT:.2f}, the low end of a real building, which gives "
-                       f"the most amps. This pack's figure; {PF_HEAVY:.2f} and {PF_LIGHT:.2f} are worked beside it as "
-                       "its heavy and light ends", "", f"{pf:.2f}")
+                r.step("Power factor", f"not given, so the study estimates at {PF_DEFAULT:.2f}. It compares "
+                       f"{PF_HEAVY:.2f} and {PF_LIGHT:.2f}; a lower measured power factor implies more current.", "",
+                       f"{pf:.2f}")
     div = div_unit * (pf or 1.0)
 
     def amps(v):
@@ -1762,8 +1755,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                        f"{PF_IMPLIED_MAX:.2f} the scale is off", f"{_a(rec_at)} A against {_a(clamp_ref)} A, "
                        f"implied {ipf:.2f}", ("at or under" if ok else "over") + f" {PF_IMPLIED_MAX:.2f}")
             elif pf_free:
-                # Worked at 0.80, the high side: clamps that read lower are a better power factor, not a fault. The
-                # bottom is checked at 15 percent; the top by the power factor the clamps imply.
+                # With the 0.80 estimate, check low recorder readings against the 15 percent allowance.
+                # Check high recorder readings against the power factor implied by the clamps.
                 kva = clamp_ref * div / pf
                 ipf = w[1] / kva
                 low = rec_at < clamp_ref * (1.0 - SCALE_PCT / 100.0) - 1e-9
@@ -1904,7 +1897,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     if aside:
         r.step("Given but not needed", "read and set aside: not needed for a new load given this way",
                ", ".join(aside), "not used")
-    continuous = _yes_no(inputs, "new_load_continuous", "Ask whether the new load runs three hours or more.")
+    continuous = _yes_no(inputs, "new_load_continuous",
+                         "Ask whether the new load's maximum current is expected to continue for three hours or more.")
     r.use_table("load_study_continuous_new_load")
     cmult = CONT if continuous else 1.0
     new_a = new_in * cmult
@@ -1929,9 +1923,6 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
             unplaced_peak = (f"reading {row} has {fmt(value, 3)} {_SHOW[given_units]} without a readable timestamp. "
                              "The total uses only timed readings. Get the corrected timestamp and rerun the study")
     withhold_room = bool(unplaced_peak or d["short_days"]) or scale["state"] in ("off", "hole")
-    if not withhold_room:
-        r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
-               f"{_a(max(room, 0.0))} A")
     fits = total <= limit + 1e-9
 
     def total_with(allow_x, raise_x, pf_x):
@@ -2019,7 +2010,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         r.use_table("load_study_heavy_ends")
         ah, rh, fh = figures({k: "heavy" for k in heavy_keys})
         total_h = total_with(ah, rh, fh)
-        r.step("Total at the heavy end", "every figure nobody measured at its worst case, this pack's own bounds: "
+        r.step("Total at the heavy end", "unmeasured inputs at the study's higher-demand assumptions: "
                + ", ".join(f"the highest phase {fmt(1 + ah / 100.0)} times the average" if k == "allow" else
                            f"the 15 minute peak {fmt(1 + rh / 100.0)} times the demand" if k == "raise" else
                            f"power factor {fh:.2f}" for k in heavy_keys), "", f"{_a(total_h)} A")
@@ -2063,7 +2054,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                            "with no hole" + cutoff,
                            "not enough recording to decide: get a year, or 30 days with no hole"))
     # The reading that settles each figure nobody measured, said first and once.
-    legs = "the three phases" if phase == 3 else "both legs"
+    legs = "the three phases" if phase == 3 else "both legs" if multi else "the live conductor"
     act = {"allow": f"Clamp {legs} at a busy hour and give me the readings",
            "raise": ("Get the utility's 15 minute interval data, or bills on a 15 minute demand" if d["monthly"] else
                      "Get 15 minute interval data, or the bills if they are on a 15 minute demand"),
@@ -2232,11 +2223,21 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                        f"{fmt(d['interval'], 2)} minute data on the 30 day way: get 15 minute data"))
     # The heavy end comes last: the data's own doubts read first.
     if heavy_over:
-        doubts.append((". ".join(actions(in_play)) + f". It fits at {_a(total)} A on this pack's figures, and at the "
-                       f"worst case of what nobody measured ({', '.join(what_of[k] for k in in_play)}) it is "
+        doubts.append((". ".join(actions(in_play)) + f". It fits at {_a(total)} A on this pack's figures, and under the "
+                       f"higher-demand assumptions for {', '.join(what_of[k] for k in in_play)} it is "
                        f"{_a(total_h)} A, over the {fmt(limit)} A limit",
-                       "; ".join(actions(in_play)) + f": {_a(total_h)} A at the worst case"))
+                       "; ".join(actions(in_play)) + f": {_a(total_h)} A in that scenario"))
+    elif fits and "pf" in loose:
+        doubts.append((f"{actions(['pf'])[0]}. The {_a(total)} A total is provisional because power factor "
+                       f"is unknown. Actual power factor can be below {PF_HEAVY:.2f} and imply more current",
+                       "provisional until power factor is confirmed"))
     state = "fail" if (not fits and not one_way) else ("marginal" if doubts else "pass")
+
+    # Keep the worksheet's working estimate separate from a claimed maximum.
+    withhold_room = withhold_room or bool(heavy_keys)
+    if not withhold_room:
+        r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
+               f"{_a(max(room, 0.0))} A")
 
     # ---- the checks
     def add(name, st, detail):
@@ -2376,7 +2377,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                    "load. The fit takes those hours as like the same hours on other days. A load that ran only then, "
                    "a night process or a test run, is not in this number. If the building has one, get those hours "
                    "from the utility or record again.")
-    r.answer["largest new load that fits"] = ("withheld until the meter evidence is reconciled" if withhold_room else
+    r.answer["largest new load that fits"] = ("withheld until the meter evidence and demand inputs are confirmed"
+                                              if withhold_room else
                                               f"{_a(max(room, 0.0))} A as counted"
                                               + (f" ({_a(max(room, 0.0) / CONT)} A of continuous load before the "
                                                  f"{fmt(CONT)})" if continuous else ""))
@@ -2437,8 +2439,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                    + (f", capped at {PF_LIGHT:.2f}" if pf_implied > PF_LIGHT + 1e-9 else "")
                    + ". The utility's kVA or a power quality meter confirms it.")
         else:
-            r.warn(f"kW does not show power factor. It was worked at {PF_DEFAULT:.2f}, the low end. The utility's kVA "
-                   "or a power quality meter settles it.")
+            r.warn(f"Demand in kW leaves power factor unknown. The current estimate uses {PF_DEFAULT:.2f}. "
+                   "Confirm it with the utility's kVA or a power quality meter.")
     if rec_amps > rating:
         r.warn(f"The recorded peak, {_a(rec_amps)} A, is over the {fmt(rating)} A rating. Check the scale. It fails on "
                "the arithmetic either way.")

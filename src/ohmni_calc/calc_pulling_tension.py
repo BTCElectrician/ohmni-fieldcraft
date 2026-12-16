@@ -65,12 +65,14 @@ tables.TABLES.setdefault("pulling_limits", {
     "basis": "product",
     "believed_to_match": "Not a code value: Southwire's Power Cable Installation Guide, Tables 4 and 7 and E-6. Conductor limits assume soft copper or AA-8000 aluminum. The 80 "
                          "percent share with more than three, a common sidewall pressure limit for 600 V power cable "
-                         "in lb per foot of bend radius, the jam window and its 1.05 oval factor, and the bend total "
+                         "in lb per foot of bend radius, the 1.05 bend ovality comparison, and the bend total "
                          "between pull points (believed to match the 360 degree limit in the raceway articles; check "
-                         "your book). YOUR CABLE MAKER'S GUIDE GOVERNS.",
+                         "your book). Fieldcraft screens 2.5 to 3.2 on either ratio, covering the moderate and "
+                         "significant ranges in Southwire's Power Cable Manual, Fig. 7-16, and retaining the upper "
+                         "caution through 3.2. YOUR CABLE MAKER'S GUIDE GOVERNS.",
     "values": {"conductor cu lb/cmil": 0.008, "conductor al lb/cmil": 0.006,
                "share when more than 3 conductors": 0.8, "sidewall 600 V power cable lb/ft": 500,
-               "jam window low": 2.8, "jam window high": 3.2, "jam ratio oval factor": 1.05,
+               "jam window low": 2.5, "jam window high": 3.2, "jam ratio oval factor": 1.05,
                "bend total between pull points deg": 360},
 })
 tables.TABLES.setdefault("pulling_attachment_limits", {
@@ -814,8 +816,8 @@ def pulling_tension(inputs: dict) -> Result:
             wc_mod = wc0 * raise_k
             pub = float(up["bundle: weight correction, at least"])
             r.use_table("pull_four_and_up_figures")
-            r.step("Weight correction, three cables with riders", f"raised {fmt((raise_k - 1) * 100, 0)} percent: a "
-                   "rider wedges the three apart. This pack's own figure, set over the reviewer's statics model",
+            r.step("Weight correction, three cables with riders", f"raised {fmt((raise_k - 1) * 100, 0)} percent "
+                   "as a Fieldcraft estimate. Check the actual layout with the cable maker",
                    f"{wc0:.4f} x {raise_k}", f"{wc_mod:.4f}")
             if pub > wc_mod + 1e-9:
                 wc, wc_lo, rider_doubt = pub, wc_mod, True
@@ -860,8 +862,7 @@ def pulling_tension(inputs: dict) -> Result:
             fl = float(up[key])
             wc = max(fl, 1.05 + x)
             r.step(f"Weight correction, {'five or more alike' if arr == 'five' else 'a bundle'}",
-                   f"the larger of {fmt(fl)} and 1.05 + x, x = d / (D - d). This pack's own figure, set over the "
-                   "reviewer's statics model"
+                   f"the larger of {fmt(fl)} and 1.05 + x, x = d / (D - d). Fieldcraft's own linear estimate"
                    + (". For two wires this is the heavy end: two can lie side by side on the bottom or one can ride "
                       "the other, and nobody on the floor knows which" if two_wire else ""),
                    f"x = {d:.3f} / ({D:.3f} - {d:.3f}) = {x:.4f}; larger of {fmt(fl)} and {1.05 + x:.4f}", f"{wc:.4f}")
@@ -1449,25 +1450,24 @@ def pulling_tension(inputs: dict) -> Result:
                     "diameter."))
         oval, jlo, jhi = (float(_LIM["jam ratio oval factor"]), float(_LIM["jam window low"]),
                           float(_LIM["jam window high"]))
-        jam = oval * D / d
+        plain, jam, jam_risk = tables.jam_ratios(D, d)
         r.step("Jam ratio, three alike, on the largest diameter",
                f"{oval} x pipe ID / cable OD ({oval} allows for the pipe going oval in a bend)",
                f"{oval} x {D:.3f} / {d:.3f}", f"{jam:.2f}")
-        plain = D / d
         r.step("Jam ratio, plain", "pipe ID / cable OD, the ratio of the Chapter 9 Table 1 note (believed to match; "
                "check your book). A doubt when either figure is in the window", f"{D:.3f} / {d:.3f}", f"{plain:.2f}")
         near = jlo if abs(jam - jlo) <= abs(jam - jhi) else jhi
         j_s = _pair(jam, near, 2, trim=False)[0]
         p_s = _pair(plain, jlo if abs(plain - jlo) <= abs(plain - jhi) else jhi, 2, trim=False)[0]
-        if jlo <= jam <= jhi or jlo <= plain <= jhi:
+        if jam_risk:
             up_ = larger_pipe(lambda D2: D2 / d > jhi + 1e-9)
             fix = (f"{up_[0]} in {pipe_names[kind]} puts the ratio at {oval * up_[1] / d:.2f}, clear of the window."
                    if up_ else f"No larger {pipe_names[kind]} in the table clears it.")
             r.check(f"Jam ratio {j_s}, {p_s} plain, against the {jlo} to {jhi} jam window", True,
                     "MARGINAL: inside the jam window. Three loose singles can line up side by side in a bend and "
-                    f"wedge in this range. Factory triplex is twisted together and cannot. {fix}")
+                    f"wedge in this range. Factory triplex is twisted together and cannot line up this way. {fix}")
             notes.insert(0, f"Jam ratio {j_s} ({p_s} plain), inside the {jlo} to {jhi} window: loose singles can "
-                            f"jam, factory triplex cannot. {fix}")
+                            f"jam. Factory triplex cannot line up this way. {fix}")
             pic_notes.insert(0, f"Jam ratio {j_s} ({p_s} plain), inside the {jlo} to {jhi} window"
                              + (f": {up_[0]} in clears it" if up_ else ""))
         else:

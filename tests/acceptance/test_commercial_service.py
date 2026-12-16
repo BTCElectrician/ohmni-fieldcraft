@@ -58,7 +58,7 @@ def test_service_indexes_the_load_basis_sources_used_in_its_handoff():
               load['feeder']['article220_calculation_source_ref']]
     assert all(source in sources and source_reference(source) in out.markdown for source in expected)
     assert load['feeder']['ampacity_source_ref'] not in sources  # Feeder candidate is not used by this service study.
-    assert out.record.method_id.endswith('.v4')
+    assert out.record.method_id.endswith('.v5')
     assert out.markdown.index(f"Scenario: {literal(data['scenario_id'])}.") < out.markdown.index('## Outcome')
     load['balanced_voltage_and_component_balance_source_ref']='Conflicting authored balanced-voltage source'
     held_output=held(data)
@@ -163,21 +163,43 @@ def test_service_adjusted_boundary_and_unrounded_near_unity_factor_control():
     assert out.values.service_adjusted_below_threshold is True
 
 
+def test_conflicting_service_minimum_is_withheld_even_when_attested():
+    data = example()
+    data.update(supplied_23079d_minimum_a="50", supplied_service_conductor_base_ampacity_a="50",
+                service_adjustment_base_ampacity_a="50", service_temperature_factor="1",
+                service_conductor_count_factor="1", supplied_disconnect_rating_a="50", supplied_bus_rating_a="50")
+    for minimum in ("50", "59.999999999999"):
+        data["supplied_23079d_minimum_a"] = minimum
+        held = run(data)
+        assert held.values.disposition == "withheld_scope_or_source"
+        assert held.values.supplied_ratings_numerically_adequate is None
+        assert "below 60 A" in held.markdown
+        assert "230.79(D)" in held.values.reasons[0]
+    data["supplied_23079d_minimum_a"] = "60"
+    assert run(data).values.supplied_ratings_numerically_adequate is False
+
+
 def test_ordinary_load_floor_and_maximum_remain_distinct_when_above_supplied_minimum():
-    data=example();data['supplied_23079d_minimum_a']='20'
-    out=run(data)
-    assert out.values.service_pre_correction_threshold_a=='43.684'
-    assert out.values.service_post_adjustment_threshold_a=='39.934'
-    assert out.values.conservative_equipment_threshold_a=='43.684'
+    data = example()
+    load = data["established_office_loads"]
+    load["actual_lighting_current_a"] = "40"
+    load["feeder"]["continuous_load_a"] = "40"
+    data["supplied_23079d_minimum_a"] = "60"
+    out = run(data)
+    assert out.values.service_pre_correction_threshold_a == "74.934"
+    assert out.values.service_post_adjustment_threshold_a == "64.934"
+    assert out.values.conservative_equipment_threshold_a == "74.934"
 
 
 def test_zero_continuous_case_uses_maximum_requirement_without_invented_multiplier():
-    data=example();data['established_office_loads']['actual_lighting_classification']='noncontinuous'
-    data['established_office_loads']['feeder'].update(continuous_load_a='0',noncontinuous_load_a='39.934')
-    data['supplied_23079d_minimum_a']='20'
-    out=run(data)
-    assert out.values.continuous_load_a=='0' and out.values.ordinary_continuous_load_floor_a=='39.934'
-    assert out.values.maximum_load_a=='39.934'
+    data = example()
+    load = data["established_office_loads"]
+    load.update(actual_lighting_classification="noncontinuous", actual_lighting_current_a="40")
+    load["feeder"].update(continuous_load_a="0", noncontinuous_load_a="64.934")
+    data["supplied_23079d_minimum_a"] = "60"
+    out = run(data)
+    assert out.values.continuous_load_a == "0" and out.values.ordinary_continuous_load_floor_a == "64.934"
+    assert out.values.maximum_load_a == "64.934"
 
 
 def test_service_context_safe_source_identity_and_adoption_are_preserved():

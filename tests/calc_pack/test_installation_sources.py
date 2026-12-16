@@ -95,7 +95,7 @@ def test_lighting_reproduces_doe_fixture_example():
 
 
 def test_arc_flash_screen_boundary_and_reverse_conversion():
-    # IEEE PES/IAS slide 9 uses the lower-voltage fault limit through 600 V inclusive.
+    # IEEE PES/IAS slide 18 (PDF page 9) uses the lower-voltage fault limit through 600 V inclusive.
     inputs = {"equipment": "demo", "phase": 3, "system_volts": 600, "bolted_fault_amps": 100000,
               "clearing_time_s": 12, "frequency_hz": 50}
     r = run("arc-flash-prep", inputs)

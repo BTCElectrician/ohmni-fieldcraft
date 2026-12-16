@@ -528,10 +528,12 @@ def conduit_fill(inputs: dict) -> Result:
     for J, end in ((F, "fat"), (T, "thin")):
         ds = {round(row["d_" + end], 9) for row in rows}
         if n == 3 and len(ds) == 1 and not jam_seen:
-            ratio = did / rows[0]["d_" + end]
-            if 2.8 <= ratio <= 3.2:
+            ratio, adjusted, risk = tables.jam_ratios(did, rows[0]["d_" + end])
+            if risk:
+                r.use_table("pulling_limits")
                 jam_seen = True
-                r.warn(f"Jam ratio is {ratio:.2f} (bore over wire diameter). Three wires this size in this pipe can "
+                r.warn(f"Jam ratio is {ratio:.2f} (bore over wire diameter), {adjusted:.2f} with the bend allowance. "
+                       "Three wires this size in this pipe can "
                        "wedge side by side in a bend. Go up a pipe size or expect a hard pull. Run pulling-tension.")
     r.warn("Every wire in the pipe counts, the grounds too (believed to match Chapter 9 Table 1 Note 3). If a ground "
            "or any other wire was left off, the answer is wrong. Read the list back.")

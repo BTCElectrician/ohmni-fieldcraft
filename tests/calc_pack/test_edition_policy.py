@@ -137,7 +137,10 @@ def test_unincorporated_dupage_applies_only_reviewed_adoption_history(permit_dat
     if adopted == 2020:
         assert result.code_basis["adoption_source"][0]["effective_from"] == "2022-01-01"
     if adopted == 2023:
-        assert result.code_basis["adoption_source"][0]["ordinance"] == "DC-O-00XX-26"   # as the county PDF prints it
+        source = result.code_basis["adoption_source"][0]
+        assert source["ordinance"] == "DC-O-0039-26"
+        assert source["passed_on"] == "2026-10-13"
+        assert source["effective_from"] == "2027-01-01"
     if permit_date is None:
         assert "January 1, 2022 through December 31, 2026" in result.answer["code used"]
 

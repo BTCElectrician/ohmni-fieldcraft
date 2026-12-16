@@ -259,9 +259,17 @@ class ConduitFill(unittest.TestCase):
             ohmni_calc.run("conduit-fill", dict(base, conductors=[{"size": "4/0", "count": 4, "insulation": "XHHW-2",
                                                                   "compact": "yes", "od_in": 0.3}]))
 
+    def test_three_singles_get_the_same_jam_warning_as_the_pulling_study(self):
+        # The range below 2.8 also matters. Southwire Power Cable Manual, Fig. 7-16.
+        r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "1", "conductors": [
+            {"size": "8", "insulation": "THW", "count": 3, "od_in": 0.395}]})
+        self.assertTrue(any("Jam ratio is 2.66" in w and "2.79" in w for w in r.warnings))
+        self.assertTrue(ohmni_calc.tables.jam_ratios(2.4, 1)[2])  # 2.52 after adjustment
+        self.assertFalse(ohmni_calc.tables.jam_ratios(3.21, 1)[2])
+
     def test_astra_6_jam_reads_diameters_not_names(self):
         # Two 1/0 THHN and one 1/0 THWN-2, all 0.486 in, in 1-1/4 EMT, inside 1.380: 1.380 / 0.486 = 2.84,
-        # inside the 2.8 to 3.2 jam window. The names differ, the wires do not.
+        # inside the 2.5 to 3.2 jam window. The names differ, the wires do not.
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "1-1/4", "conductors": [
             {"size": "1/0", "count": 2, "insulation": "THHN"}, {"size": "1/0", "count": 1, "insulation": "THWN-2"}]})
         self.assertTrue(any("Jam ratio is 2.84" in w for w in r.warnings))

@@ -86,10 +86,11 @@ tables.TABLES.setdefault("pvc_conduit_weight_lb_per_100ft", {
     "basis": "product",
     "believed_to_match": "Not a code value: a maker's published data. Empty weight of rigid PVC electrical conduit, "
                          "pounds per 100 feet, from JM Eagle's electrical conduit submittal sheet "
-                         "(jmeagle.com, ElectricalConduit_web.pdf), every size, schedule 40 and 80. Loading a rod it "
-                         "is taken at this weight. Holding a rod down it is taken at 0.85 times, because other makers' "
-                         "pipe runs lighter (Cantex 3 in schedule 40 is about 145 against JM Eagle's 163). The maker's "
-                         "sheet for the pipe on the job governs.",
+                         "(jmeagle.com, ElectricalConduit_web.pdf), for the supported sizes in schedule 40 and 80. "
+                         "The low planning estimate for ordinary hangers is 0.85 times these weights. On an outboard "
+                         "rack the calculator gives no favorable credit for the PVC or its hardware. JM Eagle's "
+                         "September 2026 catalog lists cellular-core conduit lighter than the 0.85 estimate. "
+                         "The maker's sheet for the pipe on the job governs.",
     "columns": ["PVC40", "PVC80"],
     "values": {"1/2": [18, 22], "3/4": [24, 30], "1": [33, 42], "1-1/4": [45, 60], "1-1/2": [56, 72],
                "2": [76, 98], "2-1/2": [126, 160], "3": [163, 213], "3-1/2": [197, 256], "4": [234, 310]},
@@ -147,7 +148,7 @@ tables.TABLES.setdefault("conduit_support_spacing_ft", {
                "1-1/2": [10, 10, 14, 5], "2": [10, 10, 16, 5], "2-1/2": [10, 10, 16, 6], "3": [10, 10, 20, 6],
                "3-1/2": [10, 10, 20, 7], "4": [10, 10, 20, 7]},
 })
-PVC_LIGHT_MAKER = 0.85  # holding a rod down: other makers' PVC runs lighter than the cited sheet
+PVC_LIGHT_MAKER = 0.85  # low planning estimate for an ordinary hanger, not a product minimum
 SUPPORT_SECTION = {"EMT": "358.30(A)", "RMC": "344.30(B)(1)", "IMC": "342.30(B)(1)", "PVC40": "Table 352.30",
                    "PVC80": "Table 352.30"}
 
@@ -230,9 +231,9 @@ def _pipe(r, rw, i: int) -> dict:
         coupling = coup[2]
         r.use_table("pvc_conduit_weight_lb_per_100ft")
         hi, lo = keyed, keyed * PVC_LIGHT_MAKER
-        r.step(f"Raceway {i}: {label} weighed as PVC", "PVC from JM Eagle's published sheet, not as steel. It loads "
-               f"a rod at the sheet's weight and holds one down at {fmt(PVC_LIGHT_MAKER)} times, because other "
-               "makers' pipe runs lighter", f"{fmt(keyed)} lb per 100 ft", f"{hi / 100:.3f} and {lo / 100:.3f} lb/ft")
+        r.step(f"Raceway {i}: {label} weighed as PVC", "PVC from JM Eagle's published sheet. The high estimate "
+               f"uses the sheet weight and the low estimate uses {fmt(PVC_LIGHT_MAKER)} times it for ordinary hangers",
+               f"{fmt(keyed)} lb per 100 ft", f"{hi / 100:.3f} and {lo / 100:.3f} lb/ft")
     od = float(tables.lookup("conduit_od_in", size, "RMC" if kind != "EMT" else "EMT"))
     return {"label": label, "kind": kind, "size": size, "pipe": hi / 100.0, "pipe_lo": lo / 100.0, "od": od,
             "coupling": float(coupling), "strap": float(tables.TABLES["pipe_strap_weight_lb"]["values"][size])}
@@ -691,6 +692,16 @@ def trapeze_weight(inputs: dict) -> Result:
     r.step("Rack weight per foot", "sum of every raceway", " + ".join(f"{it['w']:.4f}" for it in items),
            f"{W:.3f} lb/ft")
 
+    outboard = any(it["pos_given"] and not 0 <= it["x"] <= span for it in items)
+    if outboard:
+        pvc_items = [it for it in items if it["kind"] in ("PVC40", "PVC80")]
+        for it in pvc_items:
+            it["w_lo"] -= it["pipe_lo"] * hw
+        if pvc_items:
+            r.step("PVC balancing weight", "The exact PVC product and hardware weight have not been established. "
+                   "No empty conduit or hardware weight is credited at the light end on this outboard rack.",
+                   ", ".join(it["label"] for it in pvc_items), "conductor weight only")
+
     n_coup = _coupling_count(spacing)
     for it in items:
         it["one"] = it["w"] * spacing
@@ -718,12 +729,12 @@ def trapeze_weight(inputs: dict) -> Result:
            "; ".join(f"+{it['extra']:.2f} lb" for it in items))
     r.step("Each raceway on the worst hanger, heavy end", "with the pipe at its heavy weight, the couplings, and the "
            "straps. This loads the rods", "", "; ".join(f"{it['P']:.2f} lb" for it in items))
-    r.step("Each raceway, light end", f"holding a rod down: the pipe at its light weight with the {fmt(hw)}, x "
+    r.step("Each raceway, light end", f"holding a rod down: light-end weight per foot, x "
            f"{thru_f:g} if it runs through this hanger (the least a through hanger carries on equal spans), x "
            f"{ends_f:g} if it ends here",
            "; ".join(f"{it['w_lo']:.4f} x {fmt(it['relief_span'])}" for it in items),
            "; ".join(f"{it['P_lo']:.2f} or {it['P_end']:.2f} lb" for it in items))
-    r.step("Each raceway on the worst hanger, light end", f"the pipe at its light weight with the {fmt(hw)}, x "
+    r.step("Each raceway on the worst hanger, light end", f"light-end weight per foot, x "
            f"{fmt(end)}. A rod over its table even here fails",
            "; ".join(f"{it['w_lo']:.4f} x {fmt(spacing)} x {fmt(end)}" for it in items),
            "; ".join(f"{it['P_lo_w']:.2f} lb" for it in items))

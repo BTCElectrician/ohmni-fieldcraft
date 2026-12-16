@@ -984,6 +984,15 @@ class ClosingCheck(unittest.TestCase):
 class OutsideReview(unittest.TestCase):
     """GPT-6 Astra's outside review, 2026-11-20: each of its inputs, and hand cases 39 to 45."""
 
+    def test_significant_jam_ratio_below_the_old_window_is_marginal(self):
+        # Authored cable diameter: both ratios were below the old 2.8 cutoff, despite the plain ratio
+        # falling in the significant 2.6–2.9 region in Southwire's Power Cable Manual, Fig. 7-16.
+        r = run(conductors=[T(3, "8", "THW", cable_od_in=0.395)], conduit_type="EMT", trade_size="1",
+                attachment="eye", friction=0.15, segments=[S(30), B(), S(30)])
+        self.assertEqual(checks(r, "Jam ratio 2.79, 2.66 plain")[0].state, "marginal")
+        self.assertTrue(r.answer["verdict"].startswith("MARGINAL: Jam ratio"))
+        self.assertIn("Every other check passes with the puller at end b", r.answer["verdict"])
+
     def test_1_the_highest_tension_counts_the_entry(self):
         # Case 39: one #6, 1 in EMT, 100 ft straight down, 215 lb typed feed, friction 0.35. Limit 0.008 x 26,251 =
         # 210 lb. Coming out: 215 + 0.0987 x 100 x (0.35 x 0 - 1) = 205.1 lb, but the wire enters at 215. Over at

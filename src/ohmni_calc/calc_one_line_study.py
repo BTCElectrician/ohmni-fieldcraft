@@ -4,7 +4,7 @@ Built to contracts/one-line-study.md, which is the authority. Every input it tak
 including every input that page took out on purpose, is refused by name before any math. The source follows
 contracts/fault-current.md to the letter, through the same code (calc_fault_current.source, feeder, point, judge).
 
-One transformer, or one bank of three, and the tree of boards below it, all at one voltage. A board that names a
+One transformer, and the tree of boards below it, all at one voltage. A board that names a
 transformer (a word not right after feeds or serves, a tag like TX-2, or a voltage not the study's) is refused: below
 a step-down is its own study. For every board the study works out:
 
@@ -49,7 +49,7 @@ from .core import edge_pct, SQRT3, Result, fmt, need, phase_of, register
 
 # ---------------------------------------------------------------- what it takes
 TOP_KEYS = ("source", "buses")
-SOURCE_KEYS = ("name", "phase", "transformer_kva", "secondary_volts", "percent_impedance", "main_amps",
+SOURCE_KEYS = ("name", "phase", "three_phase_source", "transformer_kva", "secondary_volts", "percent_impedance", "main_amps",
                "utility_fault_mva", "utility_fault_kva", "utility_fault_amps", "utility_primary_volts",
                "utility_secondary_fault_amps", "utility_x_r", "motor_load_amps", "motors_hp", "motor_multiplier",
                "terminals_rating", "terminals_device_type", "chicago_main_is")
@@ -164,7 +164,8 @@ SAID_OUT_LOUD = (
 )
 
 EXAMPLE = {
-    "source": {"name": "T1", "phase": 3, "transformer_kva": 1500, "secondary_volts": 480, "percent_impedance": 5.75,
+    "source": {"name": "T1", "phase": 3, "three_phase_source": "single_grounded_wye",
+               "transformer_kva": 1500, "secondary_volts": 480, "percent_impedance": 5.75,
                "main_amps": 2000, "motor_load_amps": 450},
     "buses": [
         {"name": "MSB", "description": "Main switchboard", "interrupting_rating": 65000,
@@ -200,8 +201,7 @@ EXAMPLE = {
 }
 
 TALK = [
-    "Single-phase or three-phase? Is it one transformer, or a bank of three single-phase units? For a bank, give me "
-    "the total kVA of all three.",
+    "Single-phase or three-phase?", fc.WYE_QUESTION,
     "What size is the transformer, in kVA off the nameplate? Read it to me digit by digit: 150 and 1500 sound alike.",
     "What's the secondary voltage, in volts, line to line? And the impedance off the nameplate, in percent, like "
     "5.75, read digit by digit with the decimal point?",
@@ -1174,7 +1174,6 @@ def one_line_study(inputs: dict) -> Result:
         p = n["p"]
         n["fails"], n["margs"] = [], []
         judge(r, p)
-        n["ir"] = p["status"]
         if p["status"] == "fail":
             n["fails"].append("fault over rating")
         elif p["status"] == "marginal":
@@ -1433,6 +1432,10 @@ def one_line_study(inputs: dict) -> Result:
     unchecked = (n_fault < n_all + 1) or len(ld) < n_all or len(vd) < n_all or len(bk) < n_all or total == 0
     if all_problems:
         prob_txt = "; ".join(all_problems)
+    elif src["source_hold"]:
+        prob_txt = "source configuration on hold"
+    elif src["light"]:
+        prob_txt = "unbalanced fault duty on hold"
     elif unchecked:
         prob_txt = "none among the checks that ran; some checks did not run (see the counts)"
     else:
@@ -1459,6 +1462,10 @@ def one_line_study(inputs: dict) -> Result:
                                      + ("it" if len(job_silent) == 1 else "them") + " is at least what is shown"
                                      if job_silent else "none"),
     }
+    if src["source_hold"]:
+        r.answer["three-phase source"] = f"HOLD. {fc.WYE_HOLD}"
+    if src["light"]:
+        r.answer["unbalanced fault duty"] = f"HOLD. {fc.LIGHTING_FAULT_HOLD}"
     r.answer.update(chi_lines)
     r.answer.update(fault_figures("fault current at the transformer", tp, src))
     if tp["rating"] is not None:
@@ -1506,6 +1513,19 @@ def _k(a: float) -> str:
     return f"{a / 1000.0:.1f}"
 
 
+def _figure_fault_point(c, y, point, detail):
+    state = point["status"]
+    current = kA(point["duty"] if point["rating"] else point["isc_high"])
+    if state == "hold":
+        c.tag(C1, y + 4, f"HOLD  {current}", svg.ACCENT_TINT, svg.ACCENT, svg.ACCENT, 13)
+        c.text(C1, y + 28, "provisional duty", 11, svg.ACCENT, "middle")
+        return
+    fill, stroke = status_colors(state)
+    c.tag(C1, y + 4, current, fill, stroke, svg.INK, 13)
+    detail_color = {"fail": svg.RISK, "marginal": svg.ACCENT}.get(state, svg.SECONDARY)
+    c.text(C1, y + 28, detail if point["rating"] else "raw high, not checked", 11, detail_color, "middle")
+
+
 def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, marginal) -> str:
     n_rows = len(nodes)
     y_last = Y0 + n_rows * ROW
@@ -1548,11 +1568,9 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
     c.text(TRUNK_T + 24, Y0 + 14, f"{fmt(src['v'])} V, main {fmt(src['main'])} A, FLA {src['fla']:,.0f} A", 11,
            svg.RISK if m_state == "fail" else (svg.ACCENT if m_state == "marginal" else svg.SECONDARY))
     c.line(TRUNK_T + 24 + 190, Y0, TREE_RIGHT, Y0, svg.MUTED, 1, dash="2 4")
-    fill, stroke = status_colors(tp["status"])
-    c.tag(C1, Y0 + 4, kA(tp["duty"] if tp["rating"] else tp["isc_high"]), fill, stroke, svg.INK, 13)
     terminal_sub = f"lower {_k(tp['isc_low'])}, terminals" + (", L-G" if tp["unbalanced"] and "ground" in
                    tp["kind"] else (", L-N" if tp["unbalanced"] else ""))
-    c.text(C1, Y0 + 28, terminal_sub if tp["rating"] else "raw high, not checked", 11, svg.SECONDARY, "middle")
+    _figure_fault_point(c, Y0, tp, terminal_sub)
     c.text(C2, Y0 + 5, "source", 12, svg.MUTED, "middle")
     if t_state is None:
         c.tag(C3, Y0 + 4, "no load", svg.BG, svg.MUTED, svg.INK, 13)
@@ -1587,11 +1605,8 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
         wire_bad = n["amp_state"] == "fail"
         c.text(x + 24, y + 18, _label(n), 11, svg.RISK if wire_bad else svg.SECONDARY)
         c.line(x + BAR + 6, y, TREE_RIGHT, y, svg.MUTED, 1, dash="2 4")
-        fill, stroke = status_colors(n["ir"])
-        c.tag(C1, y + 4, kA(p["duty"] if p["rating"] else p["isc_high"]), fill, stroke, svg.INK, 13)
-        sub = f"lower {_k(p['isc_low'])}, rated {p['rating'] / 1000:g}" if p["rating"] else "raw high, not checked"
-        c.text(C1, y + 28, sub, 11,
-               svg.RISK if n["ir"] == "fail" else (svg.ACCENT if n["ir"] == "marginal" else svg.SECONDARY), "middle")
+        sub = f"lower {_k(p['isc_low'])}, rated {p['rating'] / 1000:g}" if p["rating"] else ""
+        _figure_fault_point(c, y, p, sub)
         fill, stroke = status_colors(n["vd_state"])
         own_unworked = n["f"].get("drop_col") in ("overhead", "busway")
         if n["kind"] == "close":
@@ -1628,7 +1643,10 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
                                                                                  else [])
     every_checked = (n_checked == n_all and all(n["checked_ld"] and n["checked_vd"] and not n["vd_unworked"] and
                                                n["brk"] is not None for n in nodes))
-    if problems or t_state == "fail" or t_fault == "fail" or m_state == "fail":
+    has_failure = bool(problems) or "fail" in (t_state, t_fault, m_state)
+    on_hold = src["light"] or src["source_hold"]
+    hold_label = "HOLD  unbalanced fault duty" if src["light"] else "HOLD  source configuration"
+    if has_failure:
         parts = []
         if problems:
             parts.append(f"{len(problems)} of {n_rows} boards need a look" if len(problems) > 1
@@ -1642,6 +1660,8 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
         if marginal or t_marg:
             parts.append(f"{len(marginal) + len(t_marg)} marginal")
         c.verdict(28, vy, False, ", ".join(parts))
+    elif on_hold:
+        c.tag(28, vy, hold_label, svg.ACCENT_TINT, svg.ACCENT, svg.ACCENT, 14, anchor="start")
     elif marginal or t_marg:
         said = ([f"{len(marginal)} of {n_rows} boards"] if marginal else []) + t_marg
         c.tag(28, vy, f"CHECK  {' and '.join(said)} marginal", svg.ACCENT_TINT, svg.ACCENT, svg.ACCENT, 14,
@@ -1654,17 +1674,24 @@ def _figure(src, tname, tp, nodes, total, t_pct, t_state, m_state, problems, mar
     else:
         c.tag(28, vy, "Some checks are open. See the worksheet.", svg.BG,
               svg.MUTED, svg.INK, 14, anchor="start")
+    note_y = vy + 26
+    if has_failure and on_hold:
+        c.text(28, note_y, hold_label, 12, svg.ACCENT, "start", "700")
+        note_y += 18
+    legend = [(svg.OK, "none", "passes"), (svg.ACCENT, "none", "marginal"), (svg.RISK, "none", "fails")]
+    if on_hold:
+        legend.append((svg.ACCENT_TINT, svg.ACCENT, "on hold"))
+    legend.append((svg.MUTED, "none", "not checked"))
     lx = 470
-    for color, label in ((svg.OK, "passes"), (svg.ACCENT, "marginal"), (svg.RISK, "fails"),
-                         (svg.MUTED, "nothing to check")):
-        c.rect(lx, vy - 13, 12, 12, color, "none", 0, rx=2)
+    for fill, stroke, label in legend:
+        c.rect(lx, vy - 13, 12, 12, fill, stroke, 1, rx=2)
         c.text(lx + 18, vy - 2, label, 12, svg.SECONDARY)
-        lx += 18 + _w(label, 12) + 22
+        lx += 18 + _w(label, 12) + 15
     unworked = [f"{n['name']} ({'overhead' if n['f']['drop_col'] == 'overhead' else 'busway'})" for n in nodes
                 if n["f"].get("drop_col") in ("overhead", "busway")]
     if unworked:
         note = "MARGINAL: drop not worked at " + ", ".join(unworked)
-        c.text(28, vy + 26, note if len(note) <= 100 else note[:99] + ".", 11, svg.ACCENT, "start", "600")
+        c.text(28, note_y, note if len(note) <= 100 else note[:99] + ".", 11, svg.ACCENT, "start", "600")
     c.caption("Bolted fault, high figure for the checks, one source. Loads added straight across. Branch circuits "
               "not counted.")
     return c.render()

@@ -89,7 +89,7 @@ def _gone(kinds, section):
 # "findings": the FINDINGS.md section the record was first keyed from; "astra": the outside check that corrected it.
 # "confirmed": "second read" (the outside check opened the code and graded or supplied the rules), "one read" (the
 #   outside check could not open the code; the first reading stands), or "none" (nobody has read the amendments).
-# "methods": None means the town's amendments were not read: every method is unknown.
+# "methods": None means the town has no keyed amendment rules: every method is unknown.
 # "default": what a method the record does not list gets (None: allowed, the NEC as the town adopted it).
 # "default_section": the section cited for such a method, where the amendments were read again against the code.
 # "rechecked": what was read against the published text on RECHECKED_ON, carried into the table's believed_to_match.
@@ -134,11 +134,11 @@ TOWNS = {
                  url="https://library.municode.com/il/dupage_county/codes/code_of_ordinances?nodeId=CH8BUCO_ARTVINAELCO2020_8-600ADRE",
                  timing_url="https://dupage.legistar.com/View.ashx?GUID=80CA8B17-2737-4F8A-8ED0-F023AB803BB1&ID=12424304&M=F"),
             dict(edition=2023, starts="2027-01-01", confirmed="second read", local_rules_keyed=True,
-                 passed="2026-10-27", ordinance="DC-O-00XX-26",
-                 adopted="DuPage County Building Code 2027, Article V (2023 NEC), printed as \"Amended DC-O-00XX-26, "
-                         "October 27, 2026\" (the county's PDF leaves the ordinance number unassigned), effective "
-                         "January 1, 2027",
+                 passed="2026-10-13", ordinance="DC-O-0039-26",
+                 adopted="DuPage County Building Code 2027, Article V (2023 NEC), Ordinance DC-O-0039-26 "
+                         "adopted October 13, 2026, effective January 1, 2027",
                  url="https://www.dupagecounty.gov/Document_Center/Department/Building%20and%20Zoning/Building%20Code%20Approved%2010-13-26.pdf",
+                 adoption_url="https://dupage.legistar.com/LegislationDetail.aspx?FullText=1&GUID=88863051-967F-4DCB-9B1C-BA3DA6FBB9C1&ID=8258614&Options=&Search=",
                  timing_url="https://www.dupagecounty.gov/government/departments/building_and_zoning/building_and_permits/building_code.php"),
         ],
         methods=dict(
@@ -256,7 +256,7 @@ TOWNS = {
     "elmhurst": dict(
         use_cable=True,
         name="Elmhurst", findings="FINDINGS section 4, Elmhurst", astra="astra_1.md section 6",
-        confirmed="one read",
+        confirmed="second read",
         codes=[dict(edition=2020, adopted="Elmhurst Code sec. 24.04 and the Code Amendment Manual 2021 in 24.05 "
                     "(Ord. MCO-04-2023, 3-20-2023)",
                     url="https://library.municode.com/il/elmhurst/codes/code_of_ordinances?nodeId=CH24BUCO")],
@@ -272,23 +272,27 @@ TOWNS = {
                   "to be rigid galvanized", "Section 6, items 10 and 15"),
             IMC=R(UNKNOWN, "does Elmhurst count IMC as the 'rigid' it names in Section 6, items 10 and 15, or does it "
                   "want rigid galvanized steel only?", "Section 6, items 10 and 15"),
-            FMC=R(LIMITED, "inside, as 1/2 in. minimum Greenfield whips up to 6 ft, with a ground wire added where "
-                  "flex runs over 6 ft; outside, flex only at generators and condensers", "Section 6, items 10 "
-                  "and 15", ask="Is this flex an inside Greenfield whip, 1/2 in. or larger, or outside at a generator "
-                  "or condenser?"),
-            LFMC=R(LIMITED, "outside, flex only at generators and condensers", "Section 6, item 10",
-                   ask="Is this liquidtight flex outside, at a generator or a condenser?"),
-            PVC=R(LIMITED, "underground with 18 in. of cover; inside is rigid or EMT, and exterior above-ground "
-                  "conduit is rigid galvanized", "Section 6, items 10, 13, 14 and 15"),
-            UF=R(LIMITED, "underground with 24 in. of cover; inside is rigid or EMT", "Section 6, items 13, "
-                 "14 and 15"),
+            FMC=R(LIMITED, "inside, 1/2 in. minimum Greenfield whips up to 6 ft in new work. In existing closed "
+                  "walls or inaccessible ceilings, bond a grounding wire at both boxes when over 6 ft. The "
+                  "outdoor exception names liquidtight metal flex.", "Section 6, items 10 and 15",
+                  ask="Is this flex an inside Greenfield whip, 1/2 in. or larger, in new work or an existing "
+                  "closed wall or inaccessible ceiling?"),
+            LFMC=R(LIMITED, "outside at generators or air conditioning condensers. Include a grounding conductor "
+                   "when over 6 ft", "Section 6, item 10",
+                   ask="Is this liquidtight metal flex outside at a generator or AC condenser, and how long is it?"),
+            PVC=R(LIMITED, "exterior underground with at least 18 in. cover, or under interior concrete slabs. "
+                  "Use grounded rigid galvanized conduit for slab and foundation wall penetrations. Exterior "
+                  "above-ground conduit must be rigid galvanized", "Section 6, items 10, 13, 14 and 15"),
+            UF=R(LIMITED, "exterior underground with a grounding conductor and at least 24 in. cover",
+                 "Section 6, item 14"),
         ),
         aluminum=dict(status=NOT_ALLOWED, text="aluminum conductors are not permitted; all electrical conductors "
                       "shall be copper", section="Section 6, item 5", reaches="all"),
         min_size=None,
         services=["All service-entrance conductor conduit to the first disconnect enclosure is rigid galvanized "
                   "(Section 6, item 10)",
-                  "Minimum service is 100 A with 20 positions; a home over 1,500 sq ft is 200 A with 30 positions "
+                  "Minimum service is 100 A with 20 positions. A home over 1,500 sq ft excluding the basement "
+                  "requires at least 200 A with 30 positions "
                   "(Section 6, item 11)"],
     ),
     "lombard": dict(
@@ -311,13 +315,15 @@ TOWNS = {
             PVC=R(LIMITED, "exterior underground only, unless the village gives Special Expressed Written "
                   "Permission", "352 as amended"),
             EMT=R(LIMITED, "not for service wiring", "230.43 as amended"),
-            UF=R(LIMITED, "underground only", "340 as amended"),
+            UF=R(LIMITED, "exterior underground; all other uses require Special Expressed Written Permission",
+                 "340 as amended"),
             LFNC=R(LIMITED, "not for service wiring", "230.43 as amended"),
             RTRC=R(LIMITED, "not for service wiring", "230.43 as amended"),
         ),
         aluminum=dict(status=NOT_ALLOWED, text="branch circuits are copper only (210.19), service and feeder "
-                      "conductors are copper (230.1); aluminum is allowed only as AA-8000 series outside, to feed an "
-                      "electric meter", section="210.19, 230.1 and 230.41 Ex. (4) as amended",
+                      "conductors are copper (230.1), and the grounding electrode conductor is copper (250.64); "
+                      "aluminum is allowed only as AA-8000 series outside, to feed an electric meter",
+                      section="210.19, 230.1, 230.41 Ex. (4) and 250.64 as amended",
                       except_ask="Is this AA-8000 series aluminum, outside, feeding the electric meter?",
                       except_uses=("service",), reaches=("branch", "feeder", "service", "gec"),
                       unclear=("egc", "bonding")),
@@ -405,12 +411,15 @@ TOWNS = {
     ),
     "clarendon hills": dict(
         name="Clarendon Hills", findings="FINDINGS section 5, Clarendon Hills", astra="astra_3.md section 7",
-        confirmed="none",
-        codes=[dict(edition=2023, adopted="the village's building permits page: 2023 NEC effective February 1, 2026 "
-                    "(Chapter 22 updated December 15, 2025; the adopting text was not opened)",
-                    url="https://www.clarendonhills.us/152/Building-Permits")],
-        question="Clarendon Hills' Chapter 22 amendments could not be opened by either reader",
-        amendments_unread=True,
+        confirmed="one read",
+        codes=[dict(edition=2023, adopted="Clarendon Hills Code 22.3 and 22.4 (Ord. 25-12-42, adopted December 15, "
+                    "2025), effective February 1, 2026",
+                    url="https://clarendonhills.municipalcodeonline.com/book?type=ordinances#name=22.3:_NATIONAL_ELECTRICAL_CODE",
+                    timing_url="https://www.clarendonhills.us/152/Building-Permits")],
+        question="Chapter 22.3 and 22.4 require job-specific checks, including wiring method and location, "
+                 "six-foot limits for specified methods, the commercial #12 minimum with its low-voltage "
+                 "exception, and the service entrance and disconnect provisions",
+        amendments_unkeyed=True,
         **_UNKNOWN_TOWN,
     ),
     "lisle": dict(
@@ -640,12 +649,13 @@ TOWNS = {
         aluminum=dict(status=ALLOWED, text="no copper-only rule in the city's amendments", section="4-5"),
         min_size=None,
         services=["Residential service 100 A with #3 AWG under 2,300 sq ft, 200 A with #3/0 AWG over (230.42(D) as "
-                  "amended)", "The service disconnect is within 5 ft (230.70(D) as amended)"],
+                  "amended)", "For an inside disconnect where the raceway lacks suitable fireproofing, check the "
+                  "5 ft limit from entry (230.70(D) as amended)"],
     ),
     "villa park": dict(
         use_cable=True,
         name="Villa Park", findings="FINDINGS section 5, Villa Park", astra="astra_2.md, Villa Park",
-        confirmed="one read",
+        confirmed="second read",
         codes=[dict(edition=2020, adopted="Villa Park Code 7-601 to 7-606 (Ord. 4346, amended Ord. 4431, 9-9-24)",
                     url="https://library.municode.com/il/villa_park/codes/code_of_ordinances?nodeId=MUCO_CH7BUBURE")],
         methods=dict(
@@ -855,12 +865,13 @@ TOWNS = {
         methods=dict(
             _gone(("MC", "NM", "SE", "LFNC", "ENT", "NMX", "SNR", "TC"),
                   "158.02(Z): Articles 330, 334, 336, 338, 356, 362, 382, 388 deleted"),
-            AC=R(LIMITED, "concealed work in dry locations; exposed only in 24 in. lengths or in accessible attics",
+            AC=R(LIMITED, "check concealed dry uses. Exposed only at terminations needing flexibility up to 24 in. "
+                 "with a separate ground, or in accessible nonhabitable attic or roof spaces",
                  "320 as amended"),
             EMT=R(LIMITED, "not in concrete (only RMC, IMC or PVC there), not outdoors, and not for electrical "
                   "services", "158.03(B)(2) and (M)"),
             PVC=R(LIMITED, "may not emerge from below grade, a concrete slab or encasement: it converts to galvanized "
-                  "rigid conduit first; an underground service is Schedule 80 at 32 in.", "158.03(B), (C) and (N)"),
+                  "rigid conduit first. Confirm conflicting service provisions with the city.", "158.03(B), (C) and (N)"),
         ),
         aluminum=dict(status=NOT_ALLOWED, text="all wire used in the city shall be copper type only",
                       section="158.03(R), and 250.62 as amended for the grounding electrode conductor",
@@ -868,13 +879,14 @@ TOWNS = {
         min_size=dict(residential=None, nonresidential="12", section="158.03(K)",
                       text="#12 minimum on all commercial and industrial wiring, except low voltage wiring",
                       except_circuit="low voltage wiring"),
-        services=["Service 100 A under 2,000 sq ft, 200 A otherwise (220.82 as amended); a commercial building is at "
+        services=["Single-family living space excluding electric heat load, 100 A minimum under 2,000 sq ft, "
+                  "200 A over. Confirm exactly 2,000 sq ft with the city (220.82 as amended). A commercial building is at "
                   "least 100 A, single or three phase (158.03(D))",
-                  "No EMT on a service (158.03(M)); an underground service is installed in Schedule 80 PVC at 32 in. "
-                  "below grade (158.03(N)), and Schedule 80 PVC, rigid galvanized or IMC may be used for it "
+                  "No EMT on a service (158.03(M)). Confirm underground service requirements. Schedule 80 PVC at 32 in. "
+                  "below grade (158.03(N)) conflicts with the additional rigid galvanized and IMC options in "
                   "(158.03(B)(3))",
                   "All wire is copper, the grounding electrode conductor included (158.03(R) and 250.62 as "
-                  "amended)"],
+                  "amended). Rods alone do not suffice when utility water is available"],
         rechecked="158.02 and 158.03 read on Municode",
     ),
     "glen ellyn": dict(
@@ -960,8 +972,10 @@ for _key, _rec in TOWNS.items():
         "basis": "rule",
         "believed_to_match": (f"{_rec['name']}: " + ("; ".join(c["adopted"] for c in _rec["codes"]) or
                                                      "no adopting section found")
-                              + f". Keyed from {_rec['findings']} (read {READ_ON}), corrected by the outside check in "
-                              + f"{_rec['astra']}; confirmed: {_rec['confirmed']}"
+                              + (". Local amendments reviewed for source guidance; automated checks remain open"
+                                 if _rec.get("amendments_unkeyed") else
+                                 f". Keyed from {_rec['findings']} (read {READ_ON}), corrected by the outside check in "
+                                 f"{_rec['astra']}; confirmed: {_rec['confirmed']}")
                               + (f". Rechecked against the published text on {RECHECKED_ON}: {_rec['rechecked']}"
                                  if _rec.get("rechecked") else "")),
         "values": {"wiring methods": {k: f"{v['status']}: {v['text']} ({v['section']})"
@@ -1337,11 +1351,9 @@ def not_checked() -> str:
     rec = _rec()
     if rec is None:
         return ""
-    if rec.get("amendments_unread"):
-        return (f"{_pos(_cap(rec['name']))} amendments have not been read, so none is applied here: not wiring methods, "
-                "aluminum, wire size, services, or anything else. The differences between the "
-                f"{tables.active_edition()} NEC tables used here and the edition the town enforces are not checked "
-                "either.")
+    if rec.get("amendments_unkeyed"):
+        return (f"{_pos(_cap(rec['name']))} local checks are on hold. Verify wiring methods, conductor material "
+                "and size, and service requirements for this job, along with the adopted edition and any table differences.")
     return (f"Only {_pos(rec['name'])} amendments that reach this pack's arithmetic and wiring-method words are applied: "
             "wiring methods and their length limits, aluminum, the smallest wire size, and the service sentences. "
             "Not checked: anything else the town amends (AFCI and GFCI, receptacles, boxes, grounding electrodes, "
@@ -1459,7 +1471,7 @@ def _keyed_rules_for_run(rec) -> bool:
 def record_has_local_rules(rec, code) -> bool:
     """Dated ordinances opt in to the town's keyed amendments for that adoption."""
     return code.get("local_rules_keyed", not (code.get("starts") or rec.get("local_rules_date_scoped")
-                                               or rec.get("amendments_unread")))
+                                               or rec.get("amendments_unkeyed")))
 
 
 def adoption_for_run(rec=None, when=None) -> tuple[int | None, list[dict], str | None]:
@@ -1594,7 +1606,7 @@ def finish(result, *, method_edition=None, edition_aware=False, table_edition=No
     if facts or method_edition is not None:
         r.use_table("local_" + _STATE["town"].replace(" ", "_"))
     fails, asks, limits, asked, nm_seen = [], [], {}, [], []
-    unread = bool(rec.get("amendments_unread"))
+    unkeyed = bool(rec.get("amendments_unkeyed"))
 
     # wiring methods. Round seven: every verdict a conductor or method can draw here (its method, a generic word,
     # USE judged as service-entrance cable) is first collected per fact, then recorded through one place. Facts
@@ -1847,8 +1859,8 @@ def finish(result, *, method_edition=None, edition_aware=False, table_edition=No
                          "communications wiring and the calculator cannot tell what the circuit is, and this run has "
                          "no such rule. Take it out.")
 
-    # a town whose amendments nobody has read: every run, whatever it calculates, waits on the building department
-    if unread:
+    # Preserve manual verification of the local amendments on every calculator run.
+    if unkeyed:
         fails, asked, limits = [], [], {}
         r.checks = [c for c in r.checks if not c.name.endswith(" in " + town)]
         asks = [f"what amendments to the {rec['codes'][0]['edition']} NEC apply to this work?" if rec["codes"] else
@@ -1879,7 +1891,7 @@ def finish(result, *, method_edition=None, edition_aware=False, table_edition=No
             r.warn(f"{kname}{where} in {town} is limited: {said}. The calculator cannot see the run, so check that "
                    f"the use is one {town} allows.")
 
-    if not unread:
+    if not unkeyed:
         _annotate_answer(r, rec, facts)
     r.table_lines = list(getattr(r, "table_lines", []))
     _code_lines(r, rec, method_edition=method_edition, edition_aware=edition_aware, table_edition=table_edition)
@@ -1957,11 +1969,10 @@ def _code_lines(r, rec, *, method_edition=None, edition_aware=False, table_editi
         c = codes[0]
         r.answer["code used"] = (f"{Town}: the {c['edition']} NEC, adopted by {c['adopted']}. "
                                  "Local amendments for this adoption still need verification.")
-    elif rec.get("amendments_unread"):
+    elif rec.get("amendments_unkeyed"):
         c = codes[0]
-        r.answer["code used"] = (f"{Town}: the {c['edition']} NEC ({c['adopted']}). {_pos(Town)} amendments have not been "
-                                 f"read, so none is keyed or applied here (read {READ_ON}, {rec['findings']}, "
-                                 f"checked in {rec['astra']}).")
+        r.answer["code used"] = (f"{Town}: the {c['edition']} NEC ({c['adopted']}). "
+                                 "Local amendments require manual review for this job.")
     elif len(codes) == 1:
         c = codes[0]
         amendments = (f"with the {town} amendments keyed in this pack" if method_edition is None
@@ -2011,7 +2022,7 @@ def _code_lines(r, rec, *, method_edition=None, edition_aware=False, table_editi
                  rec["edition_note"] else f"{town}, edition note"] = rec["edition_note"]
     once = [
         c for c in codes if c.get("confirmed", rec["confirmed"]) == "one read"
-        and c.get("local_rules_keyed", not rec.get("local_rules_date_scoped"))
+        and c.get("local_rules_keyed", not (rec.get("local_rules_date_scoped") or rec.get("amendments_unkeyed")))
     ]
     if once and len(rec["codes"]) > 1:
         r.answer[f"{town}, how sure"] = ("The amendments in " + " and ".join(f"the {c['edition']} code" for c in once)

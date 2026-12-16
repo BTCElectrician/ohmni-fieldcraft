@@ -97,7 +97,7 @@ def year_data(days, t0=datetime(2025, 7, 1), peak_day=100, hot=None):
 
 def fits_at_figures(test, r, heavy):
     """A fit at this pack's figures that is over the limit at the heavy end of what nobody measured: MARGINAL."""
-    test.assertTrue(r.answer["answer"].startswith("MARGINAL: ") and "on this pack's figures, and at the worst case"
+    test.assertTrue(r.answer["answer"].startswith("MARGINAL: ") and "on this pack's figures, and under the higher-demand assumptions"
                     in r.answer["answer"], r.answer["answer"])
     test.assertEqual(step(r, "Total at the heavy end").result, heavy)
 
@@ -1370,7 +1370,65 @@ class AstraLastRead(unittest.TestCase):
         vals = [100 * Q if 12 <= (i % 96) // 4 < 16 else 20 * Q for i in range(2880)]
         r = run(self._d(data_source="recorder", readings_cover="total", rating_amps=400, phase_amps=[20] * 3,
                         clamp_time="2025-07-01 03:00", readings=vals))
-        self.assertTrue(step(r, "Power factor").formula.startswith("not given, so 0.80"))
+        pf = step(r, "Power factor")
+        self.assertEqual(pf.result, "0.80")
+        self.assertIn("the study estimates", pf.formula)
+
+
+class DemandHeadroom(unittest.TestCase):
+    base = {
+        "data_source": "utility",
+        "monthly_demands": list(range(7, 19)),
+        "units": "kW",
+        "rating_amps": 400,
+        "phase": 1,
+        "volts": 120,
+        "demand_interval_minutes": 15,
+        "service_or_feeder": "service",
+        "new_load_amps": 10,
+        "new_load_continuous": False,
+        "load_not_running_amps": 0,
+        "onsite_generation_or_peak_shaving": False,
+    }
+
+    def assert_headroom_withheld(self, result):
+        self.assertIn("withheld", result.answer["largest new load that fits"])
+        self.assertFalse(has_step(result, "Largest new load that fits"))
+
+    def test_unknown_power_factor_stays_provisional_when_both_scenarios_fit(self):
+        r = run(self.base)
+        self.assertTrue(r.answer["answer"].startswith("MARGINAL: Give the power factor"))
+        self.assertIn("provisional", r.answer["answer"])
+        self.assertTrue(any("current estimate uses 0.80" in warning for warning in r.warnings))
+        self.assertTrue(r.answer["total against the limit"].startswith("244.4 A "))
+        self.assertEqual(step(r, "Total at the heavy end").result, "385.0 A")
+        self.assert_headroom_withheld(r)
+
+        # A lower actual power factor can exceed the limit even for the 10 A addition.
+        kva = run(dict(self.base, units="kVA", monthly_demands=[kw / 0.45 for kw in self.base["monthly_demands"]]))
+        self.assertEqual(kva.answer["answer"], "does not fit")
+        self.assertTrue(kva.answer["total against the limit"].startswith("426.7 A "))
+
+    def test_larger_load_does_not_inherit_headroom_from_default_power_factor(self):
+        estimate = run(dict(self.base, new_load_amps=165))
+        self.assertTrue(estimate.answer["answer"].startswith("MARGINAL:"))
+        self.assertEqual(step(estimate, "Total at the heavy end").result, "540.0 A")
+        self.assert_headroom_withheld(estimate)
+
+        known = run(dict(self.base, new_load_amps=165, power_factor=0.60))
+        self.assertEqual(known.answer["answer"], "does not fit")
+        self.assertTrue(known.answer["total against the limit"].startswith("477.5 A "))
+        self.assertEqual(known.answer["largest new load that fits"], "87.5 A as counted")
+
+    def test_unknown_phase_split_and_coarse_data_each_withhold_headroom(self):
+        apparent_power = dict(self.base, units="kVA")
+        for changes in ({"phase": 3, "volts": 480}, {"demand_interval_minutes": 30}):
+            with self.subTest(changes=changes):
+                estimate = run(dict(apparent_power, **changes))
+                self.assert_headroom_withheld(estimate)
+        known = run(apparent_power)
+        self.assertEqual(known.answer["answer"], "fits")
+        self.assertEqual(known.answer["largest new load that fits"], "212.5 A as counted")
 
 
 class Chicago(unittest.TestCase):

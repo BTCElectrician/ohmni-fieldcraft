@@ -536,8 +536,8 @@ _REGISTERED: dict[str, dict] = {
                    "3": 52620, "2": 66360, "1": 83690, "1/0": 105600, "2/0": 133100, "3/0": 167800, "4/0": 211600},
     },
     "circle_packing_ratio": {
-        "basis": "product", "believed_to_match": "Not a code value: geometry. Best-known equal-circle packing ratios from E. Specht’s Packomania coordinates, compared 2026-12-09. A bore below a best-known layout alone does not prove impossibility.",
-        "values": {"1": 1.0000, "2": 2.0000, "3": 2.1547, "4": 2.4142, "5": 2.7013, "6": 3.0000, "7": 3.0000, "8": 3.3048, "9": 3.6131, "10": 3.8130, "11": 3.9238, "12": 4.0296, "13": 4.2361, "14": 4.3284, "15": 4.5214, "16": 4.6154, "17": 4.7920, "18": 4.8637, "19": 4.8637, "20": 5.1223, "21": 5.2523, "22": 5.4397, "23": 5.5452, "24": 5.6517, "25": 5.7528, "26": 5.8282, "27": 5.9064, "28": 6.0149, "29": 6.1386, "30": 6.1977, "31": 6.2915, "32": 6.4295, "33": 6.4867, "34": 6.6110, "35": 6.6972, "36": 6.7467, "37": 6.7588},
+        "basis": "product", "believed_to_match": "Not a code value: geometry. Best-known equal-circle packing ratios from E. Specht’s Packomania ratio column, rounded to four decimals and compared 2026-12-16. A bore below a best-known layout alone does not prove impossibility.",
+        "values": {"1": 1.0000, "2": 2.0000, "3": 2.1547, "4": 2.4142, "5": 2.7013, "6": 3.0000, "7": 3.0000, "8": 3.3048, "9": 3.6131, "10": 3.8130, "11": 3.9238, "12": 4.0296, "13": 4.2361, "14": 4.3284, "15": 4.5214, "16": 4.6154, "17": 4.7920, "18": 4.8637, "19": 4.8637, "20": 5.1223, "21": 5.2523, "22": 5.4397, "23": 5.5452, "24": 5.6517, "25": 5.7528, "26": 5.8282, "27": 5.9064, "28": 6.0149, "29": 6.1386, "30": 6.1977, "31": 6.2915, "32": 6.4295, "33": 6.4867, "34": 6.6110, "35": 6.6972, "36": 6.7468, "37": 6.7588},
     },
     "conduit_od_in": {
         "basis": "product", "believed_to_match": "Not a code value: Wheatland EMT and Conduit brochure, EMT and rigid tables. Nominal outside diameters in inches. Confirm the raceway type.",
@@ -570,20 +570,27 @@ _REGISTERED: dict[str, dict] = {
         "values": {"hanger next to the end of a run": 1.25},
     },
     "pull_feed_tension_default": {
-        "basis": "product", "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, from no book: when no feed tension is given, or one under this is given, the pull starts at the largest of 25 times the bundle's weight per foot (the drag of about 25 ft of the cable), 3 lb for each conductor, and 10 lb. A heavy reel drags harder, and every bend multiplies it. A flat 50 lb, an older default, failed nine #12s through two 90s, a pull made by hand every day. A published guide using these numbers has not been found. The reel and brake setup on the job governs.",
+        "basis": "product", "believed_to_match": "Not a code value. Fieldcraft's own conduit feed estimate. Southwire Power Cable Manual "
+        "7-34 and 7-35 use 25 times bundle weight per foot for cable tray. Applying it to conduit and taking "
+        "the largest of that number, 3 lb per conductor and 10 lb are planning assumptions. Confirm the reel, "
+        "brake and measured feed tension.",
         "values": {"floor lb": 10, "times the bundle weight in lb per ft": 25, "lb for each conductor": 3},
     },
     "pull_alike_and_riders": {
-        "basis": "product", "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, from no book: cables within 10 percent of the largest diameter are alike and are worked as that diameter. Smaller wires are riders, sitting in the gaps, when together they are no more than one of the large cables in circular mils: a code-sized ground, usually. A rider adds its weight but does not change the arrangement.",
+        "basis": "product", "believed_to_match": "Not a code value. Fieldcraft's own grouping estimate. The 90% "
+        "diameter threshold and one-large-conductor area allowance need a cable layout check.",
         "values": {"alike, at least this times the largest diameter": 0.9,
                    "riders together, at most this many large cables in circular mils": 1},
     },
     "pull_three_with_riders_raise": {
-        "basis": "product", "believed_to_match": "Not a code value: this pack's own line. This pack's own figure, from no book, set over an independent reviewer's statics model of round cables in a round pipe: with riders in the pipe, the three-cable weight correction is raised by this, because a rider wedges the three apart (the model showed up to 7 percent). The three-cable sidewall share is worked before the raise.",
+        "basis": "product", "believed_to_match": "Not a code value. Fieldcraft's own 10% scenario for three "
+        "cables with smaller riders. Confirm the arrangement and weight correction with the cable maker.",
         "values": {"three-cable weight correction times, with riders": 1.10},
     },
     "pull_four_and_up_figures": {
-        "basis": "product", "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, set over an independent reviewer's statics model of round cables in a round pipe, settled from many starting layouts with the worst kept, at every legal fill: 4 to 13 percent over the model on weight correction for four, 9 percent or more over on the share. x is the largest diameter over (pipe inside diameter less that diameter). The model has no friction between cables and gives each equal tension, which is why there is a margin. The published four-cable figures, 1 + 2 x squared and that less 1, fall under the model at some fills.",
+        "basis": "product", "believed_to_match": "Not a code value. Polywater Pull-Planner 4.0, pp. 16 and 35, "
+        "uses a default weight factor of 1.4 and a sidewall share of half the weight factor for four or more. "
+        "Fieldcraft's own linear adjustments and use for other layouts are estimates.",
         "values": {"four alike: weight correction, this plus x": 1.05, "four alike: sidewall share, this plus x": 0.3,
                    "five or more alike: weight correction, at least": 1.4,
                    "bundle: weight correction, at least": 1.4},
@@ -868,6 +875,15 @@ def pick_conductors(material: str, amps: float, temp: str = "75C", largest: str 
             if size in t["values"] and t["values"][size][col] * sets >= amps:
                 return sets, size
     raise ValueError(f"{amps:.0f} A is more than 12 parallel sets of {largest} {material} carry. That is bus duct territory.")
+
+
+def jam_ratios(bore_in: float, diameter_in: float) -> tuple[float, float, bool]:
+    """Screen loose singles on both nominal and bend-adjusted ratios."""
+    limits = TABLES["pulling_limits"]["values"]
+    plain = bore_in / diameter_in
+    oval = limits["jam ratio oval factor"] * bore_in / diameter_in
+    low, high = limits["jam window low"], limits["jam window high"]
+    return plain, oval, any(low - 1e-9 <= ratio <= high + 1e-9 for ratio in (plain, oval))
 
 
 def conduit_kind(name: str) -> str:

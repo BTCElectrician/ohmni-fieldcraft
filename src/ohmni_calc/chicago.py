@@ -97,8 +97,9 @@ tables.TABLES.setdefault("chicago_wiring_methods", {
         "SNR": "not adopted: surface nonmetallic raceway (Article 388)",
         "NMW": "not adopted: nonmetallic wireway (Article 378)",
         "NMX": "not adopted: nonmetallic extensions (Article 382)",
-        "TRAY": "limited: metal cable tray may carry power conductors over 50 V only when they are in EMT, IMC or "
-                "rigid conduit or are Type MI cable (392.10 and 392.12 as amended)",
+        "TRAY": "limited: for metal cable tray check 392.10(A). For power over 50 V, the "
+                "listed methods include EMT, IMC, rigid metal conduit, Type MI, and factory-assembled multiconductor "
+                "power cable specifically approved for tray installation (392.10 and 392.12 as amended)",
         "LFNC": "not adopted (Article 356)",
         "FMC": "limited: to connect motors and recessed luminaires, 25 ft or less fished into existing finished "
                "construction, and for flexibility at the end of a conduit run; not over 6 ft otherwise (348.10 and "

@@ -22,17 +22,16 @@ design formula to approve.
 
 ## What was compared
 
-The engine has 150 reference entries. The [2017](https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main/src/ohmni_calc/verified.json)
-and [2023](https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main/src/ohmni_calc/verified_2023.json) National Electrical Code
-records each cover the same 56 entries. The December 16, 2026 review matched the
-current numbers to all 112 saved comparisons, using the edition-specific
-fingerprints. Those earlier comparisons identify the NFPA viewer pages,
-dates and scope. This review reused them. A matching fingerprint detects
-changed numbers. It cannot detect a mistake in the original comparison,
-choose the local edition or establish that an exception applies.
+The [December 16 source checks](reference-checks.md) cover 56 National
+Electrical Code (NEC) entries in both 2017 and 2023, 57 other technical
+references and 17 companion records. The [local guide](local-sources.md)
+covers the remaining 37 entries in the 150-entry calculator registry.
+The review used the original editions to check the rules and compared
+1,133 numeric positions in 17 of the 2023 tables. The records identify
+which checks were visual and which also included numeric comparisons.
+The older fingerprints remain available to detect changes.
 
-The other 94 entries include 37 local records and 57 product tables, geometry
-references, assumptions and warning thresholds. The worksheet identifies
+The worksheet identifies
 what needs confirmation. The JSON field `unverified_tables` keeps entries
 without the applicable code comparison, including catalog values reviewed
 separately. Its presence alone says nothing about the arithmetic.
@@ -70,8 +69,14 @@ Qualified technical review of the methods and each installation remains open.
   simplified feeder return path. Confirm connections and actual sequence
   impedance. [Eaton Bussmann, pp. 195 and 197](https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/solution-center/bus-ele-tech-lib-short-circuit-current-calculations.pdf#page=4)
   supports the center-tap multipliers on their stated voltage and kVA bases.
-  The listed examples change at 167 kVA. Extrapolating the examples and the
-  high-leg lighting-winding screen require engineering review.
+  The listed examples change at 167 kVA. Extrapolation requires engineering review.
+- **Transformer banks.** [Xcel Tables IV–V](https://www.xcelenergy.com/staticfiles/xe-responsive/Working%20With%20Us/How%20to%20Interconnect/Xcel%20Energy-Standard%20For%20Electric%20Installation%20and%20Use.pdf#page=66)
+  distinguish open and closed delta banks. The 10 + 10 + 100 kVA closed bank
+  has a published 25,516 A value at 240/480 V. A reconstructed 1.4% unit
+  impedance applied to a 120 kVA total would incorrectly clear 22 kA.
+  Both tools exclude banks and delta secondaries. Three-phase clearance
+  requires confirmation of one grounded-wye transformer. At 220–250 V the
+  1.5× illustration leaves unbalanced duty unresolved even with confirmation.
 - **Motors.** The [Bussmann guide, p. 192](https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/solution-center/bus-ele-tech-lib-short-circuit-current-calculations.pdf#page=1)
   describes 4 to 6 times full-load current for running motors. Fieldcraft's
   50 hp split, application at each point, and fallback when the motor list

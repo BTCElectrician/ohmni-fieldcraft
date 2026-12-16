@@ -4,8 +4,10 @@ fault figures from fc_ref2.py). Run: python3 -m unittest discover -s tests"""
 import copy
 import pathlib
 import unittest
+import xml.etree.ElementTree as ET
 
 import ohmni_calc
+from ohmni_calc import svg
 from ohmni_calc.calc_one_line_study import EXAMPLE, TALK
 
 PACK = pathlib.Path(__file__).resolve().parents[2] / "src" / "ohmni_calc"  # Fieldcraft layout
@@ -56,6 +58,10 @@ def ex1():
 
 
 def ol(e):
+    # Historical arithmetic fixtures assume one grounded-wye transformer.
+    src = e.get("source") if isinstance(e, dict) else None
+    if isinstance(src, dict) and src.get("phase") == 3 and "three_phase_source" not in src:
+        e = dict(e, source=dict(src, three_phase_source="single_grounded_wye"))
     return ohmni_calc.run("one-line-study", e)
 
 
@@ -72,6 +78,30 @@ def duty(r, name):
 
 
 class HandCases(unittest.TestCase):
+    def test_unresolved_240_v_secondary_holds_fault_clearance(self):
+        feeder = {"length_ft": 25, "material": "cu", "size": "1/0", "conduit": "steel", "sets": 1}
+        job = one_bus(feeder, 25, breaker_amps=100, interrupting_rating=65000, device_type="molded case")
+        job["source"].update(transformer_kva=300, secondary_volts=240, main_amps=800,
+                             terminals_rating=65000, terminals_device_type="molded case")
+        for breaker in (100, 15):
+            with self.subTest(breaker=breaker):
+                job["buses"][0]["breaker_amps"] = breaker
+                result = ol(job)
+                self.assertEqual(check(result, "T1:").state, "hold")
+                self.assertEqual(check(result, "B:").state, "hold")
+                self.assertIn("HOLD", duty(result, "B"))
+                self.assertIn("HOLD", result.answer["unbalanced fault duty"])
+                texts = list(ET.fromstring(result.figure_svg).iter("{http://www.w3.org/2000/svg}text"))
+                labels = [node.text for node in texts]
+                hold_points = [node for node in texts if (node.text or "").startswith("HOLD  ")
+                               and (node.text or "").endswith(" kA")]
+                self.assertEqual(len(hold_points), 2)
+                self.assertTrue(all(node.attrib["fill"] == svg.ACCENT for node in hold_points))
+                self.assertIn("HOLD  unbalanced fault duty", labels)
+                self.assertIn("on hold", labels)
+                self.assertIn("not checked", labels)
+                self.assertEqual(any((label or "").startswith("FAIL  ") for label in labels), breaker == 15)
+
     def test_case_01_the_example(self):
         r = ol(EXAMPLE)
         self.assertEqual(r.answer["total load"], "1,100 A: 55% of the 2,000 A main, 61% of the 1,804 A transformer")

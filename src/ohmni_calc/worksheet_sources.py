@@ -35,7 +35,7 @@ _VERIFICATION_GROUPS = (
     (
         "Cable layout and pull route",
         "Confirm actual cable and bore dimensions, cable arrangement and route geometry. "
-        "Have the pull study reviewed against the cable maker's method.",
+        "Fieldcraft estimates cable groupings and rider effects. Check them against the cable maker's method.",
         "pull_alike_and_riders pull_three_with_riders_raise "
         "pull_four_and_up_figures pull_gentle_slope_change_deg pull_slope_change_stretch_ft",
     ),

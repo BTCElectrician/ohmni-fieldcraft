@@ -2,6 +2,7 @@
 from math import sqrt
 from pathlib import Path
 import re
+from xml.etree import ElementTree
 
 import pytest
 
@@ -51,6 +52,8 @@ def test_compared_catalog_values_still_match_the_reviewed_data():
         assert tables.table_hash(name) == fingerprint, name
     for name in ("conduit_od_in", "conduit_weight_lb_per_100ft"):
         assert tables.TABLES[name]["columns"] == ["EMT", "RMC"]
+    # Specht, Packomania, unit-circle packing, N = 36 (ratio column).
+    assert tables.TABLES["circle_packing_ratio"]["values"]["36"] == round(6.7467537934, 4)
     # Klein's stub chart says nothing about the other column (gain).
     deducts = tables.TABLES["emt_bender_takeup_in"]
     assert deducts["columns"][0] == "take-up (deduct)"
@@ -130,3 +133,57 @@ def test_public_chicago_drop_keeps_the_failure_and_the_local_hold(length, other,
     assert not any(c["passed"] for c in data["checks"])
     if length == 400:
         assert data["answer"]["smallest copper for the drop alone"] == "4/0"
+
+
+@pytest.mark.parametrize("tool", ["fault-current", "one-line-study"])
+def test_unknown_or_delta_bank_cannot_clear_480_v_fault_check(tool):
+    # Xcel Table V has 25,516 A at 240/480 V for 10 + 10 + 100 kVA.
+    # A reconstructed 1.4% unit input on the sum falsely cleared 22 kA.
+    src = dict(phase=3, transformer_kva=120, secondary_volts=480, percent_impedance=1.4,
+               main_amps=150, motor_load_amps=0, terminals_rating=22000, terminals_device_type="molded case")
+    if tool == "one-line-study":
+        inputs = dict(source=src, buses=[dict(name="Panel", phase=3, load_amps=20, load_pf=1,
+                                               feeder=dict(length_ft=20, material="cu", size="3", conduit="EMT", sets=1))])
+    else:
+        inputs = src
+    held = ohmni_calc.run(tool, inputs)
+    assert "HOLD" in held.answer["three-phase source"]
+    assert any(c.state == "hold" and "22,000" in c.name for c in held.checks)
+    assert "HOLD" in held.figure_svg
+    if tool == "one-line-study":
+        assert "provisional duty" in held.figure_svg
+        assert "worked 3-phase duty" not in held.figure_svg
+    for kind in ("closed_delta", "open_delta", "unequal_bank", "high_leg", True):
+        src["three_phase_source"] = kind
+        with pytest.raises(ValueError, match="bank"):
+            ohmni_calc.run(tool, inputs)
+    src["three_phase_source"] = "single_grounded_wye"
+    supported = ohmni_calc.run(tool, inputs)
+    assert any(c.state == "pass" and "22,000" in c.name for c in supported.checks)
+
+
+def test_new_source_checks_cover_every_reference_once():
+    text = (DOCS / "reference-checks.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([^`]+)` \|", text, re.M)
+    references = DOCS.parent / "src" / "ohmni_fieldcraft" / "resources" / "references"
+    names = {path.name for path in references.glob("*.json")}
+    # The immutable v1 records remain in the distribution for pre-review results.
+    archived = {"commercial-service-2023-v1.json", "service-protection-2023-v1.json"}
+    assert archived <= names
+    names -= archived
+    assert len(rows) == len(set(rows))
+    assert set(rows) == set(tables._signed(2023)) | set(_VERIFICATION_BY_TABLE) | names
+    numeric = [int(n) for n in re.findall(r"^\| `[^`]+` \|.*\| (\d+) \|$", text, re.M)]
+    assert len(numeric) == 17 and sum(numeric) == 1133
+
+
+@pytest.mark.parametrize("main", [150, 500])
+def test_fault_figure_reserves_a_row_for_the_hold_alongside_a_failure(main):
+    result = ohmni_calc.run("fault-current", dict(
+        phase=3, transformer_kva=120, secondary_volts=480, percent_impedance=1.4,
+        main_amps=main, motor_load_amps=0, terminals_rating=10000, terminals_device_type="molded case"))
+    nodes = ElementTree.fromstring(result.figure_svg).iter("{http://www.w3.org/2000/svg}text")
+    rows = [float(n.attrib["y"]) for n in nodes if (n.text or "").startswith(
+        ("HOLD  source configuration", "MARGINAL: ", "Duty against the gear rating"))]
+    assert len(rows) == (3 if main == 500 else 2)
+    assert all(y2 - y1 >= 18 for y1, y2 in zip(rows, rows[1:], strict=False))

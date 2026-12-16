@@ -34,6 +34,10 @@ def to(d, n):
 
 
 def run(d):
+    # Historical numerical cases exercise the single-transformer wye model.
+    # Unknown and unsupported sources go through the public entry below.
+    if isinstance(d, dict) and d.get("phase") == 3 and "three_phase_source" not in d:
+        d = dict(d, three_phase_source="single_grounded_wye")
     return ohmni_calc.run("fault-current", d)
 
 
@@ -192,7 +196,7 @@ class HandCases(unittest.TestCase):
         self.assertEqual(step(r, "Utility fault at the primary, in kVA").result, "11,639 kVA")
         floor = step(r, "Primary fault amps against the floor")
         self.assertIn("10 x 90.2 = 902 A", floor.substitution)
-        self.assertIn("6 percent", floor.formula)
+        self.assertIn("input floor", floor.formula)
         self.assertTrue(step(r, "Utility level against 50 times").result.startswith("155 times"))
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "lower"), "4,061 A")
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "high"), "4,452 A")
@@ -206,7 +210,7 @@ class HandCases(unittest.TestCase):
         self.assertTrue(duty(r, "LP-2").startswith("5,674 A"))
 
     def test_case_08_a_low_voltage_primary_under_its_floor(self):
-        refused(self, dict(C7, utility_fault_amps=300), "under 902 A", "10 times", "6 percent", LEAVE_OFF)
+        refused(self, dict(C7, utility_fault_amps=300), "under 902 A", "10 times", "outside the study", LEAVE_OFF)
 
     def test_case_09_primary_volts_277_and_208(self):
         refused(self, dict(C7, utility_primary_volts=277), "line-to-neutral", LEAVE_OFF)
@@ -427,19 +431,22 @@ class HandCases(unittest.TestCase):
         refused(self, ex(motor_multiplier=3, segments=[]), "under 4", "only raise")
         refused(self, ex(motor_multiplier=12, segments=[]), "over 10")
 
-    def test_case_25_the_lighting_winding_bound_at_240_v(self):
+    def test_case_25_withholds_clearance_for_unresolved_240_v_secondary(self):
         r = run(C25)
         self.assertEqual(step(r, "Transformer X/R").result, "4")
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "lower"), "18,042 A")
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "high"), "20,047 A")
-        self.assertEqual(fig(r, "terminals", "line-to-neutral bound", "high"), "30,070 A")
-        self.assertIn("72%", duty(r, "terminals"))
-        self.assertEqual(check(r, "Terminals:").state, "pass")
+        self.assertIn("high 30,070 A", step(r, "Lighting-winding scenario at Terminals").result)
+        self.assertIn("48%, HOLD", duty(r, "terminals"))
+        self.assertEqual(check(r, "Terminals:").state, "hold")
+        self.assertIn("HOLD", r.answer["result"])
+        self.assertIn("HOLD", r.figure_svg)
         self.assertFalse(any("line-to-ground" in k for k in r.answer))
         r = run(dict(C25, terminals_rating=22000))
-        self.assertIn("137%", duty(r, "terminals"))
-        self.assertIn("91%", duty(r, "terminals"))
-        self.assertEqual(check(r, "Terminals:").state, "marginal")
+        self.assertIn("91%, HOLD", duty(r, "terminals"))
+        self.assertEqual(check(r, "Terminals:").state, "hold")
+        r = run(dict(C25, terminals_rating=18000))
+        self.assertEqual(check(r, "Terminals:").state, "fail")
 
     def test_case_26_the_impedance_doubt(self):
         r = run(C26)
@@ -625,7 +632,8 @@ class Contract(unittest.TestCase):
         self.assertIn("10 percent low", s.formula)
         self.assertEqual(step(r, "Transformer X/R").result, "9")
         self.assertIn("grounded wye", step(r, "Secondary worked as a grounded wye").label)
-        self.assertIn("a few percent heavy", step(r, "Secondary worked as a grounded wye").formula)
+        self.assertIn("Delta secondaries and banks require a separate study",
+                      step(r, "Secondary worked as a grounded wye").formula)
 
     def test_single_phase_under_200_v_is_two_wire(self):
         r = run(dict(C15, secondary_volts=120, transformer_kva=25, main_amps=200))
@@ -874,13 +882,12 @@ class Picture(unittest.TestCase):
         for name in ("case 12", "case 25b"):
             r = run(picture_jobs()[name])
             self.assertNotIn("#b42318", r.figure_svg, name)
-            self.assertIn("MARGINAL 22.0 kA" if name == "case 25b" else "MARGINAL 42.0 kA", r.figure_svg)
+            self.assertIn("HOLD 22.0 kA" if name == "case 25b" else "MARGINAL 42.0 kA", r.figure_svg)
 
     def test_a_bound_over_the_line_prints_its_reason(self):
         jobs = picture_jobs()
         for name, want in (("case 11", "MARGINAL: L-G upper bound; the transformer %Z works it"),
-                           ("case 12", "MARGINAL: L-G upper bound; the transformer %Z works it"),
-                           ("case 25b", "MARGINAL: 240 V L-N bound; an engineer's study works it")):
+                           ("case 12", "MARGINAL: L-G upper bound; the transformer %Z works it")):
             notes = re.findall(r">(MARGINAL: [^<]*)<", html.unescape(run(jobs[name]).figure_svg))
             self.assertIn(want, notes, name)
         # A bound under the line prints none.
@@ -1025,11 +1032,10 @@ class SecondRead(unittest.TestCase):
         self.assertEqual(check(r, "Terminals:").state, "fail")
         refused(self, ex(main_amps=12000), "15 to 10,000")
 
-    def test_ruling_11_the_240_v_bound_says_an_engineer_works_it(self):
+    def test_ruling_11_the_240_v_fault_hold_requests_verified_winding_data(self):
         c = check(run(saved("E6_300kVA_240_highleg")), "LP:")
-        self.assertEqual(c.state, "marginal")
-        self.assertIn("An engineer has to work the lighting winding. This bound is the most it can be", c.detail)
-        self.assertNotIn("maker's figures", c.detail)
+        self.assertEqual(c.state, "hold")
+        self.assertIn("Have the engineer verify the winding", c.detail)
 
 
 CLOSING = SECOND / "closing"

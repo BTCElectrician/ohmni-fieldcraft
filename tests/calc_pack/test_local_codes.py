@@ -103,26 +103,25 @@ class Records(unittest.TestCase):
                 self.assertTrue(rec["aluminum"]["section"], key)
             self.assertIn("local_" + key.replace(" ", "_"), ohmni_calc.tables.TABLES)
 
-    def test_unread_towns_are_unknown_not_allowed(self):
-        # After the outside check (CORRECTIONS.md), only Clarendon Hills' amendments are unread.
+    def test_clarendon_hills_still_requires_manual_review(self):
         rec = local_codes.TOWNS["clarendon hills"]
         self.assertIsNone(rec["methods"])
         self.assertIsNone(rec["aluminum"])
-        self.assertEqual(rec["confirmed"], "none")
+        self.assertEqual(rec["confirmed"], "one read")
         self.assertEqual(rec["codes"][0]["edition"], 2023)
 
     def test_every_record_says_how_sure(self):
         one = {k for k, r in local_codes.TOWNS.items() if r["confirmed"] == "one read"}
         # Oakbrook Terrace and Hanover Park were read again against the published code on 2026-12-09.
-        self.assertEqual(one, {"naperville", "elmhurst", "west chicago", "villa park"})
+        self.assertEqual(one, {"naperville", "west chicago", "clarendon hills"})
         for k, r in local_codes.TOWNS.items():
             self.assertIn(r["confirmed"], ("second read", "one read", "none"), k)
             self.assertTrue(r["astra"].startswith("astra_"), k)
         dupage = local_codes.TOWNS["unincorporated dupage"]["codes"]
         self.assertEqual([c["confirmed"] for c in dupage], ["second read", "second read"])
-        # Keyed as the county's PDF prints it: the ordinance number is not assigned in the published file.
-        self.assertIn("DC-O-00XX-26, October 27, 2026", dupage[1]["adopted"])
-        self.assertEqual(dupage[1]["ordinance"], "DC-O-00XX-26")
+        self.assertEqual(dupage[1]["ordinance"], "DC-O-0039-26")
+        self.assertEqual(dupage[1]["passed"], "2026-10-13")
+        self.assertIn("dupage.legistar.com", dupage[1]["adoption_url"])
         self.assertIn("library.municode.com", dupage[0]["url"])
 
     def test_editions_the_outside_check_resolved(self):
@@ -176,6 +175,11 @@ class FrontDoor(unittest.TestCase):
         self.assertEqual(local_codes.method("MC")[:2], ("MC", "allowed"))
         local_codes.begin("burr ridge")
         self.assertEqual(local_codes.method("cable tray")[:2], ("TRAY", None))
+        local_codes.begin("lombard")
+        kind, status, condition = local_codes.method("UF cable")
+        self.assertEqual((kind, status), ("UF", "limited"))
+        self.assertIn("exterior underground", condition)
+        self.assertIn("Written Permission", condition)
 
     def test_aluminum_statuses(self):
         local_codes.begin("darien")
@@ -344,7 +348,10 @@ class WorkedCases(unittest.TestCase):
         self.assertTrue(c.detail.startswith("MARGINAL. Call the Clarendon Hills building department and ask: What "
                                             "amendments to the 2023 NEC apply to this work?"))
         self.assertNotIn("keyed in this pack", r.answer["code used"])
-        self.assertIn("none is keyed", r.answer["code used"])
+        self.assertIn("Code 22.3 and 22.4", r.answer["code used"])
+        self.assertIn("manual review", r.answer["code used"])
+        self.assertIn("six-foot limits", c.detail)
+        self.assertIn("commercial #12 minimum", c.detail)
         self.assertTrue(r.answer["In Clarendon Hills"].startswith("MARGINAL"))
         self.assertIn("2023 NEC", r.answer["code used"])
         self.assertNotIn("without change", " ".join(r.answer.values()).lower())
@@ -606,7 +613,7 @@ class SecondRound(unittest.TestCase):
         r = run("power", jurisdiction="unincorporated dupage")
         self.assertNotIn("unincorporated DuPage County, how sure", r.answer)    # both codes read twice
         vp = run("power", jurisdiction="villa park")
-        self.assertIn("read once", vp.answer["Villa Park, how sure"])
+        self.assertNotIn("Villa Park, how sure", vp.answer)
         w = run("power", jurisdiction="westmont")
         # 26-137 was read on 2026-12-09: building and fire only, so it is an edition note, not an unread ordinance.
         self.assertIn("26-137 (August 20, 2026)", w.answer["Westmont, edition note"])
@@ -748,6 +755,14 @@ class ByClass(unittest.TestCase):
         self.assertEqual(c.state, "marginal")
         self.assertTrue(c.detail.startswith("MARGINAL. What voltage is this?"))
 
+    def test_elmhurst_2021_manual_section_6_conditions(self):
+        town = local_codes.TOWNS["elmhurst"]
+        self.assertEqual(town["confirmed"], "second read")
+        self.assertIn("excluding the basement", town["services"][1])
+        self.assertIn("existing closed", str(town["methods"]["FMC"]))
+        self.assertIn("grounded rigid galvanized", str(town["methods"]["PVC"]))
+        self.assertIn("grounding conductor", str(town["methods"]["UF"]))
+
     def test_class2_permission_on_elmhurst(self):
         r = vd(jurisdiction="Elmhurst", conduit="flex")
         c = checks(r, "Elmhurst")["Wiring method in Elmhurst"]
@@ -773,7 +788,7 @@ class ByClass(unittest.TestCase):
                                          "raceways": 1, "phases_upsized": "no"})
         self.assertEqual(checks(r, "Glendale Heights")["Aluminum in Glendale Heights"].state, "fail")
 
-    def test_class6_unread_town_answer_never_says_keyed(self):
+    def test_class6_manual_review_answer_never_says_keyed(self):
         for name in ("power", "load-study", "conduit-fill"):
             r = run(name, jurisdiction="Clarendon Hills")
             self.assertNotIn("keyed in this pack", r.answer["code used"], name)
@@ -1072,7 +1087,7 @@ class RoundFive(unittest.TestCase):
                   "Wheaton": "fail", "Carol Stream": "fail", "Lombard": "marginal", "Hinsdale": "marginal",
                   "Itasca": "marginal", "Bartlett": "marginal"}
         for key, rec in local_codes.TOWNS.items():
-            if rec["aluminum"] is None or rec.get("amendments_unread"):
+            if rec["aluminum"] is None or rec.get("amendments_unkeyed"):
                 continue
             town = rec["name"]
             r = ohmni_calc.run("grounding", {"jurisdiction": key, "occupancy": "commercial", "ocpd_amps": 20,
@@ -1200,7 +1215,7 @@ class RoundSix(unittest.TestCase):
     def test_answer_never_says_not_allowed_without_a_failed_check(self):
         towns = [k for k, rec in local_codes.TOWNS.items()
                  if (rec["aluminum"] is not None or isinstance(rec["min_size"], dict))
-                 and not rec.get("amendments_unread")]
+                 and not rec.get("amendments_unkeyed")]
         for key in towns:
             name_ = local_codes.TOWNS[key]["name"]
             runs = []
@@ -1610,7 +1625,7 @@ class EditionAndLines(unittest.TestCase):
             r = run("power", jurisdiction=key)
             self.assertIn(local_codes._cap(rec["name"]), r.answer["code used"], key)
             self.assertIn(f"{rec['name']}, not checked", r.answer, key)
-            self.assertIn("have not been read" if rec.get("amendments_unread") else "Only",
+            self.assertIn("on hold" if rec.get("amendments_unkeyed") else "Only",
                           r.answer[f"{rec['name']}, not checked"], key)
             self.assertEqual(r.inputs["jurisdiction"], rec["name"], key)
 
@@ -1653,3 +1668,12 @@ class EditionAndLines(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_oakbrook_terrace_does_not_infer_the_missing_area_boundary():
+    record = local_codes.TOWNS["oakbrook terrace"]
+    services = " ".join(record["services"])
+    assert "Confirm exactly 2,000 sq ft" in services
+    assert "conflicts" in services
+    cable = record["methods"]["AC"]["text"]
+    assert "separate ground" in cable and "nonhabitable" in cable

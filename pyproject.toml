@@ -64,6 +64,7 @@ artifacts = ["src/ohmni_fieldcraft/resources/**"]
 "docs/circuit-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/circuit-sources.md"
 "docs/installation-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/installation-sources.md"
 "docs/local-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/local-sources.md"
+"docs/reference-checks.md" = "ohmni_fieldcraft/resources/toolkit/docs/reference-checks.md"
 "docs/study-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/study-sources.md"
 "src/ohmni_fieldcraft/resources/references" = "ohmni_fieldcraft/resources/toolkit/src/ohmni_fieldcraft/resources/references"
 "docs/setup" = "ohmni_fieldcraft/resources/toolkit/docs/setup"

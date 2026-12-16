@@ -14,7 +14,7 @@ from ohmni_fieldcraft.documents.electrical import CODE_VALUES_USE, literal, sour
 
 def service_protection(request: ServiceProtectionInput) -> ServiceProtectionOutput:
     values = calculate(request)
-    raw = files("ohmni_fieldcraft.resources").joinpath("references/service-protection-2023-v1.json").read_bytes()
+    raw = files("ohmni_fieldcraft.resources").joinpath("references/service-protection-2023-v2.json").read_bytes()
     reference = json.loads(raw)
     snapshot = request.model_dump(mode="json")
     encoded = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
@@ -24,7 +24,7 @@ def service_protection(request: ServiceProtectionInput) -> ServiceProtectionOutp
     record = CalculationRecord(
         method_id="SP01.direct-service-protection.nec-2023.v2", reference_version=reference["version"],
         reference_sha256=hashlib.sha256(raw).hexdigest(), input_sha256=hashlib.sha256(encoded).hexdigest(),
-        input_snapshot=snapshot, source_refs=sources, method_sources=[s["url"] for s in reference["sources"]],
+        input_snapshot=snapshot, source_refs=sources, method_sources=list(dict.fromkeys(s["url"] for s in reference["sources"])),
         assumptions=["Each independently confirmed service-specific phase device minimum includes applicable load and service requirements; a feeder floor alone is insufficient.",
                      "Candidate is an actual independently sourced fixed-trip breaker or fuse rating, not equipment bus capacity, disconnect rating or a selected adjustable setting.",
                      "Direct conductor upper uses the minimum actual applicable terminal/base and adjusted ampacity across all supplied ungrounded phases. Equipment protection maximum is separately established.",

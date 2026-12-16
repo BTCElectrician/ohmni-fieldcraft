@@ -18,6 +18,10 @@ from ohmni_fieldcraft.contracts.commercial_service import (
 )
 from ohmni_fieldcraft.contracts.electrical import calculation_context
 
+# NEC 2023 230.79(D), also referenced by 230.42(B). Only the all-others
+# category with a single disconnect is supported in this study.
+ALL_OTHERS_MINIMUM_A = Decimal(60)
+
 
 def calculate(request: CommercialServiceInput) -> CommercialServiceValues:
     reasons = []
@@ -39,6 +43,11 @@ def calculate(request: CommercialServiceInput) -> CommercialServiceValues:
                   "multiple_disconnects_or_special_service_systems_present", "busway_or_other_unmodeled_capacity_basis_present"):
         if getattr(request, field) is not False:
             reasons.append(f"{field}: present or unknown; unsupported.")
+    if Decimal(request.supplied_23079d_minimum_a) < ALL_OTHERS_MINIMUM_A:
+        reasons.append(
+            f"The entered service minimum is below {ALL_OTHERS_MINIMUM_A} A for the selected "
+            "2023 NEC 230.79(D) category. Verify the source and service category."
+        )
     if request.branch_circuit_count <= 2:
         reasons.append("The selected all-others service path requires independently confirmed non-dwelling scope with more than two circuits; other category minima are not inferred.")
     for field in ("rely_on_grounded_conductor_exception", "rely_on_100_percent_assembly_exception"):

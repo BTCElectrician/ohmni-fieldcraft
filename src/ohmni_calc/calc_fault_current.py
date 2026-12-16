@@ -22,7 +22,7 @@ Two figures at every point.
   Each feeder adds (R + jX) x L / 1000 / sets, times 2 on single-phase. R at 75 C lower, 25 C high.
   Motors: multiplier x motor amps (6 for a motor of 50 hp or more), added to the high figure at every point.
   Three-phase outside 220 to 250 V: line to ground of a grounded wye, 3 x Vbase / |2 Z1 + Z0|, Z0 = transformer x 0.85
-    (high) or 1.0 (lower) + feeders. At 220 to 250 V: a lighting-winding bound, 1.5 x the three-phase transformer-path
+    (high) or 1.0 (lower) + feeders. At 220 to 250 V: an illustrative lighting-winding scenario, 1.5 x the three-phase transformer-path
     figure, plus the motors.
   Single-phase at 200 V or more: center-tapped, line to neutral on the half winding. Under 200 V: two-wire.
   A letter with no impedance: bounds with the transformer's share taken as nothing.
@@ -44,7 +44,7 @@ from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, number_from_
 from .core import phase_of as core_phase_of
 
 # ---------------------------------------------------------------- what it takes
-TOP_KEYS = ("phase", "transformer_kva", "secondary_volts", "percent_impedance", "main_amps",
+TOP_KEYS = ("phase", "three_phase_source", "transformer_kva", "secondary_volts", "percent_impedance", "main_amps",
             "utility_fault_mva", "utility_fault_kva", "utility_fault_amps", "utility_primary_volts",
             "utility_secondary_fault_amps", "utility_x_r",
             "motor_load_amps", "motors_hp", "motor_multiplier",
@@ -55,8 +55,8 @@ WIRE_KEYS = ("length_ft", "material", "size", "conduit", "sets")
 
 # Taken out on purpose. Each lowered the high figure or lifted a stop on somebody's say-so.
 TAKEN_OUT = {
-    "connection": "The connection is not asked. Three-phase is worked with a grounded wye's line-to-ground fault, "
-                  "three-phase at 240 V with a lighting-winding bound, and single-phase at 200 V or more as 120/240 "
+    "connection": "Use three_phase_source only for a confirmed single grounded wye. Three-phase is modeled as a wye, "
+                  "three-phase at 240 V with an incomplete unbalanced-fault check, and single-phase at 200 V or more as 120/240 "
                   "center-tapped.",
     "transformer_type": "The impedance is taken 10 percent low on every transformer, dry or liquid, so the type is "
                         "not asked.",
@@ -66,22 +66,31 @@ TAKEN_OUT = {
            "taken. A utility letter's X/R goes in as utility_x_r.",
     "transformer_kva_confirmed": "There is no confirm flag. A main or a feeder too big for the transformer runs, and "
                                  "every check that would pass is MARGINAL with the reason.",
-    "utility_number_confirmed": "There is no confirm flag. A utility figure too weak to be real is refused, and "
+    "utility_number_confirmed": "There is no confirm flag. A utility figure outside the study's input limits is refused, and "
                                 "leaving it off runs the transformer on an infinite bus, which is higher.",
 }
 
 UTILITY_FORMS = ("utility_fault_mva", "utility_fault_kva", "utility_fault_amps", "utility_secondary_fault_amps")
 LEAVE_OFF = ("The user can leave the utility figure off, and the calculator runs the transformer on an infinite bus, which "
              "is higher.")
-KVA_WAY_OUT = "Read the kVA off the nameplate again: a bank of three goes in at the bank's total."
+WYE_HOLD = (
+    "Confirm one transformer with a grounded-wye secondary from the one-line and nameplate. "
+    "Use three_phase_source=single_grounded_wye only for that case. Do not combine bank kVA or "
+    "apply one unit's impedance to a bank. Delta and bank sources need a separate study."
+)
+WYE_QUESTION = (
+    "For three-phase, do the nameplate and one-line confirm one transformer with a grounded-wye secondary? "
+    "If so, enter single_grounded_wye for three_phase_source. Stop for a bank of three, any other bank or delta at any voltage."
+)
+KVA_WAY_OUT = "Read the kVA off the nameplate again. A transformer bank needs a separate study."
 KVA_LETTER_WAY = "A utility letter for the secondary, with the nameplate impedance, settles it."
 LETTER_DOUBT = ("The letter gives more than this transformer can deliver from any utility. Either the kVA or the "
-                "impedance entered is not what is on the nameplate (a bank of three goes in at the bank's total kVA), or "
+                "impedance entered is not what is on the nameplate (a bank needs its own study), or "
                 "the letter was written for a different transformer. Read the nameplate again. If the nameplate stands, "
                 "ask the utility which transformer the letter is for, and what impedance it was written on, and run "
                 "at that.")
 LETTER_CANNOT = ("At this impedance a utility letter cannot tell one unit from a bank of three. Read the kVA off the "
-                 "nameplate again: a bank goes in at the bank's total.")
+                 "nameplate again. Stop for a bank.")
 MVA_WORDS = ("If the utility's letter states MVA, give that. Do not work MVA out from these amps: that is the open "
              "question.")
 UTILITY_WAY_OUT = ("This pass rests on the utility figure. Get it in writing from the utility, or from the study of "
@@ -129,25 +138,20 @@ tables.TABLES["utility_x_r_default"] = {
 }
 tables.TABLES["fault_utility_floors"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own lines, not a code value. A utility figure can only lower the fault current, "
-                         "so one too weak to be real is refused. A primary under 10 times the transformer kVA would "
-                         "sag about 6 percent at the transformer's full load. A primary given in amps at over 600 V "
-                         "also has to be 10 MVA on three-phase and 2 MVA on single-phase; that floor is never applied "
-                         "to a primary of 600 V or less, to a figure given in MVA or kVA with no voltage, or to a "
-                         "secondary letter. A secondary letter under 7 times the transformer's full-load amps would mean over "
-                         "15 percent impedance in all, and with the impedance given it has to imply a utility of 10 "
-                         "times the kVA. Under 50 times the kVA, given or implied, every point is also worked on an "
-                         "infinite bus (the utility doubt). Leaving the figure off always runs, on an infinite bus.",
-    "values": {"primary: times the transformer kVA": 10, "primary over 600 V, three-phase, kVA": 10000,
-               "primary over 600 V, single-phase, kVA": 2000, "secondary letter: least amps": 1000,
-               "secondary letter: times the transformer full-load amps": 7,
+    "believed_to_match": "Not a code value: this pack's own input limits. The primary available fault kVA must be "
+                         "at least 10 times the transformer kVA. A secondary letter must give at least 1,000 A and at least 7 times "
+                         "transformer full-load current. With nameplate impedance, the implied primary fault kVA "
+                         "must also be at least 10 times transformer kVA. Under 50 times the transformer kVA, "
+                         "the worksheet compares an infinite primary bus as a separate scenario.",
+    "values": {"primary: times the transformer kVA": 10,
+               "secondary letter: least amps": 1000, "secondary letter: times the transformer full-load amps": 7,
                "secondary letter with impedance: implied utility, times the transformer kVA": 10,
                "utility doubt under, times the transformer kVA": 50},
 }
 tables.TABLES["fault_primary_voltage_rules"] = {
     "basis": "product",
     "believed_to_match": "Not a code value: this pack's own line. This pack's own lines. A primary of 600 V and under within 5 percent of the secondary is a "
-                         "secondary letter in the wrong place. A three-phase primary over 600 V within 1 percent of "
+                         "flagged as a possible secondary figure. A three-phase primary over 600 V within 1 percent of "
                          "the line-to-neutral voltage of a standard wye system could be either: the high figure works "
                          "it as line to neutral, 1.732 times the utility level.",
     "values": {"same as the secondary, within percent": 5, "line-to-neutral match, within percent": 1,
@@ -158,9 +162,9 @@ tables.TABLES["fault_kva_doubt"] = {
     "basis": "product",
     "believed_to_match": "Not a code value: this pack's own line. This pack's own lines. A main over 2.5 times the transformer full-load, or a feeder whose 75 "
                          "C ampacity is over 5 times it, puts every interrupting check at MARGINAL at best. The main is "
-                         "not held to this when a secondary letter comes with the nameplate impedance: then the letter "
-                         "is checked against the transformer, and a letter over the transformer's own infinite-bus "
-                         "figure on 0.90 times the impedance is the kVA doubt. The feeder is not held to it with any "
+                         "exempt only when the letter and nameplate impedance let the study rule out a three-times "
+                         "bank under its utility floor. A letter over 1.5 times the reduced-impedance infinite-bus "
+                         "figure raises a separate kVA doubt. The feeder is not held to it with any "
                          "letter. A main or a feeder over 10 times is refused. A secondary main "
                          "is sized near the full load; a small transformer on a standard panel feeder runs to about 4 "
                          "times. A bank entered as one unit reads 3 times, a dropped zero 10.",
@@ -171,25 +175,24 @@ tables.TABLES["fault_kva_doubt"] = {
 }
 tables.TABLES["fault_letter_doubt"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own line. A letter at the secondary over 1.5 times the transformer's own "
+    "believed_to_match": "Not a code value: This pack's own line. A letter at the secondary over 1.5 times the transformer's own "
                          "infinite-bus figure on 0.90 times the nameplate impedance is the kVA doubt. A letter written "
-                         "on a utility's minimum impedance runs up to about a third over the nameplate figure; one unit "
-                         "of a bank of three reads about three times, and a dropped zero ten, so the line sits between. "
-                         "From 1.0 to 1.5 times it is a warning and the letter is used.",
+                         "on a utility's minimum impedance can exceed a calculation on nameplate impedance. From "
+                         "just over 1.0 to 1.5 times the reduced-impedance result, the study warns and uses the letter.",
     "values": {"kVA doubt over, times the transformer's own infinite-bus figure on 0.90 x Z": 1.5},
 }
 tables.TABLES["fault_impedance_doubt"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own line. A nameplate impedance over 8 percent, three-phase or single-phase, is "
-                         "in doubt: a slipped decimal, 12 for 1.2, cuts every figure by ten. At 8 and under a tenth of "
-                         "it is under the 0.8 floor, so it cannot be a slipped decimal.",
+    "believed_to_match": "Not a code value: This pack's own line. A nameplate impedance over 8 percent, three-phase or single-phase, is "
+                         "flagged for review. A slipped decimal such as 12 for 1.2 reduces the transformer-only "
+                         "infinite-bus current tenfold. The 8% warning is a study threshold.",
     "values": {"three-phase: in doubt over, percent": 8, "single-phase: in doubt over, percent": 8},
 }
 tables.TABLES["fault_lighting_winding_bound"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own figure. At 220 to 250 V three-phase the secondary may be a high-leg delta, "
-                         "whose line-to-neutral fault on a lighting winding is bounded at 1.5 times the three-phase "
-                         "transformer-path figure, plus the motors. It is a bound, not a worked fault.",
+    "believed_to_match": "Not a code value: This pack's own figure. At 220 to 250 V three-phase the secondary may be a high-leg delta, "
+                         "where 1.5 times the three-phase transformer-path figure plus motors is an illustrative "
+                         "lighting-winding scenario. No upper bound for the unbalanced fault is established.",
     "values": {"times the three-phase figure": 1.5},
 }
 tables.TABLES["fault_check_line"] = {
@@ -253,12 +256,17 @@ _MOT = tables.TABLES["motor_contribution_multiplier"]["values"]
 TOL = float(tables.TABLES["transformer_impedance_tolerance"]["values"]["high figure, times nameplate impedance"])
 MARGIN = float(tables.TABLES["fault_check_line"]["values"]["MARGINAL over, percent of rating"]) / 100.0
 LIGHT = float(tables.TABLES["fault_lighting_winding_bound"]["values"]["times the three-phase figure"])
+LIGHTING_FAULT_HOLD = (
+    "Secondary connections and unbalanced fault duty are unresolved. Have the engineer verify the winding, "
+    "grounding and available fault current at this equipment."
+)
 PCB_MIN = float(tables.TABLES["breaker_test_x_r"]["values"]["power circuit breaker, least rating, amps"])
 LN_PRIMARY = tuple(_PV["line-to-neutral voltages of standard systems"])
 
 # The contract's example.
 EXAMPLE = {
     "phase": 3,
+    "three_phase_source": "single_grounded_wye",
     "transformer_kva": 1500,
     "secondary_volts": 480,
     "percent_impedance": 5.75,
@@ -277,7 +285,7 @@ EXAMPLE = {
 
 TALK = [
     "Single-phase or three-phase?",
-    "Is it one transformer, or a bank of three single-phase units? For a bank, give me the total kVA of all three.",
+    WYE_QUESTION,
     "What size is the transformer, in kVA off the nameplate? Read me the number digit by digit: 150 and 1500 sound "
     "alike.",
     "What's the secondary voltage, in volts, line to line? On three-phase that's 208, 240, 480, or 600.",
@@ -555,6 +563,9 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
     """
     refuse_taken_out(src)
     ph = source_phase(src)
+    configuration = src.get("three_phase_source")
+    if configuration not in (None, "") and (ph != 3 or configuration != "single_grounded_wye"):
+        raise ValueError("Unsupported three_phase_source. Omit it for single-phase. " + WYE_HOLD)
     try:
         kva = need(src, "transformer_kva", float, positive=True)
     except ValueError as exc:
@@ -620,8 +631,8 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
     ratio = main / fla
     letter_checks = letter_mode and z is not None
     r.step("Main against the transformer (the kVA doubt)", "main amps / transformer full-load; over 2.5 times every "
-           "check is MARGINAL at best, unless a secondary letter came with the nameplate impedance (then the letter is "
-           "checked against the transformer instead); over 10 is refused (this pack's own lines)",
+           "check is MARGINAL at best unless the secondary letter and nameplate impedance rule out a three-times "
+           "bank under the utility floor. The study refuses a ratio over 10.",
            f"{fmt(main)} / {fla:,.1f}", f"{ratio:.1f} times")
     if ratio > m_refuse + 1e-9:
         raise ValueError(f"A main of {fmt(main)} A is {ratio:.1f} times the {fla:,.1f} A full-load of a {fmt(kva)} kVA "
@@ -652,23 +663,23 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
         zline = float(_ZD["three-phase: in doubt over, percent" if ph == 3 else "single-phase: in doubt over, percent"])
         r.step("Impedance against the line for its phase (the impedance doubt)",
                f"over {fmt(zline)} percent on {'three' if ph == 3 else 'single'}-phase is in doubt: a slipped decimal "
-               "cuts every figure by ten (this pack's own line)", f"{fmt(z, 4)} against {fmt(zline)}",
+               "cuts the transformer-only infinite-bus current tenfold (this pack's own line)", f"{fmt(z, 4)} against {fmt(zline)}",
                "in doubt" if z > zline + 1e-9 else "at or under")
         if z > zline + 1e-9:
             doubts.append(("impedance", f"the impedance doubt: {fmt(z, 4)} percent is over {fmt(zline)} percent on "
                            f"{'three' if ph == 3 else 'single'}-phase. If the nameplate says {fmt(z / 10, 4)} percent, "
-                           "every figure here is about ten times low"))
+                           "the transformer-only infinite-bus current would be ten times higher"))
 
-    # ------------------------------------------------ how the secondary is worked, with no connection asked
+    # Voltage alone cannot establish the source configuration.
     if ph == 3 and not in_240_band(ph, v):
         r.step("Secondary worked as a grounded wye", "the line-to-ground fault of a grounded wye is worked at every "
-               "point. On a true three-wire delta that fault does not exist, and the figure is a few percent heavy",
-               "", "line to ground worked")
+               "point. Delta secondaries and banks require a separate study.",
+               "", "single grounded wye supplied" if configuration else "assumed for illustration only")
     elif ph == 3:
         r.use_table("fault_lighting_winding_bound")
-        r.step("Three-phase at 220 to 250 V", f"may be a high-leg delta: the line-to-neutral fault on a lighting "
-               f"winding is taken as a bound, {LIGHT:g} x the three-phase transformer-path figure, plus the motors", "",
-               "lighting-winding bound")
+        r.step("Three-phase at 220 to 250 V", f"voltage alone does not establish the secondary connection. "
+               f"The lighting-winding scenario uses {LIGHT:g} x the three-phase transformer-path figure plus motors.",
+               "", "unbalanced fault duty unresolved")
     elif v >= 200:
         r.step("Single-phase at 200 V or more", "worked as a 120/240 center-tapped secondary, with its line-to-neutral "
                "fault", "", "center-tapped")
@@ -694,8 +705,8 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
     if uxr_given:
         uxr = need(src, "utility_x_r", float, positive=True)
         if not UTIL_XR_RANGE[0] <= uxr <= UTIL_XR_RANGE[1]:
-            _refuse_utility(f"A utility X/R of {fmt(uxr, 4)} is outside 3 to 50. Utility X/R at a building service "
-                            "runs about 5 to 30. Read the letter back.")
+            _refuse_utility(f"A utility X/R of {fmt(uxr, 4)} is outside the study's input range of 3 to 50. "
+                            "Verify the ratio and point of supply with the utility.")
     uxr_used = None
     if form is not None:
         r.use_table("fault_utility_floors")
@@ -705,9 +716,6 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
         else:
             uxr_used = uxr
     floor_times = float(_FLOORS["primary: times the transformer kVA"])
-    floor_mv = float(_FLOORS["primary over 600 V, three-phase, kVA"] if ph == 3 else
-                     _FLOORS["primary over 600 V, single-phase, kVA"])
-    mv_word = "10 MVA on three-phase" if ph == 3 else "2 MVA on single-phase"
 
     util = util_high = sec = None
     pv = ia = None
@@ -747,9 +755,9 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
             r.use_table("fault_primary_voltage_rules")
             if abs(pv - v) <= same * v:
                 _refuse_utility(f"The primary was given as {fmt(pv)} V, within 5 percent of the {fmt(v)} V secondary. "
-                                f"{fmt(ia)} A at that voltage is the utility's figure at this transformer's secondary, "
-                                "filed as a primary figure. It goes in utility_secondary_fault_amps, and "
-                                "utility_primary_volts comes out.")
+                                f"Verify whether {fmt(ia)} A applies to the secondary. If it does, enter it in "
+                                "utility_secondary_fault_amps and omit utility_primary_volts. If it is a confirmed "
+                                "primary figure, enter the utility's available fault MVA or kVA instead.")
         if ph == 3:
             util = SQRT3 * pv / 1000.0 * ia
             r.step("Utility fault at the primary, in kVA, from your amps", "kVA = 1.732 x kV x A, primary volts taken "
@@ -777,14 +785,14 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
         if sec > LETTER_RANGE[1]:
             _refuse_utility(f"A secondary fault of {fmt(sec)} A is over 300,000 A. Read the letter back.")
         least = float(_FLOORS["secondary letter: times the transformer full-load amps"]) * fla
-        r.step("Letter against 7 times the transformer full-load", "a lower figure would mean over 15 percent "
+        r.step("Letter against 7 times the transformer full-load", "a lower figure implies over about 14.29 percent "
                "impedance in all (this pack's own line)", f"{fmt(sec)} A against 7 x {fla:,.1f} = {amps(least)}",
                "at or over" if sec >= least else "under, refused")
         if sec < least:
             _refuse_utility(f"The letter's {fmt(sec)} A at the secondary is under 7 times this transformer's "
-                            f"{fla:,.1f} A full-load, {amps(least)}. That would mean over 15 percent impedance in "
-                            "all, which no service has. Most often it is a primary figure, a line-to-ground figure, or "
-                            "a different transformer.")
+                            f"{fla:,.1f} A full-load, {amps(least)}. That implies over about 14.29 percent "
+                            "total impedance and is outside this study's input range. Verify the fault type, voltage "
+                            "and transformer with the utility.")
 
     isc_inf = isc_inf_h = None
     zt_l = zt_h = None
@@ -827,7 +835,7 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
             if level is not None and level < need_kva:
                 _refuse_utility(f"The letter's {fmt(sec)} A at the secondary, with a {fmt(z, 4)} percent nameplate, "
                                 f"means a utility of about {level / 1000.0:,.1f} MVA at the primary, under 10 times the "
-                                f"{fmt(kva)} kVA transformer. That is too weak to be real. Most often the letter is for "
+                                f"{fmt(kva)} kVA transformer. This is outside the study input range. Check whether the letter is for "
                                 "another transformer, or the figure is a line-to-ground one.")
             cand = zu + zt_h
             use_cand = abs(cand) < abs(zs)
@@ -844,9 +852,8 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
             over_inf = sec > isc_inf_h * line + 1e-6
             r.step("Letter against the transformer's own infinite-bus figure (the kVA doubt)",
                    f"the letter over this transformer's own infinite-bus figure on 0.90 x the nameplate impedance, "
-                   f"against the {line:g} times line: over it, the kVA or the impedance entered is not the nameplate's, "
-                   "or the letter is for another transformer; a letter on a utility's minimum impedance runs up to "
-                   "about a third over (this pack's own line)",
+                   f"against the internal {line:g} times line. Above that line verify the utility letter, the "
+                   "transformer kVA and the nameplate impedance.",
                    f"{amps(sec)} / {amps(isc_inf_h)} = {sec / isc_inf_h:.2f} times, against {line:g}",
                    f"{sec / isc_inf_h:.2f} times: " + ("over the line, the kVA doubt" if over_inf else
                                                        "over the figure, under the line, a warning"
@@ -901,27 +908,23 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
                 pfla = kva * 1000.0 / (pv * SQRT3) if ph == 3 else kva * 1000.0 / pv
                 ia_floor = floor_times * pfla
                 r.step("Primary fault amps against the floor", "at least 10 times the transformer's primary full-load "
-                       "amps: a weaker bus would sag about 6 percent at full load (this pack's own line)",
+                       "amps, the study's input floor",
                        f"{fmt(ia)} A against 10 x {pfla:,.1f} = {amps(ia_floor)}",
                        "at or over" if ia >= ia_floor - 1e-9 else "under, refused")
                 if ia < ia_floor - 1e-9:
                     _refuse_utility(f"Fault amps of {fmt(ia)} at the {fmt(pv)} V primary are under {amps(ia_floor)}, "
-                                    f"10 times the transformer's {pfla:,.1f} A primary full-load. A bus that weak "
-                                    "would sag about 6 percent at full load. Most often it is kA typed as amps or a "
-                                    "figure from somewhere else.")
+                                    f"10 times the transformer's {pfla:,.1f} A primary full-load. This is outside "
+                                    "the study's input range. Verify the units and point of supply with the utility.")
             else:
                 need_kva = floor_times * kva
-                r.step("Utility figure against the floor", "at least 10 times the transformer kVA (a weaker supply would "
-                       "sag about 6 percent at full load); amps at a primary voltage are held to the same floor as the "
-                       "same figure in MVA (this pack's own line)", f"{fmt(util)} kVA against {fmt(need_kva)} kVA",
+                r.step("Utility figure against the floor", "at least 10 times the transformer kVA under the study's "
+                       "input limits, whether given directly or calculated from primary amps and voltage",
+                       f"{fmt(util)} kVA against {fmt(need_kva)} kVA",
                        "at or over" if util >= need_kva - 1e-9 else "under, refused")
                 if util < need_kva - 1e-9:
-                    why = []
-                    if util < floor_times * kva - 1e-9:
-                        why.append(f"under 10 times the {fmt(kva)} kVA transformer ({fmt(floor_times * kva)} kVA)")
-                    _refuse_utility(f"The utility figure works out to {util / 1000.0:,.2f} MVA at the primary, "
-                                    + " and ".join(why) + ". That is too weak to be real. Most often it went in under "
-                                    "the wrong unit, or it is the line-to-ground figure.")
+                    _refuse_utility(f"The utility figure works out to {util / 1000.0:,.2f} MVA at the primary, under "
+                                    f"10 times the {fmt(kva)} kVA transformer ({fmt(need_kva)} kVA). This is outside "
+                                    "the study's input range. Verify the units and fault type with the utility.")
         else:
             zu_l = zu_h = complex(0.0, 0.0)
             r.step("Utility (none given)", "primary taken as an infinite bus: no utility impedance, the most fault "
@@ -1024,6 +1027,7 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
            else None,
            "ln": False, "lg": False, "ln_bound": False, "lg_bound": False,
            "light": in_240_band(ph, v), "doubts": doubts, "kva_doubts": kva_doubts}
+    out["source_hold"] = ph == 3 and not configuration and not out["light"]
     if kva_doubts:
         doubts.append(("kva", ""))
 
@@ -1408,11 +1412,10 @@ def point(r: Result, src: dict, name: str, frl: float, frh: float, fx: float,
     if src["light"]:
         bl = LIGHT * vb / abs(zl)
         bh = LIGHT * vb / abs(zh) + m
-        r.step(f"Lighting-winding bound at {name}", f"{LIGHT:g} x the three-phase transformer-path figure, plus the "
-               "motors, at the X/R of the three-phase path. A bound, not a worked fault",
+        r.step(f"Lighting-winding scenario at {name}", f"{LIGHT:g} x the three-phase transformer-path figure, plus "
+               "the motors, at the X/R of the three-phase path. Illustration only.",
                f"lower: {LIGHT:g} x {amps(il)}; high: {LIGHT:g} x {amps(vb / abs(zh))} + {m:,.0f}",
                f"lower {amps(bl)}, high {amps(bh)}")
-        cands.append(("line-to-neutral bound", bl, bh, _xr(zh), True))
     biggest = max(cands, key=lambda c: c[2])
     p = {"name": name, "rating": rated, "dev": dev, "mf": 1.0, "status": None, "n_kinds": len(cands),
          "passed_over": None, "doubts": src["doubts"], "fz": (frh, fx), "_src": src, "doubt_marginal": False,
@@ -1600,14 +1603,8 @@ def doubt_reasons(p: dict) -> list:
 
 
 def _bound_reason(p: dict) -> str:
-    src = p["_src"]
-    if src["light"]:
-        what = ("a 240 V three-phase secondary may be a high-leg delta, and the line-to-neutral fault on a lighting "
-                "winding is a bound here. An engineer has to work the lighting winding. This bound is the most it can "
-                "be; on a wye or a delta with no neutral that fault is not there")
-    else:
-        what = ("the unbalanced fault is a bound with the transformer's share taken as nothing. The nameplate percent "
-                "impedance would let the real figure be worked")
+    what = ("the unbalanced fault is a bound with the transformer's share taken as nothing. The nameplate percent "
+            "impedance would let the real figure be worked")
     return (f"the {p['kind']} is {edge_pct(p['duty'] / p['rating'] * 100, DUTY_LINES)} percent of the rating; the worked {p['worked_kind']} "
             f"duty is {edge_pct(p['worked_duty'] / p['rating'] * 100, DUTY_LINES)} percent. {_cap(what)}")
 
@@ -1936,6 +1933,10 @@ def judge(r: Result, p: dict) -> None:
     if (job or p.get("dev_doubt")) and st == "ok":
         st = "marginal"
     reasons += job
+    if p["_src"]["light"] or p["_src"]["source_hold"]:
+        reasons.append((LIGHTING_FAULT_HOLD if p["_src"]["light"] else WYE_HOLD).rstrip("."))
+        if st != "fail":
+            st = "hold"
     p["reasons"] = reasons
     p["status"] = st
     because = " " + "; ".join(_cap(x) for x in reasons) + "." if reasons else ""
@@ -1944,6 +1945,8 @@ def judge(r: Result, p: dict) -> None:
                 if p["gov_is_bound"] else f"Over the rating ({edge_pct(pct, DUTY_LINES)} percent).")
         r.check(name, False, lead + " That gear cannot be counted on to clear this fault. Higher-rated gear, a listed "
                 "series rating, or a current-limiting device upstream has to be looked at by the engineer." + because)
+    elif st == "hold":
+        r.check(name, False, "The modeled duty is provisional." + because, state="hold")
     elif st == "marginal":
         p["doubt_marginal"] = wpct <= MARGIN * 100 + 1e-9
         if wpct > 100.0 + 1e-9:
@@ -1968,8 +1971,8 @@ def judge(r: Result, p: dict) -> None:
                f"{gov_kind} fault has the bigger duty once its own X/R factor is on it, {amps(gov_duty)}. The check uses "
                f"the bigger duty.")
     if p["dev"] == "fuse":
-        why = ("a fuse rated 10,000 A or less is believed tested near 0.45 to 0.5 power factor, the same as a molded "
-               "case breaker of that rating" if p["rating"] <= 10000 else
+        why = ("Fieldcraft uses a molded-case breaker proxy at 10,000 A or less; confirm it with the fuse maker"
+               if p["rating"] <= 10000 else
                "fuses over 10,000 A are believed tested at 20 percent power factor or less")
         r.warn(f"{p['name']} is a fuse. I checked it against a test X/R of {p['xr_test']:g} ({why}). X/R there is "
                f"{p['xr']:.1f}. The fuse maker's test X/R governs; the engineer confirms it.")
@@ -1981,7 +1984,7 @@ def duty_answer(p: dict) -> str:
         return "not checked, no rating given"
     how = (f"{p['kind']} high figure {amps(p['isc_high'])} x {p['mf']:.3f} for X/R {p['xr']:.2f}" if p["mf"] > 1 else
            f"{p['kind']} high figure, X/R {p['xr']:.2f} at or under the test value, no factor")
-    word = {"fail": ", FAIL", "marginal": ", MARGINAL"}.get(p["status"], "")
+    word = {"fail": ", FAIL", "marginal": ", MARGINAL", "hold": ", HOLD"}.get(p["status"], "")
     s = f"{amps(p['duty'])} ({how}) against {amps(p['rating'])}, {edge_pct(p['duty'] / p['rating'] * 100, DUTY_LINES)}%{word}"
     if p["gov_is_bound"]:
         s += (f"; worked {p['worked_kind']} duty {amps(p['worked_duty'])}, "
@@ -2069,8 +2072,8 @@ def lower_figure(src: dict) -> str:
 
 
 NOT_COUNTED = ("worked for one source only: a closed tie, a second transformer in parallel, or a generator that can "
-               "run in parallel roughly doubles it; voltage taken at nominal, and a service running 5 percent high "
-               "has 5 percent more (the 10 percent off the impedance covers that); a current-limiting fuse upstream "
+               "run in parallel needs its own study. Voltage is taken at nominal. A service running 5 percent high "
+               "can increase duty beyond the study estimate; a current-limiting fuse upstream "
                "and the primary feeder's own impedance not counted; a wye-wye bank with a delta tertiary not covered")
 
 
@@ -2088,12 +2091,15 @@ def common_warnings(r: Result, src: dict, points: list) -> None:
     if src["lg"]:
         r.warn("Line to ground is worked at every point as a grounded wye: I_LG = 3 x Vln / |2 x Z1 + Z0|, with the "
                "transformer's zero-sequence at 0.85 of its impedance for the high figure and the feeder's equal to its "
-               "positive-sequence. On a true three-wire delta that fault does not exist and the figure is a few percent "
-               "heavy. An unbalanced fault governed at: " + (", ".join(unb) if unb else "no point") + ".")
+               "positive-sequence. Delta and bank sources are outside the model. "
+               "An unbalanced fault governed at: " + (", ".join(unb) if unb else "no point") + ".")
+    if src["source_hold"]:
+        r.warn(WYE_HOLD)
+        r.check("Three-phase source configuration", False, WYE_HOLD, state="hold")
     if src["light"]:
-        r.warn("Three-phase at 220 to 250 V may be a high-leg delta. The line-to-neutral fault on a lighting winding is "
-               "taken as a bound, 1.5 times the three-phase figure. A bound at or under 85 percent of a rating passes; "
-               "over that it is MARGINAL, and the engineer works the real one.")
+        r.warn(LIGHTING_FAULT_HOLD)
+        if all(p["rating"] is None for p in points):
+            r.check("Unbalanced fault duty", False, LIGHTING_FAULT_HOLD, state="hold")
     if src["lg_bound"] or src["ln_bound"]:
         r.warn("A letter with no percent impedance: the three-phase figure is the letter's, and the unbalanced fault is "
                "a bound with the transformer's own share taken as nothing. Give the nameplate impedance and the real "
@@ -2255,8 +2261,12 @@ def fault_current(inputs: dict) -> Result:
     n_checked, n_all = checked_count(points)
     fails = [p["name"] for p in points if p["status"] == "fail"]
     marg = [p["name"] for p in points if p["status"] == "marginal"]
-    failed = [c.name for c in r.checks if not c.passed]
+    failed = [c.name for c in r.checks if c.state == "fail"]
     r.answer = {"result": headline(points, failed, src)}
+    if src["source_hold"]:
+        r.answer["three-phase source"] = f"HOLD. {WYE_HOLD}"
+    if src["light"]:
+        r.answer["unbalanced fault duty"] = f"HOLD. {LIGHTING_FAULT_HOLD}"
     if any(c.name == "Chicago service size" and c.state == "marginal" for c in r.checks):
         r.answer["result"] = f"MARGINAL in Chicago: {CHI_MAIN_ASK}. " + r.answer["result"]
     r.answer.update(chi_lines)
@@ -2317,7 +2327,11 @@ def headline(points: list, failed: list, src: dict) -> str:
         parts.append(f"{len(other)} other failed check" + ("s" if len(other) > 1 else "") + ": " + "; ".join(other))
     if marg:
         parts.append(", ".join(marg) + " MARGINAL")
-    if not fails and not other and not marg and n_checked:
+    if src["source_hold"]:
+        parts.append(f"HOLD. {WYE_HOLD.rstrip('.')}")
+    elif src["light"]:
+        parts.append(f"HOLD. {LIGHTING_FAULT_HOLD.rstrip('.')}")
+    elif not fails and not other and not marg and n_checked:
         parts.append("every checked point at or under 85 percent of its rating")
     parts.append(f"{n_checked} of {n_all} points checked against a rating" +
                  (f", {', '.join(unrated)} not checked" if unrated else ""))
@@ -2332,7 +2346,7 @@ def status_colors(status):
     """Fill and stroke for a check state. Green clean, blue marginal, red fail, grey nothing to check."""
     if status == "ok":
         return svg.OK_TINT, svg.OK
-    if status == "marginal":
+    if status in ("marginal", "hold"):
         return svg.ACCENT_TINT, svg.ACCENT
     if status == "fail":
         return svg.RISK_TINT, svg.RISK
@@ -2392,17 +2406,16 @@ def _doubt_notes(src: dict, points: list) -> list:
             and p["duty"] / p["rating"] > MARGIN + 1e-12]
     if over:
         kind = "L-G" if "ground" in over[0]["kind"] else "L-N"
-        if src["light"]:
-            notes.append("240 V L-N bound; an engineer's study works it")
-        else:
-            notes.append(f"{kind} upper bound; the transformer %Z works it")
+        notes.append(f"{kind} upper bound; the transformer %Z works it")
     return notes
 
 
 def _figure(src, points, n_failed: int) -> str:
     n = len(points)
     notes = _doubt_notes(src, points)
-    head_y = 164 + 18 * len(notes)
+    show_hold_note = n_failed and (src["light"] or src["source_hold"])
+    notes_y = 156 + (18 if show_hold_note else 0)
+    head_y = notes_y + 8 + 18 * len(notes)
     first_y = head_y + 34
     gap = ROW_GAP_MAX if n < 2 else max(ROW_GAP_MIN, min(ROW_GAP_MAX, (560 - 88 - first_y) / (n - 1)))
     ys = [first_y + i * gap for i in range(n)]
@@ -2426,9 +2439,16 @@ def _figure(src, points, n_failed: int) -> str:
     marg = [p for p in rated if p["status"] == "marginal"]
     n_checked, n_all = checked_count(points)
     count = f"{n_checked} of {n_all} checked"
+    if show_hold_note:
+        c.text(470, 156, "HOLD  " + ("source configuration" if src["source_hold"] else "unbalanced fault duty"),
+               12, svg.ACCENT, "start", "700")
     if n_failed:
         lead = f"{len(fails)} over rating" if len(fails) == n_failed else f"{n_failed} failed"
         c.verdict(470, 122, False, lead + (f", {len(marg)} marginal" if marg else "") + f", {count}")
+    elif src["light"] or src["source_hold"]:
+        label = "unbalanced fault duty" if src["light"] else "source configuration"
+        c.tag(470, 122, f"HOLD  {label}", svg.ACCENT_TINT, svg.ACCENT, svg.ACCENT, 14,
+              anchor="start")
     elif marg:
         c.tag(470, 122, f"CHECK  {len(marg)} marginal, {count}", svg.ACCENT_TINT, svg.ACCENT, svg.ACCENT, 14,
               anchor="start")
@@ -2439,7 +2459,7 @@ def _figure(src, points, n_failed: int) -> str:
         c.tag(470, 122, f"{n_checked} of {n_all} points checked against a rating", svg.BG, svg.MUTED, svg.INK, 14,
               anchor="start")
     for i, note in enumerate(notes):
-        c.text(470, 156 + 18 * i, _short("MARGINAL: " + note, 58), 11, svg.ACCENT, "start", "600")
+        c.text(470, notes_y + 18 * i, _short("MARGINAL: " + note, 58), 11, svg.ACCENT, "start", "600")
     c.text(470, head_y, "Duty against the gear rating (dashed line is 85%)", 12.5, svg.SECONDARY, "start", "600")
 
     full = max([p["duty"] for p in points] + [p["rating"] for p in rated]) * 1.08
@@ -2453,7 +2473,7 @@ def _figure(src, points, n_failed: int) -> str:
         c.line(SX - BUS_HALF, y, SX + BUS_HALF, y, col, 5, cap="butt")
         fill, stroke = status_colors(st)
         c.tag(TAG_X, y + 4, amps(p["isc_high"]), fill, stroke, svg.INK, 14, anchor="start")
-        bar_col = {"ok": svg.OK, "marginal": svg.ACCENT, "fail": svg.RISK}.get(st, svg.MUTED)
+        bar_col = {"ok": svg.OK, "marginal": svg.ACCENT, "hold": svg.ACCENT, "fail": svg.RISK}.get(st, svg.MUTED)
         # The rating mark is drawn here, not by the bar, so a bound past the rating that is MARGINAL stays blue.
         c.bar(BAR_X, y - 7, BAR_W, 14, p["duty"] / full, bar_col, None)
         if p["rating"]:
@@ -2461,7 +2481,7 @@ def _figure(src, points, n_failed: int) -> str:
             c.line(rx, y - 13, rx, y + 13, svg.INK, 2)
             mx = BAR_X + BAR_W * MARGIN * p["rating"] / full
             c.line(mx, y - 11, mx, y + 11, svg.INK, 1.2, dash="3 2")
-            word = {"ok": "rated", "marginal": "MARGINAL", "fail": "OVER"}.get(st, "rated")
+            word = {"ok": "rated", "marginal": "MARGINAL", "fail": "OVER", "hold": "HOLD"}.get(st, "rated")
             c.text(RIGHT_X, y + 5, f"{word} {kA(p['rating'])}",
                    12.5, svg.RISK if st == "fail" else (svg.ACCENT if st == "marginal" else svg.SECONDARY),
                    "start", "600")

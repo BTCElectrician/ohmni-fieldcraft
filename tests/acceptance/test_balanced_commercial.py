@@ -125,7 +125,7 @@ def balanced_service():
 
 def test_balanced_service_indexes_its_independent_load_sources():
     data=balanced_service();load=data['established_office_loads'];out=service(data)
-    assert out.record.method_id=='CS02.balanced-three-phase-service.nec-2023.v4'
+    assert out.record.method_id=='CS02.balanced-three-phase-service.nec-2023.v5'
     assert load['balanced_voltage_and_component_balance_source_ref'] in out.record.source_refs
     assert source_reference(load['balanced_voltage_and_component_balance_source_ref']) in out.markdown
     assert load['actual_driver_luminaire_current_and_classification_source_ref'] in out.record.source_refs
@@ -207,23 +207,23 @@ def test_service_and_feeder_use_same_unrounded_floor_at_display_tie():
     data = balanced_service()
     load = data['established_office_loads']
     load.update(actual_lighting_basis='current_a', actual_lighting_total_va=None,
-                actual_lighting_current_a='10')
+                actual_lighting_current_a='46')
     confirm_displays(load)
-    # Invented minimum of 1 A isolates the raw arithmetic; it is not a code minimum.
-    data.update(supplied_23079d_minimum_a='1',
-                supplied_service_conductor_base_ampacity_a='19.697825805987',
-                supplied_disconnect_rating_a='19.697825805987')
-    load['feeder']['supplied_31014_ampacity_a'] = '19.697825805987'
+    # The continuous component is 57.5 A, so the raw combined floor exceeds 60 A.
+    data.update(supplied_23079d_minimum_a='60',
+                supplied_service_conductor_base_ampacity_a='64.697825805987',
+                supplied_disconnect_rating_a='64.697825805987')
+    load['feeder']['supplied_31014_ampacity_a'] = '64.697825805987'
     feeder_result = feeder(load)
     service_result = service(data)
-    assert feeder_result.feeder_output.values.ordinary_load_floor_a == '19.697825805987'
-    assert service_result.values.ordinary_continuous_load_floor_a == '19.697825805987'
+    assert feeder_result.feeder_output.values.ordinary_load_floor_a == '64.697825805987'
+    assert service_result.values.ordinary_continuous_load_floor_a == '64.697825805987'
     assert feeder_result.feeder_output.values.supplied_base_ampacity_below_floor is True
     assert service_result.values.service_base_below_threshold is True
     assert service_result.values.disconnect_below_threshold is True
     assert service_result.values.supplied_ratings_numerically_adequate is False
-    data['supplied_service_conductor_base_ampacity_a'] = '19.697825805988'
-    data['supplied_disconnect_rating_a'] = '19.697825805988'
+    data['supplied_service_conductor_base_ampacity_a'] = '64.697825805988'
+    data['supplied_disconnect_rating_a'] = '64.697825805988'
     assert service(data).values.supplied_ratings_numerically_adequate is True
 
 

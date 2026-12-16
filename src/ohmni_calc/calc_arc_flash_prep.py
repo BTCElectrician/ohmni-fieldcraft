@@ -11,7 +11,7 @@ from .core import Result, fmt, line_to_line, need, phase_of, register
 tables.TABLES.setdefault("arc_flash_model_range", {
     "basis": "rule",
     "believed_to_match": "Not a code value: the numerical ranges published in the IEEE PES/IAS presentation "
-                         "Introduction to the 2018 Edition of IEEE 1584, slide 9. This screen checks only the "
+                         "Introduction to the 2018 Edition of IEEE 1584, slide 18 (PDF page 9). This screen checks only the "
                          "listed inputs. The study engineer determines full applicability.",
     "values": {"phases": 3, "volts min": 208, "volts max": 15000,
                "bolted fault kA min, 600 V and under": 0.5, "bolted fault kA max, 600 V and under": 106,

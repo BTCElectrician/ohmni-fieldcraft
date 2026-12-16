@@ -6,7 +6,9 @@ The study puts three checks on every board of a job: the fault current against t
 
 ## What it covers, and what it does not
 
-One transformer, or one bank of three, feeding alone, and the tree of boards below it, **all at one voltage**. Every board is fed from one board above it.
+In the `source` object, use `three_phase_source` equal to `single_grounded_wye` only when the one-line and nameplate confirm one transformer with a grounded-wye secondary. Omit it on single-phase. Missing three-phase evidence puts the fault check on HOLD. Stop for any transformer bank, open or closed delta, high leg or unequal units at any voltage. Never sum nameplates or apply one unit’s impedance to an entire bank. Request a separate winding-specific study. On three-phase systems from 220 through 250 V, the 1.5× lighting-winding estimate illustrates one scenario. It cannot bound the unbalanced fault. Report HOLD even when the estimate is below the rating. Preserve any failure on the worked three-phase duty.
+
+One transformer feeding alone, and the tree of boards below it, **all at one voltage**. Every board is fed from one board above it.
 
 **A transformer below the main ends the study.** A 480 to 208 V step-down is the most common thing on a real job, and everything below it is at another voltage: its amps, its drop, and its fault current are all different. It is its own study, started from that transformer. The questions ask whether there is a transformer anywhere below the main. A board is refused by name when:
 

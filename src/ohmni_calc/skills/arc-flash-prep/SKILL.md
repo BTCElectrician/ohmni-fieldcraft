@@ -66,4 +66,4 @@ Then show them the code: open `src/ohmni_calc/calc_arc_flash_prep.py`. There is 
 
 ## Tables it uses
 
-The numerical screen uses the range table on slide 9 of the [IEEE PES/IAS introduction to IEEE 1584-2018](https://r7.ieee.org/sas-pesias/wp-content/uploads/sites/47/2020/02/Introduction-to-the-2018-Edition-of-IEEE-1584.pdf#page=9). A complete checklist still needs an engineer to establish applicability and run the study.
+The numerical screen uses the range table on slide 18 (PDF page 9) of the [IEEE PES/IAS introduction to IEEE 1584-2018](https://r7.ieee.org/sas-pesias/wp-content/uploads/sites/47/2020/02/Introduction-to-the-2018-Edition-of-IEEE-1584.pdf#page=9). A complete checklist still needs an engineer to establish applicability and run the study.

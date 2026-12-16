@@ -56,14 +56,14 @@ Then show them the code: open `src/ohmni_calc/calc_voltage_drop.py`. Their numbe
 - It does not carry the aluminum conduit resistance column. The electrician reads it from the book.
 - It checks plain ampacity in the terminal column and the small-conductor limit, nothing more. The 125 percent for a continuous load, heat, and bundling are `wire-derating`.
 - It looks at this one run. The total from the service is what counts at the end, and `one-line-study` adds it up across a whole job.
-- It will not say the run passes inspection. The 3 and 5 percent numbers are a recommendation in the book's notes, not a rule, unless their spec makes them one or the job is in the City of Chicago, where they are code.
+- Treat the result as a calculation for review. Check the project specification and adopted code before using a voltage-drop target.
 
 ## In the City of Chicago
 
 When the job is inside the City of Chicago, pass `"jurisdiction": "chicago"`. A DuPage County town is keyed separately (below), and suburbs in other counties are not keyed. What changes:
 
-- Voltage drop is code in Chicago, not advice: 3 percent on a branch circuit or a feeder, 5 percent on the two together (210.19(A) and 215.2(A)(1)(b) as amended). A check named "Chicago voltage drop limit" holds the run to 3 percent whatever target they gave. Their own tighter target still stands, and the smallest sizes are picked at the tighter of the two.
-- Ask: "What drop is already on the feeder ahead of this circuit, in percent?" (or on the branch circuit after this feeder). Confirm both percentages refer to the same voltage basis and the path to the farthest applicable outlet. Pass the other run as `upstream_drop_percent`. Check its 3 percent limit and the combined 5 percent limit. With the other run missing, the total stays on hold.
+- For the covered branch circuits and feeders at 600 V and under, Chicago limits drop to 3 percent per run and 5 percent for the combined path (210.19(A) and 215.2(A)(1)(b) as amended). The sizing comparison uses the tighter of the job target and the applicable Chicago limit. Above 600 V, report the run against its study target and leave Chicago applicability on hold.
+- For the covered Chicago path, ask for the drop already on the other segment in percent. Confirm both percentages use the same voltage basis and cover the path to the farthest applicable outlet. Pass the other run as `upstream_drop_percent` to check its 3 percent limit and the combined 5 percent limit. With the other run missing, the total stays on hold.
 - NM, NM-B, NMC and Romex fail "Wiring method in Chicago" unless they say it is temporary wiring or a knob-and-tube extension. Ask which and pass `chicago_nm_use` as temporary or knob and tube extension. NMS is refused.
 - UF and UF-B: Chicago permits four uses only. Ask "Which is this UF: underground or direct burial, single-conductor cable, solar (PV) wiring, or the leads of a heating cable?" Send `chicago_uf_use`: "underground", "single conductor", "pv", "heating cable leads", or "other". "other" fails the check; not answered is MARGINAL.
 - PVC, MC, AC and other methods Chicago limits get a warning and an answer line with Chicago's limits. The verdict does not change, because the calculator cannot see where the run goes. ENT is not adopted in Chicago and fails.

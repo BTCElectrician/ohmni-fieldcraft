@@ -10,11 +10,11 @@ Two things lower the figure and cannot be checked by anything here: the length o
 
 ## What it covers, and what it does not
 
-One transformer, or one bank of three, feeding alone, and one chain of feeders below it. It gives the bolted fault current at the secondary terminals and at the end of each feeder, a lower figure and a high figure at each point, and checks the high figure against the interrupting rating of the gear there.
+One transformer, feeding alone, and one chain of feeders below it. It gives the bolted fault current at the secondary terminals and at the end of each feeder, a lower figure and a high figure at each point, and checks the high figure against the interrupting rating of the gear there.
 
 Each board is worked as fed from the one before it. A board fed from a different board reads lower than it is here: run it as its own chain, or use one-line-study. Every point's answer line and worksheet step names the board it is fed from ("PP-2, fed from PP-1").
 
-It does not do a tree of feeders (that is the one-line study), medium-voltage gear, arc flash energy, or breaker coordination. It does not count a second source: a closed tie, a second transformer in parallel, or a generator that can run in parallel roughly doubles the figure. The questions ask whether anything else can feed the bus, and every answer says it was worked for one source.
+It does not do a tree of feeders (that is the one-line study), medium-voltage gear, arc flash energy, or breaker coordination. It does not count a second source: a closed tie, a second transformer in parallel, or a generator that can run in parallel requires a separate study. The questions ask whether anything else can feed the bus, and every answer says it was worked for one source.
 
 Said out loud on every worksheet, because each one moves the figure:
 
@@ -32,16 +32,16 @@ Said out loud on every worksheet, because each one moves the figure:
 | Input | What it is | Must-have | How it is read | What it has to agree with |
 | --- | --- | --- | --- | --- |
 | `phase` | 1 or 3 | Yes | `core.phase_of` | |
-| `transformer_kva` | One transformer's nameplate kVA, or the total of a bank of three | Yes | 3 to 5,000 | The main, the motors, and every feeder below it: see "The kVA doubt" |
+| `transformer_kva` | One transformer’s nameplate kVA | Yes | 3 to 5,000 | The main, the motors, and every feeder below it: see "The kVA doubt" |
 | `secondary_volts` | Line to line | Yes | 120 to 600. Three-phase is 208 or more and goes through `core.line_to_line`, so 277 and 120 are refused | |
-| `percent_impedance` | Off the nameplate, in percent | Yes, except with a secondary letter | 0.8 to 15. Under 0.8 is refused as a decimal | Over 8 percent, on three-phase or single-phase, is the impedance doubt: a slipped decimal, 12 for 1.2, cuts the figure by ten. At 8 and under, a tenth of it is under the 0.8 floor, so it cannot be a slipped decimal. The high figure always takes it 10 percent low and a step says so |
+| `percent_impedance` | Nameplate percent | Yes, except with a secondary letter | 0.8 to 15 | Fieldcraft flags impedance over 8% for a second look. Entering 12% for 1.2% divides the transformer-only infinite-bus current by ten. At 8%, a tenth is exactly the 0.8% input minimum. |
 | `main_amps` | The ampere rating of the main breaker or main fuse on the secondary. With no single main, the bus rating of the gear | Yes | 15 to 10,000 | The kVA doubt |
 | `chicago_main_is` | On a City of Chicago run only: "service disconnect", "service bus" (a service with no single main), or "below the service" (a transformer the building owns) | Asked in Chicago when `main_amps` is over 1,200 | Refused off a Chicago run, and in any other words | Chicago's service limits (408.11(J)) and special service (408.11(A), (B)) |
 
-**Taken out, on purpose:** `connection`, `transformer_type`, `impedance_is_tested`, `x_r`, and `transformer_kva_confirmed`. Each one lowered the high figure or lifted a stop on somebody's say-so. Someone who called a 120/240 transformer "two-wire" dropped the largest fault on it, and someone who called a wye "delta" dropped the line-to-ground fault. So the calculator no longer asks:
+The old `connection` input and the transformer type, tested impedance, transformer X/R and confirmation overrides remain unsupported.
 
-- **Three-phase** is always worked with the line-to-ground fault of a grounded wye. On a true three-wire delta that fault does not exist, and the figure is a few percent heavy. A step says so.
-- **Three-phase at 220 to 250 V** may be a high-leg delta. The line-to-neutral fault on a lighting winding is worked as a bound: 1.5 times the three-phase figure at each point.
+- Use `three_phase_source` equal to `single_grounded_wye` only when the one-line and nameplate confirm one transformer with a grounded-wye secondary. Omit it on single-phase. Missing three-phase evidence puts the fault check on HOLD. Stop for any transformer bank, open or closed delta, high leg or unequal units at any voltage. Never sum nameplates or apply one unit’s impedance to an entire bank. Request a separate winding-specific study.
+- On three-phase systems from 220 through 250 V, the 1.5× lighting-winding estimate illustrates one scenario. It cannot bound the unbalanced fault. Report HOLD even when the estimate is below the rating. Preserve any failure on the worked three-phase duty.
 - **Single-phase at 200 V or more** is worked as center-tapped, with its line-to-neutral fault. Under 200 V it is two-wire.
 
 The impedance is always taken 10 percent low. The transformer's X/R always comes from the typical table.
@@ -57,9 +57,9 @@ A utility figure is never a must-have. With none, the primary is an infinite bus
 | `utility_secondary_fault_amps` | The utility letter's available fault current at the secondary: the three-phase figure, or the 240 V line-to-line figure on single-phase | 1,000 to 300,000. Under 1,000 is refused as kA | At least 7 times the transformer's full-load amps, or it is refused: a lower figure would mean over 15 percent impedance. See "A letter at the secondary" |
 | `utility_x_r` | X/R off the letter | 3 to 50. Refused with no utility form | When not given: 15. With a secondary letter, the larger of this and the transformer's typical X/R |
 
-**The floors.** A utility figure can only lower the fault current, so a figure too low to be real is refused, and the refusal says: leave it off and the calculator runs the transformer on an infinite bus, which is higher.
+**Input limits.** Fieldcraft screens the point of supply and the units. A refused input may describe a real installation outside this study. The model with no utility input assumes zero upstream impedance.
 
-- A primary figure has to be at least 10 times the transformer's kVA. A weaker supply would sag about 6 percent at this transformer's full load.
+- The primary input threshold is 10 times the transformer kVA. Actual voltage sag depends on system impedance and load.
 - A utility figure given as amps at a primary voltage is held to exactly the same floor as the same figure in MVA: 10 times the transformer's kVA. There is no 10 MVA floor. 200 A at 12,470 V is 4.32 MVA and runs on a 75 kVA transformer.
 - A secondary letter given with `percent_impedance` has to imply a utility at least 10 times the transformer's kVA.
 
@@ -67,15 +67,15 @@ A utility figure is never a must-have. With none, the primary is an infinite bus
 
 **The primary voltage.**
 
-- 600 V and under, three-phase: it goes through `core.line_to_line`, so 277 is refused. Within 5 percent of the secondary voltage is refused on any phase: that is a secondary letter in the wrong place.
+- 600 V and under, three-phase: it goes through `core.line_to_line`, so 277 is refused. Within 5 percent of the secondary voltage is refused on any phase: check the point of supply. Equal voltages also occur in isolation transformers.
 - 601 to 1,999 V is refused.
 - Over 600 V, three-phase, and within 1 percent of the line-to-neutral voltage of a standard system (2,400, 4,800, 6,930, 7,200, 7,620, 7,970, 12,000, 13,200, 14,400, 19,920): it could be either. The lower figure uses it as given. The high figure works it as line to neutral, 1.732 times the utility level, and a step says so, adding: "If the utility's letter states MVA, give that. Do not work MVA out from these amps: that is the open question." Working MVA out by hand from the amps takes the lower answer to that very question. It can never pass the infinite-bus figure.
 
 **A letter at the secondary.**
 
 - The lower figure is the letter's, as given.
-- With `percent_impedance`: the high figure is the larger of the letter and the utility the letter implies, put in series with 0.90 times the nameplate impedance. The letter is checked against the transformer's own infinite-bus figure on 0.90 times the nameplate impedance, and the step prints the ratio to two decimals against the 1.5 line. Up to 1.5 times that figure the letter is used with a warning when it is over: utilities write letters on their own minimum impedance, which runs up to about a third over the nameplate figure, so the warning says to ask what impedance it was written on and run at that. Over 1.5 times (this pack's own line: one unit of a bank of three reads about three times, a dropped zero ten) the letter is used and it is the kVA doubt: every pass reads MARGINAL with this reason: "The letter gives more than this transformer can deliver from any utility. Either the kVA or the impedance entered is not what is on the nameplate (a bank of three goes in at the bank's total kVA), or the letter was written for a different transformer. Read the nameplate again. If the nameplate stands, ask the utility which transformer the letter is for, and what impedance it was written on, and run at that."
-- The main is switched off only when the letter rules out a bank three times the size: a transformer of three times the entered kVA at the same impedance would imply a utility under the 10 times floor for that letter. Otherwise the main is checked as if no letter were given, and when its doubt fires the reason says: "At this impedance a utility letter cannot tell one unit from a bank of three. Read the kVA off the nameplate again: a bank goes in at the bank's total." At a low impedance a letter at or under one unit's own figure can still come from a bank.
+- With `percent_impedance`, compare the secondary letter with the transformer’s reduced-impedance estimate. Use the higher of the letter and the result with the implied utility. If the letter exceeds the transformer-only estimate, ask the utility for the basis. A ratio over 1.5 triggers an internal kVA warning.
+- Bypass the main-size warning only when the letter and impedance rule out a threefold size error under the assumed utility threshold. This diagnostic cannot establish that the source is a single transformer.
 - The letter sets only the three-phase figure. The line-to-ground fault and the motors counted when none are given still come from the kVA, which is why a bank entered as one unit has to be caught here.
 - Without `percent_impedance`: nothing can check the kVA against the letter, so the main check stays on, and its reason says "give the nameplate impedance so the letter can be checked against it". The three-phase figure is the letter's. The unbalanced fault is worked as a bound, with the transformer's own share taken as nothing: line to ground with no zero-sequence impedance in the transformer, which is 1.5 times the letter at the terminals, and on single-phase line to neutral with the whole source referred through the half winding, which is twice the letter at the terminals. Both fall off down the wire the way the worked faults do.
 - On single-phase the letter is read as the 240 V line-to-line figure. If a letter gives one "maximum" and does not say which fault it is, the questions say to ask the utility. Read as line to line it leans high.
@@ -127,11 +127,11 @@ A transformer size off by ten puts every figure off by ten, and a bank of three 
 
 In each of these, a check that would pass prints MARGINAL with the reason, a failed check stays failed, and nothing reads as a clean pass.
 
-- **The kVA doubt**, above. The reason names the main, the feeder, or the letter, and the ratio, and what the figures would be if the kVA were three times and ten times larger; with a letter, the bank figure is worked at three times the kVA with the same letter. It says "Read the kVA off the nameplate again: a bank of three goes in at the bank's total." It sends them for a letter only when a letter can settle it: with no letter, the largest letter that rules out a bank of three at this kVA and impedance is worked (a bank at the same impedance would need a utility under its 10 times floor). If one unit on a utility of 50 times its kVA reads under that, the reason says "A utility letter for the secondary of X A or less settles it." If not, it says "At this impedance a utility letter cannot tell one unit from a bank of three." With a letter and the impedance it says the same, as above. With a letter and no impedance it says "Give the nameplate impedance so the letter can be checked against it." Every kVA doubt worked with the impedance ends with the way forward when they have seen the transformer: "If you have seen it is one transformer, show the engineer both three-phase high figures: X as entered, and Y if it were a bank of three." No input is added.
+- **The kVA warning.** The threefold and tenfold estimates illustrate potential entry errors. Confirm the transformer nameplate and source with the utility. Stop for a bank. The scenarios do not supply equivalent bank impedance.
 - **The impedance doubt**: over 8 percent, on three-phase or single-phase.
 - **The chain bound**: a feeder with more ampacity than the feeder above it. That is ordinary when a long run was upsized for voltage drop. So the point at the end of the larger feeder, and each point below it, is also worked as fed from the transformer's terminals over its own feeder: the most it can see wherever it is really fed from, the gear at the terminals included. A long upsized run still passes clean on it, since its own length holds the figure down. If the point's state on that bound is the same as its state as entered, there is no doubt. If the bound is worse, the point is MARGINAL: "If this board is fed from X and not from Y it sees Z A. Check the one-line for which board feeds it." The points above it do not depend on that wire and are not touched. Two boards fed side by side and listed as a chain with the smaller one second cannot be told from a real chain: see "What it covers".
 - **The utility doubt**, above.
-- **A bound over the line.** The lighting-winding bound at 240 V three-phase and the letter-without-impedance bounds are upper limits, not worked faults. When a bound is the largest duty at a point and it is at or under 85 percent of the rating, the point passes clean. Over 85 percent it is MARGINAL, even past 100, and the reason says what would let the real figure be worked: the nameplate impedance for a letter bound, and for the 240 V bound "An engineer has to work the lighting winding. This bound is the most it can be." A worked fault over the rating is still a FAIL.
+- **Unresolved duty.** On three-phase systems from 220 through 250 V, the 1.5× lighting-winding estimate illustrates one scenario. It cannot bound the unbalanced fault. Report HOLD even when the estimate is below the rating. Preserve any failure on the worked three-phase duty. A letter without impedance uses a separate bound and can yield MARGINAL above 85%.
 
 ## How it works the numbers
 
@@ -160,7 +160,7 @@ Unchanged from the build six reviews matched, except where this page says so.
 
 ## What the questions ask
 
-Every must-have with its unit, and besides those: one transformer or a bank of three, and if a bank, the total; whether anything else can feed this bus; whether each board is fed from the one before it; whether a stretch is busway. The kVA, the impedance, and every length are read back digit by digit before anything runs. If they have no utility letter it is left off, never invented.
+Every must-have with its unit, and besides those: one transformer and its verified winding configuration; whether anything else can feed this bus; whether each board is fed from the one before it; whether a stretch is busway. The kVA, the impedance, and every length are read back digit by digit before anything runs. If they have no utility letter it is left off, never invented.
 
 ## Hand cases the calculator has to hit
 
@@ -196,7 +196,7 @@ Full-load 1,804.2 A. Infinite bus 31,378 A lower and 34,864 A high. Typical X/R 
 | 22 | The example's terminals rated 42,000, with `terminals_device_type` not given, "molded case", "fuse", "power circuit breaker", "fused power breaker", "breaker", "power breaker", "non-fused disconnect", "non-fusible safety switch", and "drawout breaker" | Not given, "breaker", "power breaker", both non-fused switches, and "drawout breaker": factor 1.133, duty 43,384, 103 percent, FAIL. Molded case and fuse: 1.117, 42,781, 102 percent, FAIL. Power circuit breaker: 1.061, 40,639, 97 percent, MARGINAL. Fused power breaker: 1.133, FAIL. A "power circuit breaker" rated 10,000 is an unknown device |
 | 23 | The example with `motors_hp` 50, 25, and "7-1/2". Then with three 200 hp motors on a 150 kVA transformer | 65 A at 6 times and 34 + 11 A at 4 times: 570 A of motor current. Terminals line to ground high 37,269, duty 42,217. The three 200 hp motors are 720 A against 180.4 A of full-load: refused, check the kVA |
 | 24 | The example with `motor_multiplier` 6 | Motors 2,400 A. Terminals line to ground high 39,099, duty 44,290. A multiplier of 3 is refused |
-| 25 | 300 kVA, 240 V, three-phase, 4.0 percent, `main_amps` 800, `motor_load_amps` 0, terminals molded case. Rated 42,000, then 22,000 | Typical X/R 4. Three-phase 18,042 lower, 20,047 high. Lighting-winding bound 30,070. On 42,000 the bound is 72 percent: passes clean. On 22,000 the bound is 137 percent and the worked duty 91 percent: MARGINAL |
+| 25 | 300 kVA, 240 V, three-phase, 4.0 percent, `main_amps` 800, `motor_load_amps` 0, terminals molded case. Rated 42,000, then 22,000 | Typical X/R 4. Three-phase 18,042 lower, 20,047 high. Lighting-winding scenario 30,070. HOLD at both ratings. |
 | 26 | Single-phase, 50 kVA, 240 V, `percent_impedance` 12, `main_amps` 200, `motor_load_amps` 0, terminals molded case rated 10,000 | Runs. Line to neutral high 3,128, duty 3,417, 34 percent, and the check is MARGINAL with the impedance doubt: at 1.2 percent the figure is ten times this |
 | 27 | The example with PP-2 added below PP-1: 50 ft of 600 copper in steel, rated 22,000 | PP-2's feeder carries more than the 3/0 above it, so it is worked again as fed from the terminals over its own 50 ft of 600. As entered: line to ground high 17,183, 78 percent. On the bound: 29,563, 134 percent. Worse, so PP-2 is MARGINAL: "If this board is fed from Terminals and not from PP-1 it sees 29,563 A". The terminals and MDP are above it and pass clean, at 67 and 37 percent. PP-1 is MARGINAL at 90 percent on its own figures. LP-1 is not in this job |
 | 28 | 112.5 kVA, 480 to 208 V, 4.5 percent, `main_amps` 400, `motor_load_amps` 0. DP: 20 ft of 600 copper in steel, molded case rated 10,000 | Typical X/R 4. DP line to ground high 7,586, X/R 3.82, factor 1.238, duty 9,392, 94 percent: MARGINAL |
@@ -224,7 +224,7 @@ Leaned low, now closed:
 - A bank of three single-phase transformers entered as one unit's kVA. The questions ask, and the main's ampere rating shows it. (With a letter at the secondary the main was switched off; the second read closed that.)
 - A dropped zero in the kVA with no wire below to show it: busway, close-coupled gear, or the terminals alone. The main covers that, and motors in horsepower are held to the same cap as motors in amps.
 - A slipped decimal in the impedance. Over 8 percent is now a doubt.
-- A 120/240 transformer called "two-wire", and a wye called "delta". The connection is no longer asked.
+- Source configuration now requires evidence before a three-phase clearance.
 - A "non-fusible" switch read as a fuse, and a "power breaker" given the lowest factor at a rating no power circuit breaker has.
 - Two boards fed side by side and listed as a chain, larger board second. The smaller board second cannot be caught: see "What it covers".
 - A utility figure short a zero. Under 50 times the kVA the infinite-bus duty now stands beside it.
@@ -232,7 +232,7 @@ Leaned low, now closed:
 
 Leaned too heavy, now eased:
 
-- A letter with no impedance, and any 240 V delta, made every check MARGINAL however low. Each is now a worked bound that passes clean when it is under the line.
+- The earlier 240 V clearance rule was withdrawn. The three-phase 220–250 V screen remains on HOLD.
 - The typical X/R for 76 to 300 kVA was 5 and is 4.
 - The 10 MVA floor was applied to every secondary letter.
 

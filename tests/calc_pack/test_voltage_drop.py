@@ -476,6 +476,30 @@ class Chicago(unittest.TestCase):
         self.assertTrue([c for c in self.chi(dict(self.FEEDER, length_ft=400)).checks
                          if c.name == "Chicago voltage drop limit"][0].passed)
 
+    def test_chicago_voltage_drop_scope_ends_at_600_volts(self):
+        boundary = self.chi(dict(self.FEEDER, volts=600, upstream_drop_percent=1))
+        self.assertIn("chicago_voltage_drop", boundary.tables_used)
+        self.assertIn("Chicago voltage drop limit", boundary.answer)
+
+        case = dict(self.FEEDER, volts=690, length_ft=650)
+        reference = ohmni_calc.run("voltage-drop", case)
+        result = self.chi(dict(case, upstream_drop_percent=1))
+        self.assertEqual(result.answer["voltage drop"], reference.answer["voltage drop"])
+        self.assertEqual(result.answer["smallest copper for the drop alone"],
+                         reference.answer["smallest copper for the drop alone"])
+        self.assertEqual(result.answer["meets target"], "yes")
+        self.assertNotIn("chicago_voltage_drop", result.tables_used)
+        self.assertNotIn("Chicago voltage drop limit", result.answer)
+        self.assertNotIn("Chicago 5 percent total", result.answer)
+        scope = next(check for check in result.checks if check.name == "Chicago voltage drop scope")
+        self.assertEqual(scope.state, "hold")
+        self.assertIn("600 V or less", scope.detail)
+
+        no_target = dict(case)
+        del no_target["target_percent"]
+        result = self.chi(no_target)
+        self.assertTrue(any("3 percent study target" in warning for warning in result.warnings))
+
     def test_five_percent_total(self):
         # 400 ft: 2.73%. With 2.5% already on the feeder ahead: 2.73 + 2.5 = 5.23%, over 5: FAIL.
         # With 2.0%: 4.73%, under 5: pass. Without it: the answer says the total was not checked.
@@ -575,6 +599,7 @@ class Chicago(unittest.TestCase):
         self.assertEqual(off.answer["voltage drop"], r.answer["voltage drop"])
         self.assertFalse(any(c.name == "Wiring method in Chicago" for c in r.checks))
         self.assertIn("392.10", r.answer["Wiring method in Chicago"])
+        self.assertIn("power cable specifically approved for tray installation", r.answer["Wiring method in Chicago"])
 
     def test_pvc_is_limited_and_the_verdict_stands(self):
         # PVC in Chicago: a warning and an answer line with the limits, no new check, the same verdicts.

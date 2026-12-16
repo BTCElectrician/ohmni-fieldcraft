@@ -87,6 +87,13 @@ project submittal. Never present a catalog or a basis-of-design family as
 proof of the approved selection. If only the schedule is available, show it
 immediately and say what file would settle the remaining question.
 
+When asked what to order or to show the part, check the specific location
+against the drawings, revisions and applicable spec. A buried run and its
+turn up to equipment can require different materials. Show conflicting
+callouts side by side and hold the affected order. Label illustrative
+parts and unverified dimensions. To say what was actually ordered, check
+the purchase record.
+
 ## Keep the next answer close
 
 Use the last unambiguous subject. After asking about a panel, “2 and 12”

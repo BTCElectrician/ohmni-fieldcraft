@@ -21,10 +21,31 @@ would give you the wrong quantity before you even got to the pipe size.
 | [One-line E3.01, page 48](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=48) | Two 3-inch runs, each with four 350 kcmil conductors and a #1 ground |
 | [Panel schedule E4.03, page 51](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=51) | H3 is listed at 600 A. The conductor callout matches the one-line. |
 
+**What changed?** The [original E3.01, page 244](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-plans.pdf#page=244)
+shows H3 at 400 A. [Addendum 1, page 3](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=3)
+says H3 grew for the EV chargers. The two-inch note on the
+[original site plan, page 229](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-plans.pdf#page=229)
+is still on the revised plan. That suggests a missed update. Only the
+designer can confirm which feeder to use.
+
+**What turns up at the shed?** [Section 26 05 33, 3.1.A.3, page 596](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-specs.pdf#page=596)
+calls for an underground transition from EPC-40 PVC to rigid galvanized
+steel elbows at risers, double-wrapped with 3M Scotch tape.
+[Part 3.3.A.5, page 600](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-specs.pdf#page=600)
+calls for manufactured rigid steel elbows at equipment stub-ups.
+The [illustration](../../docs/assets/h3-sweeps.pdf) shows examples before
+wrapping. We haven't verified a bend radius for H3 or what anyone ordered.
+
+**Try the comparison yourself.** Open the original plans, Addendum 1 and
+the specs linked above in your AI app. Ask “What changed at H3? Show me
+both feeder notes and the spec for the turn up at the shed. What do I
+need confirmed before I order?”
+
 **Question for coordination**
 
 > Which feeder detail governs H3? Please confirm the raceway and conductors
-> for each run and issue matching sheets before we order sweeps or cover the work.
+> for each run, confirm the riser elbow radius and issue matching sheets
+> before we order sweeps or cover the work.
 
 ### Put the marks on the print
 

@@ -47,17 +47,24 @@ and may charge for use.
 
 ## Which sweeps do we order for H3?
 
-Here's a feeder to the equipment shed on a real set of public bid drawings
-from Lockhart, Texas. You'd order two different sizes depending on which
-sheet you opened first.
+The [original one-line, page 244](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-plans.pdf#page=244)
+shows a 400 A panel at the equipment shed in Lockhart, Texas.
+[Addendum 1, page 3](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=3)
+says TxDOT upsized H3 for EV chargers. The revised one-line shows 600 A.
+Did the feeder change on both sheets?
 
 [![H3 in Addendum 1. The site plan shows two 2-inch runs. The one-line shows two 3-inch runs. Open the comparison and sheet links.](docs/assets/h3-sweeps.png)](docs/assets/h3-sweeps.pdf)
 
 Check the [site plan, page 45](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=45)
 against the [one-line, page 48](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=48).
 The wire changes too. The [panel schedule, page 51](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf#page=51)
-agrees with the one-line on the conductors. I'd hold the order and get
-the two details coordinated. These sheets don't tell us what was installed.
+agrees with the one-line on the conductors and gives no pipe size.
+
+One more catch before you call the supply house. The [spec, page 596](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-specs.pdf#page=596)
+calls for PVC underground and double-wrapped rigid galvanized steel elbows
+where the runs turn up to the risers. The illustration shows them before
+wrapping. **Hold the order.** Get the pipe and wire sizes confirmed and
+check the bend radius. [See the evidence and the question to send](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3).
 
 **Try it without sharing your job.** Give your agent [the owner's Addendum 1](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/08%20Addenda/14-21317r-addendum1.pdf)
 and ask it to work from the drawings before looking at our answer.

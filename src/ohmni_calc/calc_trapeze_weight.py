@@ -76,7 +76,7 @@ TALK = [
 
 tables.TABLES.setdefault("strut_weight_lb_per_ft", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Approximate weight of 12 gauge steel strut channel, pounds per foot. Your strut maker's "
+    "believed_to_match": "Not a code value: nominal weights for solid 12 gauge channel, as cataloged for Unistrut P1000 and P1001. The installed product's "
                          "catalog governs.",
     "values": {"1-5/8 x 1-5/8 single": 1.9, "1-5/8 x 3-1/4 back to back": 3.8},
 })
@@ -97,13 +97,10 @@ tables.TABLES.setdefault("pvc_conduit_weight_lb_per_100ft", {
 
 tables.TABLES.setdefault("pipe_coupling_weight_lb", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's data. Weight of one coupling, pounds. EMT: steel compression "
-                         "raintight, ERI 402RT data sheet, every size; the heavier of that and the figure first "
-                         "keyed is kept. The sheet prints 3-1/2 in (3.90) lighter than 3 in (4.10); 3-1/2 in takes 4.10. Rigid and IMC: threaded steel, kept heavier than ERI's rigid coupling sheet at "
-                         "every size. PVC: solvent-weld, kept heavier than Carlon E940. One "
-                         "coupling on every 10 ft stick. The heavy end of the hardware puts the couplings where they "
-                         "load the hanger most: two at the middle of the spans either side is 11/8 of one coupling at "
-                         "10 ft spacing. The maker's sheet governs.",
+    "believed_to_match": "Not a code value: estimated pounds for standard steel compression, threaded "
+                         "steel or PVC couplings. Actual fitting weights depend on the product. The calculation "
+                         "uses a nominal 10 ft stock length and a beam reaction estimate for coupling locations. "
+                         "Confirm the actual fitting and stock length.",
     "columns": ["EMT", "RMC and IMC", "PVC"],
     "values": {"1/2": [0.15, 0.25, 0.03], "3/4": [0.25, 0.35, 0.05], "1": [0.40, 0.55, 0.08],
                "1-1/4": [0.65, 0.75, 0.12], "1-1/2": [0.80, 0.95, 0.15], "2": [1.15, 1.35, 0.22],
@@ -113,8 +110,9 @@ tables.TABLES.setdefault("pipe_coupling_weight_lb", {
 
 tables.TABLES.setdefault("pipe_strap_weight_lb", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Approximate weight of one strut pipe clamp with its bolt, pounds, one on each pipe at each "
-                         "hanger. The maker's sheet governs.",
+    "believed_to_match": "Not a code value: planning estimates in pounds for one strut pipe clamp with "
+                         "its bolt. No matching product-weight set has been established. Confirm the exact clamp "
+                         "and hardware weight. The estimate assumes one clamp per pipe per hanger.",
     "values": {"1/2": 0.15, "3/4": 0.2, "1": 0.25, "1-1/4": 0.3, "1-1/2": 0.35, "2": 0.45, "2-1/2": 0.6, "3": 0.7,
                "3-1/2": 0.85, "4": 1.0},
 })
@@ -130,11 +128,11 @@ tables.TABLES.setdefault("pipe_ends_at_hanger_factor", {
 tables.TABLES.setdefault("pipe_through_hanger_least_factor", {
     "basis": "rule",
     "believed_to_match": "Not a code value: a beam theory rule. Pipe running on over equal hanger spans: the least "
-                         "any hanger it runs through carries is 13/14 of one span's load (0.929), at the middle hanger "
+                         "any hanger it runs through carries is 13/14 of one span's load (about 0.929), at the middle hanger "
                          "of a four-span run. Two spans give 1.25 there, three give 1.10, and long runs settle between "
                          "0.964 and 1.134. A pipe that runs through this hanger holds a rod down with at least this "
                          "much when the spans either side are the spacing given; shorter spans beside it put less on it.",
-    "values": {"pipe that runs through this hanger": 0.929},
+    "values": {"pipe that runs through this hanger": 13 / 14},
 })
 
 tables.TABLES.setdefault("conduit_support_spacing_ft", {

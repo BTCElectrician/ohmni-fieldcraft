@@ -3,7 +3,6 @@ import math
 import unittest
 
 import ohmni_calc
-from ohmni_calc import tables
 
 
 class ConduitFill(unittest.TestCase):
@@ -32,11 +31,11 @@ class ConduitFill(unittest.TestCase):
         with self.assertRaises(ValueError):
             ohmni_calc.run("conduit-fill", {"conduit_type": "EMT"})
 
-    def test_unverified_tables_print_a_warning(self):
+    def test_product_geometry_is_listed_separately_from_verified_code_data(self):
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "conductors": [{"size": "12", "count": 3, "insulation": "THHN"}]})
-        if any(tables.status(t) != "verified" for t in r.tables_used):
-            self.assertIn("NOT YET CHECKED", r.worksheet())
-
+        worksheet = r.worksheet()
+        self.assertIn("Conductor layout. Check the actual outside diameters and bore.", worksheet)
+        self.assertIn("Checked against the printed 2023 NEC", worksheet)
 
     def test_pipe_names_the_way_a_man_says_them(self):
         # "rigid", "PVC sched 40" and "imc" all have to work. Bare "PVC" is refused: it has to say 40 or 80. Nine #12 THHN: 9 x 0.01327 = 0.1195 sq in.

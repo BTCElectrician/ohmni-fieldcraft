@@ -484,9 +484,21 @@ class Chicago(unittest.TestCase):
         tot = [c for c in r.checks if c.name.startswith("Chicago 5 percent total")][0]
         self.assertFalse(tot.passed)
         self.assertIn("5.23%", tot.detail)
+        # 2.5% remaining. At 400 ft, 3/0 drops 2.73%, 4/0 drops about 2.32%.
+        self.assertEqual(r.answer["smallest copper for the drop alone"], "4/0")
+        self.assertTrue(r.answer["smallest copper for the drop and the amps"].startswith("4/0"))
+        other = self.chi(dict(case, length_ft=100, upstream_drop_percent=4))
+        self.assertTrue(other.answer["Chicago other run"].startswith("no,"))
+        self.assertIn("other run over limit", other.answer["smallest copper for the drop alone"])
+        self.assertTrue(any(c.state == "fail" and "other run" in c.name for c in other.checks))
+        self.assertIn("FAIL", other.figure_svg)
         r = self.chi(dict(case, upstream_drop_percent=2.0))
         self.assertTrue([c for c in r.checks if c.name.startswith("Chicago 5 percent total")][0].passed)
         r = self.chi(case)
+        total = next(c for c in r.checks if c.name.startswith("Chicago 5 percent total"))
+        self.assertEqual(total.state, "hold")
+        self.assertFalse(total.passed)
+        self.assertIn("farthest", total.detail)
         self.assertTrue(r.answer["Chicago 5 percent total"].startswith("not checked. Give upstream_drop_percent"))
         with self.assertRaises(ValueError):   # off a Chicago run the input is not read, so it is refused by name
             ohmni_calc.run("voltage-drop", dict(case, upstream_drop_percent=2.0))

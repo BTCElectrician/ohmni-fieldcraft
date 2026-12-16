@@ -87,7 +87,7 @@ def concrete_volume(request: ConcreteVolumeInput) -> ConcreteVolumeOutput:
     inputs = {key: value for key, value in request.model_dump().items() if key not in {"scenario_id", "source_refs"}}
     result = calculate_concrete(**inputs)
     result["receipt"] = _receipt(result["method_id"], inputs, {"gross": {"value": result["gross_ft3"], "unit": "ft3"}, "net": {"value": result["net_yd3"], "unit": "yd3"}, "allowance": {"value": result["allowance_yd3"], "unit": "yd3"}, "total": {"value": result["total_yd3"], "unit": "yd3"}}, request.scenario_id, request.source_refs, result["limitations"])
-    result["receipt"]["precision"] = "28 significant decimal digits; cubic-yard outputs rounded to 0.01 yd3 HALF_UP."
+    result["receipt"]["precision"] = "100 significant decimal digits; cubic-yard outputs rounded to 0.01 yd3 HALF_UP."
     result["receipt"]["method_description"] = "Rectangular gross volume = width × height × length; net = gross − displacement + extra; allowance = net × supplied fraction; total = net + allowance; 27 ft3 per yd3."
     result["receipt"]["method_source"] = "https://www.nist.gov/document/nist-hb-44-2024-appendix-c-general-tables-units-measurement"
     result["markdown"] = _sheet("Rectangular concrete quantity", result["receipt"])

@@ -470,12 +470,12 @@ class Carried(unittest.TestCase):
         # No motor input anywhere and every board gave its load: the whole transformer is held to the job's whole
         #   load, 1,150 A, feeding 4 x 1,150 = 4,600 A. MDP: lower 20,151, high 21,674 + 4,600 = 26,274 A.
         #   PP: lower 13,317, high 14,315 + 4,600 = 18,915 A; line to ground 19,198 A at X/R 2.12, no device type,
-        #   so molded case at test X/R 1.7: MF 1.060, duty 20,346 A on 10,000. (fc_ref2.py.)
+        #   so molded case at test X/R 1.73: MF 1.055, duty 20,256 A on 10,000. (fc_ref2.py.)
         r = ol(TWO_BUS)
         self.assertEqual(step(r, "Motor contribution").result, "4,600 A")
         self.assertEqual(step(r, "Fault current at MDP").result, "lower 20,151 A, high 26,274 A")
         self.assertEqual(step(r, "Fault current at PP").result, "lower 13,317 A, high 18,915 A")
-        self.assertIn("20,346 A line-to-ground duty", check(r, "PP:").name)
+        self.assertIn("20,256 A line-to-ground duty", check(r, "PP:").name)
         self.assertFalse(check(r, "PP:").passed)
         # MDP: 1,150 A on 4 x 420 = 1,680 A, 68 percent. Drop to PP 2.27 percent: passes at or under 3.
         self.assertIn("1,150 A on 1,680 A", check(r, "MDP feeder ampacity").name)
@@ -674,7 +674,7 @@ class Contract(unittest.TestCase):
         self.assertEqual(v["light feeder warning under, percent of ampacity"], 2)
         self.assertEqual(v["other raceway, R raised by, percent"], 15)
         self.assertEqual((v["drop passes at or under, percent"], v["drop fails over, percent"]), (3, 5))
-        self.assertIn("pack's own", tables.TABLES["one_line_lines"]["believed_to_match"])
+        self.assertIn("Fieldcraft screens", tables.TABLES["one_line_lines"]["believed_to_match"])
         self.assertIn("one_line_lines", ol(EXAMPLE).tables_used)
 
     def test_a_failed_transformer_or_main_is_listed_first(self):

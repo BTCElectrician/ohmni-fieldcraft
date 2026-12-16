@@ -153,7 +153,7 @@ def engine_smoke(cli: Path, python: Path, root: Path) -> None:
     # Every table voltage drop reads is signed in verified_2023.json (the 2023 default): the installed wheel must
     # find that file.
     signed_line = "Checked against the printed 2023 NEC on 2026-12-10: "
-    if "8.19 V (1.71%)" not in worksheet or signed_line not in worksheet or "NOT YET CHECKED" in worksheet:
+    if "8.19 V (1.71%)" not in worksheet or signed_line not in worksheet or "What to confirm on this job" in worksheet:
         raise SystemExit("wheel engine voltage-drop worksheet mismatch")
     if not (root / "engine out" / "voltage-drop.svg").is_file():
         raise SystemExit("wheel engine picture missing")
@@ -173,7 +173,7 @@ def engine_smoke(cli: Path, python: Path, root: Path) -> None:
         result = json_command([str(cli), "calculate", name, "--input", str(request),
                                "--output-directory", str(root / "engine packets")], root)
         data = completed(result, f"engine {name}")
-        if data["unverified_tables"] and "TABLE VALUES NOT YET CHECKED" not in data["worksheet"]:
+        if data["unverified_tables"] and "What to confirm on this job" not in data["worksheet"]:
             raise SystemExit(f"wheel engine {name} lost the unchecked-table warning")
         paths = {Path(path).name for path in result["artifact_refs"]}
         expected = {"input.json", "result.json", "sheet.md"} | ({"sheet.svg"} if data["svg"] else set())

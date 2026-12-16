@@ -10,7 +10,7 @@ from ohmni_fieldcraft.contracts.conductor_options import (
     circuit_differences,
 )
 from ohmni_fieldcraft.documents.electrical import literal, source_reference
-from ohmni_fieldcraft.services.voltage_drop import SOURCE
+from ohmni_fieldcraft.services.voltage_drop import SOURCE, SOURCE_LOCATION, SOURCE_VERSION
 
 
 def conductor_options(request: ConductorOptionsInput) -> ConductorOptionsOutput:
@@ -22,7 +22,8 @@ def conductor_options(request: ConductorOptionsInput) -> ConductorOptionsOutput:
               "Passing supplied comparisons is not a conductor selection, code compliance or installation approval. Qualified technical review is pending."]
     record = {"method_id": "conductor-options.supplied-constraints.v2", "input_snapshot": snapshot,
               "input_sha256": digest, "voltage_drop_method": "voltage-drop.ac-impedance.v1",
-              "voltage_drop_source": SOURCE, "voltage_drop_source_version": "PDF revision/date not established; checked 2026-11-08",
+              "voltage_drop_source": SOURCE, "voltage_drop_source_version": SOURCE_VERSION,
+              "voltage_drop_source_location": SOURCE_LOCATION,
               "limitations": limits, "engineering_use_approved": False}
     differences = circuit_differences(request.options)
     lines = ["# Conductor option comparison", "", "**Study comparison; no conductor is selected. Confirm inputs and independent requirements.**",
@@ -53,7 +54,7 @@ def conductor_options(request: ConductorOptionsInput) -> ConductorOptionsOutput:
             lines.append(f"- Voltage limit source: {source_reference(d.limit_source_ref)}")
         lines.append("")
     lines += ["## Method and limits", "", f"- Method: {record['method_id']}; input SHA-256: {digest}.",
-              f"- Voltage drop uses {record['voltage_drop_method']}; [Southwire guide]({SOURCE}), chapter 6, pages 6-11–6-13.",
+              f"- Voltage drop uses {record['voltage_drop_method']}; [Southwire Power Cable Manual]({SOURCE}), {SOURCE_LOCATION}.",
               f"- {record['voltage_drop_source_version']}.",
               "- Effective impedance = resistance × power factor + reactance × √(1 − power factor²); approximate drop = phase factor × current × effective impedance × one-way feet / 1000, with factor 2 for single-phase and √3 for balanced three-phase.",
               "- Voltage calculations use 80-digit Decimal; returned values round to 12 decimal places HALF_UP; comparisons use unrounded numbers."]

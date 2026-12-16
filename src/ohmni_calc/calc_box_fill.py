@@ -34,13 +34,16 @@ TALK = [
     "Any cable clamps inside the box? I need to hear it, even if it is zero. Any fixture studs? Any hickeys?",
     "How many devices (switches, receptacles), and the biggest wire landing on each one? I need to hear it, even "
     "if it is zero. Is any of them wider than one gang, like a range or dryer receptacle? How many gangs?",
+    "Are there any terminal block assemblies? Have the electrician check their allowance separately.",
     "What code edition is the job under: 2017, or 2020 and later? If you do not know, I work both.",
 ]
 
 tables.TABLES.setdefault("box_yokes_max", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. How many device yokes a box takes with its usual ring: a single-gang device box 1, a 4 inch "
-                         "or 4-11/16 inch square with a two-gang ring 2, an octagon box 0. Check the ring you have.",
+    "believed_to_match": "Not a code value: planning screen for the default cover or ring. RACO's 778H and "
+                         "818HAMR illustrate two-device 4-inch and 4-11/16-inch square rings. One device in a "
+                         "single-gang box and zero in an octagon luminaire box are screening assumptions. The "
+                         "actual listed box and ring determine fit.",
     "values": {"device": 1, "4 sq": 2, "4-11/16 sq": 2, "4 oct": 0},
 })
 
@@ -193,6 +196,10 @@ def box_fill(inputs: dict) -> Result:
     existing_box_only = inputs.get("existing_box_only", False)
     if not isinstance(existing_box_only, bool):
         raise ValueError("Input 'existing_box_only' must be true or false.")
+    terminal_blocks = inputs.get("terminal_blocks")
+    if terminal_blocks not in (None, "", 0, [], "0"):
+        raise ValueError("This box-fill worksheet does not count terminal block assemblies. Check the box under "
+                         "the adopted code before relying on a fill verdict. The 2023 NEC covers this in 314.16(B)(6).")
     conductors = _rows(inputs, "conductors")
     if not conductors:
         raise ValueError("Missing input: conductors. Ask for each wire size and how many land or splice in the box. Do not guess.")
@@ -456,6 +463,9 @@ def box_fill(inputs: dict) -> Result:
     for i, d in enumerate(devices):
         n_d = _count(d, "count", f"devices[{i}]", ask="Ask how many of that device. Do not guess.", maximum=20)
         name = str(d.get("name", "device"))
+        if n_d and re.search(r"\bterminal[ -]+block\b", name, flags=re.IGNORECASE):
+            raise ValueError("A terminal block assembly needs a separate box-fill check under the adopted code. "
+                             "The 2023 NEC counts these under 314.16(B)(6).")
         dsize = str(d.get("largest_conductor") or "").strip()
         gangs_given = d.get("gangs") not in (None, "")
         gangs = _count(d, "gangs", f"devices[{i}]", default=1, maximum=6)
@@ -698,7 +708,7 @@ def box_fill(inputs: dict) -> Result:
                f"{smallest} ({fmt(std[smallest])} cu in)" if smallest else why_none)
         answer["smallest box in the table that works"] = smallest or why_none
     answer["not checked"] = ("Pigtails that start and end in the box are not counted. Box and ring fit and local "
-                             "amendments are not checked.")
+                             "amendments are not checked. This result assumes no terminal block assemblies.")
     r.answer = answer
 
     r.warn("Pigtails and jumpers that start and end in the box do not count. A ground that comes in from a domed "

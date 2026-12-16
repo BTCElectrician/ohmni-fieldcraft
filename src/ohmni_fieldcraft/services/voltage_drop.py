@@ -7,7 +7,9 @@ from ohmni_fieldcraft.calculations.voltage_drop import calculate
 from ohmni_fieldcraft.contracts.voltage_drop import VoltageDropInput, VoltageDropOutput
 from ohmni_fieldcraft.documents.electrical import literal, source_reference
 
-SOURCE = "https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/hc5/hcd/8887676076062/Power-Cable-Installation-Guide-Southwire.pdf"
+SOURCE = "https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/hc5/hcd/8887676076062/Power-Cable-Installation-Guide-Southwire.pdf#page=68"
+SOURCE_VERSION = "Southwire Power Cable Manual, 4th edition, cover code 7500/1216"
+SOURCE_LOCATION = "Chapter 6, pages 6-11 to 6-13, equations 6-26, 6-27, 6-30"
 
 
 def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
@@ -21,8 +23,8 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
         "Technical review and native-host acceptance are pending; engineering use is not approved.",
     ]
     record = {"method_id": "voltage-drop.ac-impedance.v1", "method_source": SOURCE,
-              "method_source_location": "Chapter 6, pages 6-11 to 6-13, equations 6-26, 6-27, 6-30",
-              "method_source_version": "PDF revision/date not established; checked 2026-11-08",
+              "method_source_location": SOURCE_LOCATION,
+              "method_source_version": SOURCE_VERSION,
               "input_snapshot": snapshot, "input_sha256": digest,
               "precision": "80-digit Decimal; results rounded to 12 decimal places HALF_UP; limit comparison uses unrounded values.",
               "limitations": limitations, "engineering_use_approved": False}
@@ -49,7 +51,7 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
               f"- Effective impedance: {values.effective_impedance_ohm_per_1000ft} ohms/1000 ft.",
               "- Approximate drop = phase factor × current × effective impedance × one-way feet / 1000; phase factor is 2 for single-phase, √3 for balanced three-phase.",
               "", "## Method and limitations", "",
-              f"- Method: {record['method_id']}; {record['method_source_location']}; [Southwire installation guide]({SOURCE}).",
+              f"- Method: {record['method_id']}; {record['method_source_location']}; [Southwire Power Cable Manual]({SOURCE}).",
               f"- {record['method_source_version']}.", f"- {record['precision']}", f"- Input SHA-256: {digest}"]
     lines += [f"- {item}" for item in limitations]
     return VoltageDropOutput(values=values, record=record, markdown="\n".join(lines) + "\n")

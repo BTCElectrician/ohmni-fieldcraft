@@ -133,10 +133,11 @@ class Grounding(unittest.TestCase):
         with self.assertRaises(ValueError):
             ohmni_calc.run("grounding", dict(BONDING_EXAMPLE, secondary_conductor_size="600", secondary_sets=5,
                                              raceways=1, material="al"))
-        # 4 x 500 kcmil Al in one raceway: 2,000,000 cmil, past 1750. 12.5% = 250,000, so 250 kcmil Cu.
-        r = ohmni_calc.run("grounding", dict(BONDING_EXAMPLE, secondary_conductor_size="500", secondary_sets=4,
+        # 4 x 500 kcmil Al in one raceway totals 2,000 kcmil, above the 1,750 kcmil Al threshold.
+        # Note 2 applies in both directions when the materials differ.
+        with self.assertRaisesRegex(ValueError, "equivalent ampacity"):
+            ohmni_calc.run("grounding", dict(BONDING_EXAMPLE, secondary_conductor_size="500", secondary_sets=4,
                                              secondary_material="al", raceways=1))
-        self.assertEqual(r.answer["supply-side bonding jumper"], "250 kcmil Cu")
         # Uneven split, and a breaker size in bonding mode, are refused.
         with self.assertRaises(ValueError):
             ohmni_calc.run("grounding", dict(par, secondary_sets=3, raceways=2))
@@ -206,11 +207,11 @@ class Grounding(unittest.TestCase):
         with self.assertRaises(ValueError):
             ohmni_calc.run("grounding", dict(BONDING_EXAMPLE, secondary_sets=2, raceways=3))
 
-    def test_bond_of_a_different_metal_warns(self):
+    def test_bond_of_a_different_metal_uses_entered_table_columns(self):
         # 350 kcmil Cu secondary, aluminum bond: row 4 (Cu phase up to 350), Al jumper 1/0. Read as the row prints.
         r = ohmni_calc.run("grounding", dict(BONDING_EXAMPLE, material="al"))
         self.assertEqual(r.answer["supply-side bonding jumper"], "1/0 Al")
-        self.assertTrue(any("note on mixed metals" in w and "Check your book" in w for w in r.warnings))
+        self.assertTrue(any("columns for that pair" in w for w in r.warnings))
         # Same metal: no such warning. Copper bond on copper 350: #2 Cu.
         r = ohmni_calc.run("grounding", BONDING_EXAMPLE)
         self.assertEqual(r.answer["supply-side bonding jumper"], "#2 Cu")

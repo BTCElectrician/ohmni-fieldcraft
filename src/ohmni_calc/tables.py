@@ -536,29 +536,29 @@ _REGISTERED: dict[str, dict] = {
                    "3": 52620, "2": 66360, "1": 83690, "1/0": 105600, "2/0": 133100, "3/0": 167800, "4/0": 211600},
     },
     "circle_packing_ratio": {
-        "basis": "product", "believed_to_match": "Not a code value: geometry. The smallest circle that holds n equal circles, as its diameter over one circle's diameter, from the best known packings of equal circles in a circle (E. Specht's Packomania tables, after Graham, Lubachevsky and others), checked against Packomania's published coordinates on 2026-12-09. Proven optimal for n up to 13 and for 19; for the rest it is the best layout known, so a bore under it is taken as one the wires cannot go into",
+        "basis": "product", "believed_to_match": "Not a code value: geometry. Best-known equal-circle packing ratios from E. Specht’s Packomania coordinates, compared 2026-12-09. A bore below a best-known layout alone does not prove impossibility.",
         "values": {"1": 1.0000, "2": 2.0000, "3": 2.1547, "4": 2.4142, "5": 2.7013, "6": 3.0000, "7": 3.0000, "8": 3.3048, "9": 3.6131, "10": 3.8130, "11": 3.9238, "12": 4.0296, "13": 4.2361, "14": 4.3284, "15": 4.5214, "16": 4.6154, "17": 4.7920, "18": 4.8637, "19": 4.8637, "20": 5.1223, "21": 5.2523, "22": 5.4397, "23": 5.5452, "24": 5.6517, "25": 5.7528, "26": 5.8282, "27": 5.9064, "28": 6.0149, "29": 6.1386, "30": 6.1977, "31": 6.2915, "32": 6.4295, "33": 6.4867, "34": 6.6110, "35": 6.6972, "36": 6.7467, "37": 6.7588},
     },
     "conduit_od_in": {
-        "basis": "product", "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Nominal outside diameter, inches, by trade size",
+        "basis": "product", "believed_to_match": "Not a code value: Wheatland EMT and Conduit brochure, EMT and rigid tables. Nominal outside diameters in inches. Confirm the raceway type.",
         "columns": ["EMT", "RMC"],
         "values": {"1/2": [0.706, 0.840], "3/4": [0.922, 1.050], "1": [1.163, 1.315], "1-1/4": [1.510, 1.660],
                    "1-1/2": [1.740, 1.900], "2": [2.197, 2.375], "2-1/2": [2.875, 2.875], "3": [3.500, 3.500],
                    "3-1/2": [4.000, 4.000], "4": [4.500, 4.500], "5": [None, 5.563], "6": [None, 6.625]},
     },
     "conduit_weight_lb_per_100ft": {
-        "basis": "product", "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Approximate empty weight, pounds per 100 feet, by trade size",
+        "basis": "product", "believed_to_match": "Not a code value: Wheatland EMT and Conduit brochure, EMT and rigid tables. Approximate pounds per 100 feet. Confirm the selected raceway.",
         "columns": ["EMT", "RMC"],
         "values": {"1/2": [30, 82], "3/4": [46, 109], "1": [67, 161], "1-1/4": [101, 218], "1-1/2": [116, 263],
                    "2": [148, 350], "2-1/2": [216, 559], "3": [263, 727], "3-1/2": [349, 880], "4": [393, 1030]},
     },
     "emt_bender_takeup_in": {
-        "basis": "product", "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Typical hand bender deduct for a 90 degree stub, inches. YOUR BENDER'S SHOE GOVERNS. Read the number cast into it.",
+        "basis": "product", "believed_to_match": "Not a code value: Klein Conduit Bending Basics, p. 2, covers the four EMT stub deducts. Gains are unsourced estimates. Read the actual shoe.",
         "columns": ["take-up (deduct)", "gain"],
         "values": {"1/2": [5.0, 2.625], "3/4": [6.0, 3.25], "1": [8.0, 4.0], "1-1/4": [11.0, 5.625]},
     },
     "threaded_rod_load_lb": {
-        "basis": "product", "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Common published safe working loads for mild steel all-thread rod in tension, pounds. THE ANCHOR AND THE DECK USUALLY GOVERN, NOT THE ROD.",
+        "basis": "product", "believed_to_match": "Not a code value: AAA Technology Fig. 400, SA-36 all-thread rod, 650 F column. Check the selected rod, service conditions, anchor and substrate separately.",
         "values": {"1/4": 240, "3/8": 610, "1/2": 1130, "5/8": 1810, "3/4": 2710},
     },
     "pipe_hardware_allowance": {
@@ -585,7 +585,7 @@ _REGISTERED: dict[str, dict] = {
     "pull_four_and_up_figures": {
         "basis": "product", "believed_to_match": "Not a code value: this pack's own line. This pack's own figures, set over an independent reviewer's statics model of round cables in a round pipe, settled from many starting layouts with the worst kept, at every legal fill: 4 to 13 percent over the model on weight correction for four, 9 percent or more over on the share. x is the largest diameter over (pipe inside diameter less that diameter). The model has no friction between cables and gives each equal tension, which is why there is a margin. The published four-cable figures, 1 + 2 x squared and that less 1, fall under the model at some fills.",
         "values": {"four alike: weight correction, this plus x": 1.05, "four alike: sidewall share, this plus x": 0.3,
-                   "five or more alike: weight correction, at least": 1.4, "five or more alike: sidewall share": 0.55,
+                   "five or more alike: weight correction, at least": 1.4,
                    "bundle: weight correction, at least": 1.4},
     },
     "pull_gentle_slope_change_deg": {

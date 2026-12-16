@@ -128,9 +128,9 @@ class HandCases(unittest.TestCase):
         self.assertEqual(step(r, "Feed tension").result, "55.9 lb")
         self.assertIn("0.40 for the checks", step(r, "Friction").result)
         self.assertEqual(outs(r, "end b"), [207.1, 420.3, 470.7])
-        self.assertEqual(worst(r, "end b"), 74)
+        self.assertEqual(worst(r, "end b"), 77)
         self.assertEqual(outs(r, "end a"), [106.3, 215.9, 367.1])
-        self.assertEqual(worst(r, "end a"), 38)
+        self.assertEqual(worst(r, "end a"), 39)
         low = [float(v.replace(",", "")) for v in re.findall(r"([\d,.]+) lb(?!/)",
                                                                step(r, "Same run at friction 0.25").substitution)]
         self.assertEqual(low, [230.7, 265.6])
@@ -144,32 +144,32 @@ class HandCases(unittest.TestCase):
         self.assertIn("assumed for a lubricated pull", r.answer["friction"])
 
     def test_03_four_600s_with_a_riser(self):
-        # Four: x = 1.051 / 2.999 = 0.3505, wc 1.05 + x = 1.4005, share 0.3 + x = 0.6505. Feed 208.6.
-        # Nylon in rigid, so 0.40. Flat bends carry the weight (cosh form). At 0.40: 6,900 lb at the 60 ft end,
-        # 13,619 the other way. Worst sidewall 0.6505 x 6,619.9 / 3 = 1,435. At 0.25: 2,665, worst sidewall 540.
-        # Fed by hand (41.7 lb), the first ten feet subtract 83.4 lb. No later bend is established in that case.
+        # Four cables: x = 1.051/2.999, WCF = 1.05 + x = 1.4005 and sidewall share = WCF/2.
+        # At friction 0.40 the centerline bend model gives 6619.9 lb out of bend 1. With a 36-inch
+        # centerline radius and 4.05-inch bore, sidewall is 0.70024 × 6619.9 × 12 / (36 - 4.05/2).
+        # The 41.7 lb hand-fed case loses tension before the bend as the 10-foot drop subtracts 83.4 lb.
         r = run(**CASE3)
         a = pieces(r, "the 60 ft end")
         self.assertEqual(step(r, "Which arrangement").result, "four")
         self.assertEqual(float(step(r, "Weight correction").result), 1.4005)
-        self.assertEqual(float(step(r, "Sidewall share").result), 0.6505)
+        self.assertEqual(float(step(r, "Sidewall share").result), 0.7002)
         self.assertEqual(step(r, "Feed tension").result, "208.6 lb")
         self.assertAlmostEqual(a[-1][2], 6900.3, delta=0.2)
         self.assertAlmostEqual(pieces(r, "the gear")[-1][2], 13618.8, delta=0.2)
         self.assertAlmostEqual(a[-2][2], 6619.9, delta=0.1)
-        self.assertEqual(a[-2][3], 1435)
+        self.assertEqual(a[-2][3], 1637)
         self.assertEqual(checks(r, "Tension")[0].state, "pass")
         self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "41.7 lb")
         # Over at reel drag with continuous tension: a FAIL leads; the lighter case's lost tension follows as HOLD.
         self.assertTrue(r.answer["verdict"].startswith(
-            "FAIL: Sidewall 1,435 lb/ft at bend 1 at reel drag with the puller at the 60 ft end, over 500 lb/ft."))
+            "FAIL: Sidewall 1,637 lb/ft at bend 1 at reel drag with the puller at the 60 ft end, over 500 lb/ft."))
         self.assertIn("HOLD. The lighter case lost tension", r.answer["verdict"])
-        self.assertIn("1,435 lb/ft against 500", r.answer["verdict"])
+        self.assertIn("1,637 lb/ft against 500", r.answer["verdict"])
         self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "fail")
         self.assertIn("Feeding by hand cannot be counted on here.", checks(r, "Bend 1 sidewall")[0].detail)
         self.assertEqual(checks(r, "Continuous pull")[0].state, "hold")
         self.assertIn("2,665 lb at the puller", r.answer["at friction 0.25"])
-        self.assertIn("worst sidewall 540", r.answer["at friction 0.25"])
+        self.assertIn("worst sidewall 616", r.answer["at friction 0.25"])
         self.assertIn("HOLD. At 41.7 lb feed tension", r.answer["fed by hand"])
         r5 = run(**dict(CASE3, friction=0.5))
         self.assertAlmostEqual(pieces(r5, "the 60 ft end")[-1][2], 12336.5, delta=0.5)
@@ -178,7 +178,7 @@ class HandCases(unittest.TestCase):
         self.assertIn("Tension 12,337 lb at reel drag with the puller at the 60 ft end, over the 10,000 lb allowed.",
                       r5.answer["verdict"])
         self.assertIn("12,337 lb against 10,000 lb", r5.answer["verdict"])
-        self.assertIn("2,599 lb/ft against 500", r5.answer["verdict"])
+        self.assertIn("2,964 lb/ft against 500", r5.answer["verdict"])
         self.assertNotIn("Neither end makes it", r5.answer["the other way"])
         continuous = run(**SHORT_RISER)
         self.assertTrue(continuous.answer["verdict"].startswith("MARGINAL: Sidewall at bend 1"))
@@ -278,21 +278,21 @@ class HandCases(unittest.TestCase):
         self.assertTrue(r.answer["verdict"].startswith("MARGINAL"))
 
     def test_10_the_example_fails_one_way_and_passes_the_other(self):
-        # wc 1.1381, share 0.5281, feed 92.0, friction 0.5 given. Puller at the gear: 511.1, then the bend with its
-        # weight, 511.1 cosh 0.8939 + sqrt(511.1^2 + (3.6818 x 1.0833)^2) sinh 0.8939 = 1,249.3, sidewall
-        # 0.5281 x 1,249.3 / 1.083 = 609: FAILS. Puller at the panel: 225.1, 644.1, sidewall 110.
+        # A 13-inch centerline bend in 3-inch EMT gives an inside radius of (13 - 3.356/2)/12 ft.
+        # At the gear the horizontal bend equation gives 1249.3 lb out; the share 0.5281 on the inside
+        # radius gives 699 lb/ft. At the panel 225.1 lb out of the bend gives 126 lb/ft.
         r = ohmni_calc.run("pulling-tension", example())
         self.assertEqual(outs(r, "the gear"), [511.1, 1249.3])
-        self.assertEqual(worst(r, "the gear"), 609)
+        self.assertEqual(worst(r, "the gear"), 699)
         self.assertEqual(outs(r, "the panel"), [225.1, 644.1])
-        self.assertEqual(worst(r, "the panel"), 110)
+        self.assertEqual(worst(r, "the panel"), 126)
         self.assertTrue(r.answer["pull from"].startswith("put the puller at the panel"))
         self.assertIn("Do not pull from the gear", r.answer["verdict"])
         self.assertTrue(all(c.passed for c in r.checks))
         d = example()
         d["segments"][1]["radius_in"] = 36
         r36 = ohmni_calc.run("pulling-tension", d)
-        self.assertEqual((worst(r36, "the gear"), worst(r36, "the panel")), (220, 40))
+        self.assertEqual((worst(r36, "the gear"), worst(r36, "the panel")), (231, 42))
 
     def test_11_five_90s(self):
         segs = [S(150), B(), S(10), B(), S(10), B(), S(10), B(), S(10), B(), S(50)]
@@ -364,7 +364,7 @@ class HandCases(unittest.TestCase):
         r = ohmni_calc.run("pulling-tension", d)
         self.assertIn("not given, so the tightest standard bend for 3 in pipe", step(r, "Bend 1 radius").formula)
         self.assertEqual(outs(r, "the gear"), [511.1, 1249.3])
-        self.assertEqual(worst(r, "the gear"), 609)
+        self.assertEqual(worst(r, "the gear"), 699)
         self.assertIn("pull_tightest_standard_bend_in", r.tables_used)
 
     def test_19_friction_under_the_light_end_is_worked_at_the_light_end(self):
@@ -402,67 +402,60 @@ class HandCases(unittest.TestCase):
         self.assertEqual(checks(r, "Jam ratio 3.05")[0].state, "marginal")
 
     def test_22_three_500s_and_a_1_0_ground(self):
-        # Rider. The pack's own wc 1.1048 x 1.10 = 1.2153, under the makers' published 1.4 for mixed sizes, so the
-        # heavy end is 1.4 and 1.2153 the light end. The share rises with it: cradled on 1.4, (3 x 1.4 - 2) / 3 =
-        # 0.7333 over the pack's 0.5209; riders' part 0.0657, share 0.7333 x 0.9343 + 0.0657 = 0.7509. Light end
-        # 0.5524. Bundle 5.5725, feed 139.3. At 0.25 x 1.4 = 0.35, flat bends with their weight: puller at b 1,889.3
-        # out of the last bend, 2,025.8 at the puller, sidewall 0.7509 x 1,889.3 / 3 = 473, under 500. Puller at a
-        # 2,107.7, 498, just under. Friction left off: nylon in EMT, worked at 0.40, 6,331.2 at end b; bend 2
-        # 0.7509 x 2,349.1 / 3 = 588 and bend 3 0.7509 x 6,112.8 / 3 = 1,530, both over 500. Fed by hand (27.9 lb)
-        # still 1,140 at 0.40; at 0.25 and reel drag 244 and 473: only the lube figure clears it.
+        # At supplied friction 0.25, the weight correction is 1.4 for three with a rider.
+        # With the 0.7509 rider-adjusted share and (36 - 4.334/2)/12 feet inside radius, 1889.3 lb
+        # out of the final bend just exceeds the 500 lb/ft threshold. The case is conditional.
         r = run(**CASE22)
         b = pieces(r, "end b")
         self.assertEqual(float(step(r, "Weight correction, three cables with riders").result), 1.2153)
         self.assertEqual(float(step(r, "Weight correction, three cables with riders, the heavy end").result), 1.4)
         self.assertEqual(float(step(r, "Riders in the sidewall").result), 0.7509)
         self.assertEqual(step(r, "Feed tension").result, "139.3 lb")
-        self.assertEqual((round(b[-2][2], 1), round(b[-1][2], 1), b[-2][3]), (1889.3, 2025.8, 473))
-        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (2107.7, 498))
+        self.assertEqual((round(b[-2][2], 1), round(b[-1][2], 1), b[-2][3]), (1889.3, 2025.8, 503))
+        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (2107.7, 530))
         self.assertEqual(step(r, "The conductors").result, "10,275 lb")
-        self.assertTrue(all(c.state == "pass" for c in r.checks))
+        self.assertEqual(checks(r, "Bend 3 sidewall")[0].state, "marginal")
         self.assertTrue(r.answer["pull from"].startswith("put the puller at end b"))
         d = dict(CASE22)
         del d["friction"]
         r2 = run(**d)
-        self.assertEqual((outs(r2, "end b")[-1], worst(r2, "end b")), (6331.2, 1530))
-        self.assertTrue(r2.answer["verdict"].startswith(
-            "MARGINAL: Sidewall at bend 2: passes at 0.25, fails at 0.4 (588 lb/ft at 0.4, 244 lb/ft at 0.25), against "
-            "500. Sidewall at bend 3: passes at 0.25, fails at 0.4 (1,530 lb/ft at 0.4, 473 lb/ft at 0.25), against "
-            "500. Use a lube whose maker lists 0.25 or better for this jacket and give me the figure."),
-            r2.answer["verdict"])
+        self.assertEqual((outs(r2, "end b")[-1], worst(r2, "end b")), (6331.2, 1628))
+        self.assertIn("It needs both: have a helper feed the wire into the pipe, and use a lube",
+                      r2.answer["verdict"])
+        self.assertEqual(checks(r2, "Bend 3 sidewall")[0].state, "marginal")
         self.assertIn("2,026 lb at the puller", r2.answer["at friction 0.25"])
 
     def test_23_four_500s_and_a_1_0_ground(self):
-        # Four: x 0.2804, wc 1.3304, share 0.5804; riders' part 0.0501, share 0.6014. Bundle 7.3013, feed 182.5.
-        # Puller at b 2,404.8, sidewall 448. Puller at a 2,496.9, 471. Passes both ways.
+        # The 1.4 floor is above the geometry estimate of 1.3304. The rider-adjusted
+        # share is 0.9499 × 0.7 + 0.0501 = 0.7150. Both ends exceed 500 lb/ft at reel drag.
         r = run(**dict(CASE22, conductors=[T(4, "500"), T(1, "1/0")]))
-        self.assertEqual(float(step(r, "Weight correction").result), 1.3304)
-        self.assertEqual(float(step(r, "Riders in the sidewall").result), 0.6014)
-        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (2404.8, 448))
-        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (2496.9, 471))
-        self.assertTrue(all(c.state == "pass" for c in r.checks))
+        self.assertEqual(float(step(r, "Weight correction").result), 1.4)
+        self.assertEqual(float(step(r, "Riders in the sidewall").result), 0.7150)
+        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (2654.3, 628))
+        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (2761.6, 661))
+        self.assertEqual(checks(r, "Bend 3 sidewall")[0].state, "marginal")
         self.assertTrue(r.answer["pull from"].startswith("put the puller at end b"))
         self.assertIn("three-cable checks", r.answer["verdict"])
 
     def test_24_a_3_0_neutral_is_alike(self):
-        # 0.584 / 0.642 = 0.91: alike. Four alike: x 0.3073, wc 1.3573, share 0.6073.
+        # 0.584/0.642 = 0.91, so count four alike. The 1.4 floor exceeds the geometric factor 1.3573.
         r = run(conductors=[T(3, "4/0"), T(1, "3/0")], conduit_type="EMT", trade_size="2-1/2", attachment="eye",
                 segments=[S(10)])
         self.assertEqual(step(r, "Which arrangement").result, "four")
-        self.assertEqual(float(step(r, "Weight correction").result), 1.3573)
-        self.assertEqual(float(step(r, "Sidewall share").result), 0.6073)
+        self.assertEqual(float(step(r, "Weight correction").result), 1.4)
+        self.assertEqual(float(step(r, "Sidewall share").result), 0.7)
 
     def test_25_nine_12s_on_tape(self):
-        # Five or more: wc 1.4, share 0.55. Bundle 0.2246, feed 3 x 9 = 27. At 0.40, flat bends with their weight:
-        # puller at b 197.6, sidewall 0.55 x 195.1 / 0.4167 = 258. Puller at a 185.6, 238. Limit 0.8 x 0.008 x 9 x
-        # 6,530 = 376.
+        # The 1.4 weight correction gives a 0.7 share. From the 5-inch centerline radius
+        # and 0.824-inch bore, the inside radius is (5 - 0.824/2)/12 ft. Bend exit tension 195.1 lb
+        # gives 357 lb/ft; conductor limit 0.8 × 0.008 × 9 × 6530 rounds to 376 lb.
         r = run(**CASE25)
         self.assertEqual(step(r, "Which arrangement").result, "five or more")
         self.assertEqual((float(step(r, "Weight correction").result), float(step(r, "Sidewall share").result)),
-                         (1.4, 0.55))
+                         (1.4, 0.70))
         self.assertEqual(step(r, "Feed tension").result, "27.0 lb")
-        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (197.6, 258))
-        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (185.6, 238))
+        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (197.6, 357))
+        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (185.6, 331))
         self.assertEqual(r.answer["allowed"], "376 lb on a basket grip, set by the conductors")
         self.assertTrue(r.answer["pull from"].startswith("put the puller at end a"))
         self.assertIn("three-cable checks and were not worked", r.answer["not worked"])
@@ -481,33 +474,28 @@ class HandCases(unittest.TestCase):
         self.assertEqual(outs(r, "end b"), [11.6])     # 10 + 0.0749 x 50 x 1.0931 x 0.40
 
     def test_28_no_radius_given(self):
-        # 5.75 in, the tightest standard bend in 1 in pipe. A three with a rider: 1.1361 x 1.10 = 1.2497, under 1.4, so
-        # the heavy end is 1.4; share on 1.4 0.7644 (light end 0.5827). At 0.40 x 1.4 = 0.56: b 332.5, sidewall
-        # 0.7644 x 330.6 / 0.479 = 527, over 500, so end b fails a clean pass; a 252.7, 0.7644 x 245.2 / 0.479 = 391.
-        # Limit 570. Clearance 0.554 in, over 10 percent of 1.049 = 0.105 (#6 is under 1/0).
+        # A 1-inch EMT bend defaults to the 5.75-inch centerline minimum. Its 1.049-inch bore
+        # gives (5.75 - 1.049/2)/12 ft for the pressure calculation.
         r = run(conductors=[T(3, "6"), T(1, "10")], conduit_type="EMT", trade_size="1", attachment="grip",
                 segments=[S(40), B(90, None), S(40), B(90, None), S(30), B(90, None), S(10)])
         self.assertEqual(step(r, "Bend 1 radius").result, "5.75 in, 0.479 ft")
-        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (332.5, 527))
-        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (252.7, 391))
+        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (332.5, 580))
+        self.assertEqual((outs(r, "end a")[-1], worst(r, "end a")), (252.7, 430))
         self.assertTrue(all(c.state == "pass" for c in r.checks))
         self.assertTrue(r.answer["pull from"].startswith("put the puller at end a"))
-        self.assertIn("Do not pull from end b: its sidewall at bend 3 is 527 lb/ft against 500", r.answer["verdict"])
+        self.assertIn("Do not pull from end b: its sidewall at bend 3 is 580 lb/ft against 500", r.answer["verdict"])
 
     def test_29_aluminum_with_a_riser(self):
-        # A three with a rider: the pack's wc 1.1705 x 1.10 = 1.2875, under the makers' 1.4, so 1.4 is the heavy end;
-        # share on 1.4 (3 x 1.4 - 2) / 3 = 0.7333 x 0.9556 + 0.0444 = 0.7452 (light end 0.5560). Bundle 2.5247, feed
-        # 63.1. Not nylon, 0.5, so 0.70 effective. Puller at b 1,016.5, sidewall 0.7452 x 986.2 / 3 = 245. Puller at
-        # a 339.7. Limit 9,042. Puller at a: the bend turns up, the weight lifts off the wall, so the largest wall
-        # force gives 0.7452 x 22.3 = 16.6 and share x T out / R = 0.7452 x 74.6 / 3 = 18.5. The larger is used: 19.
+        # The 4-inch PVC bore yields a (36 - 4.026/2)/12 ft inside radius. At 0.7452 share,
+        # 986.2 lb gives about 259 lb/ft in one direction and 74.6 lb gives about 20 lb/ft in reverse.
         r = run(conductors=[T(3, "600", "XHHW-2", "aluminum"), T(1, "1", "XHHW-2", "aluminum")], conduit_type="PVC40",
                 trade_size="4", attachment="eye", segments=[S(150), B(90, 36, "vertical", "up"), S(12, 12)])
         self.assertEqual(float(step(r, "Weight correction, three cables with riders").result), 1.2875)
         self.assertEqual(float(step(r, "Riders in the sidewall").result), 0.7452)
         self.assertEqual(step(r, "Feed tension").result, "63.1 lb")
-        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (1016.5, 245))
+        self.assertEqual((outs(r, "end b")[-1], worst(r, "end b")), (1016.5, 259))
         self.assertEqual(outs(r, "end a")[-1], 339.7)
-        self.assertEqual(worst(r, "end a"), 19)
+        self.assertEqual(worst(r, "end a"), 20)
         self.assertEqual(r.answer["allowed"], "9,042 lb on a pulling eye, set by the conductors")
         self.assertTrue(r.answer["pull from"].startswith("put the puller at end a"))
 
@@ -519,24 +507,22 @@ class HandCases(unittest.TestCase):
 
 
     def test_vertical_sidewall_is_the_larger_of_the_two(self):
-        # Turning down: the weight presses on the wall, so the force balance is the larger. Four 600s, a 20 ft drop,
-        # a vertical 90 turning down at 36 in, 150 ft level. Puller at end a: the cable climbs the 20 ft, then the bend
-        # turns down over the top to level, and the wall force there is T / R + W cos(slope), over T out / R by
-        # share x W = 0.6505 x 8.3422 = 5.4 lb/ft at the end of the bend.
+        # Check both the peak force balance at the centerline solution and the greater
+        # tension-driven pressure at the smaller inside radius.
         segs = [S(150), B(90, 36, "vertical", "down"), S(20, -20)]
         r = run(**dict(CASE3, end_a="end a", end_b="end b", segments=segs))
         s_, ti, to, sw = next(x for x in pieces(r, "end a") if x[0].startswith("bend 1"))
-        simple = 0.6505 * to / 3
-        self.assertGreater(sw, simple + 3)
+        simple = 0.70024 * to * 12 / (36 - 4.05 / 2)
+        self.assertGreaterEqual(sw, round(simple))
         _, wmax, _ = pt._vertical_bend(ti, 8.342223, 1.4005 * 0.40, 3.0, 90.0, -1, 90.0)
-        self.assertEqual(sw, round(0.6505 * wmax))
-        # Turning up: the weight lifts off, so share x T out / R is the larger (case 29, puller at end a, 19 not 17).
+        self.assertEqual(sw, round(max(0.70024 * wmax, simple)))
+        # Turning up: the inside-radius tension pressure is larger than the force balance.
         r29 = run(conductors=[T(3, "600", "XHHW-2", "aluminum"), T(1, "1", "XHHW-2", "aluminum")],
                   conduit_type="PVC40", trade_size="4", attachment="eye",
                   segments=[S(150), B(90, 36, "vertical", "up"), S(12, 12)])
         s_, ti, to, sw = next(x for x in pieces(r29, "end a") if x[0].startswith("bend 1"))
-        self.assertEqual(sw, round(0.7452 * to / 3))
-        self.assertEqual(sw, 19)
+        self.assertEqual(sw, round(0.7452 * to * 12 / (36 - 4.026 / 2)))
+        self.assertEqual(sw, 20)
 
     def test_a_ground_rider_does_not_set_the_friction(self):
         # Three 4/0 THHN and a bare #4 ground: the #4 is a rider, so the pull is still nylon, in EMT checked at 0.40.
@@ -690,7 +676,7 @@ class DirectionEvidence(unittest.TestCase):
                 r = run(**dict(example(), conductors=[T(3, "500", "USE-2", cable_od_in=od), T(1, "1/0")],
                                conduit_type="PVC40", friction=0.35, segments=[S(60), B(90, 24), B(90, 24), S(60)]))
                 self.assertIn("sidewall share 0.751", r.answer["arrangement"])
-                self.assertAlmostEqual(worst(r, "the gear"), 530, delta=1)
+                self.assertAlmostEqual(worst(r, "the gear"), 567, delta=1)
                 self.assertEqual(checks(r, "Bend 2 sidewall")[0].state, "marginal")
                 self.assertIn("MARGINAL", r.figure_svg)
 
@@ -701,7 +687,7 @@ class DirectionEvidence(unittest.TestCase):
         self.assertIn("put the puller at the gear", r.answer["pull from"])
         self.assertTrue(r.answer["verdict"].startswith("MARGINAL"))
         self.assertIn("1,428 lb", r.answer["fed by hand"])
-        self.assertIn("770 lb/ft", r.answer["the other way"])
+        self.assertIn("884 lb/ft", r.answer["the other way"])
         self.assertNotIn("Neither end", r.worksheet())
         self.assertIn(">MARGINAL", r.figure_svg)
         self.assertTrue(run(**data, puller_limit_lb=1800).answer["verdict"].startswith("Every check passes"))
@@ -711,6 +697,29 @@ class DirectionEvidence(unittest.TestCase):
 
 
 class Arithmetic(unittest.TestCase):
+    def test_four_alike_with_a_rider_use_published_weight_correction_floor(self):
+        # Polywater's 1.4 weight correction and 0.7 sidewall share, even before adding
+        # cable weight and the rider's share, give about 517 lb/ft at reel drag.
+        r = run(conductors=[T(4, "2"), T(1, "8")], conduit_type="EMT", trade_size="2",
+                attachment="eye", friction=0.4, feed_tension_lb=280, segments=[B(90, 12)])
+        minimum = 0.7 * 280 * math.exp(0.4 * 1.4 * math.pi / 2) * 12 / (12 - 2.067 / 2)
+        self.assertAlmostEqual(minimum, 516.89, places=2)
+        self.assertEqual(step(r, "Weight correction, four alike").result, "1.4000")
+        self.assertEqual(step(r, "Sidewall share on the worst cable, four alike").result, "0.7000")
+        self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "marginal")
+        self.assertGreaterEqual(worst(r, "end a"), round(minimum))
+
+    def test_three_with_a_rider_use_actual_weight_correction_for_heavy_share(self):
+        # A rider makes four physical cables. For this fill, the mixed heavy
+        # weight correction exceeds 1.4 and half of it controls sidewall share.
+        r = run(conductors=[T(3, "500"), T(1, "8")], conduit_type="EMT", trade_size="2-1/2",
+                attachment="eye", friction=0.4, segments=[B(90, 12)])
+        x = 0.949 / (2.731 - 0.949)
+        expected = 1.10 * (1 + (4 / 3) * x**2) / 2
+        observed = float(step(r, "Sidewall share on the worst cable, three cables with riders, the heavy end").result)
+        self.assertGreater(expected, 0.7)
+        self.assertAlmostEqual(observed, expected, places=4)
+
     def test_vertical_bend_force_balance_unchanged(self):
         # The closed form reviewers matched: W 8.342223, effective friction 0.49, R 3 ft, turning up from level.
         # K = W R / (1 + mu^2) = 20.1812; C = 3,591.21 + 20.1812 x 0.7599 = 3,606.55;
@@ -723,12 +732,14 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(held)
 
     def test_sidewall_fix_names_a_radius_and_never_a_limit(self):
+        # At 0.4, check the first whole-inch radius at which 0.70024 × T_out divided by
+        # (R - 4.05/2)/12 stays below 500 lb/ft. T_out retains the full horizontal bend equation.
         r = run(**CASE3)
         # At the heavy end the bend takes 2,746.0 lb in. The smallest whole inch R with 0.6505 x T out(R) / R under
         # 500, T out(R) = 2,746.0 cosh(0.8800) + sqrt(2,746.0^2 + (8.3422 R / 12)^2) sinh(0.8800): 104 in.
-        self.assertIn("104 in radius", checks(r, "Bend 1 sidewall")[0].detail)
+        self.assertIn("114 in radius", checks(r, "Bend 1 sidewall")[0].detail)
         r5 = run(**dict(CASE3, friction=0.5))
-        self.assertIn("188 in radius", checks(r5, "Bend 1 sidewall")[0].detail)
+        self.assertIn("204 in radius", checks(r5, "Bend 1 sidewall")[0].detail)
         self.assertNotIn("allows", " ".join(c.detail for c in r.checks))
 
     def test_the_other_way_never_counts(self):
@@ -750,18 +761,14 @@ class SecondRead(unittest.TestCase):
     first review's inputs), and the contract's hand cases 31 to 37."""
 
     def test_h1_four_12s_by_hand_through_four_90s(self):
-        # Case 31. Feed 12 lb at reel drag (3 x 4), 4 lb fed by hand (1 x 4). Nylon in EMT, so 0.40, flat bends
-        # with their weight. Puller at end a: 362.0 lb at 0.40, 144.5 fed by hand, 103.8 at 0.25, against
-        # 0.8 x 0.008 x 4 x 6,530 = 167 lb; bend 1 611 lb/ft, 243 fed by hand, 175 at 0.25. Either clears both.
+        # The 1.4 floor gives a sidewall share of 0.7. At 0.4 both the hand-fed
+        # tension and reel-drag pressure exceed the limits. The 0.25 case clears both.
         r = saved("O2c_four12_half_emt_four_hand_90s")
         self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "4.0 lb")
-        self.assertTrue(r.answer["verdict"].startswith(
-            "MARGINAL: Tension: 362 lb at reel drag and 0.4, 144 lb with the wire fed by hand, 104 lb at 0.25, against "
-            "167 lb allowed. Sidewall at bend 1: 611 lb/ft at reel drag and 0.4, 243 lb/ft with the wire fed by hand, "
-            "175 lb/ft at 0.25, against 500. Have a helper feed the wire into the pipe, or use a lube whose maker lists "
-            "0.25 or better for this jacket and give me the figure."), r.answer["verdict"])
+        self.assertIn("450 lb at 0.4, 119 lb at 0.25", r.answer["verdict"])
+        self.assertIn("1,021 lb/ft at 0.4, 269 lb/ft at 0.25", r.answer["verdict"])
+        self.assertIn("Use a lube whose maker lists 0.25 or better", r.answer["verdict"])
         self.assertEqual(checks(r, "Tension")[0].state, "marginal")
-        self.assertIn("highest 144 lb", r.answer["fed by hand"])
         # W3: a pull by hand is never told about a basket grip
         self.assertEqual(r.answer["allowed"], "167 lb pulled by hand, set by the conductors")
         self.assertNotIn("basket grip", r.worksheet() + r.figure_svg)
@@ -772,23 +779,22 @@ class SecondRead(unittest.TestCase):
             # hand at 0.40 no longer clears these four: only the lube figure does.
             "O2b_seven12_three_quarter_emt_four_hand_90s": ("MARGINAL: Tension: passes at 0.25, fails at 0.4 (787 lb "
                                                             "at 0.4, 208 lb at 0.25), against 293 lb allowed. Sidewall "
-                                                            "at bend 1: passes at 0.25, fails at 0.4 (1,151 lb/ft"),
-            "O6_four4_0_G4_2-1_2_emt_two_90s_eye": ("MARGINAL: Sidewall at bend 2: passes at 0.25, fails at 0.4 (902 "
-                                                    "lb/ft at 0.4, 415 lb/ft at 0.25), against 500. Use a lube whose "
-                                                    "maker lists 0.25 or better"),
-            # With the share on 1.4 (0.7492) 0.25 at reel drag is 609, over 500: it now needs the hand feed too.
-            "O7_three350_G2_3_emt_250ft_two_90s_eye": ("MARGINAL: Sidewall at bend 2: 1,332 lb/ft at reel drag and "
-                                                       "0.4, 446 lb/ft with the wire fed by hand at 0.25, against 500. "
-                                                       "It needs both: have a helper feed the wire into the pipe, and use "
-                                                       "a lube"),
+                                                            "at bend 1: passes at 0.25, fails at 0.4 (1,613 lb/ft"),
+            "O6_four4_0_G4_2-1_2_emt_two_90s_eye": ("MARGINAL: Sidewall at bend 2: 1,256 lb/ft at reel drag and "
+                                                    "0.4, 392 lb/ft with the wire fed by hand at 0.25, against 500. "
+                                                    "It needs both"),
+            "O7_three350_G2_3_emt_250ft_two_90s_eye": ("MARGINAL: Sidewall at bend 2: 1,530 lb/ft at the heavy end, "
+                                                       "512 lb/ft at the light end (with the wire fed by hand at "
+                                                       "0.25), 320 lb/ft with the wire fed by hand at 0.25 and at "
+                                                       "the pack's own weight correction"),
             # kept: over 1,000 lb on a grip at the heavy end is a FAIL; the sidewall is MARGINAL on the lube figure
             "O5_three3_0_N1_0_G6_2_emt_three_90s": ("FAIL: Tension 1,649 lb with the puller at end b, over the 1,000 lb "
                                                     "allowed, set by the basket grip. Make up a pulling eye. MARGINAL: "
-                                                    "Sidewall at bend 2: 587 lb/ft at reel drag and 0.4, 141 lb/ft "
+                                                    "Sidewall at bend 2: 659 lb/ft at reel drag and 0.4, 158 lb/ft "
                                                     "with the wire fed by hand at 0.25, against 500. Sidewall at bend "
-                                                    "3: 1,630 lb/ft at reel drag and 0.4, 340 lb/ft with the wire fed "
+                                                    "3: 1,829 lb/ft at reel drag and 0.4, 382 lb/ft with the wire fed "
                                                     "by hand at 0.25, against 500. It needs both"),
-            "N_9_x_1_0_in_2-1_2": "MARGINAL: Sidewall at bend 1: passes at 0.25, fails at 0.4 (967 lb/ft",
+            "N_9_x_1_0_in_2-1_2": "MARGINAL: Sidewall at bend 1: 1,415 lb/ft at reel drag and 0.4",
         }
         for name, lead in cases.items():
             with self.subTest(name=name):
@@ -796,8 +802,8 @@ class SecondRead(unittest.TestCase):
         c6 = saved("C6_four_or_more_share_twenty_12_fails", EVIDENCE)
         self.assertTrue(c6.answer["verdict"].startswith(
             "MARGINAL: Tension: 933 lb at reel drag and 0.4, 373 lb with the wire fed by hand, 343 lb at 0.25, against "
-            "836 lb allowed. Sidewall at bend 1: 842 lb/ft at reel drag and 0.4, 332 lb/ft with the wire fed by hand, "
-            "308 lb/ft at 0.25"), c6.answer["verdict"])
+            "836 lb allowed. Sidewall at bend 1: 1,184 lb/ft at reel drag and 0.4, 467 lb/ft with the wire fed by hand, "
+            "433 lb/ft at 0.25"), c6.answer["verdict"])
 
     def test_h1_a_given_feed_moves_only_the_heavy_end(self):
         # Over the reel drag, it replaces the reel drag at the heavy end only; fed by hand stays the light end.
@@ -812,7 +818,7 @@ class SecondRead(unittest.TestCase):
                 self.assertIn("so it changes nothing", step(r, "Feed tension").formula)
                 self.assertEqual(step(r, "Feed tension with the wire fed by hand").result, "41.7 lb")
                 self.assertEqual(r.answer["verdict"], run(**CASE3).answer["verdict"])
-                self.assertIn("1,435 lb/ft against 500", r.answer["verdict"])
+                self.assertIn("1,637 lb/ft against 500", r.answer["verdict"])
 
     def test_u1_slope_changes_add_up_inside_10_ft(self):
         with self.assertRaisesRegex(ValueError, r"from straight 2 to straight 4 add up to 9\.3 degrees, with less "
@@ -820,7 +826,7 @@ class SecondRead(unittest.TestCase):
             saved("U_C11_elbow_as_three_gentle_steps")
         with self.assertRaisesRegex(ValueError, "from straight 1 to straight 3 add up to 10 degrees"):
             saved("G_chain_eighteen_5deg_steps_to_riser")
-        self.assertTrue(saved("U_C11_real_14deg_elbow_tightest").answer["verdict"].startswith("FAIL: Sidewall 1,703"))
+        self.assertTrue(saved("U_C11_real_14deg_elbow_tightest").answer["verdict"].startswith("FAIL: Sidewall 1,947"))
         # Case 33: a pipe that rolls 3 degrees at each 20 ft joint runs, and each joint multiplies the tension by
         # e^(0.3952 x 0.0524) = 1.0209: puller at end b 334.6, 341.6, 388.0, 396.1, 437.1, 446.2, 492.6, 502.9, 707.9.
         rise = 20 * math.sin(math.radians(3))
@@ -841,7 +847,7 @@ class SecondRead(unittest.TestCase):
         # = 243.
         r = saved("G_flat_sweep_then_grade")
         self.assertEqual(outs(r, "end b"), [744.6, 1385.3, 1407.4, 1959.5])
-        self.assertEqual(worst(r, "end b"), 243)
+        self.assertEqual(worst(r, "end b"), 257)
         self.assertEqual(step(r, "Slope change between straights 1 and 2 at bend 1").result, "2.29 deg")
         self.assertTrue(r.answer["verdict"].startswith("Every check passes with the puller at end b"))
         self.assertTrue(saved("G_flat_sweep_level_stub_then_grade").answer["verdict"].startswith("Every check passes"))
@@ -852,7 +858,7 @@ class SecondRead(unittest.TestCase):
         self.assertIn("0.40 for the checks", step(r, "Friction").result)
         self.assertEqual(step(r, "Which arrangement").result, "a bundle")
         self.assertTrue(r.answer["verdict"].startswith(
-            "MARGINAL: Sidewall at bend 1: 653 lb/ft at reel drag and 0.4, 395 lb/ft with the wire fed by hand, 291 "
+            "MARGINAL: Sidewall at bend 1: 733 lb/ft at reel drag and 0.4, 443 lb/ft with the wire fed by hand, 327 "
             "lb/ft at 0.25"), r.answer["verdict"])
         # 0.15 typed is under the nylon light end: worked at 0.25, and it passes
         self.assertEqual(step(saved("M_two3_0_N1_0_bareG6_friction_0.15"), "Friction").result, "0.25")
@@ -911,7 +917,7 @@ class ClosingCheck(unittest.TestCase):
         # share 0.7509, reel drag), and still 999 at the pack's own 1.2421 and 0.5573 fed by hand, so FAIL.
         with self.assertRaisesRegex(ValueError, r"from straight 2 to straight 5 add up to 9\.8 degrees"):
             saved("U_tiny_vertical_bends_reset_the_sum")
-        self.assertTrue(saved("U_real_14.9deg_elbow_tightest").answer["verdict"].startswith("FAIL: Sidewall 1,717"))
+        self.assertTrue(saved("U_real_14.9deg_elbow_tightest").answer["verdict"].startswith("FAIL: Sidewall 1,962"))
         # a real vertical bend's own turn is not added: a 10 ft riser between two levels still runs
         run(**dict(CASE3))
         # a 3 degree change either side of a kick over a beam, 4 ft apart through the kick: 6 degrees, refused
@@ -924,16 +930,16 @@ class ClosingCheck(unittest.TestCase):
         at, over = saved("N_J6_feed_139_at_reel"), saved("N_J6_feed_140_just_over_reel")
         # 139 is under the 139.3 reel drag and changes nothing; 140 is over it and moves only the heavy end: 840 to
         # 841. Fed by hand (608, share 0.7509) and the pack's own figures fed by hand (428) are the same in both.
-        self.assertTrue(at.answer["verdict"].startswith("MARGINAL: Sidewall at bend 2: 840 lb/ft at the heavy end, "
-                                                        "608 lb/ft at the light end (with the wire fed by hand), 428"))
-        self.assertTrue(over.answer["verdict"].startswith("MARGINAL: Sidewall at bend 2: 841 lb/ft at the heavy end, "
-                                                          "608 lb/ft at the light end (with the wire fed by hand), "
-                                                          "428"),
+        self.assertTrue(at.answer["verdict"].startswith("MARGINAL: Sidewall at bend 2: 964 lb/ft at the heavy end, "
+                                                        "698 lb/ft at the light end (with the wire fed by hand), 491"))
+        self.assertTrue(over.answer["verdict"].startswith("MARGINAL: Sidewall at bend 2: 966 lb/ft at the heavy end, "
+                                                          "698 lb/ft at the light end (with the wire fed by hand), "
+                                                          "491"),
                         over.answer["verdict"])
         r = saved("K3_case3_feed_208.7_just_over_reel")
-        self.assertTrue(r.answer["verdict"].startswith("FAIL: Sidewall 1,436 lb/ft at bend 1 at reel drag"))
+        self.assertTrue(r.answer["verdict"].startswith("FAIL: Sidewall 1,638 lb/ft at bend 1 at reel drag"))
         self.assertIn("HOLD. The lighter case lost tension", r.answer["verdict"])
-        self.assertIn("1,436 lb/ft against 500", r.answer["verdict"])
+        self.assertIn("1,638 lb/ft against 500", r.answer["verdict"])
         # raising the heavy end can turn a pass into MARGINAL, never a MARGINAL into FAIL
         self.assertTrue(run(**CASE2).answer["verdict"].startswith("Every check passes"))
         self.assertTrue(run(**dict(CASE22, feed_tension_lb=1500)).answer["verdict"].startswith("MARGINAL"))
@@ -942,7 +948,7 @@ class ClosingCheck(unittest.TestCase):
         # The reader's J6 pulls (three 500s and a 1/0 in 3 in EMT) at 13 in bends no longer clear fed by hand: with the
         # share on 1.4 (0.7509) bend 2 is 608 at 0.25 fed by hand, and only the rider light end (428) keeps them
         # MARGINAL. Worked at 18 in bends so the hand feed still clears: fed by hand at 0.25, 916.3 lb and
-        # 0.7509 x 877.3 / 1.5 = 439; at reel drag and 0.25 (139.3 lb) 0.7509 x 1,211.6 / 1.5 = 607, over 500.
+        # At 18 inches centerline, 0.7509 × 877.3 / ((18 - 3.356/2)/12) is about 484 lb/ft.
         def at18(name):
             d = json.loads((SECOND / f"{name}.json").read_text(encoding="utf-8"))["inputs"]
             for seg in d["segments"]:
@@ -954,7 +960,7 @@ class ClosingCheck(unittest.TestCase):
         for name in ("F_J6_default_friction_feed_2000", "F_J6_default_friction_feed_300"):
             with self.subTest(name=name):
                 self.assertIn(free, at18(name).answer["verdict"])
-        self.assertIn("439 lb/ft with the wire fed by hand at 0.25",
+        self.assertIn("484 lb/ft with the wire fed by hand at 0.25",
                       at18("F_J6_default_friction_feed_300").answer["verdict"])
         # at or under the reel drag the typed feed changes nothing, and the words stay plain
         r = at18("F_J6_default_friction_feed_139.3")
@@ -1101,20 +1107,17 @@ class ConfirmingRead(unittest.TestCase):
         self.assertEqual(checks(r, "Tension")[0].state, "fail")
 
     def test_r1b_two_wires_share_the_squeeze_side_by_side(self):
-        # Case 49: two 4/0 in 2 in EMT, eye, friction 0.35. 400 ft, a 90 at the tightest bend (9.5 in), 400 ft.
-        # x = 0.642 / 1.425 = 0.4505. Heavy: wc 1.5005, share 1: 1,011 lb/ft. Light: wc 1 / sqrt(1 - x^2) = 1.1201,
-        # fed by hand 5 x 1.4919 = 7.46 lb: 7.46 + 1.4919 x 400 x 1.1201 x 0.35 = 241.4; the bend k = 0.6158,
-        # 241.4 cosh k + sqrt(241.4^2 + (1.4919 x 0.7917)^2) sinh k = 446.9. Share 1 would be 564, a FAIL on an
-        # assumption; side by side each takes half: 0.5 x 446.9 / 0.7917 = 282. MARGINAL. At 800 ft it is 556
-        # even side by side: FAIL.
+        # Side by side, WCF = 1.1201 and share = WCF/2. At the 400-foot hand-fed case
+        # the bend exits at about 446.9 lb. Pressure with inside radius (9.5 - 2.067/2)/12 ft is
+        # about 355 lb/ft. Increasing each straight to 800 feet exceeds the limit even side by side.
         d = dict(conductors=[T(2, "4/0")], conduit_type="EMT", trade_size="2", attachment="eye", friction=0.35,
                  segments=[S(400), B(90, None), S(400)])
         r = run(**d)
-        self.assertEqual(float(step(r, "Sidewall share, two wires, the light end").result), 0.5)
+        self.assertEqual(float(step(r, "Sidewall share, two wires, the light end").result), 0.5601)
         c = checks(r, "Bend 1 sidewall")[0]
         self.assertEqual(c.state, "marginal")
-        self.assertIn("282 lb/ft with the wire fed by hand and with the two wires side by side (1.1201)", c.detail)
-        self.assertIn("each takes half the squeeze in a bend. Rerun", c.detail)
+        self.assertIn("355 lb/ft with the wire fed by hand and with the two wires side by side (1.1201)", c.detail)
+        self.assertIn("the side-by-side share is half the weight correction. Rerun", c.detail)
         r = run(**dict(d, segments=[S(800), B(90, None), S(800)]))
         self.assertEqual(checks(r, "Bend 1 sidewall")[0].state, "fail")
 
@@ -1350,12 +1353,12 @@ class Picture(unittest.TestCase):
 
     def test_failure_leads_the_picture(self):
         r = run(**PICTURE_CASES["short riser at 0.5"])
-        self.assertIn(">FAIL  Sidewall 2,991 lb/ft at bend 1", r.figure_svg)
-        self.assertIn(">2,991</text>", r.figure_svg)
+        self.assertIn(">FAIL  Sidewall 3,412 lb/ft at bend 1", r.figure_svg)
+        self.assertIn(">3,412</text>", r.figure_svg)
         r2 = run(**PICTURE_CASES["case 22, no friction"])
-        self.assertIn(">MARGINAL  Sidewall 588 lb/ft at bend 2 at reel drag (+1 more): get a lube figure of 0.25 or "
-                      "better", r2.figure_svg)
-        self.assertIn(">1,530</text>", r2.figure_svg)
+        self.assertIn(">MARGINAL  Sidewall 626 lb/ft at bend 2 at reel drag (+1 more): feed it by hand and get a lube figure",
+                      r2.figure_svg)
+        self.assertIn(">1,628</text>", r2.figure_svg)
 
     def test_never_pass_without_the_not_worked_line(self):
         for name, d in PICTURE_CASES.items():
@@ -1369,7 +1372,7 @@ class Picture(unittest.TestCase):
         r = run(**CASE2)
         self.assertIn("friction 0.40 assumed for a lubricated pull", r.figure_svg)
         self.assertIn("Friction not given: assumed for a lubricated pull, checked at 0.4. At 0.25: 231 lb, worst "
-                      "sidewall 24 lb/ft.", r.figure_svg)
+                      "sidewall 25 lb/ft.", r.figure_svg)
         for name, d in PICTURE_CASES.items():
             with self.subTest(name=name):
                 self.assertNotIn("...<", run(**d).figure_svg.replace("...</text>", "...<"),

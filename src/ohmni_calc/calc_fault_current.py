@@ -4,7 +4,7 @@ Built to contracts/fault-current.md, which is the authority. Every input it take
 including every input that page took out on purpose, is refused by name before any math.
 
 Higher fault current is the side to lean to: the interrupting check passes when the gear's rating is above the
-fault, so anything that lowers the figure can turn a failure into a pass. Every default leans high. The transformer's
+fault, so anything that lowers the figure can turn a failure into a pass. Screening assumptions are not guaranteed upper bounds. The transformer's
 size and impedance are each checked against something physical. Feeder length and wire size are not, and the
 worksheet says to read them back. Leaving the utility figure off always works: an infinite bus.
 
@@ -15,7 +15,7 @@ Two figures at every point.
     secondary, the letter's figure.
 
   FLA = kVA x 1000 / (V x 1.732) three-phase, kVA x 1000 / V single-phase
-  Transformer ohms = Vbase / (FLA / (Z% / 100)), split into R and X at the typical X/R for its size (high end).
+  Transformer ohms = Vbase / (FLA / (Z% / 100)), split into R and X at the assumed X/R for its size.
   Utility ohms in series = V squared / (utility kVA x 1000), split at the utility X/R (15 when not given).
   A letter at the secondary with the impedance: lower figure the letter; high figure the larger current of the letter
     and the utility it implies in series with 0.90 x the nameplate.
@@ -62,7 +62,7 @@ TAKEN_OUT = {
                         "not asked.",
     "impedance_is_tested": "The impedance is taken 10 percent low every time, tested or not. Give the nameplate "
                            "figure as percent_impedance.",
-    "x_r": "The transformer's X/R comes from the typical table, at the high end for its size. A typed X/R is not "
+    "x_r": "The transformer's X/R uses a size estimate, which is not an upper bound. A typed X/R is not "
            "taken. A utility letter's X/R goes in as utility_x_r.",
     "transformer_kva_confirmed": "There is no confirm flag. A main or a feeder too big for the transformer runs, and "
                                  "every check that would pass is MARGINAL with the reason.",
@@ -107,29 +107,24 @@ RESERVED_NAMES = ("terminals", "transformer", "the transformer")
 # ---------------------------------------------------------------- keyed values
 tables.TABLES["transformer_impedance_tolerance"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own figure. The high figure takes every transformer's nameplate impedance "
-                         "10 percent low, dry or liquid, tested or not. That is the published worst case: IEEE "
-                         "C57.12.00 allows 7.5 percent on a two-winding transformer over 2.5 percent impedance and 10 "
-                         "percent at 2.5 percent or under, and listed dry types carry 10 percent. Taking 10 on every "
-                         "unit covers both, and also stands in for a service running a little over nominal.",
+    "believed_to_match": "Not a code value: Eaton Bussmann AN 10367 p. 7 applies 0.90 to impedance for a high-current "
+                         "screen on UL 1561 listed transformers of at least 25 kVA. Fieldcraft extends this assumption to "
+                         "other units. It does not cover voltage variation. Check the actual tolerance and service "
+                         "voltage.",
     "values": {"high figure, times nameplate impedance": 0.90},
 }
 tables.TABLES["typical_transformer_x_r"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: a typical industry figure, not from the NEC. Typical transformer X/R by "
-                         "size. These sit inside the published typical ranges (15 to 75 kVA 2 to 4, 100 to 300 kVA 3 "
-                         "to 6, 500 to 1000 kVA 5 to 8, 1500 to 2500 kVA 7 to 12), near the middle, not at the top. "
-                         "Over 2500 kVA, 12 may be low for large units. Not checked against the IEEE C37.010 typical "
-                         "curves, which are not public. X/R moves both the fault current and the breaker's duty "
-                         "factor, in opposite directions, so the maker's nameplate X/R governs.",
+    "believed_to_match": "Not a code value: Fieldcraft assumptions by kVA. These are neither measured values nor upper "
+                         "bounds. Eaton Bussmann's single-phase examples include lower X/R values. X/R changes fault "
+                         "current and the duty factor. Verify both with the transformer test report.",
     "values": {"75 kVA and under": 3, "over 75 through 300 kVA": 4, "over 300 through 750 kVA": 6,
                "over 750 and under 1500 kVA": 7, "1500 through 2500 kVA": 9, "over 2500 kVA": 12},
 }
 tables.TABLES["utility_x_r_default"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: a typical industry planning figure, not from the NEC; no published standard value was found to check it against. High-end typical X/R for a utility source at a building service, used when the utility "
-                         "gives none. With a secondary letter the larger of this and the transformer's typical X/R "
-                         "is used. Not a code value.",
+    "believed_to_match": "Not a code value: Fieldcraft assumes 15 if the utility gives no X/R. It is not an upper bound. "
+                         "Get the utility value for the actual source.",
     "values": {"utility source X/R when none given": 15},
 }
 tables.TABLES["fault_utility_floors"] = {
@@ -205,32 +200,28 @@ tables.TABLES["fault_check_line"] = {
 }
 tables.TABLES["motor_contribution_multiplier"] = {
     "basis": "rule",
-    "believed_to_match": "Not a code value: a typical industry figure as remembered, not from the NEC. Common practical estimate of motor short-circuit contribution: 4 times the full-load amps "
-                         "of the connected motors, added at full value at every point (conservative). A motor of 50 "
-                         "hp or more feeds about 6 times. A given multiplier is taken from 4 to 10, so it can only "
-                         "raise the figure.",
+    "believed_to_match": "Not a code value: Eaton Bussmann, Short-Circuit Current Calculations, describes 4 to 6 times "
+                         "running motor full-load current. Fieldcraft selects 4 or 6 with a 50 hp cutoff and adds that "
+                         "contribution at each point. The cutoff and placement are study assumptions. Check actual motor "
+                         "data.",
     "values": {"times connected motor full-load amps": 4, "a motor of this many hp or more": 50,
                "times full-load amps for those motors": 6},
 }
 tables.TABLES["single_phase_half_winding_factors"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: an IEEE or UL figure as remembered, not from the NEC. Half-winding model for a line-to-neutral fault on a 120/240 V center-tapped single-phase "
-                         "transformer: full-winding R times 1.5 and X times 1.2, on half the voltage, which is 0.375 R "
-                         "and 0.30 X of the full winding's ohms (believed to match the IEEE 242 table's 0.75 R and 0.6 "
-                         "X on the half winding's own base, for 100 kVA and under). At 167 kVA and over that table "
-                         "gives 1.0 X on the half winding's base, 0.50 X of the full winding: the light end, worked "
-                         "beside the 0.30 X heavy end (an interlaced winding). The maker's figure governs.",
+    "believed_to_match": "Not a code value: Eaton Bussmann, Short-Circuit Current Calculations, pp. 195 and 197. "
+                         "Converting half-kVA, half-voltage per-unit multipliers to full-winding ohms gives 0.375 R and "
+                         "0.30 X, or 0.50 X for the listed 167 to 500 kVA examples. Using both cases above the threshold "
+                         "and extending beyond listed ratings are study assumptions.",
     "values": {"R multiplier": 1.5, "X multiplier": 1.2, "X multiplier, 167 kVA and over, light end": 2.0,
                "light end from, kVA": 167},
 }
 tables.TABLES["breaker_test_x_r"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: an IEEE or UL figure as remembered, not from the NEC. X/R of the test circuit a device's interrupting rating was proven at. Molded case by its "
-                         "rating, from the test power factor (believed to match UL 489: 50, 30, 20 percent PF). "
-                         "Low-voltage power circuit breaker (believed to match IEEE C37.13): unfused 15 percent PF, "
-                         "given only at 22,000 A and up, fused 20 percent PF. Fuse over 10,000 A: taken at 4.9. Fuse "
-                         "rated 10,000 A or less: taken at 1.7. The fuse maker's test X/R governs.",
-    "values": {"molded case, 10 kA and under": 1.7, "molded case, over 10 through 20 kA": 3.2,
+    "believed_to_match": "Not a code value: TSEWG TP-6 Tables 1 and 2 give minimum test X/R for molded-case and power "
+                         "breakers by rating and type. The fuse proxies and the 22 kA classification cutoff are "
+                         "Fieldcraft assumptions. Confirm the actual device listing.",
+    "values": {"molded case, 10 kA and under": 1.73, "molded case, over 10 through 20 kA": 3.18,
                "molded case, over 20 kA": 4.9, "power breaker, unfused": 6.6, "power breaker, fused": 4.9,
                "fuse": 4.9, "fuse, 10 kA and under": 1.7, "power circuit breaker, least rating, amps": 22000},
 }
@@ -241,15 +232,15 @@ tables.TABLES["parallel_minimum_size"] = {
 }
 tables.TABLES["transformer_zero_sequence_ratio"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: a typical industry figure as remembered, not from the NEC. Zero-sequence impedance of a delta-wye transformer as a share of its positive-sequence "
-                         "impedance. Three-legged core delta-wye units run about 0.85 to 1.0. The high figure takes "
-                         "0.85 (more ground-fault current), the lower figure takes 1.0. The maker's number governs.",
+    "believed_to_match": "Not a code value: AESO Transformer Modelling Guide, p. 62, delta to grounded wye. The 0.85 "
+                         "approximation assumes the modeled core and grounding. The 1.0 comparison is a study scenario. "
+                         "Obtain sequence data from the maker.",
     "values": {"high figure": 0.85, "lower figure": 1.0},
 }
 tables.TABLES["common_interrupting_ratings"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Interrupting ratings in amps that breakers, switchboards, and fuses are commonly sold "
-                         "with. A rating not on this list is usually a misread label. Not a code table.",
+    "believed_to_match": "Not a code value: Fieldcraft list for detecting possible input mistakes only. It cannot "
+                         "establish a rating or exclude an unlisted product. Use the nameplate at the system voltage.",
     "values": {"ratings in amps": [5000, 7500, 10000, 14000, 18000, 22000, 25000, 30000, 35000, 42000, 50000,
                                    65000, 85000, 100000, 125000, 150000, 200000, 300000]},
 }
@@ -649,7 +640,7 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
     r.use_table("typical_transformer_x_r")
     xkey = _typical_xr_key(kva)
     xr = float(tables.lookup("typical_transformer_x_r", xkey))
-    r.step("Transformer X/R", "typical X/R by size, taken at the high end of the range", xkey, fmt(xr))
+    r.step("Transformer X/R", "assumed by size for this study. Confirm X/R from the transformer test report", xkey, fmt(xr))
 
     zh = None
     if z is not None:
@@ -900,7 +891,7 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
             zu_h = _split(v * v / (uh * 1000.0), uxr_used)
             level = util
             r.step("Utility X/R" + (" (none given)" if uxr is None else ""),
-                   "typical utility X/R, high end" if uxr is None else "off the letter", "", fmt(uxr_used))
+                   "assumed utility X/R for this study" if uxr is None else "off the letter", "", fmt(uxr_used))
             r.step("Utility impedance at the secondary, in series", "Zu = V squared / (utility kVA x 1000)",
                    f"{fmt(v)} x {fmt(v)} / ({fmt(util)} x 1000)" +
                    (f"; high: {fmt(v)} x {fmt(v)} / ({fmt(uh)} x 1000)" if util_high is not None else ""),
@@ -1269,7 +1260,7 @@ def rating(d: dict, key: str = "interrupting_rating", dev=None, r: Result = None
         raise ValueError(f"An interrupting rating of {fmt(v, 4)}{at} looks like kA. Give amps: {fmt(v * 1000)}. Ask.")
     cap = RATING_MAX_FUSE if dev == "fuse" else RATING_MAX
     if v > cap:
-        raise ValueError(f"An interrupting rating of {fmt(v)} A{at} is over {fmt(cap)} A. Breakers and gear top out at "
+        raise ValueError(f"An interrupting rating of {fmt(v)} A{at} is over {fmt(cap)} A. This study stops at "
                          "200,000 A and fuses at 300,000 A. Read the label back: 22,000 with an extra zero is 220,000. "
                          "Ask.")
     if r is not None:
@@ -1430,7 +1421,7 @@ def point(r: Result, src: dict, name: str, frl: float, frh: float, fx: float,
     dev_eff = dev
     if rated is not None and dev == "power breaker" and rated < PCB_MIN:
         dev_eff = "unknown"
-        r.step(f"Device at {name}", f"a power circuit breaker rated under {fmt(PCB_MIN)} A: none is sold that low, so it "
+        r.step(f"Device at {name}", f"a power circuit breaker rated under {fmt(PCB_MIN)} A: below the study cutoff, so it "
                "is taken as an unknown device", f"{fmt(rated)} A", "unknown device")
     p["dev_eff"] = dev_eff
     if rated is None:

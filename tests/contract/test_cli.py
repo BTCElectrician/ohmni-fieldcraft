@@ -38,7 +38,7 @@ LARGEST = "999999999999.999999999999"
 
 @pytest.mark.parametrize(("tool", "request_body"), [
     ("concrete-volume", {**CONCRETE, "width_ft": "1e30", "height_ft": "1e30", "length_ft": "1e30"}),
-    ("concrete-volume", {**CONCRETE, "width_ft": LARGEST, "height_ft": LARGEST, "length_ft": LARGEST}),
+    ("concrete-volume", {**CONCRETE, "width_ft": "1000000000000", "height_ft": LARGEST, "length_ft": LARGEST}),
     ("concrete-volume", {**CONCRETE, "allowance_fraction": "10"}),
     ("unit-convert", {"value": "9e999999", "source_unit": "ft", "target_unit": "in"}),
     ("unit-convert", {"value": "1E+2", "source_unit": "ft", "target_unit": "in"}),
@@ -49,6 +49,19 @@ def test_extreme_or_loose_numbers_return_the_json_error_contract(tmp_path, tool,
     code, output = cli("calculate", tool, "--input", str(request))
     assert code == 2 and output["status"] == "invalid_input"
     assert output["errors"][0]["next_action"]
+
+
+def test_concrete_cli_accepts_the_largest_valid_decimal_dimensions(tmp_path):
+    request = tmp_path / "maximum.json"
+    request.write_text(json.dumps(dict(CONCRETE, width_ft=LARGEST, height_ft=LARGEST, length_ft=LARGEST)),
+                       encoding="utf-8")
+    code, output = cli("calculate", "concrete-volume", "--input", str(request))
+    assert code == 0 and output["status"] == "completed"
+    # Independent integer calculation, with hundredths rounded half up after the 10% allowance.
+    numerator = (10**24 - 1)**3 * 110
+    denominator = 10**36 * 27
+    cents = (2 * numerator + denominator) // (2 * denominator)
+    assert output["data"]["total_yd3"] == f"{cents // 100}.{cents % 100:02}"
 
 
 def test_tools_lists_every_calculator_and_describes_one():

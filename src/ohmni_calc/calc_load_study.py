@@ -209,8 +209,9 @@ tables.TABLES["load_study_scale_check"] = {
 tables.TABLES["load_study_year"] = {
     "basis": "product",
     "believed_to_match": "Not a code value: this pack's own line. This pack's own lines, not code values. A span of this many days or more with at least this "
-                         "percent covered counts as a year. On a year, the days short of a full year count as holes.",
-    "values": {"least span, days": 350, "least covered, percent": 95, "a full year, days": 365},
+                         "percent covered is evaluated as a provisional annual dataset. A span short of a calendar "
+                         "year stays open and the days short are counted as holes.",
+    "values": {"least span, days": 350, "least covered, percent": 95},
 }
 tables.TABLES["load_study_holes"] = {
     "basis": "product",
@@ -299,7 +300,6 @@ PF_IMPLIED_MAX = float(_SC["kW with no power factor given: highest power factor 
 _YR = tables.TABLES["load_study_year"]["values"]
 YEAR_DAYS = float(_YR["least span, days"])
 YEAR_PCT = float(_YR["least covered, percent"])
-FULL_YEAR = float(_YR["a full year, days"])
 _HO = tables.TABLES["load_study_holes"]["values"]
 GAP_X = float(_HO["gap: spacing over, times the interval"])
 ROUTINE_PCT = float(_HO["routine zero: more than, percent of that weekday's dates"])
@@ -1160,12 +1160,20 @@ def _interval(r: Result, rows, units: str, onsite: bool, where: str) -> dict:
     sa, sb = K[best[1][0]], K[best[1][1]]
 
     r.use_table("load_study_year")
+    first_interval_start = wall[0] - timedelta(minutes=interval)
+    if (first_interval_start.month, first_interval_start.day) == (2, 29):
+        anniversary = first_interval_start.replace(year=first_interval_start.year + 1, month=3, day=1)
+    else:
+        anniversary = first_interval_start.replace(year=first_interval_start.year + 1)
+    annual_days = (anniversary - first_interval_start).days
+    short_days = max(0.0, annual_days - span_wall / 1440.0)
+    if short_days * 1440.0 <= tol:
+        short_days = 0.0
     if span_wall >= YEAR_DAYS * 1440.0 - tol and cov_pct >= YEAR_PCT - 1e-9:
         way = "year"
-        r.step("A year", f"a span of {fmt(YEAR_DAYS)} days or more with at least {fmt(YEAR_PCT)} percent covered, this "
-               "pack's own line", f"{_days(span_wall)}, {cov_pct:.1f}% covered",
-               "a year" + (f", {_days(span_wall)}, under {fmt(FULL_YEAR)}" if span_wall < FULL_YEAR * 1440.0 - tol
-                           else ""))
+        r.step("Annual dataset", f"use {fmt(YEAR_DAYS)} days and {fmt(YEAR_PCT)}% coverage for diagnostic arithmetic; "
+               "NEC 220.87 annual demand requires a full year", f"{_days(span_wall)}, {cov_pct:.1f}% covered",
+               f"{_days(span_wall)}, short of the {annual_days}-day anniversary" if short_days else "a full year")
     elif longest >= DAYS_30 * 1440.0 - tol:
         way = "30 day"
         r.step("The 30 day way", f"the longest stretch with no hole, {fmt(DAYS_30)} days or more and short of a year. "
@@ -1236,19 +1244,17 @@ def _interval(r: Result, rows, units: str, onsite: bool, where: str) -> dict:
                  and dd not in dark_dates]
     lost_day = lost_days[0] if lost_days else None
     day_count = span_wall / 1440.0
-    short_days = 0.0
     if way == "year":
-        short_days = max(0.0, FULL_YEAR - day_count)
-        if short_days * 1440.0 <= tol:
-            short_days = 0.0
         busy_holes += short_days * len(busy) * 60.0
-        day_count = max(day_count, FULL_YEAR)
+        day_count = max(day_count, annual_days)
+    else:
+        short_days = 0.0
     busy_time = day_count * len(busy) * 60.0
     busy_pct = busy_holes / busy_time * 100.0 if busy_time > 0 else 0.0
     r.step("Busy hours", f"the clock hours that hold the top {fmt(BUSY_TOP)} percent of the windows that carry load, "
            "found from the readings as they came, zero windows left out. Holes in them "
            + ("(and the days short of a full year) " if way == "year" else "") + "against the busy-hour time",
-           ", ".join(f"{h:02d}:00" for h in busy) + (f"; {fmt(short_days, 1)} days short of {fmt(FULL_YEAR)}"
+           ", ".join(f"{h:02d}:00" for h in busy) + (f"; {fmt(short_days, 1)} days short of {annual_days}"
                                                       if short_days else ""),
            f"{edge_pct(busy_pct, (BUSY_PCT,), 2)}% of the busy-hour time in holes")
     near = [w for w in wins if w[1] >= (1.0 - BESIDE_PCT / 100.0) * peak_raw - 1e-12]
@@ -1922,7 +1928,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         if value > (0 if given_units in ("kwh", "kvah") else peak_raw):
             unplaced_peak = (f"reading {row} has {fmt(value, 3)} {_SHOW[given_units]} without a readable timestamp. "
                              "The total uses only timed readings. Get the corrected timestamp and rerun the study")
-    withhold_room = bool(unplaced_peak) or scale["state"] in ("off", "hole")
+    withhold_room = bool(unplaced_peak or d["short_days"]) or scale["state"] in ("off", "hole")
     if not withhold_room:
         r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
                f"{_a(max(room, 0.0))} A")
@@ -2190,6 +2196,9 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                                                           "Record again, with no hole in the busy hours", "", "")[0],
                        f"{edge_pct(d['busy_pct'], (BUSY_PCT,), 1)}% of the busy hours are holes: "
                        + way_out("", "", "fill them, or use the bills", "record again")[1]))
+    if d["short_days"]:
+        doubts.append(("the interval data is short of a full year. Add the missing annual demand data or use a "
+                       "separately qualified 30-day study", "annual demand data is incomplete"))
     for a_m, b_m, v, wa, wb in d["frozen"]:
         if ct_m is not None and a_m - EPS <= ct_m <= b_m + EPS and agree:
             r.step("Frozen stretch cleared", "a clamp reading taken inside it agrees with it",
@@ -2248,11 +2257,15 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         add(f"Recording: {d['months']} months of billing demand", "pass" if rec_ok else "marginal",
             f"{MONTHS} or more, the monthly bills." if rec_ok else f"MARGINAL. Short of {MONTHS} months.")
     else:
-        name = {"year": f"Recording: a year, {_days(d['span_wall'])}, {d['cov_pct']:.1f}% covered",
+        annual_label = "partial annual dataset" if d["short_days"] else "a year"
+        name = {"year": f"Recording: {annual_label}, {_days(d['span_wall'])}, {d['cov_pct']:.1f}% covered",
                 "30 day": f"Recording: {_days(d['longest'])} with no hole, the 30 day way",
                 "preview": f"Recording: {_dur(d['covered'])} covered"}[d["way"]]
-        add(name, "marginal" if preview else "pass", "MARGINAL. Not enough recording to decide." if preview else
-            ("A year." if d["way"] == "year" else f"At least {fmt(DAYS_30)} days with no hole."))
+        if preview or d["short_days"]:
+            add(name, "marginal", "MARGINAL. The annual dataset is incomplete." if d["short_days"] else
+                "MARGINAL. Not enough recording to decide.")
+        else:
+            add(name, "pass", "A year." if d["way"] == "year" else f"At least {fmt(DAYS_30)} days with no hole.")
         hid = d["beside"] or d["lost_day"] or d["busy_pct"] > BUSY_PCT + 1e-9
         add(f"Holes that could hide the peak: {edge_pct(d['busy_pct'], (BUSY_PCT,), 2)}% of the busy hours"
             + (", one beside the peak" if d["beside"] else "") + (", half or more of a busy day missing"
@@ -2339,7 +2352,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         rec_words = (f"{d['months']} months, by the monthly bills" if d["way"] == "monthly" else
                      f"{d['months']} months of bills, a preview")
     elif d["way"] == "year":
-        rec_words = f"a year, {_days(d['span_wall'])}, {d['cov_pct']:.1f} percent covered"
+        annual_label = "partial annual dataset" if d["short_days"] else "a year"
+        rec_words = f"{annual_label}, {_days(d['span_wall'])}, {d['cov_pct']:.1f} percent covered"
     elif d["way"] == "30 day":
         rec_words = f"{_days(d['longest'])} with no hole, the 30 day way"
     else:
@@ -2473,8 +2487,9 @@ HOLE_MARKS = 40  # the most short holes the picture marks one by one
 
 
 def _figure(amps, d, highest, plus, existing, total, rating, cond, limit, governs, state, notes, pct_l, every) -> str:
-    way = {"year": "a year", "30 day": "the 30 day way", "preview": "a preview", "monthly": "a year by the bills"}[
-        d["way"]]
+    annual_label = "partial annual dataset" if d["short_days"] else "a year"
+    way = {"year": annual_label, "30 day": "the 30 day way", "preview": "a preview",
+           "monthly": "a year by the bills"}[d["way"]]
     c = svg.Canvas(900, 560, "Load study", _short(f"{way}, {every}. Highest phase against the {fmt(limit)} A limit",
                                                   104))
     lim_word = f"{_a(total)} A of the {fmt(limit)} A limit, {edge_pct(pct_l)}%"

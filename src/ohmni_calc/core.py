@@ -142,7 +142,7 @@ class Result:
         edition = self.table_edition or tables.active_edition()
         unchecked, references = self._table_references(edition)
         if unchecked:
-            out += ["Confirm the unchecked sources below before using this result.", ""]
+            out += ["Review the job data and assumptions below before using this result.", ""]
         out.append("The answer")
         for k, v in self.answer.items():
             if k not in ("method_id", "commercial_service_study_input"):

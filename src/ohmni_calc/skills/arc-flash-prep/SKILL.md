@@ -44,7 +44,7 @@ Talk first. It should feel like working the problem with another electrician, no
 5. Give the answer first, starting with the line above, then the `sheet` line: COMPLETE only when all 16 are in hand and every number is inside the model's range; MARGINAL leads with the one thing to get first; FAIL means a number is outside the model at any voltage and the engineer needs another method. "This is a data sheet, no energy and no PPE. MARGINAL: you have 9 of 16. First get the trip settings off the trip unit or the coordination study..."
 6. Show the picture (`sheet.svg` in the new result folder). The red banner across the top says it gives no energy, no PPE, no boundary. Point at it. A number outside the model shows FAIL in red, one waiting on the voltage shows CHECK, and the tag at the bottom says COMPLETE (green), MARGINAL or FAIL.
 7. Walk the sheet only as far as they want.
-8. **Say where the tables come from.** The model range is an IEEE 1584 figure, not from the NEC, and it is not checked against the printed standard. The worksheet lists it under "TABLE VALUES NOT YET CHECKED." Tell them that plainly.
+8. **Say where the tables come from.** The scope screen uses published IEEE 1584 training material. Confirm applicability with the study engineer. The worksheet lists it under "What to confirm on this job." Tell them that plainly.
 9. Say every warning the calculator returned. Do not drop one.
 10. Offer the next move: "Want to run fault-current for this bus? Want a sheet for the next panel down?"
 
@@ -66,4 +66,4 @@ Then show them the code: open `src/ohmni_calc/calc_arc_flash_prep.py`. There is 
 
 ## Tables it uses
 
-The range the common arc flash model covers (believed to match IEEE 1584-2018 as remembered), added by the calculator to `src/ohmni_calc/tables.py` at import. It is not checked against the printed standard. Say so out loud.
+The numerical screen uses the range table on slide 9 of the [IEEE PES/IAS introduction to IEEE 1584-2018](https://r7.ieee.org/sas-pesias/wp-content/uploads/sites/47/2020/02/Introduction-to-the-2018-Edition-of-IEEE-1584.pdf#page=9). A complete checklist still needs an engineer to establish applicability and run the study.

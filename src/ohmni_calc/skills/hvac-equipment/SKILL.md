@@ -42,7 +42,7 @@ Talk first. It should feel like working the problem with another electrician, no
 5. Give the answer first, in one line. If a check failed, lead with that. "Number 10 copper. Fuses no bigger than 45, and the plate says fuse only, so no breaker."
 6. Show the picture (`sheet.svg` in the new result folder).
 7. Walk the worksheet only as far as they want.
-8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code, and they should check them against their own book.
+8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "What to confirm on this job," explain which assumptions or references still need job evidence.
 9. Say every warning the calculator returned. Do not drop one, including the reminders about the service receptacle, the GFCI, and the short-circuit current rating.
 10. Offer the next move: "Want the voltage drop on that run? Want the wire derated for the roof?"
 

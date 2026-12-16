@@ -113,13 +113,14 @@ tables.TABLES.setdefault("chicago_wiring_methods", {
 })
 tables.TABLES.setdefault("chicago_added_requirements", {
     "basis": "rule",
-    "believed_to_match": "Chicago 14E-4-450, 14E-1-110, 14E-2-215, 14E-3-368, 14E-1-100",
+    "believed_to_match": "Chicago 14E-4-450, 14E-1-110, 14E-2-215, 14E-3-368, 14E-1-100, 14E-4-408",
     "values": {
         "transformer": "A transformer, other than a Class 2 or Class 3 one, needs a lockable disconnect for its "
                        "primary in sight of it: visible, not more than 50 ft away, and as close as practicable "
                        "(450.14 as amended, and Chicago's definition of in sight)",
         "added load": "Adding a load the installation was not originally approved for means the installer has to "
-                      "bring the existing installation up to what applies to it as modified, and is responsible "
+                      "bring the existing installation up to what applies to it as modified. Installers of a load, "
+                      "generating device or energy storage system are responsible "
                       "for the adequacy of the service afterward (110.12(D), added by Chicago)",
         "plans": "Chicago wants plans before a permit for, among other cases, a new or replacement service or "
                  "feeder of 400 A or more, or over 240 V to ground, with load calculations and the available fault "
@@ -130,7 +131,8 @@ tables.TABLES.setdefault("chicago_added_requirements", {
         "special service": "A service switchboard with a single disconnect framed over 1,200 A, or a sequence "
                            "service whose frames add to over 1,200 A, is a special service: the builder's drawings "
                            "go to the utility, which stamps them with the available fault current, and then to the "
-                           "city before the gear ships (408.11(B), added by Chicago). Use that stamped fault "
+                           "authority having jurisdiction. The manufacturer needs that authority’s approval before "
+                           "delivery or installation (408.11(B), added by Chicago). Use that stamped fault "
                            "current",
         "busway": "Busway where a sprinkler would wet it has to be listed weatherproof or raintight (368.12(F), "
                   "added by Chicago)",

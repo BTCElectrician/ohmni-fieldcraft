@@ -114,13 +114,20 @@ class ExistingPlusNewLoad(unittest.TestCase):
         measured = ohmni_calc.run(NAME, dict(kw, existing_power_factor_basis="measured"))
         self.assertTrue(measured.answer["fits"].startswith("Fits: 740.4 A"))
 
-    def test_not_from_the_highest_phase_is_raised_at_the_heavy_end(self):
-        r = ohmni_calc.run(NAME, job(existing_on_highest_phase="unknown", existing_power_basis=None,
-                                     new_loads=[dict(BASE["new_loads"][0], kva=230)]))
-        # Base: 375 + 230 = 605 kVA / 831.3844 = 727.70 A. Heavy: 300 x 1.10 = 330 x 1.25 = 412.5 + 230 = 642.5 kVA
-        # = 772.81 A. Both under 800 A, so it fits clean even with the allowance.
-        self.assertTrue(r.answer["fits"].startswith("Fits: 727.7 A"))
-        self.assertIn("772.81 A", r.answer["at the heavy end"])
+    def test_thirty_day_study_needs_highest_phase_even_when_both_estimates_fit(self):
+        for edition in (2017, 2023):
+            for highest in ("no", "unknown"):
+                with self.subTest(edition=edition, highest=highest):
+                    r = ohmni_calc.run(NAME, job(nec_edition=edition, existing_on_highest_phase=highest,
+                                                 existing_power_basis=None,
+                                                 new_loads=[dict(BASE["new_loads"][0], kva=230)]))
+                    # The diagnostic calculations still report 727.7 A and 772.81 A against 800 A.
+                    self.assertTrue(r.answer["fits"].startswith("MARGINAL: 727.7 A"))
+                    self.assertIn("772.81 A", r.answer["at the heavy end"])
+                    self.assertEqual(check(r, "Highest-loaded phase for the 30-day recording").state, "marginal")
+                    self.assertEqual(check(r, "Fits under the limit").state, "marginal")
+                    self.assertIn("maximum 15-minute demand", r.answer["what clears it"])
+                    self.assertIn("withheld", r.answer["room left, as the study counts it"])
 
     def test_the_rules_conditions(self):
         r = ohmni_calc.run(NAME, job(onsite_generation_or_peak_shaving="yes"))
@@ -158,13 +165,28 @@ class ExistingPlusNewLoad(unittest.TestCase):
         out = {"name": "Old racks", "source": "Fictional E-601 removed load row.", "kva": 50,
                "figure_basis": "estimated", "ran_during_recording": "yes"}
         r = ohmni_calc.run(NAME, job(removed_loads=[out]))
-        # Base: 475 - 50 = 425 kVA = 511.196 A, printed 511.2 A. Heavy takes no credit for an estimate: 571.34 A.
-        self.assertTrue(r.answer["fits"].startswith("Fits: 511.2 A"))
+        # The supplied 475 - 50 = 425 kVA comparison is 511.2 A.
+        # The verdict uses 475 kVA or 571.34 A without the unproven credit.
+        self.assertIn("511.2 A", r.answer["total, as the study counts it"])
+        self.assertTrue(r.answer["fits"].startswith("Fits: 571.34 A"))
         self.assertIn("571.34 A", r.answer["at the heavy end"])
+        self.assertIn("withheld", r.answer["room left, as the study counts it"])
         not_running = ohmni_calc.run(NAME, job(removed_loads=[dict(out, ran_during_recording="no")]))
         self.assertTrue(not_running.answer["fits"].startswith("Fits: 571.34 A"))
         measured = ohmni_calc.run(NAME, job(removed_loads=[dict(out, figure_basis="measured")]))
-        self.assertIn("511.2 A", measured.answer["at the heavy end"])
+        self.assertIn("571.34 A", measured.answer["at the heavy end"])
+        self.assertTrue(measured.answer["fits"].startswith("Fits: 571.34 A"))
+        self.assertIn("withheld", measured.answer["room left, as the study counts it"])
+        # Credits must not consume the added load or the demand multiplier.
+        for combined in ([dict(out, kva=700)], [dict(out, kva=175), dict(out, kva=175)]):
+            with self.subTest(combined=combined), self.assertRaisesRegex(ValueError, "exceeds the recorded existing"):
+                ohmni_calc.run(NAME, job(removed_loads=combined))
+        # A 550 A installation would appear to fit if a load measured elsewhere
+        # in the recording were also assumed to have run in the controlling demand window.
+        unresolved = ohmni_calc.run(NAME, job(rating_amps=550, removed_loads=[dict(out, figure_basis="measured")]))
+        self.assertTrue(unresolved.answer["fits"].startswith("MARGINAL: 511.2 A"))
+        self.assertIn("qualified existing peak", unresolved.answer["what clears it"])
+        self.assertIn("withheld", unresolved.answer["room left, as the study counts it"])
 
     def test_single_phase_new_load_lands_on_one_phase(self):
         r = ohmni_calc.run(NAME, job(new_loads=[{"name": "Heater", "source": "Fictional E-601", "kva": 20,

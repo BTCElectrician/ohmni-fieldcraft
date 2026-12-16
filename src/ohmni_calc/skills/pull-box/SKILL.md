@@ -59,4 +59,4 @@ Then show them the code: open `src/ohmni_calc/calc_pull_box.py`. Their numbers g
 
 ## Tables it uses
 
-Rigid conduit outside diameters for the knockout layout, and the pull box multipliers (8 and 6) kept as a rule table, from `src/ohmni_calc/tables.py` and the calculator. The 1-1/2 inch clear space is the pack's own figure, not a code value. The math reads the multipliers from the table, so a corrected table corrects every answer. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments are not applied.
+Rigid conduit outside diameters for the knockout layout, and the pull box multipliers (8 and 6) kept as a rule table, from `src/ohmni_calc/tables.py` and the calculator. The 1-1/2 inch clear space is the pack's own figure, not a code value. The math reads the multipliers from the table, so a corrected table corrects every answer. If the worksheet prints "What to confirm on this job," explain which assumptions or references still need job evidence. Chicago's amendments are not applied.

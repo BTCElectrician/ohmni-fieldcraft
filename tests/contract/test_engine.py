@@ -42,7 +42,7 @@ def test_engine_example_runs_and_keeps_the_unchecked_table_warning(name):
         assert f"NEC {edition}" in data["code_basis"]
     assert set(data["unverified_tables"]).isdisjoint(data["machine_checked_tables"])
     if data["unverified_tables"]:
-        assert "TABLE VALUES NOT YET CHECKED" in data["worksheet"]
+        assert "What to confirm on this job" in data["worksheet"]
     for words in data["machine_checked_tables"].values():
         assert "checked against the printed" in words.lower() or words.startswith("Compared with the published")
         assert "machine" not in words.lower() and "person" not in words.lower()

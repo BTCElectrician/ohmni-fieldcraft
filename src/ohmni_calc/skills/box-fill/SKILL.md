@@ -16,7 +16,7 @@ When the electrician asks only about the fill or spare room in a box already in 
 Talk first. It should feel like working the problem with another electrician, not filling in a form.
 
 1. Ask what box and what's in it. Take it the way they say it: "4 square inch and a half, six 12s, two grounds, a duplex."
-2. Ask only for what's missing, one or two things at a time:
+2. Ask only for what's missing, one or two things at a time. Check whether the box has a terminal block assembly. If it does, stop before giving a fill verdict and refer to the applicable code (2023 NEC 314.16(B)(6)).
    - What box, and how deep in inches? Or the cubic inches stamped in it, up to 2,000. "4 square inch and a half", "4 sq x 1-1/2" and "4 SQ BY 1-1/2" all read. Over 100 cubic inches it warns that a box that size holding number 4 and larger is sized as a pull box. If they give both and the table volume for that box does not match their number, the calculator stops and you ask which is right. Put only the box in `box`, never a ring or extension.
    - Is there a divider in it? A divided box is refused: each side is its own box, with its own volume and its own wires. Run each side by itself.
    - A mud ring or extension ring with its cubic inches marked on it? Give that in `extra_volume_cuin`. An extension ring or a second box that is not marked: what size is it? Give it by name in `extension`, like "4 sq x 1-1/2". A standard size takes its volume from the box table. Not marked and not a standard size, it counts 0 and the answer says so.
@@ -72,4 +72,4 @@ Then show them the code: open `src/ohmni_calc/calc_box_fill.py`. It is short. Th
 
 ## Tables it uses
 
-The cubic inch allowance per wire size and, when used to check the existing box or an extension or to suggest a replacement, the standard metal box volumes from `src/ohmni_calc/tables.py`. Replacement suggestions also reference the device yoke catalog. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.
+The cubic inch allowance per wire size and, when used to check the existing box or an extension or to suggest a replacement, the standard metal box volumes from `src/ohmni_calc/tables.py`. Replacement suggestions also reference the device yoke catalog. If the worksheet prints "What to confirm on this job," explain which assumptions or references still need job evidence.

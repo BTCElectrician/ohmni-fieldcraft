@@ -39,7 +39,7 @@ SHOE_KEY = "hand or one-shot shoe, times the code minimum"
 IMC_LIGHT = 0.96
 # Words that mean a coated pipe. A coating makes the pipe fatter than the bare pipe under it.
 # With no figure off the maker's sheet, a coated pipe is worked as bare pipe plus this much on the diameter: the
-# pack's own heavy end, 1/8 inch a side, about three times the usual 40 mil coat. Clear at this, it clears.
+# planning estimate, 1/8 inch a side. The actual coated outside diameter is required for a clearance verdict.
 COAT_HEAVY_IN = 0.25
 
 EXAMPLE = {
@@ -341,6 +341,12 @@ def parallel_rack(inputs: dict) -> Result:
             flags.append(("fail", "pipes hit"))
             r.warn(f"The pipes hit at {inches(spacing)} on center. The marks below are the trig for that spacing, "
                    "but the rack cannot be built on it. Open the spacing or go to a smaller pipe.")
+        elif ask and name.startswith("PVC-coated") and gap >= 0:
+            clear = "marginal"
+            r.check(cname, True, f"MARGINAL: give {ask}. The planning estimate leaves {gap:.3f} in between "
+                    "the pipes. The actual coated diameter is needed to confirm clearance.")
+            clear_ans = f"MARGINAL, give {ask}; estimated clearance {gap:.3f} in"
+            flags.append(("marginal", "coated diameter needed"))
         elif ask and gap < 0:
             clear = "marginal"
             coated = name.startswith("PVC-coated")

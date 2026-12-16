@@ -63,7 +63,7 @@ VSTEPS = 720               # integration steps through one vertical bend
 
 tables.TABLES.setdefault("pulling_limits", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Cable makers' pulling guides: tension on the conductors in lb per circular mil, the 80 "
+    "believed_to_match": "Not a code value: Southwire's Power Cable Installation Guide, Tables 4 and 7 and E-6. Conductor limits assume soft copper or AA-8000 aluminum. The 80 "
                          "percent share with more than three, a common sidewall pressure limit for 600 V power cable "
                          "in lb per foot of bend radius, the jam window and its 1.05 oval factor, and the bend total "
                          "between pull points (believed to match the 360 degree limit in the raceway articles; check "
@@ -75,21 +75,17 @@ tables.TABLES.setdefault("pulling_limits", {
 })
 tables.TABLES.setdefault("pulling_attachment_limits", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Common figures for how the rope is made up to building wire: a basket grip over the "
+    "believed_to_match": "Not a code value: Southwire's Power Cable Installation Guide, page 10, general screening caps. A basket grip over the "
                          "insulation held to about 1,000 lb, and a pulling eye on the conductors capped near 10,000 lb. "
                          "THE CABLE MAKER'S AND THE GRIP OR EYE MAKER'S OWN FIGURES GOVERN.",
     "values": {"basket grip lb": 1000, "pulling eye cap lb": 10000},
 })
 tables.TABLES.setdefault("pulling_friction", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Lubricated pulls. When the lube maker's figure is not given: every wire THHN or THWN-2, the "
-                         "nylon jacket, riders aside, is worked at 0.25 and, in EMT, IMC, or rigid, 0.40 (Southwire's "
-                         "power cable installation guide lists 0.40 for a nylon jacket in metal conduit, so 0.35 was "
-                         "not the heavy end there), or 0.35 in PVC; anything else at 0.35 and 0.5. A check passes "
-                         "clean only at the higher figure, and one that fails there and passes at the lower is MARGINAL "
-                         "until the lube maker's figure is given. A supplied figure under the lower one is worked at "
-                         "the lower one. Published lab friction can differ from job conditions. A dry pull runs "
-                         "higher still. THE LUBE MAKER'S FIGURE GOVERNS.",
+    "believed_to_match": "Not a code value: lubricated-pull scenarios. Table 6 of Southwire's Power Cable "
+                         "Installation Guide gives nylon 0.40 with metal and 0.35 with PVC. Other entries are "
+                         "Fieldcraft planning assumptions. Confirm the actual jacket, raceway, and lubricant. "
+                         "The calculation compares two assumed friction values when the installer supplies none.",
     "values": {"nylon: worked at": 0.25, "nylon in EMT, IMC, or rigid: checked at": 0.40,
                "nylon in PVC: checked at": 0.35, "other: worked at": 0.35, "other: checked at": 0.5},
 })
@@ -290,7 +286,7 @@ def _attachment(raw) -> str:
                      "Ask how the rope is made up to the cable.")
 
 
-def _segments(raw_segs, ts: str) -> list:
+def _segments(raw_segs, ts: str, bore_in: float) -> list:
     if raw_segs in (None, "", []):
         raise ValueError("Missing input: segments. Ask the user to walk the run from one end to the other, each straight "
                          "with its length in feet and each bend with its angle. Do not guess.")
@@ -372,6 +368,7 @@ def _segments(raw_segs, ts: str) -> list:
                                      "it turns, walking from end a.")
                 sign = 1 if turn == "up" else -1
             segs.append({"kind": "bend", "k": nb, "angle": angle, "r_in": rad, "r_ft": rad / 12.0,
+                         "inside_r_ft": (rad - bore_in / 2) / 12.0, "bore_in": bore_in,
                          "vertical": plane == "vertical", "sign": sign, "r_given": r_given, "snapped": snapped})
         else:
             raise ValueError(f"Segment {i}: type is {s.get('type')!r}. Each piece of the run is a 'straight' or a "
@@ -555,10 +552,10 @@ def _walk(seq, W, mu_eff, t0, share):
         if s["kind"] == "bend" and s["vertical"]:
             t, wmax, held = _vertical_bend(t_in, W, mu_eff, s["r_ft"], s["a_in"], s["sign"], s["angle"], inside)
             # weight can add to the sidewall and never takes away: the larger of T out / R and the largest wall force
-            rows.append((s, t_in, t, share * max(wmax, t / s["r_ft"]), held))
+            rows.append((s, t_in, t, share * max(wmax, t / s["inside_r_ft"]), held))
         elif s["kind"] == "bend":
             t = _flat_bend(t_in, W, mu_eff, s["r_ft"], s["angle"])
-            rows.append((s, t_in, t, share * t / s["r_ft"], False))
+            rows.append((s, t_in, t, share * t / s["inside_r_ft"], False))
         elif s["kind"] == "gentle":
             t = t_in * math.exp(mu_eff * math.radians(s["angle"]))
             rows.append((s, t_in, t, None, False))
@@ -574,13 +571,14 @@ def _walk(seq, W, mu_eff, t0, share):
     return rows
 
 
-def _radius_to_pass(s, t_in, t_out, W, mu_eff, share, limit):
+def _radius_to_pass(s, t_in, W, mu_eff, share, limit):
     """Smallest whole-inch radius that brings this bend's sidewall to the limit, or None past 240 in."""
     def sw(r_in):
+        inside_r_ft = (r_in - s["bore_in"] / 2) / 12
         if not s["vertical"]:
-            return share * _flat_bend(t_in, W, mu_eff, r_in / 12.0, s["angle"]) / (r_in / 12.0)
+            return share * _flat_bend(t_in, W, mu_eff, r_in / 12.0, s["angle"]) / inside_r_ft
         t_out, wmax, _ = _vertical_bend(t_in, W, mu_eff, r_in / 12.0, s["a_in"], s["sign"], s["angle"])
-        return share * max(wmax, t_out / (r_in / 12.0))
+        return share * max(wmax, t_out / inside_r_ft)
 
     top = int(RADIUS_MAX_IN)
     if sw(top) > limit:
@@ -713,7 +711,7 @@ def pulling_tension(inputs: dict) -> Result:
                          "which end to put the puller on.")
     gentle_max = float(next(iter(tables.TABLES["pull_gentle_slope_change_deg"]["values"].values())))
     stretch_ft = float(next(iter(tables.TABLES["pull_slope_change_stretch_ft"]["values"].values())))
-    segs = _walk_slopes(_segments(inputs.get("segments"), ts), gentle_max, stretch_ft)
+    segs = _walk_slopes(_segments(inputs.get("segments"), ts, D), gentle_max, stretch_ft)
 
     # ---- the pipe and the wires: which are alike, which ride, and will they go in. Refused before any tension math.
     r.step("Pipe inside diameter", "from the pipe table", pipe, f'{D:.3f} in')
@@ -834,24 +832,28 @@ def pulling_tension(inputs: dict) -> Result:
                "before any raise for riders",
                f"(3 x {wc_c:.4f} - 2) / 3 = {sh_c:.4f}; {wc_t:.4f} / 2 = {sh_t:.4f}", f"{share0:.4f}")
         # Drag and sidewall share can cross their respective alternatives at different diameters.
-        if riders and (3 * pub - 2) / 3 > share0 + 1e-9:
-            share_pack = share0
-            share0 = (3 * pub - 2) / 3
-            rider_doubt = True
-            r.step("Sidewall share on the worst cable, three cables with riders, the heavy end",
-                   f"cradled (3 x wc - 2) / 3 on the mixed-size figure {fmt(pub)}, checked separately from drag. "
-                   f"The light end stays on the pack's own {share_pack:.4f}",
-                   f"(3 x {fmt(pub)} - 2) / 3", f"{share0:.4f}")
+        if riders:
+            mixed_share = max((3 * pub - 2) / 3, wc / 2)
+            if mixed_share > share0 + 1e-9:
+                share_pack, share0 = share0, mixed_share
+                rider_doubt = True
+                r.step("Sidewall share on the worst cable, three cables with riders, the heavy end",
+                       "the larger of the cradled share on the published mixed-size correction and half the "
+                       f"weight correction actually used. The light end keeps the three-cable share {share_pack:.4f}",
+                       f"larger of (3 x {fmt(pub)} - 2) / 3 and {wc:.4f} / 2", f"{share0:.4f}")
     else:
         r.use_table("pull_four_and_up_figures")
         if arr == "four":
             a4, s4 = float(up["four alike: weight correction, this plus x"]), float(up["four alike: sidewall share, this plus x"])
-            wc, share0 = a4 + x, s4 + x
-            r.step("Weight correction, four alike", f"{fmt(a4)} + x, x = d / (D - d). This pack's own figure, set over "
-                   "the reviewer's statics model of round cables in a round pipe",
-                   f"x = {d:.3f} / ({D:.3f} - {d:.3f}) = {x:.4f}; {fmt(a4)} + {x:.4f}", f"{wc:.4f}")
-            r.step("Sidewall share on the worst cable, four alike", f"{fmt(s4)} + x. This pack's own figure, set over "
-                   "the same model", f"{fmt(s4)} + {x:.4f}", f"{share0:.4f}")
+            floor = float(up["bundle: weight correction, at least"])
+            wc = max(floor, a4 + x)
+            share0 = max(s4 + x, wc / 2)
+            r.step("Weight correction, four alike", f"the larger of Polywater's {fmt(floor)} and Fieldcraft's "
+                   f"{fmt(a4)} + x, x = d / (D - d)",
+                   f"x = {d:.3f} / ({D:.3f} - {d:.3f}) = {x:.4f}; larger of {fmt(floor)} and {a4 + x:.4f}",
+                   f"{wc:.4f}")
+            r.step("Sidewall share on the worst cable, four alike", f"greater of the pack figure {fmt(s4)} + x and Polywater's WCF / 2",
+                   f"greater of {s4 + x:.4f} and {wc / 2:.4f}", f"{share0:.4f}")
         else:
             key = "five or more alike: weight correction, at least" if arr == "five" else \
                 "bundle: weight correction, at least"
@@ -870,19 +872,21 @@ def pulling_tension(inputs: dict) -> Result:
                        "passes here is MARGINAL, and FAIL only when it is over here too",
                        f"1 / sqrt(1 - {x:.4f}^2)", f"{wc_lo:.4f}")
             if arr == "five":
-                share0 = float(up["five or more alike: sidewall share"])
-                r.step("Sidewall share on the worst cable, five or more alike", "this pack's own figure, set over the "
-                       "same model", "", f"{share0:.4f}")
+                share0 = wc / 2
+                r.step("Sidewall share on the worst cable, five or more alike", "Polywater: weight correction / 2",
+                       f"{wc:.4f} / 2", f"{share0:.4f}")
             else:
-                share0 = 1.0
-                r.step("Sidewall share on the worst cable, a bundle", "the whole tension on one cable", "", "1.0000")
+                share0 = max(1.0, wc / 2) if n_total >= 4 else 1.0
+                r.step("Sidewall share on the worst cable, a bundle",
+                       "the whole tension on one cable, with a floor of half the weight correction for four or more",
+                       "", f"{share0:.4f}")
     rider_cmil = sum(g["cmil"] * g["count"] for g in riders)
     if wc_lo is None:
         wc_lo = wc
     total_cmil = sum(g["cmil"] * g["count"] for g in groups)
     share = share0
-    # two wires side by side each take half the squeeze in a bend: the light end of the share
-    share_lo0 = 0.5 if two_wire else (share_pack if share_pack is not None else share0)
+    # Published two-cable, side-by-side alternative.
+    share_lo0 = wc_lo / 2 if two_wire else (share_pack if share_pack is not None else share0)
     share_lo = share_lo0
     if rider_cmil > 0:
         part = rider_cmil / total_cmil
@@ -893,7 +897,7 @@ def pulling_tension(inputs: dict) -> Result:
                f"riders' part {fmt(rider_cmil, 0)} / {fmt(total_cmil, 0)} = {part:.4f}; "
                f"{share0:.4f} x {1 - part:.4f} + {part:.4f}", f"{share:.4f}")
     if two_wire:
-        r.step("Sidewall share, two wires, the light end", "the two side by side, each taking half; one riding the "
+        r.step("Sidewall share, two wires, the light end", "the two side by side use weight correction / 2; one riding the "
                "other puts it all on the bottom wire, the heavy end. A sidewall check passes clean only at the heavy "
                "end, and FAILS only when it is over here too", "", f"{share_lo:.4f}")
 
@@ -966,6 +970,8 @@ def pulling_tension(inputs: dict) -> Result:
                 r.step(f"Bend {s['k']} radius", f"not given, so the tightest standard bend for {ts} in pipe, the "
                        "heavy side; feet = inches / 12", f"{fmt(s['r_in'])} / 12",
                        f"{fmt(s['r_in'])} in, {s['r_ft']:.3f} ft")
+            r.step(f"Bend {s['k']} inside radius for sidewall", "centerline radius minus half the conduit bore",
+                   f"({fmt(s['r_in'])} - {D:.3f} / 2) / 12", f"{s['inside_r_ft']:.3f} ft")
         elif s["kind"] == "straight" and abs(s["rise"]) > 1e-9:
             r.step(f"Straight {s['n']} slope, from its rise", "slope = arcsin(rise / length), walking from "
                    f"{end_a} to {end_b}; a drop is negative", f"arcsin({fmt(s['rise'])} / {fmt(s['length'])})",
@@ -1114,20 +1120,21 @@ def pulling_tension(inputs: dict) -> Result:
                 r.step(f"Puller at {d_['puller']}: {_piece(s)}",
                        f"walked through the bend in {VSTEPS} small steps by its force balance: dT/ds = effective "
                        "friction x |N| + W x sin(slope), wall force N = T / radius "
-                       f"{'-' if s['sign'] > 0 else '+'} W x cos(slope); sidewall = share x the larger of T out / radius "
+                       f"{'-' if s['sign'] > 0 else '+'} W x cos(slope); sidewall = share x the larger of T out / inside radius "
                        "and the largest N: weight can add to it and never takes away",
                        f"from {_lb(ti)} lb, slope {fmt(s['a_in'], 1)} to {fmt(s['a_out'], 1)} deg, W {W:.4f}, "
-                       f"effective friction {mu_eff:.4f}, radius {s['r_ft']:.3f} ft, share {share:.4f}",
+                       f"effective friction {mu_eff:.4f}, centerline radius {s['r_ft']:.3f} ft, "
+                       f"inside radius {s['inside_r_ft']:.3f} ft, share {share:.4f}",
                        f"in {_lb(ti)} lb, out {_lb(to)} lb, sidewall {fmt(sw, 0)} lb/ft"
                        + (" (the cable runs on its own weight for part of it; held at 0)" if held else ""))
             else:
                 r.step(f"Puller at {d_['puller']}: {_piece(s)}",
                        "the full horizontal-bend equation, with the cable's weight in the bend: T out = T in x cosh(k) "
                        "+ sqrt(T in^2 + (W x R)^2) x sinh(k), k = effective friction x angle in radians, R in feet; "
-                       "sidewall = share x T out / radius in feet",
+                       "sidewall = share x T out / inside radius in feet",
                        f"k = {mu_eff:.4f} x {math.radians(s['angle']):.4f} = {mu_eff * math.radians(s['angle']):.4f}; "
                        f"{_lb(ti)} x cosh(k) + sqrt({_lb(ti)}^2 + ({W:.4f} x {s['r_ft']:.3f})^2) x sinh(k); "
-                       f"{share:.4f} x {_lb(to)} / {s['r_ft']:.3f}",
+                       f"{share:.4f} x {_lb(to)} / {s['inside_r_ft']:.3f}",
                        f"in {_lb(ti)} lb, out {_lb(to)} lb, sidewall {fmt(sw, 0)} lb/ft")
 
     B, A = dirs["b"], dirs["a"]
@@ -1213,7 +1220,7 @@ def pulling_tension(inputs: dict) -> Result:
     least = " and ".join(least_parts)
     clear_words = "Rerun any proposed change to pipe size, pull length or friction before relying on it"
     remedy["beyond"] = ". ".join(doubt_why) + ". " + clear_words + "."
-    why_sw = [w_ + (" and each takes half the squeeze in a bend" if w_.startswith("How the two") and
+    why_sw = [w_ + (" and the side-by-side share is half the weight correction" if w_.startswith("How the two") and
                     share_lo < share - 1e-9 else "") for w_ in doubt_why]
     remedy["beyond_sw"] = ". ".join(why_sw) + ". Rerun any proposed bend radius or route change."
     remedy_short["beyond"] = "rerun any proposed change"
@@ -1296,7 +1303,7 @@ def pulling_tension(inputs: dict) -> Result:
             over = k not in R["open_bends"] and sw > sw_lim + 1e-9
             if k not in R["open_bends"]:
                 detail = f"At reel drag {_lb0(sw)} lb/ft exceeds {_lb0(sw_lim)} lb/ft. The lighter case lost tension."
-                need_in = _radius_to_pass(s, ti, to, W, mu_eff, share, sw_lim)
+                need_in = _radius_to_pass(s, ti, W, mu_eff, share, sw_lim)
                 if need_in is not None:
                     detail += f" A {need_in} in radius would bring this bend under the limit at reel drag only."
             if over:
@@ -1311,7 +1318,7 @@ def pulling_tension(inputs: dict) -> Result:
         if n == "pass":
             detail = "Under the limit."
         else:
-            need_in = _radius_to_pass(s, ti, to, W, mu_eff, share, sw_lim)
+            need_in = _radius_to_pass(s, ti, W, mu_eff, share, sw_lim)
             fix = (f"A {need_in} in radius there would bring it under." if need_in is not None else
                    f"Even a {fmt(RADIUS_MAX_IN)} in radius would not bring it under. Add a pull point before this "
                    "bend or change the route.")
@@ -1683,13 +1690,14 @@ def pulling_tension(inputs: dict) -> Result:
     else:
         r.warn(f"Friction of {mu:.2f} has to hold the whole way. A dry stretch runs far higher.")
     if arr in ("four", "five"):
-        r.warn(f"{'Four' if arr == 'four' else 'Five or more'} alike: the weight correction and sidewall share are this "
-               "pack's own figures, set over an independent reviewer's statics model of round cables in a round pipe, "
-               "with a margin. The cable maker's program settles it.")
+        r.warn("The bundle weight correction includes a Fieldcraft estimate. Sidewall uses at least the published "
+               "weight correction divided by two for four or more cables. Check the actual arrangement and limits "
+               "in the cable maker's program.")
     if arr == "bundle":
         r.warn("This is a bundle: not one cable, and not three, four, or five or more alike with only riders. The "
-               "weight correction is at least 1.4 and the whole tension is put on one cable at each bend. That leans "
-               "high on purpose. The cable maker's program handles a mixed bundle.")
+               "weight correction is at least 1.4 and the sidewall share starts at the whole tension on one cable. "
+               "For four or more conductors the share is at least half the weight correction. Check mixed "
+               "bundles with the cable maker's program.")
     if arr == "three":
         r.warn("Three alike: how they lie is not asked, so the weight correction and the sidewall share are each the "
                "larger of the cradled and the triangular figures, on the largest diameter."

@@ -46,12 +46,12 @@ _VERIFICATION_GROUPS = (
     ),
     (
         "Bender shoe and bend radius",
-        "Read take-up on the actual shoe and confirm its centerline radius.",
+        "Klein’s guide supports the listed stub deducts. Read the actual shoe and confirm its gain and radius.",
         "emt_bender_takeup_in bend_shoe_heavy_end_factor",
     ),
     (
         "Raceway and support product data",
-        "Check dimensions and weights for the actual raceways, couplings, clamps and channel.",
+        "The EMT and rigid steel reference sizes and weights match Wheatland. Check the actual products and hardware.",
         "conduit_od_in conduit_weight_lb_per_100ft pvc_conduit_weight_lb_per_100ft "
         "pipe_coupling_weight_lb pipe_strap_weight_lb strut_weight_lb_per_ft",
     ),
@@ -64,41 +64,70 @@ _VERIFICATION_GROUPS = (
     ),
     (
         "Threaded rod and anchorage",
-        "Check the actual rod's published load rating and the approved anchor and substrate capacity.",
+        "The reference loads are for AAA Figure 400 rod. Verify the rod, anchors and substrate for this installation.",
         "threaded_rod_load_lb",
     ),
     (
         "Transformer catalog and listing",
-        "Verify the available kVA or K-factor rating for the selected model.",
+        "Match the catalog kVA or K-factor to the selected model and voltage.",
         "transformer_kva_standard transformer_k_ratings",
     ),
     (
-        "Transformer nameplate and test report",
-        "Confirm winding arrangement, impedance and tolerances for this unit with the manufacturer. "
-        "Have the transformer fault model checked against that data.",
-        "transformer_impedance_tolerance typical_transformer_x_r transformer_zero_sequence_ratio "
+        "Transformer test report",
+        "The study estimates X/R from kVA. Get the actual ratio from the manufacturer. "
+        "An estimate can raise or lower the result.",
+        "typical_transformer_x_r",
+    ),
+    (
+        "Transformer impedance",
+        "The high-current case uses 90% of nameplate impedance. Eaton AN 10367 covers listed "
+        "UL 1561 units from 25 kVA. Check this unit’s tolerance and service voltage.",
+        "transformer_impedance_tolerance",
+    ),
+    (
+        "Ground fault path",
+        "The 0.85 estimate assumes a grounded wye secondary with a delta primary. "
+        "Confirm winding, grounding and zero-sequence impedance with the manufacturer.",
+        "transformer_zero_sequence_ratio",
+    ),
+    (
+        "Center tap",
+        "The study estimates half-winding impedance from the full winding. Confirm the actual winding data.",
         "single_phase_half_winding_factors",
     ),
     (
-        "Utility fault letter and one-line",
-        "Confirm the point of supply, available duty and X/R with the utility. Match the source, voltage, "
-        "winding and equipment data to the job one-line before using the study assumptions.",
-        "utility_x_r_default fault_utility_floors fault_primary_voltage_rules fault_kva_doubt "
-        "fault_letter_doubt fault_impedance_doubt fault_lighting_winding_bound",
+        "Utility supply",
+        "The study assumes a utility X/R of 15. Get the actual value at the point of supply.",
+        "utility_x_r_default",
+    ),
+    (
+        "Source and one-line",
+        "Fieldcraft checks the inputs for possible entry errors. Match the source, main and feeders "
+        "to the one-line and confirm the utility contribution.",
+        "fault_utility_floors fault_primary_voltage_rules fault_kva_doubt fault_letter_doubt "
+        "fault_impedance_doubt fault_lighting_winding_bound",
     ),
     (
         "Equipment interrupting rating",
-        "Check the exact device's nameplate and listing. Confirm applicable test X/R with the manufacturer.",
+        "Compare the marked rating at the system voltage and the device’s test X/R with the study. "
+        "The rating list only flags possible entry errors.",
         "breaker_test_x_r common_interrupting_ratings",
     ),
     (
-        "Fault and loading study assumptions",
-        "Have the study thresholds reviewed against the equipment ratings, connected loads and job criteria.",
-        "fault_check_line one_line_lines",
+        "Fault duty",
+        "Fieldcraft flags duty above 85% of the rating for review. This is a warning threshold.",
+        "fault_check_line",
     ),
     (
-        "Motor fault contribution",
-        "Confirm the connected motors and have their short-circuit contribution checked using actual motor data.",
+        "Loading and voltage drop",
+        "Fieldcraft flags loading from 80% and voltage drop over 3% and 5%. "
+        "Check the actual duty, raceways, design limits and local rules.",
+        "one_line_lines",
+    ),
+    (
+        "Running motors",
+        "Eaton gives a 4 to 6 times full-load current estimate. Check which motors run together "
+        "and their actual short-circuit contributions.",
         "motor_contribution_multiplier",
     ),
     (
@@ -157,7 +186,7 @@ def unchecked_lines(names: list[str], edition: int, evidence: dict) -> list[str]
     groups: dict[tuple[str, str], list[str]] = {}
     for name in names:
         groups.setdefault(_guidance(name, edition, evidence.get(name, {})), []).append(name)
-    out = ["TABLE VALUES NOT YET CHECKED"]
+    out = ["What to confirm on this job"]
     for (source, guidance), items in groups.items():
         out.append(f"  - {source}. {guidance} ({', '.join(items)})")
     return out + [""]

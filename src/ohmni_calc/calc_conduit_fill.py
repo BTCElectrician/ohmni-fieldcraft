@@ -30,8 +30,8 @@ TALK = [
 MAX_WIRES = 1000
 
 # The pack's own figure, not a code value: compact stranding and solid wire run about 5 to 11 percent under the
-# table's stranded diameter. 0.85 is set under the thinnest of those, so a fill that still fails at 0.85 of the
-# table diameter fails however the wire is made. It only decides when a doubt is MARGINAL and when it is a FAIL.
+# table's stranded diameter in the examples that motivated this approximation. It is a screening
+# input, and the actual product's diameter controls.
 THIN_FACTOR = 0.85
 COMPACT_FROM = "8"            # compact stranding is made in 8 AWG and larger
 
@@ -140,11 +140,10 @@ def packing_need(n: int, d: float):
 
 
 def _geometry(diams: list, D: float, frac: float):
-    """Whether the wires can lay in the bore. ('pass' | 'fail' | 'note', the working, the words). This is the pack's
-    own check, not the code's: the code's test is area. It FAILS only when it is geometrically certain the wires
-    cannot go in: the two largest side by side are wider than the bore, or equal wires need a bigger bore than the
-    best known packing of that many circles gives. Otherwise it passes, or, where nothing exact is known and no
-    layout was found, gives a plain note that the pull is tight. A note never changes the verdict or the pipe."""
+    """Assess ideal circular fit. A proven optimum can establish impossibility.
+    A best-known layout can establish fit if it fits the bore. An unsuccessful search leaves the fit open.
+    A tangent arrangement can be noted separately from an unresolved one.
+    """
     ds = sorted(diams, reverse=True)
     tight = ("note", "", "")
     no_room = ("They touch the bore with no clearance at all: they fit, but the pull is as tight as it can be. "
@@ -171,25 +170,29 @@ def _geometry(diams: list, D: float, frac: float):
             work = (f"{len(ds)} equal wires of {ds[0]:.3f} in, best known packing "
                     f"{tables.TABLES['circle_packing_ratio']['values'][str(len(ds))]:.4f} x {ds[0]:.3f} = {need:.3f} "
                     f"against {D:.3f}")
-            if need > D + GEO_TOL:
-                return "fail", work, (f"{len(ds)} wires of {ds[0]:.3f} in need at least {need:.3f} in across in the "
-                                      f"best layout known, and the bore is {D:.3f} in. They cannot go in, whatever "
+            # The table rounds the diameter ratio to four decimal places.
+            precision = ds[0] * 0.00005 + GEO_TOL
+            proven = len(ds) <= 13 or len(ds) == 19
+            if proven and need - precision > D:
+                return "fail", work, (f"{len(ds)} wires of {ds[0]:.3f} in need about {need:.3f} in across in the "
+                                      f"optimal layout, and the bore is {D:.3f} in. They cannot go in, whatever "
                                       "the percent says.")
-            if need >= D - GEO_TOL:
-                return "note", work + ", exactly the bore", no_room
-            return tight if tight[1] else ("pass", work, "")
-    if frac <= 0.5 + 1e-12:
+            if need + precision < D:
+                return tight if tight[1] else ("pass", work, "")
+    # Code table areas are rounded. The theorem uses the geometric areas of the disks.
+    geometric_fraction = sum((d / D) ** 2 for d in ds)
+    if geometric_fraction <= 0.5 + 1e-12:
         # Fekete, Keldenich and Scheffer (2019): round wires with total area at most half the bore always lay in.
         return tight if tight[1] else (
-            "pass", f"two largest {two:.3f}, under {D:.3f}; wire area {frac * 100:.1f}% of the bore, at or under "
+            "pass", f"two largest {two:.3f}, under {D:.3f}; geometric wire area {geometric_fraction * 100:.1f}% of the bore, at or under "
             "half, and round wires that take half the bore or less always lay in", "")
     if len(ds) <= 40:
         placed = svg.pack_circles([d / 2 for d in ds], D / 2, tries=4000)
         if len(placed) == len(ds):
             return tight if tight[1] else ("pass", f"a layout was found for all {len(ds)} wires in {D:.3f}", "")
-    return ("note", f"mixed sizes at {frac * 100:.1f}% of the bore; no exact packing is known and no layout was "
-            "found here", f"These wires take {frac * 100:.1f}% of the bore across mixed sizes. That is a tight pull. "
-            "It is still legal by the area check; this is not a code limit.")
+    return ("open", f"fill is {frac * 100:.1f}%; no exact packing was established here",
+            "A fitting arrangement was not established. Verify the actual wire and bore dimensions before the pull. "
+            "The fill calculation uses the code area limit separately.")
 
 
 @register("conduit-fill", "Do these wires fit in this pipe, and the smallest pipe that takes them.", EXAMPLE, TALK)
@@ -307,8 +310,8 @@ def conduit_fill(inputs: dict) -> Result:
                 r.step(f"Diameter of one {size} {lab_fat}", "the table's stranded diameter", "", f"{d_fat:.3f} in")
             if (compact is None and "bare" not in [k for k, _ in known]
                     and tables.size_index(size) >= tables.size_index(COMPACT_FROM)):
-                thin_steps.append((f"If the {size} is compact (not said)", f"thinnest it could be: {THIN_FACTOR} x "
-                                   "the table diameter (the pack's figure, under every compact and solid wire)",
+                thin_steps.append((f"If the {size} is compact (not said)", f"assumed compact screening diameter: {THIN_FACTOR} x "
+                                   "the table diameter (Fieldcraft planning assumption)",
                                    f"{THIN_FACTOR} x {d_thin}", f"{THIN_FACTOR * d_thin:.3f} in"))
                 d_thin = THIN_FACTOR * d_thin
                 why = why or "compact"
@@ -373,12 +376,12 @@ def conduit_fill(inputs: dict) -> Result:
                 combos.append((pick,) + fill_of(ts, area, [d for _, d in pick]))
         return {"ts": ts, "did": did, "area": area, "total": total, "pct": pct, "fill_ok": fill_ok, "note7": note7,
                 "geo": geo, "geo_work": geo_work, "geo_why": geo_why, "combos": combos,
-                "clean": fill_ok and geo != "fail", "fails": (not fill_ok) or geo == "fail"}
+                "clean": fill_ok and geo in ("pass", "note"), "fails": (not fill_ok) or geo == "fail"}
 
     def settle(F, T):
         """Clean only when every combination passes; a fail only when every combination fails."""
         if F["combos"]:
-            F["clean"] = all(c[3] for c in F["combos"]) and F["geo"] != "fail"
+            F["clean"] = all(c[3] for c in F["combos"]) and F["geo"] in ("pass", "note")
             T["fails"] = all(not c[3] for c in F["combos"]) or T["geo"] == "fail"
         elif F["note7"]:
             F["clean"] = False                 # too many to work through: no rounding on a guess
@@ -412,7 +415,7 @@ def conduit_fill(inputs: dict) -> Result:
     if show_thin:
         for st in thin_steps:
             r.step(*st)
-        r.step("Fill at the thin end", "the same, with each unsettled wire at its thinnest",
+        r.step("Fill at the thin end", "the same, using the smaller listed diameter or assumed compact diameter",
                f"{T['total']:.4f} / {area:.3f} x 100", f"{edge_pct(T['pct'], (limit,), 1)}%")
     for end, J in (("", F), (" at the thin end", T if show_thin else None)):
         if J and J["note7"]:
@@ -422,10 +425,11 @@ def conduit_fill(inputs: dict) -> Result:
                    f"{allowed:.4f} / {one:.4f} = {cap:.2f}", f"{permitted} permitted, {n} in the pipe")
     r.use_table("circle_packing_ratio")
     r.step("Do they lay in the bore", "the pack's own check, not the code's: it fails only when the wires certainly "
-           "cannot go in (two side by side wider than the bore, or equal wires past the best known packing)",
-           F["geo_work"], {"pass": "they lay in", "fail": "they cannot go in", "note": "tight pull, note only"}[F["geo"]])
+           "cannot go in (two side by side wider than the bore, or equal wires beyond a proven optimal packing)",
+           F["geo_work"], {"pass": "they lay in", "fail": "they cannot go in", "note": "touching the bore",
+                           "open": "fit unresolved"}[F["geo"]])
     if show_thin and T["geo_work"] != F["geo_work"]:
-        r.step("Do they lay in the bore at the thin end", "the same, at the thinnest", T["geo_work"], T["geo"])
+        r.step("Do they lay in the bore at the thin end", "the same, at the smaller diameter", T["geo_work"], T["geo"])
 
     name = (f"{chosen} inch {kind} at {edge_pct(F['pct'], (limit,), 1)}% against a {limit:.0f}% limit, and the wires "
             "across the bore")
@@ -448,6 +452,10 @@ def conduit_fill(inputs: dict) -> Result:
         else:
             detail = T["geo_why"] + up
             pic_why = "the wires do not fit across the bore"
+    elif F["geo"] == "open" and F["fill_ok"]:
+        state = "marginal"
+        detail = "MARGINAL: " + F["geo_why"] + up
+        pic_why = "physical fit unresolved"
     else:
         state = "marginal"
         ins_rows = [row for row in rows if row["why"] == "insulation"]

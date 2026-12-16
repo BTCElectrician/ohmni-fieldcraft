@@ -197,13 +197,13 @@ class HandCases(unittest.TestCase):
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "lower"), "4,061 A")
         self.assertEqual(fig(r, "terminals", "three-phase bolted", "high"), "4,452 A")
         self.assertEqual(fig(r, "LP-2", "line-to-ground", "high"), "4,580 A")
-        self.assertTrue(duty(r, "LP-2").startswith("5,304 A"))
+        self.assertTrue(duty(r, "LP-2").startswith("5,281 A"))
         self.assertIn("X/R 2.92", duty(r, "LP-2"))
         self.assertIn("53%", duty(r, "LP-2"))
         self.assertEqual(check(r, "LP-2:").state, "pass")
         r = run({k: v for k, v in C7.items() if not k.startswith("utility")})
         self.assertEqual(fig(r, "LP-2", "line-to-ground", "high"), "5,038 A")
-        self.assertTrue(duty(r, "LP-2").startswith("5,699 A"))
+        self.assertTrue(duty(r, "LP-2").startswith("5,674 A"))
 
     def test_case_08_a_low_voltage_primary_under_its_floor(self):
         refused(self, dict(C7, utility_fault_amps=300), "under 902 A", "10 times", "6 percent", LEAVE_OFF)
@@ -444,7 +444,7 @@ class HandCases(unittest.TestCase):
     def test_case_26_the_impedance_doubt(self):
         r = run(C26)
         self.assertEqual(fig(r, "terminals", "line-to-neutral", "high"), "3,128 A")
-        self.assertTrue(duty(r, "terminals").startswith("3,432 A"))
+        self.assertTrue(duty(r, "terminals").startswith("3,417 A"))
         self.assertIn("34%", duty(r, "terminals"))
         c = check(r, "Terminals:")
         self.assertEqual(c.state, "marginal")
@@ -488,9 +488,9 @@ class HandCases(unittest.TestCase):
         self.assertEqual(step(r, "Transformer X/R").result, "4")
         self.assertEqual(fig(r, "DP", "line-to-ground", "high"), "7,586 A")
         a = duty(r, "DP")
-        self.assertTrue(a.startswith("9,434 A"))
+        self.assertTrue(a.startswith("9,392 A"))
         self.assertIn("X/R 3.82", a)
-        self.assertIn("x 1.244", a)
+        self.assertIn("x 1.238", a)
         self.assertIn("94%", a)
         self.assertEqual(check(r, "DP:").state, "marginal")
 
@@ -646,7 +646,7 @@ class Contract(unittest.TestCase):
         self.assertIn(6930, tables.TABLES["fault_primary_voltage_rules"]["values"][
             "line-to-neutral voltages of standard systems"])
         for t in ("fault_utility_floors", "fault_kva_doubt", "fault_check_line", "fault_primary_voltage_rules",
-                  "transformer_impedance_tolerance", "fault_impedance_doubt", "fault_lighting_winding_bound"):
+                  "fault_impedance_doubt", "fault_lighting_winding_bound"):
             self.assertIn("pack's own", tables.TABLES[t]["believed_to_match"])
 
     def test_primary_voltage_ranges(self):
@@ -1002,8 +1002,8 @@ class SecondRead(unittest.TestCase):
     def test_ruling_7_no_10_mva_floor_on_a_figure_with_no_voltage(self):
         r = run(saved("M1_75kVA_dry_480bus_as_5MVA"))
         self.assertEqual(check(r, "LP-2:").state, "pass")
-        self.assertIn("49%", duty(r, "LP-2"))
-        self.assertIn("49%", duty(run(saved("M1b_same_bus_as_6014A_at_480")), "LP-2"))
+        self.assertIn("48%", duty(r, "LP-2"))
+        self.assertIn("48%", duty(run(saved("M1b_same_bus_as_6014A_at_480")), "LP-2"))
         # Astra F5: amps at a primary are held to the same floor as MVA. 300 A at 13,800 V is 7.17 MVA, under 10
         #   times the 1,500 kVA transformer: refused by that floor, not by a 10 MVA one.
         msg = refused(self, ex(utility_fault_amps=300, utility_primary_volts=13800), "under 10 times", LEAVE_OFF)
@@ -1138,12 +1138,12 @@ class AstraReview(unittest.TestCase):
 
     def test_f2_a_second_figure_in_the_device_words(self):
         # Confirming read: a figure the words give at this system's voltage is the rating checked. Against 14,000 A
-        #   the molded case test X/R is 3.2, not 4.9: line to ground 25,266 A x 1.192 = 30,114 A, 215 percent, FAIL.
+        #   the molded case test X/R is 3.18, not 4.9: line to ground 25,266 A x 1.194 = 30,164 A, 215 percent, FAIL.
         d = astra_t(3, 1000, 480, 5.75, 1600, 200, 65000,
                     terminals_device_type="molded case breaker 65 kA at 240 V, 14 kA at 480 V")
         c = check(run(d), "Terminals:")
         self.assertEqual(c.state, "fail")
-        self.assertIn("30,114 A line-to-ground duty against a 14,000 A", c.name)
+        self.assertIn("30,164 A line-to-ground duty against a 14,000 A", c.name)
         self.assertIn("110.9", c.detail)
         d["terminals_device_type"] = "molded case, 65 kA and 14 kA"
         self.assertEqual(check(run(d), "Terminals:").state, "marginal")
@@ -1186,7 +1186,7 @@ class AstraReview(unittest.TestCase):
         a = run(d)
         b = run(astra_t(3, 75, 208, 4.5, 225, 0, 10000, utility_fault_mva=4.319735))
         self.assertEqual(duty(a, "terminals"), duty(b, "terminals"))
-        self.assertTrue(duty(a, "terminals").startswith("5,165 A"))
+        self.assertTrue(duty(a, "terminals").startswith("5,143 A"))
 
 
 class AstraConfirmingRead(unittest.TestCase):
@@ -1260,7 +1260,7 @@ class AstraFifthRead(unittest.TestCase):
                     {"name": "DP", "run": "busway", "interrupting_rating": 14000, "device_type": words}])
                 c = check(run(d), "DP:")
                 self.assertEqual(c.state, "fail", c.name)
-                self.assertIn("30,114 A line-to-ground duty against a 14,000 A", c.name)
+                self.assertIn("30,164 A line-to-ground duty against a 14,000 A", c.name)
 
     def test_foreign_or_ambiguous_marking_keeps_the_entered_rating_open(self):
         for words in ("MCCB 65 kAIC; upstream breaker 14 kAIC at 480 V",

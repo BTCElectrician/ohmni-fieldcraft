@@ -9,7 +9,7 @@ description: Work out available fault current with an electrician at one transfo
 
 How many amps a bolted fault can pull at the transformer's secondary terminals and at the end of each feeder, and where that figure lands against the interrupting rating on the gear at each point. Every point gets two figures for every fault worked there. The high figure is the one every check uses. The lower figure is there for the arc flash work, where a lower current can be the worse one.
 
-Higher fault current is the side to lean to here. The check passes when the gear's rating is above the fault, so anything that lowers the figure can turn a failure into a pass. Every default leans high on purpose. The transformer's size and impedance are each checked against something physical. The length of a feeder and the size of its wire lower the figure too, and nothing can check them, so they get read back digit by digit.
+Higher fault current is the side to lean to here. The check passes when the gear's rating is above the fault, so anything that lowers the figure can turn a failure into a pass. The study includes estimates that can move the result in either direction. The transformer's size and impedance are each checked against something physical. The length of a feeder and the size of its wire lower the figure too, and nothing can check them, so they get read back digit by digit.
 
 The calculator is built to `contracts/fault-current.md`. That page is the whole list of what it takes. There is no input for the connection, the transformer type, a tested impedance, the transformer's X/R, or any confirm flag. Those inputs were taken out, because each one could lower the figure or lift a stop on somebody's say-so. Do not ask how the transformer is connected:
 
@@ -114,7 +114,7 @@ From `src/ohmni_calc/tables.py` and registered by the calculator. The NEC tables
 - Resistance and reactance per 1000 feet for copper and aluminum in steel and PVC (believed to match Chapter 9, Table 9; check your book). Resistance is moved to 25 C for the high figure by physics.
 - The 75 C ampacity column, used only for the kVA doubt and the chain bound.
 - The high-figure impedance, 0.90 times the nameplate on every transformer. This pack's own figure.
-- Typical transformer X/R by size, high end: 3 at 75 kVA and under, 4 through 300, 6 through 750, 7 under 1500, 9 from 1500 through 2500, 12 over 2500. Not a code table.
+- Assumed transformer X/R by size, with no guaranteed upper bound: 3 at 75 kVA and under, 4 through 300, 6 through 750, 7 under 1500, 9 from 1500 through 2500, 12 over 2500. Not a code table.
 - The utility X/R when none is given, 15.
 - The utility floors and the 50 times line for the utility doubt. This pack's own lines.
 - The primary voltage rules: within 5 percent of the secondary is refused, and the standard line-to-neutral voltages matched within 1 percent. This pack's own lines.
@@ -123,10 +123,10 @@ From `src/ohmni_calc/tables.py` and registered by the calculator. The NEC tables
 - The lighting-winding bound, 1.5 times the three-phase figure. This pack's own figure.
 - The 85 percent MARGINAL line. This pack's own line.
 - The motor contribution multiplier, 4 times motor full-load amps and 6 for a motor of 50 hp or more, and the three-phase motor table when motors come in horsepower (believed to match Table 430.250).
-- The half-winding factors for a 120/240 line-to-neutral fault: R x 1.5, X x 1.2 (0.375 R and 0.30 X of the full winding), and at 167 kVA and over a light end at X x 2.0 (0.50 X), believed to match the IEEE 242 table.
+- The half-winding factors for a 120/240 line-to-neutral fault: R x 1.5, X x 1.2 (0.375 R and 0.30 X of the full winding), and at 167 kVA and over a light end at X x 2.0 (0.50 X), as shown in Eaton Bussmann’s single-phase transformer table for the listed sizes.
 - The transformer zero-sequence ratio for line to ground: 0.85 for the high figure, 1.0 for the lower.
-- The device test X/R: molded case 1.7 at 10 kA and under, 3.2 over 10 through 20 kA, 4.9 over 20 kA; power circuit breaker unfused 6.6 (22,000 A and up), fused 4.9; fuse 1.7 at 10,000 A and under and 4.9 over (believed to match UL 489 and IEEE C37.13). The multiplying factor formulas are believed to match IEEE 1015.
+- The device test X/R: molded case 1.73 at 10 kA and under, 3.18 over 10 through 20 kA, 4.9 over 20 kA; power circuit breaker unfused 6.6 (22,000 A and up), fused 4.9; fuse 1.7 at 10,000 A and under and 4.9 over. TSEWG TP-6 Tables 1 and 2 cover the breaker test ratios. The fuse figures and 22 kA cutoff are screening assumptions. Confirm the actual device data.
 - The smallest size that may run in parallel, 1/0 (believed to match 310.10(G) in 2023, 310.10(H) in 2017).
 - The common interrupting ratings, used only to warn on a likely misread label.
 
-If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run: see "In the City of Chicago".
+If the worksheet prints "What to confirm on this job," explain which assumptions or references still need job evidence. Chicago's amendments apply only on a Chicago run: see "In the City of Chicago".

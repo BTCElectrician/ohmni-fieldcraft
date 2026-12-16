@@ -26,12 +26,12 @@ def decimal(value: str) -> Decimal:
     return result
 
 
-def convert(value: str, source_unit: str, target_unit: str) -> Decimal:
+def convert(value: str, source_unit: str, target_unit: str, *, precision: int = 28) -> Decimal:
     if source_unit not in UNITS or target_unit not in UNITS:
         raise ValueError("source_unit and target_unit must be supported U01 units")
     number = decimal(value)
     with localcontext(calculation_context()) as context:
-        context.prec = 28
+        context.prec = precision
         context.rounding = ROUND_HALF_EVEN
         if source_unit == target_unit:
             return +number

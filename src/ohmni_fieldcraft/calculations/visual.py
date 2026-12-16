@@ -15,16 +15,28 @@ def number(value: Decimal) -> str:
 def conduit_values(inner_diameter: Decimal, groups: list[tuple[int, Decimal]],
                    allowed_percent: Decimal | None) -> dict[str, str | bool | None]:
     with localcontext() as context:
-        context.prec = 40
+        # Preserve the exact products of bounded input decimals for the limit check.
+        context.prec = 80
         context.rounding = ROUND_HALF_EVEN
-        occupied_ratio = sum((Decimal(count) * diameter**2 for count, diameter in groups), Decimal(0)) / inner_diameter**2
-        percent = occupied_ratio * 100
-        return {"occupied_area_in2": number(sum((Decimal(count) * Decimal("3.141592653589793238462643383279502884") * diameter**2 / 4 for count, diameter in groups), Decimal(0))),
-                "raceway_area_in2": number(Decimal("3.141592653589793238462643383279502884") * inner_diameter**2 / 4),
-                "fill_percent": number(percent),
-                "individual_fits_inner_diameter": all(diameter <= inner_diameter for _, diameter in groups),
-                "allowed_fill_percent": number(allowed_percent) if allowed_percent is not None else None,
-                "within_supplied_limit": percent <= allowed_percent if allowed_percent is not None else None}
+        occupied_diameter_squared = sum(
+            (Decimal(count) * diameter**2 for count, diameter in groups), Decimal(0)
+        )
+        raceway_diameter_squared = inner_diameter**2
+        percent_numerator = 100 * occupied_diameter_squared
+        within_limit = (
+            percent_numerator <= allowed_percent * raceway_diameter_squared
+            if allowed_percent is not None else None
+        )
+        context.prec = 40
+        circle_factor = Decimal("3.141592653589793238462643383279502884") / 4
+        return {
+            "occupied_area_in2": number(occupied_diameter_squared * circle_factor),
+            "raceway_area_in2": number(raceway_diameter_squared * circle_factor),
+            "fill_percent": number(percent_numerator / raceway_diameter_squared),
+            "individual_fits_inner_diameter": all(diameter <= inner_diameter for _, diameter in groups),
+            "allowed_fill_percent": number(allowed_percent) if allowed_percent is not None else None,
+            "within_supplied_limit": within_limit,
+        }
 
 
 def rolling_values(request: RollingVisualInput) -> dict[str, str | bool | None]:

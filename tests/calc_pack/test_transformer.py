@@ -91,7 +91,7 @@ class Transformer(unittest.TestCase):
         self.assertEqual(r.answer["next standard transformer"], "112.5 kVA")
         self.assertFalse(r.checks[-1].passed)
         # transformer_kva_standard is makers' data, never signed: the worksheet still warns on it.
-        self.assertIn("TABLE VALUES NOT YET CHECKED\n  - Transformer catalog and listing.", r.worksheet())
+        self.assertIn("What to confirm on this job\n  - Transformer catalog and listing.", r.worksheet())
         self.assertIn("(transformer_kva_standard)", r.worksheet())
         self.assertIn("transformer_kva_standard", r.tables_used)
         # Table 450.3(B) was signed against the printed code, and the worksheet says when.

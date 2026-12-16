@@ -128,15 +128,10 @@ PF_RANGE = (0.5, 1.0)
 
 tables.TABLES["one_line_lines"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own line. This pack's own lines, not code values. Feeder, breaker, and main loading at 80 percent or "
-                         "more is MARGINAL: a continuous load has to stay at 80 percent (believed to match 215.3). Over "
-                         "100 percent fails on a board's own load; on a sum of two or more boards, added straight "
-                         "across, over 100 up to 125 is MARGINAL and over 125 fails. A load through a feeder under 2 "
-                         "percent of its ampacity gets a warning to read it back. A raceway that is neither steel nor "
-                         "PVC takes the steel column for the drop with R raised 15 percent: aluminum conduit runs about "
-                         "10 to 14 percent over steel in R at the large sizes. The drop passes at or under 3 percent "
-                         "and fails over 5 (believed to match the informational notes in 215.2(A); advice, not a "
-                         "requirement).",
+    "believed_to_match": "Not a code value: Fieldcraft screens loading at 80% and sums of boards at 125%, flags very "
+                         "light feeders below 2%, and raises steel resistance by 15% for other raceways. Its 3% and 5% "
+                         "voltage drop flags are design targets. Verify actual duty, raceway, equipment ratings and "
+                         "adopted requirements separately.",
     "values": {"loading MARGINAL at, percent": 80, "sum of boards: MARGINAL up to, percent": 125,
                "light feeder warning under, percent of ampacity": 2, "other raceway, R raised by, percent": 15,
                "drop passes at or under, percent": 3, "drop fails over, percent": 5},

@@ -209,7 +209,8 @@ TOWNS = {
                                  permits="Are these conductors of one of the kinds Wheaton's 362.10 permits in ENT: "
                                          "those of Articles 335, 724, 725, 760, 770, 800, 810, 820, 830 and 840?")),
         ),
-        aluminum=dict(status=LIMITED, text="#8, #10 and #12 aluminum and copper-clad aluminum are not permitted",
+        aluminum=dict(status=LIMITED, text="#8, #10 and #12 aluminum and aluminum-clad copper are not permitted. "
+                                           "Confirm the treatment of copper-clad aluminum with Wheaton",
                       section="310.3(B) as amended", banned_sizes=("8", "10", "12"), reaches="all"),
         min_size=None,
         services=["The service disconnect is outside and integral with the meter, with exceptions for an "

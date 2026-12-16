@@ -23,13 +23,13 @@ the loads coming out. That is the number you check the printed study against.
 the highest loaded phase raised 10 percent (25 on 120/240 and 220 to 250 V
 three-phase), a year of half-hour or hourly demand raised 10 or 15 percent, a
 single-phase new load counted on its one phase, and no credit for a load coming
-out unless its figure was measured. Those are this pack's figures, the same
-ones load-study works.
+out. These are comparison assumptions. An assumed power factor, an unknown
+phase split or a coarse recording can still leave the actual peak uncertain.
 
-Fits clean only if both are under the limit. Over at the heavy end and under as
-counted is MARGINAL, and every MARGINAL reason says what clears it. It also
+When the supplied study total fits and the higher scenario goes over, the
+worksheet marks the result MARGINAL and identifies the evidence needed. It also
 checks the rule's conditions one at a time: a year of data, or 30 days or more;
-on the 30 day way, the building in use, the larger of the heating or cooling
+on the 30 day way, the highest-loaded phase, the building in use, the larger of the heating or cooling
 load in the figure, and no solar or peak shaving (the 30 day way is not allowed
 with them). A condition nobody stated is MARGINAL, not a pass.
 
@@ -74,8 +74,12 @@ with them). A condition nobody stated is MARGINAL, not a pass.
      LOAD that only derates the new load belongs here, not under removed loads.
    - `removed_loads`: loads coming out that were in the existing figure, each
      with `name`, `source`, `kva`, `va` or `amps`, `figure_basis` (`measured`
-     or `estimated`) and `ran_during_recording` (yes, no, unknown). A load
-     that was not running when it recorded gets no credit.
+     or `estimated`) and `ran_during_recording` (yes, no, unknown). The
+     comparison against the limit shows the supplied credit and a scenario
+     without that credit. Any fit uses the no-credit comparison. Spare
+     capacity with a credit requires a new qualifying peak derived from
+     the demand record without the removed loads. The requested total
+     credit cannot exceed the recorded demand before adding the 25% margin.
    - Every load the job adds to this board, not only the ones the printed
      study lists. Check the one-line and the board's own schedule for added
      breakers the study left out, and add them as new loads.

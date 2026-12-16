@@ -6,7 +6,7 @@ import re
 from ohmni_calc.core import worksheet_line
 
 _HEADINGS = {
-    "Checks that need attention", "The answer", "TABLE VALUES NOT YET CHECKED",
+    "Checks that need attention", "The answer", "What to confirm on this job",
     "Checks", "Watch for", "What you gave me", "The work",
     "Still open, and what each needs:", "Failed (stands even while other checks are open):",
     "Established, each on the evidence stated with it:",
@@ -55,7 +55,12 @@ def render(worksheet: str, answer: dict) -> str:
             out.append(f"  {_text(line.strip())}")
         elif line.startswith("  "):
             content = line.strip().removeprefix("- ")
-            if section == "The answer" and line in answers:
+            if section == "What to confirm on this job":
+                # Technical table identifiers remain in the plain worksheet and JSON receipt.
+                body = re.sub(r" \([a-z0-9_]+(?:, [a-z0-9_]+)*\)$", "", content)
+                title, separator, guidance = body.partition(". ")
+                out.append(f"- **{_text(title)}.** {_text(guidance)}" if separator else f"- {_text(body)}")
+            elif section == "The answer" and line in answers:
                 key, value = answers[line]
                 out.append(f"- **{_text(_label(key))}** {_text(value)}")
             else:

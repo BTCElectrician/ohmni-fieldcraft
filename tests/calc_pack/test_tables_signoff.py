@@ -92,7 +92,7 @@ class SignOff(unittest.TestCase):
         r = ohmni_calc.run("transformer", {"kva": 75, "primary_volts": 480, "secondary_volts": 208, "phase": 3,
                                            "material": "cu", "load_kva": 80, "nec_edition": 2017})
         ws = r.worksheet()
-        self.assertIn("TABLE VALUES NOT YET CHECKED\n", ws)
+        self.assertIn("What to confirm on this job\n", ws)
         self.assertIn("Checked against the printed 2017 NEC on 2026-11-20: ", ws)
         self.assertNotIn("machine", ws.lower())
         self.assertNotIn("PERSON", ws.upper())

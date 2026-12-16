@@ -398,10 +398,10 @@ def _bonding(inputs: dict) -> Result:
             break
     if jumper is None:
         pct = t["values"]["past row 6, percent of phase area"]
-        if smat == "cu" and jmat == "al":
-            raise ValueError("Past the last row, a bond of a different metal than the phases is converted by "
-                             "ampacity, and this pack does not do that conversion. Run it with a copper bond, or ask "
-                             "the engineer of record.")
+        if smat != jmat:
+            raise ValueError("Past the last row, Table 250.102(C)(1) Note 2 requires the equivalent ampacity of "
+                             "phase conductors in the jumper material. Have the engineer establish that basis "
+                             "before sizing this mixed-material bond.")
         need_c = area * pct / 100
         jumper = _round_up(need_c)
         r.step("Bond past the last row", f"{pct}% of the phase area (believed to match Table 250.102(C)(1), note 1), "
@@ -427,9 +427,8 @@ def _bonding(inputs: dict) -> Result:
                                          "raceway. If the sets are really in one raceway, it gets bigger. Tell me."))
     if smat != jmat:
         r.warn(f"The bond is {'copper' if jmat == 'cu' else 'aluminum'} and the secondary wires are "
-               f"{'copper' if smat == 'cu' else 'aluminum'}. I read the table row as it prints for that pair. The table's "
-               "note on mixed metals may ask for a bond with ampacity equal to the one the table gives in the "
-               "phase metal. Check your book before you pull it.")
+               f"{'copper' if smat == 'cu' else 'aluminum'}. The worksheet uses the columns for that pair in the "
+               "selected table row.")
     r.warn("A metal raceway or enclosure can serve as this bond in some installs. A wire bond is what this sizes.")
 
     local_codes.uses(material=jmat, size=jumper, use="bonding", picked=True, answer_key="supply-side bonding jumper",

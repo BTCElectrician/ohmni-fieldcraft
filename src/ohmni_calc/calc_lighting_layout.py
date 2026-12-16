@@ -15,9 +15,8 @@ tables.TABLES.setdefault("lighting_llf_bounds", {
                          "Not from a code or a standard. The calculator assumes no light loss factor: it is asked for.",
     "values": {"high for a maintained figure": 0.9},
 })
-LLF_MISSING = ("Missing input: llf. Ask the user for the light loss factor. It is the fixture maker's lumen maintenance "
-               "figure (the share of light left at the hours the lights will run, off the LED data or the lamp sheet) "
-               "times the dirt and cleaning allowance for this room. As guidance only: a clean office on LED is "
+LLF_MISSING = ("Missing input: llf. Ask the user for the light loss factor. Use the project's maintained light loss factor, including applicable lumen maintenance "
+               "and the dirt and cleaning allowance for the fixture and room. As guidance only: a clean office on LED is "
                "often near 0.8, and a dirty shop runs far lower. Do not guess it; it is a design input like the CU, "
                "and the designer's schedule or the fixture sheet gives it.")
 # Where no spacing criterion is given, the grid is laid out at this many mounting heights. It shapes the layout

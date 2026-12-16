@@ -8,7 +8,9 @@ from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, register, ye
 
 tables.TABLES.setdefault("transformer_kva_standard", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Common standard transformer kVA ratings from manufacturer catalogs. Check the maker's line.",
+    "believed_to_match": "Not a code value: selected kVA classes in HPS Transformer Tap Specifications, Tables 2-1 and 2-2, and "
+                         "Schneider Electric FA91532 (2000 and 2500 kVA in its medium-voltage list). Confirm that "
+                         "the maker offers the voltage, winding and capacity combination for this job.",
     "columns": ["kVA ratings"],
     "values": {"three-phase": [15, 30, 45, 75, 112.5, 150, 225, 300, 500, 750, 1000, 1500, 2000, 2500],
                "single-phase": [10, 15, 25, 37.5, 50, 75, 100, 167, 250, 333, 500]},
@@ -774,7 +776,7 @@ def transformer(inputs: dict) -> Result:
                    "heaviest phase", f"3 x {fmt(max(ph_kva))}", f"{fmt(eff)} kVA")
         bigger = [k for k in sizes if k >= eff - 1e-9]
         next_kva = bigger[0] if bigger else None
-        r.step("Next standard transformer for the load", "smallest standard kVA at or above the load",
+        r.step("Next standard transformer for the load", "smallest class in the study list at or above the load",
                f"load {fmt(eff)} kVA", f"{fmt(next_kva)} kVA" if next_kva else "above the largest size in the table")
         share = kva / 3
         if ph_kva is not None:

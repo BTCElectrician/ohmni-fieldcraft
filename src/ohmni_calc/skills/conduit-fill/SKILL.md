@@ -70,4 +70,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-Wire diameters, pipe inside diameters, and the fill limits, all from `src/ohmni_calc/tables.py`. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run.
+Wire diameters, pipe inside diameters, and the fill limits, all from `src/ohmni_calc/tables.py`. If the worksheet prints "What to confirm on this job," explain which assumptions or references still need job evidence. Chicago's amendments apply only on a Chicago run.

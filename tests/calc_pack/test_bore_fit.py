@@ -57,8 +57,8 @@ class Geometry(unittest.TestCase):
         self.assertAlmostEqual(packing_need(7, 0.3), 0.9)
         self.assertEqual(_geometry([0.3] * 7, 0.899, 0.78)[0], "fail")
         self.assertEqual(_geometry([0.3] * 7, 0.901, 0.78)[0], "pass")
-        # Mixed sizes with no layout found and no exact packing: a note, never a fail.
-        self.assertIn(_geometry([0.5, 0.31, 0.3, 0.29, 0.2, 0.2], 0.92, 0.79)[0], ("pass", "note"))
+        # No layout has been established and no proof rules one out. Leave the fit open.
+        self.assertEqual(_geometry([0.5, 0.31, 0.3, 0.29, 0.2, 0.2], 0.92, 0.79)[0], "open")
 
     def test_pulling_triangle_is_exact(self):
         from ohmni_calc.calc_pulling_tension import TRI_FIT

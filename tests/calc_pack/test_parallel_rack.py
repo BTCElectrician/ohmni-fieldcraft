@@ -158,9 +158,10 @@ class ParallelRack(unittest.TestCase):
         # A figure under the bare pipe is a slip: refused.
         with self.assertRaises(ValueError):
             run(pipe_od_in=0.80, **kw)
-        # The same coated pipe on 2 inch centers clears even at the heavy end: 2 - 1.090 = 0.91 before rounding.
-        r = run(pipes=3, spacing=2, angle=30, first_mark=20, trade_size="1/2", conduit_type="Ocal coated rigid")
-        self.assertEqual(r.checks[0].state, "pass")
+        # A wider rack still needs the coated OD. With the measured OD it clears.
+        wider = dict(kw, spacing=2)
+        self.assertEqual(run(**wider).checks[0].state, "marginal")
+        self.assertEqual(run(pipe_od_in=0.920, **wider).checks[0].state, "pass")
         # A brand name alone does not say what is under the coating: asked, not guessed.
         with self.assertRaises(ValueError):
             run(pipes=3, spacing=2, angle=30, first_mark=20, trade_size="1/2", conduit_type="Ocal")

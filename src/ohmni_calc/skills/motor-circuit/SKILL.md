@@ -44,7 +44,7 @@ Talk first. It should feel like working the problem with another electrician, no
 5. Give the answer first, in one line. If a check failed, lead with that. "Number 8 copper. Breaker 90 amps max, or a 60 amp dual-element fuse. The overload must trip at or under 40 amps." Never tell them to set the overload to that figure. Say what the answer says: set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.
 6. Show the picture (`sheet.svg` in the new result folder). Breaker, wire, overload, motor, each with its number.
 7. Walk the worksheet only as far as they want.
-8. **Say where the tables come from.** The worksheet names each table it used. The motor table and the ampacity table are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code, and they should check them against their own book.
+8. **Say where the tables come from.** The worksheet names each table it used. The motor table and the ampacity table are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "What to confirm on this job," explain which assumptions or references still need job evidence.
 9. Say every warning the calculator returned. Do not drop one.
 10. Offer the next move: "Want it at 208? Want the voltage drop on that run? Want the wire derated for heat or a full pipe?"
 

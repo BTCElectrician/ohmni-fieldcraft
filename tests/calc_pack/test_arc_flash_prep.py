@@ -215,13 +215,13 @@ class ArcFlashPrep(unittest.TestCase):
         r = ohmni_calc.run("arc-flash-prep", {"equipment": "Fuse", "clearing_time_cycles": 0.2})
         self.assertTrue(any(s.substitution == "0.003 s" for s in r.steps))
         self.assertTrue(any("under a quarter cycle" in w for w in r.warnings))
-        # 12 s. Before: refused. Now: recorded, over 2 s gets the engineer's line and the cycles read-back (12/60).
+        # 12 s. Before: refused. Now: recorded, over 2 s gets the engineer's line and the cycles read-back (12 x 60).
         r = ohmni_calc.run("arc-flash-prep", {"equipment": "MCC", "system_volts": 480, "phase": 3,
                                               "clearing_time_s": 12})
         self.assertTrue(any(s.substitution == "12.000 s" for s in r.steps))
         w = [w for w in r.warnings if "over 2 seconds" in w][0]
         self.assertIn("engineer's call", w)
-        self.assertIn("12.000 / 60 = 0.200 s", w)
+        self.assertIn("12.000 s x 60 Hz = 720 cycles", w)
         # Zero or below is still refused: there is no such clearing time.
         for v in (0, -0.05):
             with self.assertRaises(ValueError):

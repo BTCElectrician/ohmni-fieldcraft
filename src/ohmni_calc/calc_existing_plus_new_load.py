@@ -12,10 +12,10 @@ what nobody measured, so a study that only fits on its own assumptions reads MAR
   As the study counts it: existing peak (kW at its power factor, or kVA, or amps) plus what the record did not
     see, times 1.25, plus each new load at its demand (times 1.25 when it is continuous, this pack's line), less
     the loads coming out, against the lower of the rating and the conductor ampacity.
-  Heavy end: an assumed power factor worked at 0.80, a figure not from the highest loaded phase raised by the
+  Higher study scenario: an assumed power factor worked at 0.80, a figure not from the highest loaded phase raised by the
     pack's phase allowance (10 percent, 25 on 120/240 and 220 to 250 V three-phase), year data on half-hour or
     hourly demand raised 10 or 15 percent, a single-phase new load counted on one phase, and no credit for a load
-    coming out unless its figure was measured. The design's own demand reductions on the new load stand; the
+    coming out. The design's own demand reductions on the new load stand; the
     connected total is shown beside them.
   The conditions of the rule are checked one by one: the record (a year, or 30 days or more), and on the 30 day way
     the building in use, the larger of the heating or cooling load in the figure, and no solar or peak shaving.
@@ -231,7 +231,8 @@ def existing_plus_new_load(inputs: dict) -> Result:
                  "existing_peak_amps": f"{fmt(raw)} A"}[key]
     on_highest = _tri(inputs, "existing_on_highest_phase")
     power_basis = str(inputs.get("existing_power_basis", "")).strip().lower()
-    highest_power = (key != "existing_peak_amps" and on_highest == "yes" and (phase == 3 or volts >= 200))
+    multi_leg = phase == 3 or volts >= 200
+    highest_power = key != "existing_peak_amps" and on_highest == "yes" and multi_leg
     if power_basis and not highest_power:
         raise ValueError("Give existing_power_basis only for highest-phase power on a multi-leg system. "
                          "Highest phase amps need no power conversion.")
@@ -263,6 +264,7 @@ def existing_plus_new_load(inputs: dict) -> Result:
     days = None
     generation = _tri(inputs, "onsite_generation_or_peak_shaving")
     interval = None
+    highest_phase_open = basis == "30 day" and multi_leg and on_highest != "yes"
     if basis == "30 day":
         days = need(inputs, "recording_days", float, minimum=1, maximum=400, positive=True)
         in_use = _tri(inputs, "building_in_use")
@@ -272,6 +274,11 @@ def existing_plus_new_load(inputs: dict) -> Result:
                     "way needs. Record the rest, or get a year of maximum demand data.")
         else:
             r.check("The record", True, f"A {fmt(days)} day recording, the 30 day way: the highest 15 minute demand.")
+        if highest_phase_open:
+            reason = ("Get the maximum 15-minute demand recorded on the highest-loaded phase. "
+                      "A phase allowance cannot establish the NEC 220.87 30-day basis.")
+            reasons_condition.append(reason)
+            r.check("Highest-loaded phase for the 30-day recording", True, "MARGINAL: " + reason)
         if in_use == "no":
             r.check("Building in use while it recorded", False, "The 30 day way has to record with the building or "
                     "space in use. Record again with it in use.")
@@ -386,7 +393,7 @@ def existing_plus_new_load(inputs: dict) -> Result:
                f"{fmt(demand * mult / 1000)} kVA")
 
     # ---------------------------------------------------------------- loads coming out
-    credit_base = credit_heavy = 0.0
+    credit_base = 0.0
     removed = inputs.get("removed_loads") or []
     if not isinstance(removed, list):
         raise ValueError("removed_loads has to be a list of loads coming out.")
@@ -406,9 +413,7 @@ def existing_plus_new_load(inputs: dict) -> Result:
                    "not in the figure", f"{said}. {src}", "0 kVA")
             continue
         credit_base += va
-        if fbasis == "measured" and ran == "yes":
-            credit_heavy += va
-        r.step(f"Coming out: {name}", "taken off at its figure, not at 1.25", f"{said} ({fbasis}). {src}",
+        r.step(f"Coming out: {name}", "credited only in the supplied study scenario", f"{said} ({fbasis}). {src}",
                f"-{fmt(va / 1000)} kVA")
 
     # Finish validating the other inputs even when the source cannot yet establish phase current.
@@ -429,6 +434,11 @@ def existing_plus_new_load(inputs: dict) -> Result:
         r.answer["room left, as the study counts it"] = "withheld until the phase current is established"
         r.answer["rule followed"] = RULE_FOLLOWED
         return r
+
+    if credit_base > existing_va + 1e-6:
+        raise ValueError(f"Removed-load credit ({fmt(credit_base / 1000)} kVA) exceeds the recorded existing "
+                         f"demand ({fmt(existing_va / 1000)} kVA before the 125% multiplier). Check the credit "
+                         "and peak figures and whether they use the same phase basis.")
 
     # ---------------------------------------------------------------- as the study counts it
     base_existing = (existing_va + not_running) * EXISTING_MULT
@@ -480,16 +490,16 @@ def existing_plus_new_load(inputs: dict) -> Result:
     if new_heavy > new_base + 1e-6:
         heavy_reasons.append("A single-phase new load lands on one phase: " + "; ".join(single_note) + ". Where it "
                              "lands on the board, and what else is on that phase, settles it.")
-    if credit_base > credit_heavy + 1e-6:
-        heavy_reasons.append(f"{fmt((credit_base - credit_heavy) / 1000)} kVA of the loads coming out is an "
-                             "estimate, or nobody said it ran while the figure was recorded, so the heavy end takes "
-                             "no credit for it. A measured figure for those loads, running in the recording, clears it.")
-    heavy_total = (h_existing + not_running) * EXISTING_MULT + new_heavy - credit_heavy
+    if credit_base > 1e-6:
+        heavy_reasons.append(f"The supplied study credits {fmt(credit_base / 1000)} kVA for removed loads. "
+                             "Even a measured load may have been off during a demand interval that controls after "
+                             "removal. Use a qualified existing peak recalculated from the demand record without "
+                             "the removed loads before relying on that credit.")
+    heavy_total = (h_existing + not_running) * EXISTING_MULT + new_heavy
     heavy_amps = heavy_total / (k3 * volts)
     heavy_pct = heavy_amps / limit * 100
-    r.step("Total at the heavy end", "(existing at the heavy end + not running) x 1.25 + new loads on the worst phase "
-           "- measured credits", f"({fmt(h_existing / 1000)} + {fmt(not_running / 1000)}) x 1.25 + "
-           f"{fmt(new_heavy / 1000)} - {fmt(credit_heavy / 1000)}",
+    r.step("Total at the heavy end", "higher study scenario with no credit for removed loads",
+           f"({fmt(h_existing / 1000)} + {fmt(not_running / 1000)}) x 1.25 + {fmt(new_heavy / 1000)}",
            f"{fmt(heavy_total / 1000)} kVA, {fmt(heavy_amps)} A, {edge_pct(heavy_pct, places=1)} percent")
     connected_total = base_existing + new_connected - credit_base
     connected_amps = connected_total / (k3 * volts)
@@ -510,6 +520,12 @@ def existing_plus_new_load(inputs: dict) -> Result:
         r.check("Fits under the limit", True, f"MARGINAL: {fmt(base_amps)} A as the study counts it, but "
                 f"{fmt(heavy_amps)} A ({edge_pct(heavy_pct, places=1)} percent) at the heavy end, against "
                 f"{fmt(limit)} A. " + " ".join(heavy_reasons))
+    elif highest_phase_open:
+        r.check("Fits under the limit", True, f"MARGINAL: the arithmetic is under {fmt(limit)} A ({limit_name}). "
+                "The 30-day record still needs demand from the highest-loaded phase.")
+    elif credit_base > 0:
+        r.check("Fits under the limit", True, f"{fmt(heavy_amps)} A without the credit against {fmt(limit)} A "
+                f"({limit_name}). The supplied credit was used only in the comparison.")
     else:
         r.check("Fits under the limit", True, f"{fmt(base_amps)} A as the study counts it and {fmt(heavy_amps)} A at "
                 f"the heavy end, both under {fmt(limit)} A ({limit_name}).")
@@ -523,6 +539,9 @@ def existing_plus_new_load(inputs: dict) -> Result:
     r.answer["fits"] = (f"{head}: {fmt(base_amps)} A of {fmt(limit)} A ({edge_pct(base_pct, places=1)} percent) as the "
                         f"study counts it; {fmt(heavy_amps)} A ({edge_pct(heavy_pct, places=1)} percent) at the heavy "
                         "end.")
+    if head == "Fits" and credit_base > 0:
+        r.answer["fits"] = (f"Fits: {fmt(heavy_amps)} A of {fmt(limit)} A ({edge_pct(heavy_pct, places=1)} percent) "
+                            f"without removed-load credit. The supplied study counts {fmt(base_amps)} A.")
     if failed:
         r.answer["why it does not fit"] = " ".join(f"{c.name}: {c.detail}" for c in failed)
     reasons = list(reasons_condition) + (heavy_reasons if fits_base and not fits_heavy else [])
@@ -531,14 +550,22 @@ def existing_plus_new_load(inputs: dict) -> Result:
     r.answer["total, as the study counts it"] = f"{fmt(base_total / 1000)} kVA, {fmt(base_amps)} A"
     r.answer["at the heavy end"] = f"{fmt(heavy_total / 1000)} kVA, {fmt(heavy_amps)} A"
     r.answer["limit"] = f"{fmt(limit)} A, {limit_name}"
-    r.answer["room left, as the study counts it"] = (f"{fmt(room)} A, about {fmt(room * k3 * volts / 1000)} kVA of "
-                                                     "non-continuous load" if room >= 0 else "none")
+    if highest_phase_open:
+        r.answer["room left, as the study counts it"] = "withheld until the highest-loaded phase's demand is established"
+    elif credit_base > 0:
+        r.answer["room left, as the study counts it"] = "withheld until a qualifying net peak supports the credit"
+    else:
+        r.answer["room left, as the study counts it"] = (f"{fmt(room)} A, about {fmt(room * k3 * volts / 1000)} kVA of "
+                                                        "non-continuous load" if room >= 0 else "none")
     if new_connected > new_base + 1e-6:
         r.answer["new loads at connected"] = f"{fmt(connected_amps)} A ({edge_pct(connected_amps / limit * 100, places=1)} percent)"
     r.answer["existing figure"] = f"{shown}, {source}"
     r.answer["rule followed"] = RULE_FOLLOWED
 
     # ---------------------------------------------------------------- what a veteran says
+    if heavy_reasons:
+        r.warn("The heavy-end figure is a comparison under stated study assumptions. It gives no assured maximum "
+               "for unmeasured power factor, phase balance or peak demand.")
     if pf is not None and pf_basis == "assumed":
         r.warn(f"The existing kVA rests on an assumed power factor of {pf:g}. A 30 day power study usually records kVA "
                "and amps too; ask for them.")
@@ -584,18 +611,19 @@ def _figure(head, limit, limit_name, base_existing, new_base, credit_base, base_
     seg_25 = base_existing * 0.25 / 1.25 * to_amps
     seg_new = new_base * to_amps
     credit = credit_base * to_amps
-    bar(150, "As the study counts it", [(seg_existing, svg.ACCENT), (seg_25, "#7aa7f5"),
-                                         (max(0.0, seg_new - credit), svg.STEEL)],
-        base_amps, "the existing peak, its 25 percent, then the new loads less what comes out")
+    bar(150, "As the study counts it", [(seg_existing - credit, svg.ACCENT), (seg_25, "#7aa7f5"),
+                                         (seg_new, svg.STEEL)],
+        base_amps, "the existing peak less the supplied credit, its original 25 percent, then the new loads")
     bar(270, "At the heavy end", [(heavy_amps, svg.MUTED)], heavy_amps,
-        "this pack's figures for what nobody measured")
+        "the higher study comparison without removed-load credit")
     lx = left + limit * px
     c.line(lx, 140, lx, 318, svg.INK, 2.5, dash="6 4")
     c.text(lx, 340, f"limit {fmt(limit)} A", 13, svg.INK, "end" if lx > 700 else "middle", "700")
-    c.legend(left, 390, [(svg.ACCENT, "existing peak"), ("#7aa7f5", "the 25 percent of 220.87"),
-                         (svg.STEEL, "new loads, less what comes out")])
+    c.legend(left, 390, [(svg.ACCENT, "existing peak less supplied credit"),
+                         ("#7aa7f5", "the 25 percent of 220.87"), (svg.STEEL, "new loads")])
     if head == "Fits":
-        c.verdict(left, 470, True, f"{fmt(base_amps)} A of {fmt(limit)} A")
+        verdict_amps = heavy_amps if credit else base_amps
+        c.verdict(left, 470, True, f"{fmt(verdict_amps)} A of {fmt(limit)} A")
     elif head == "Does not fit":
         c.verdict(left, 470, False, f"{fmt(base_amps)} A of {fmt(limit)} A")
     else:

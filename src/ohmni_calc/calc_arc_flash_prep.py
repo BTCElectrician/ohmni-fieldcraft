@@ -10,9 +10,9 @@ from .core import Result, fmt, line_to_line, need, phase_of, register
 
 tables.TABLES.setdefault("arc_flash_model_range", {
     "basis": "rule",
-    "believed_to_match": "Not a code value: an IEEE or UL figure as remembered, not from the NEC. IEEE 1584-2018 range of three-phase ac systems its model covers, as remembered. "
-                         "Single-phase is believed to be outside it. Check the standard. This range says nothing "
-                         "about the energy.",
+    "believed_to_match": "Not a code value: the numerical ranges published in the IEEE PES/IAS presentation "
+                         "Introduction to the 2018 Edition of IEEE 1584, slide 9. This screen checks only the "
+                         "listed inputs. The study engineer determines full applicability.",
     "values": {"phases": 3, "volts min": 208, "volts max": 15000,
                "bolted fault kA min, 600 V and under": 0.5, "bolted fault kA max, 600 V and under": 106,
                "bolted fault kA min, over 600 V": 0.2, "bolted fault kA max, over 600 V": 65,
@@ -394,7 +394,7 @@ def arc_flash_prep(inputs: dict) -> Result:
     if t is not None and t > 2:
         r.warn(f"Clearing time {t:.3f} s is over 2 seconds. It is on the sheet as given. Many studies cap the time "
                "at 2 seconds on the idea that a worker can move away; whether this one does is the engineer's call. "
-               f"Read it back: if it was read in cycles, it is {t:.3f} / {fmt(hz, 0)} = {t / hz:.3f} s.")
+               f"At {fmt(hz, 0)} Hz: {t:.3f} s x {fmt(hz, 0)} Hz = {fmt(t * hz, 3)} cycles.")
     elif t is not None and t < 0.25 / hz:
         r.warn(f"Clearing time {_sec(t)} s is under a quarter cycle at {fmt(hz, 0)} hertz. It is on the sheet as given. "
                "That is current-limiting fuse territory, and how the study treats it is the engineer's call. Read "
@@ -411,7 +411,7 @@ def arc_flash_prep(inputs: dict) -> Result:
     if ph is not None:
         r.check(f"{'Three' if ph == 3 else 'Single'}-phase inside the model", ph == rng["phases"],
                 "The model covers three-phase ac." if ph == 3 else
-                "The common model (believed to match IEEE 1584-2018) covers three-phase ac only. A single-phase "
+                "The IEEE 1584-2018 model covers three-phase ac only. A single-phase "
                 "system is outside it, and the engineer needs another method. Tell the user so up front.")
         states["phase"] = "pass" if ph == rng["phases"] else "fail"
     if v is not None:
@@ -478,7 +478,7 @@ def arc_flash_prep(inputs: dict) -> Result:
         if missing:
             ready += margs[-1].detail[len("MARGINAL. "):]
     else:
-        ready = f"COMPLETE: all {total} in hand, and every number given is inside the model's range."
+        ready = f"COMPLETE: all {total} in hand, and the inputs screened here are within their published ranges."
     r.answer = {
         "what this is": f"Data sheet only. {NOT_THIS}",
         "sheet": ready,

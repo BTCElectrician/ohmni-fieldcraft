@@ -18,13 +18,14 @@ tables.TABLES.setdefault("capacitor_conductor_percent", {
 })
 tables.TABLES.setdefault("capacitor_overvoltage", {
     "basis": "rule",
-    "believed_to_match": "Not a code value: an IEEE or UL figure as remembered, not from the NEC. IEEE 18, power capacitors run continuously at up to 110 percent of rated rms voltage; "
-                         "the maker's instructions govern",
+    "believed_to_match": "Not a code value: Eaton SA02607001E, p. 16, continuous operation includes up to 110 percent of rated "
+                         "rms voltage for the capacitors described. Check the selected bank's rating and instructions.",
     "values": {"continuous voltage, percent of rated": 110},
 })
 tables.TABLES.setdefault("transformer_k_ratings", {
     "basis": "product",
-    "believed_to_match": "Not a code value: maker's or catalog data as remembered, not from the NEC. Common K-factor ratings for K-rated transformers (UL 1561 listing practice, makers' catalogs)",
+    "believed_to_match": "Not a code value: Eaton Price and Performance Considerations for Harmonic Solutions, p. 4, lists these "
+                         "K-factor classes. Confirm the rating and availability for the selected transformer.",
     "values": {"ratings": [4, 9, 13, 20, 30, 40, 50]},
 })
 
@@ -265,14 +266,14 @@ def _correction(inputs: dict) -> Result:
 
         over = volts / vr
         name_v = f"{fmt(bank)} kVAR bank rated {fmt(vr)} V on {fmt(volts)} V"
-        if over > 1.10 + 1e-9:
-            r.check(name_v, False, f"The bank would run at {edge_pct(over * 100, (110.0,))}% of its rated voltage, over the 110% a "
-                    "capacitor is built to stand (believed to match IEEE 18; the maker's word governs). Get a bank "
-                    "rated for the system voltage.")
+        limit_pct = tables.lookup("capacitor_overvoltage", "continuous voltage, percent of rated")
+        if over > limit_pct / 100 + 1e-9:
+            r.check(name_v, False, f"The bank would run at {edge_pct(over * 100, (limit_pct,))}% of its rated voltage, "
+                    f"over this study's {limit_pct}% limit. Get a bank rated for the system voltage.")
         elif over > 1 + 1e-9:
             r.check(name_v, True, f"MARGINAL. Get the bank maker's word that it runs continuously at {fmt(volts)} V, "
-                    f"{edge_pct(over * 100, (110.0,))}% of its rating. Capacitors are built for up to 110% (believed to match "
-                    "IEEE 18), and the maker's instructions govern.")
+                    f"{edge_pct(over * 100, (limit_pct,))}% of its rating. Eaton documents {limit_pct}% for certain "
+                    "capacitors. The selected bank's instructions govern.")
             reasons.append(f"Get the bank maker's word on running at {fmt(volts)} V.")
         else:
             r.check(name_v, True, f"Rated at or above the system voltage. It delivers {delivered:.1f} kVAR here.")
@@ -477,15 +478,14 @@ def _harmonics(inputs: dict) -> Result:
     fund = 100.0
     pairs = sorted([(1, fund)] + pairs)
     given = {o for o, _ in pairs}
-    missing = [o for o in REQUIRED_ORDERS if o not in given]
 
     r = Result("power-factor-harmonics", "Harmonics: THD, K-factor, neutral current", inputs, {})
     reasons = []
     others = [(o, p) for o, p in pairs if o > 1]
     sumsq = sum(p * p for _, p in others)
     thd = math.sqrt(sumsq) / fund * 100
-    r.step("Total harmonic distortion", "THD = sqrt(sum of each harmonic percent squared) / fundamental",
-           "sqrt(" + " + ".join(f"{fmt(p)}^2" for _, p in others) + f") / {fmt(fund)}", f"{thd:.1f}%")
+    r.step("Total harmonic distortion", "THD (%) = 100 x sqrt(sum of harmonic squares) / fundamental",
+           "100 x sqrt(" + " + ".join(f"{fmt(p)}^2" for _, p in others) + f") / {fmt(fund)}", f"{thd:.1f}%")
     pu = [(o, p / fund) for o, p in pairs]
     num = sum((i * i) * (o * o) for o, i in pu)
     den = sum(i * i for _, i in pu)
@@ -501,16 +501,8 @@ def _harmonics(inputs: dict) -> Result:
            "3 x sqrt(sum of the triplen harmonics squared); triplens (3rd, 9th, 15th) add in the neutral",
            "3 x sqrt(" + (" + ".join(f"{i:.2f}^2" for _, i in trip) or "0") + ")", f"{neutral_pu:.3f}")
 
-    hole_words = ""
-    if missing:
-        hole_words = (f"Read the {_say_orders(missing)} harmonic too; a zero is a reading. Without "
-                      f"{'it' if len(missing) == 1 else 'them'} the neutral and the K-factor can be higher or lower "
-                      "than shown.")
-        r.check(f"Readings for the {_say_orders(missing)} harmonic", True, "MARGINAL. " + hole_words)
-        reasons.append(hole_words)
-
-    # what the meter reads above the orders listed: bounded by its own total THD
-    top_given = max(o for o, _ in pairs)
+    # A declared meter range sets which orders could have contributed to its THD.
+    top_given = max(given)
     if inputs.get("meter_highest_order") not in (None, ""):
         hmax = _num(inputs, "meter_highest_order", int, lo=2, hi=100,
                     slip="Give the highest harmonic order the meter reads, like 25, 40 or 50.")
@@ -520,20 +512,37 @@ def _harmonics(inputs: dict) -> Result:
         r.step("Highest order the meter reads", "as you gave it", f"{hmax}", f"the {_ordinal(hmax)}")
     else:
         hmax = max(50, top_given)
-        r.step("Highest order the meter reads", "not given: taken as the 50th, the heavy end for the K-factor",
-               "50", f"the {_ordinal(hmax)}")
+        r.step("Highest order the meter reads", "study assumption: at least the 50th order if not given",
+               "", f"the {_ordinal(hmax)}")
     unread = [o for o in range(2, hmax + 1) if o not in given]
+    # A narrower instrument cannot waive the readings needed for a conclusion.
+    missing = [o for o in REQUIRED_ORDERS if o not in given]
+
+    hole_words = ""
+    if missing:
+        hole_words = (f"Read the {_say_orders(missing)} harmonic too; a zero is a reading. Without "
+                      f"{'it' if len(missing) == 1 else 'them'} the neutral and the K-factor can be higher or lower "
+                      "than shown.")
+        if max(missing) > hmax:
+            hole_words += " Use a meter that reads through at least the 15th harmonic."
+        r.check(f"Readings for the {_say_orders(missing)} harmonic", True, "MARGINAL. " + hole_words)
+        reasons.append(hole_words)
+
     thd_m = None
     if inputs.get("thd_measured_percent") not in (None, ""):
         thd_m = _num(inputs, "thd_measured_percent", lo=0, hi=300,
                      slip="Give the total current THD the meter displays, in percent, like 32.5.")
-        if thd_m < thd - max(0.1, 0.01 * thd):
+        tolerance = max(0.1, 0.01 * thd)
+        if not unread and abs(thd_m - thd) > tolerance:
+            raise ValueError(f"The meter shows {fmt(thd_m, 2)}% THD, but the complete spectrum adds to {thd:.2f}%. "
+                             "Check that the spectrum and THD are from the same reading and meter range.")
+        if thd_m < thd - tolerance:
             raise ValueError(f"The meter's total THD is given as {fmt(thd_m, 2)}%, but the orders listed add up to "
                              f"{thd:.2f}%. The total cannot be less than its parts. Ask the user to read both off "
                              "the meter again, the total current THD and each order, from the same reading.")
     rem = 0.0
     open_top = False
-    if thd_m is not None:
+    if thd_m is not None and unread:
         rem = math.sqrt(max(0.0, thd_m * thd_m - sumsq))
         r.step("Unread remainder", "sqrt(meter THD squared - sum of the listed orders squared), never under zero",
                f"sqrt({fmt(thd_m, 2)}^2 - {sumsq:.2f})", f"{rem:.2f}% of the fundamental")
@@ -542,21 +551,23 @@ def _harmonics(inputs: dict) -> Result:
     r2 = (rem / 100) ** 2
     den_t = den + r2
     lo_order = unread[0] if unread else hmax
-    k_hi = (num + r2 * hmax * hmax) / den_t
+    hi_order = unread[-1] if unread else hmax
+    # The remainder can only contribute to the neutral if a multiple of three remains unread.
+    triplen_r2 = r2 if any(order % 3 == 0 for order in unread) else 0.0
+    k_hi = (num + r2 * hi_order * hi_order) / den_t
     k_lo = (num + r2 * lo_order * lo_order) / den_t
     if rem > 0:
-        r.step("K-factor, heavy end", f"whole remainder at the {_ordinal(hmax)}: (top + r^2 x {hmax}^2) / "
-               "(bottom + r^2)", f"({num:.4f} + {r2:.6f} x {hmax * hmax}) / ({den:.4f} + {r2:.6f})", f"{k_hi:.2f}")
+        r.step("K-factor, heavy end", f"whole remainder at the {_ordinal(hi_order)}: (top + r^2 x {hi_order}^2) / "
+               "(bottom + r^2)", f"({num:.4f} + {r2:.6f} x {hi_order * hi_order}) / ({den:.4f} + {r2:.6f})", f"{k_hi:.2f}")
         r.step("K-factor, light end", f"whole remainder at the {_ordinal(lo_order)}, the lowest order not read",
                f"({num:.4f} + {r2:.6f} x {lo_order * lo_order}) / {den_t:.4f}", f"{k_lo:.2f}")
     open_words = ("Give the total current THD the meter displays, or every order it reads up to its highest. The "
-                  "orders above the 15th were not read and nothing bounds them; a 17th or 19th from a drive can "
-                  "raise the K-factor and the neutral.")
+                  "orders missing from the spectrum are unbounded and can raise the K-factor or neutral current.")
     if open_top:
         r.check("Orders above the ones listed", True, "MARGINAL. " + open_words)
         reasons.append(open_words)
-    between_words = ("Read the orders above the 15th off the meter's spectrum screen. The unread "
-                     f"{rem:.1f}% could sit anywhere from the {_ordinal(lo_order)} to the {_ordinal(hmax)}, "
+    between_words = ("Read the missing orders off the meter's spectrum screen. The unread "
+                     f"{rem:.1f}% could sit anywhere from the {_ordinal(lo_order)} to the {_ordinal(hi_order)}, "
                      "and where it sits decides this.")
 
     r.use_table("transformer_k_ratings")
@@ -576,14 +587,14 @@ def _harmonics(inputs: dict) -> Result:
     if amps is not None:
         i_fund = amps / math.sqrt(den_t)
         neutral = neutral_pu * i_fund
-        n_hi = 3 * math.sqrt(trip_pu * trip_pu + r2) * i_fund
+        n_hi = 3 * math.sqrt(trip_pu * trip_pu + triplen_r2) * i_fund
         r.step("Fundamental amps in the phase", "phase rms amps / sqrt(sum of Ih squared, remainder included)",
                f"{fmt(amps)} / sqrt({den_t:.4f})", f"{i_fund:.1f} A")
         r.step("Neutral amps, from the orders listed", "neutral per unit x fundamental amps",
                f"{neutral_pu:.3f} x {i_fund:.1f}", f"{neutral:.1f} A")
-        if rem > 0:
+        if triplen_r2 > 0:
             r.step("Neutral amps, heavy end", "whole remainder taken as triplen: 3 x sqrt(triplens^2 + r^2) x "
-                   "fundamental amps", f"3 x sqrt({trip_pu:.4f}^2 + {r2:.6f}) x {i_fund:.1f}", f"{n_hi:.1f} A")
+                   "fundamental amps", f"3 x sqrt({trip_pu:.4f}^2 + {triplen_r2:.6f}) x {i_fund:.1f}", f"{n_hi:.1f} A")
         if n_amp is None:
             name = f"Neutral {n_hi:.1f} A against its ampacity"
             words = (f"Give the neutral's size and its usable ampacity after derating. It carries up to {n_hi:.1f} A "
@@ -598,7 +609,7 @@ def _harmonics(inputs: dict) -> Result:
                 r.check(name, True, "MARGINAL. " + open_words)
             elif n_hi <= n_amp + 1e-9:
                 r.check(name, True, "The neutral's ampacity covers it, with the unread remainder taken as triplen."
-                        if rem > 0 else "The neutral's ampacity covers it.")
+                        if triplen_r2 > 0 else "The neutral's ampacity covers it.")
             elif neutral > n_amp + 1e-9:
                 r.check(name, False, "The neutral carries more than its ampacity on the orders read alone. Size the "
                         "neutral up, or run a double neutral.")
@@ -619,7 +630,7 @@ def _harmonics(inputs: dict) -> Result:
         elif open_top:
             r.check(name, True, "MARGINAL. " + open_words)
         elif k_hi <= kr + 1e-9:
-            r.check(name, True, f"The rating covers it, with the unread remainder at the {_ordinal(hmax)}."
+            r.check(name, True, f"The rating covers it, with the unread remainder at the {_ordinal(hi_order)}."
                     if rem > 0 else "The rating covers it.")
         elif k_lo > kr + 1e-9:
             r.check(name, False, "Above the rating wherever the unread remainder sits. Go to a higher K or derate it.")
@@ -652,12 +663,12 @@ def _harmonics(inputs: dict) -> Result:
         answer["THD on the meter"] = f"{fmt(thd_m, 2)}%"
     answer["K-factor"] = (f"{k:.2f}{part}" if rem <= 0 else
                           f"{k:.2f} from the orders listed, up to {k_hi:.2f} with the unread {rem:.1f}% at the "
-                          f"{_ordinal(hmax)}")
+                          f"{_ordinal(hi_order)}")
     if neutral is None:
-        n_pu_hi = 3 * math.sqrt(trip_pu * trip_pu + r2)   # the unread remainder taken as triplen: the heavy end
+        n_pu_hi = 3 * math.sqrt(trip_pu * trip_pu + triplen_r2)   # the unread remainder taken as triplen: the heavy end
         answer["neutral"] = (f"up to {n_pu_hi:.3f} x fundamental ({neutral_pu:.3f} from the orders listed)"
-                             if rem > 0 else f"{neutral_pu:.2f} x fundamental{part}")
-    elif rem > 0:
+                             if triplen_r2 > 0 else f"{neutral_pu:.2f} x fundamental{part}")
+    elif triplen_r2 > 0:
         answer["neutral"] = (f"up to {n_hi:.1f} A on a {fmt(amps)} A phase ({neutral:.1f} A from the orders "
                              "listed)")
     else:
@@ -683,7 +694,7 @@ def _harmonics(inputs: dict) -> Result:
             shown.append((chk.state, {"pass": "K rating covers it", "fail": "K rating too low"}.get(
                 chk.state, "K: read more orders")))
     tail = (f"to {hmax}", None if open_top else rem) if (open_top or rem > 0) else None
-    r.figure_svg = _bars(pairs, missing, tail, thd, k, k_hi, 3 * math.sqrt(trip_pu * trip_pu + r2), neutral, n_hi,
+    r.figure_svg = _bars(pairs, missing, tail, thd, k, k_hi, 3 * math.sqrt(trip_pu * trip_pu + triplen_r2), neutral, n_hi,
                          amps, shown)
     return r
 

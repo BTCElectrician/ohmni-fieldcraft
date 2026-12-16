@@ -6,7 +6,7 @@ Here’s a quick test. Ask your agent to run the [40 kW practice load](../START-
 
 Your agent needs Python 3.12 or newer and uv to run the tools. [Get help with the first run](../START-HERE.md#running-a-calculator-for-the-first-time). You can read a drawing before setting this up.
 
-A calculation can finish and still tell you to hold the work. [See why a motor start can leave the transformer size open](../examples/calculations/README.md). Use these tools for practice and review. Qualified technical review is pending.
+A calculation can finish and still tell you to hold the work. [See why a motor start can leave the transformer size open](../examples/calculations/README.md). Use these tools for practice and review. Qualified technical review is pending. [See the formulas, source checks and remaining assumptions](../docs/calculator-sources.md).
 
 Open a group to pick a task. The link shows the instructions your agent uses.
 The short name beside it identifies the exact tool on your receipt.

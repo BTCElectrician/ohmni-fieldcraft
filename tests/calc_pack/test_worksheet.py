@@ -31,7 +31,7 @@ def test_code_reference_and_pulling_assumptions_have_distinct_sources():
     inputs = deepcopy(ohmni_calc.REGISTRY[name]["example"])
     result = ohmni_calc.run(name, dict(inputs, nec_edition=2020))
     text = result.worksheet()
-    verification = text.split("TABLE VALUES NOT YET CHECKED\n", 1)[1].split("\n\n", 1)[0]
+    verification = text.split("What to confirm on this job\n", 1)[1].split("\n\n", 1)[0]
     assert text.index("CODE CHECK ON HOLD.") < text.index("The answer")
     assert "lubricant maker. (pulling_friction)" in verification
     assert "feed setup. Confirm reel drag" in verification

@@ -40,7 +40,7 @@ Talk first. It should feel like working the problem with another electrician, no
 5. Give the answer first, in one line. If a check failed, lead with that. "1/0 copper. Feeder fuses no bigger than 175."
 6. Show the picture (`sheet.svg` in the new result folder).
 7. Walk the worksheet only as far as they want.
-8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly.
+8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "What to confirm on this job," name those tables plainly.
 9. Say every warning the calculator returned. Do not drop one.
 10. Offer the next move: "Want each branch worked? Want the voltage drop on the feeder?"
 

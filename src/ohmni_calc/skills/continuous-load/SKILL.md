@@ -37,7 +37,7 @@ Talk first. It should feel like working the problem with another electrician, no
 5. Give the answer first, in one line: "18.4 amps sized. Fits a 20. You can hang 45 on it."
 6. Show the picture (`sheet.svg` in the new result folder). The breaker is the bar, the dashed line is 80 percent.
 7. Walk the worksheet only as far as they want.
-8. **Say where the tables come from.** The worksheet names each table it used. The breaker ratings and wire tables are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code. Never call a value checked that the worksheet does not list as checked.
+8. **Say where the tables come from.** The worksheet names each table it used. The breaker ratings and wire tables are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "What to confirm on this job," explain which assumptions or references still need job evidence. Never call a value checked that the worksheet does not list as checked.
 9. Say every warning the calculator returned. Do not drop one.
 10. Offer the next move: "Want to see 48? Want to split it in two? Want the derating for the homerun?"
 

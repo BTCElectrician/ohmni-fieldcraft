@@ -618,7 +618,7 @@ def voltage_drop(inputs: dict) -> Result:
                "210.19(A) and 215.2(A); those are advice, not a requirement; check your book and your spec).")
     elif in_chicago and target > c_one + 1e-9:
         r.warn(f"Your {fmt(target)} percent target is looser than Chicago's {fmt(c_one)} percent. The run is held to "
-               f"{fmt(c_one)} percent on the Chicago check, and the smallest sizes are picked at {fmt(c_one)} percent.")
+               f"{fmt(c_one)} percent or less when sizing for the Chicago limits.")
     if "sets" not in inputs:
         r.step("Parallel sets", "not given", "taken as 1 set", "1")
     elif sets > 1:
@@ -820,13 +820,20 @@ def voltage_drop(inputs: dict) -> Result:
         r.step("Chicago's limit on this run", f"{fmt(c_one)} percent on a branch circuit or a feeder, code text in "
                f"Chicago ({cite})", f"{pc(lo_p)}%" + (f" to {pc(hi_p)}%" if hi_p is not None and hi_p != lo_p else ""),
                {"pass": "under", "fail": "over", "marginal": "between"}[c_state])
+        tname = f"Chicago {fmt(c_total)} percent total, feeder and branch circuit"
         if upstream is not None:
+            if upstream > c_one + 1e-9:
+                r.check("Chicago voltage drop on the other run", False,
+                        f"{pc(upstream)}% exceeds {fmt(c_one)}% on that run ({cite}). "
+                        "Changing this run alone cannot correct that violation.")
+                chi_marks.append(("fail", f"other run over Chicago's {fmt(c_one)}%"))
+            r.warn("The Chicago total assumes both percentages use the same voltage basis and cover the path "
+                   "to the farthest applicable outlet. Confirm both before using the total.")
             t_lo, t_hi = lo_p + upstream, (hi_p + upstream if hi_p is not None else None)
             r.step("Total drop, this run and the run ahead of or after it", "this run's percent + upstream_drop_percent; "
                    "percents of the same nominal voltage add", f"{pc(lo_p)} + {fmt(upstream)}" +
                    (f" to {pc(hi_p)} + {fmt(upstream)}" if t_hi is not None and hi_p != lo_p else ""),
                    f"{pc(t_lo)}%" + (f" to {pc(t_hi)}%" if t_hi is not None and hi_p != lo_p else ""))
-            tname = f"Chicago {fmt(c_total)} percent total, feeder and branch circuit"
             if t_hi is not None and t_hi <= c_total + 1e-9:
                 r.check(tname, True, f"{pc(t_hi)}% total, at or under {fmt(c_total)} percent ({cite}).")
             elif t_lo > c_total + 1e-9:
@@ -837,6 +844,10 @@ def voltage_drop(inputs: dict) -> Result:
                 r.check(tname, True, f"MARGINAL. {pc(t_lo)}% to " + (f"{pc(t_hi)}%" if t_hi is not None else
                         "no top end") + f" total against {fmt(c_total)} percent ({cite}). " + " ".join(asks))
                 chi_marks.append(("marginal", f"Chicago {fmt(c_total)}% total"))
+        else:
+            r.check(tname, False, "Give the other run’s drop on the same voltage basis to the farthest applicable "
+                    "outlet. The result for this run alone cannot establish the total.", state="hold")
+            chi_marks.append(("marginal", "Chicago total drop needs the other run"))
         raw_c = inputs.get("conduit")
         if chicago.method(raw_c)[0] is None and method:   # "AC" alone reads as AC cable, as the pack reads it
             raw_c = method
@@ -947,6 +958,10 @@ def voltage_drop(inputs: dict) -> Result:
 
     # what size it takes
     size_to = min(target, c_one) if in_chicago else target
+    if in_chicago and upstream is not None and upstream <= c_one + 1e-9:
+        size_to = min(size_to, c_total - upstream)
+        r.step("Drop available for this run", "smaller of target, single-run limit and remaining total",
+               f"{fmt(target)}%, {fmt(c_one)}%, {fmt(c_total)}% minus {pc(upstream)}%", f"{pc(size_to)}%")
     acol = col
 
     def cfor(z):
@@ -1093,6 +1108,11 @@ def voltage_drop(inputs: dict) -> Result:
     if nm:
         r.answer["NM or UF cable"] = "checked in the 60 C column whatever the terminals"
     if in_chicago:
+        if upstream is not None and upstream > c_one + 1e-9:
+            r.answer["Chicago other run"] = f"no, {pc(upstream)}% exceeds {fmt(c_one)}%. Correct that run first."
+            for key in r.answer:
+                if key.startswith("smallest "):
+                    r.answer[key] += " (this run alone, other run over limit)"
         lim_c = [c for c in r.checks if c.name == "Chicago voltage drop limit"][0]
         r.answer["Chicago voltage drop limit"] = ({"pass": "yes", "fail": "no"}.get(lim_c.state, "MARGINAL")
                                                   + f", {fmt(c_one)} percent on a branch circuit or a feeder is code in "
@@ -1100,7 +1120,8 @@ def voltage_drop(inputs: dict) -> Result:
         tot = [c for c in r.checks if c.name.startswith(f"Chicago {fmt(c_total)} percent total")]
         r.answer["Chicago 5 percent total"] = (
             {"pass": "yes", "fail": "no"}.get(tot[0].state, "MARGINAL") + f", {tot[0].detail.replace('MARGINAL. ', '')}"
-            if tot else "not checked. Give upstream_drop_percent: the drop already on the feeder ahead of this "
+            if tot and tot[0].state != "hold" else
+            "not checked. Give upstream_drop_percent: the drop already on the feeder ahead of this "
                         "branch circuit, or on the branch circuit after this feeder, in percent")
         meth = [c for c in r.checks if c.name == "Wiring method in Chicago"]
         if meth:

@@ -1,31 +1,76 @@
 # Ohmni Fieldcraft
 
-**Ask your AI what changed before the crew orders, lays out or installs anything.**
+I'm Collin Velarde. I've been in the IBEW for 20 years. I ran commercial
+electrical work as a foreman and general foreman.
+
+Give a couple of electricians a set of prints, a code book and a
+calculator and we can work through the distribution on a whole job.
+We've been doing it for years.
+
+We also know how to lay two sets of prints side by side and find what
+changed on the floor we just roughed in. We can check a takeoff against
+an estimate and turn a day's worth of notes into a report.
+
+**With AI, we ought to be able to get a first pass in minutes.** Then
+we can spend our time on the questions that take an electrician to answer.
+
+That's why I built **Fieldcraft**, a free toolbox for commercial electricians.
 
 **[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
-[Get started](START-HERE.md) · [Find a skill](skills/README.md) ·
-[Find a calculator](tools/README.md)
+[Get started](START-HERE.md) · No GitHub account needed.
 
-Unzip Fieldcraft on your desktop and [open the folder](START-HERE.md#set-up-once-on-your-computer)
-in an AI app like Codex or Claude Code. No GitHub or Ohmni account needed.
+## What's in the toolbox?
+
+To me, GitHub is a lot like Home Depot. There's a tool in here for just
+about everything. If you were starting on my crew tomorrow and asked me
+what to bring, I'd open my bag and show you what I carry.
+
+I want the people who build the job to be able to work through the
+engineering behind it. The [skills](skills/README.md) help your AI [trace a circuit through the prints](#try-it-on-your-prints)
+and run the [calculators](tools/README.md). We [test the math against worked examples](docs/calculator-sources.md#what-was-compared).
+We're responsible for the inputs we give it. If it's been a while since
+you worked out [voltage drop](#the-route-got-180-feet-longer-can-we-still-pull-6)
+by hand, you can ask your AI to walk you through it line by line.
+
+If you're **running a job**, try asking, “Which rooms on the second floor
+[changed in this revision](workflows/drawing-revisions.md)? Show me the old and new sheets side by side.”
+
+If you're **estimating**, you can [compare your takeoff with the estimate](START-HERE.md#check-a-count).
+In the example here we counted 24 fixtures and carried 18. At $85 and
+half an hour apiece, that's $510 in material and three labor hours
+to track down.
+
+And when it's time for **paperwork**, you can talk through the day on your
+way out to the truck and have it draft the [daily report](examples/warehouse/daily-report.md)
+on your shop's form. I put [a blank one](templates/daily-report.md) in here too.
+
+## How do I get started?
+
+You can try the practice prints without sharing anything from your own
+job. You can [set up the calculators](START-HERE.md#running-a-calculator-for-the-first-time) when you're ready to run the math.
+
+On a computer, unzip the download on your desktop and [open the folder](START-HERE.md#set-up-once-on-your-computer)
+in Codex or Claude Code. You can start with this.
 
 ```text
 Hey, can you read this folder and help me get set up?
 Show me what you can do with one of the practice prints.
 ```
 
-**[New to GitHub?](START-HERE.md#new-to-github)** Your AI can help you
-set up a free account, save Fieldcraft and get updates whenever you're ready.
+If you're on a [phone or iPad](START-HERE.md#from-your-phone-or-ipad)
+or your app only takes attachments, try the [practice PDF](examples/print-review/fan-order.pdf)
+below in an app like ChatGPT. You don't need an Ohmni account. Your AI app may charge for use.
 
-If your app only takes attachments, start with [one practice PDF](examples/print-review/fan-order.pdf).
-That works on a [phone or iPad](START-HERE.md#from-your-phone-or-ipad) too.
-Your AI app may charge for use.
+**[New to GitHub?](START-HERE.md#new-to-github)** Your AI can walk you
+through setting up a free account, saving Fieldcraft and getting updates.
 
 ## Did we buy that twice?
 
-Open the [three-page practice job](examples/print-review/fan-order.pdf)
-in your app. The disconnects are on order. Mechanical just sent back the
-fan submittal. Ask this before the supplier ships.
+In this [three-page practice job](examples/print-review/fan-order.pdf),
+we've already ordered disconnects for two exhaust fans. Mechanical just
+sent back the fan submittal. One of those fans comes with a disconnect.
+
+Here's what I'd ask my AI before the supplier ships.
 
 > Which fan comes with a disconnect? Show me the order line next to the
 > selected option. Who do I call before it ships?
@@ -46,30 +91,22 @@ status and what the crew needs before anyone changes the order.
 
 ## Try it on your prints
 
+Here's how I'd start that first pass through the distribution.
+
 With the [folder open in your AI app](START-HERE.md#set-up-once-on-your-computer),
-attach a print your shop allows it to read. Ask this out loud or paste it into chat.
+you can attach a print your shop allows it to read and ask out loud or in chat.
 
 ```text
-Use Fieldcraft. Walk me through the service on these prints.
-Where's our main distribution? Follow one feed down to a panel.
-Show me the sheet and page. Tell me where the drawings disagree.
+Use Fieldcraft. Start at the service and walk me through what feeds what.
+Count the transformers by tag. Show me what each one feeds and where
+you found it on the drawings. Flag anything you can't trace.
+Let's pick one panel and double-check the loads together.
 ```
 
-Now ask **“What's on circuits 2 and 12 of that panel? Show me the rows.”**
-Or pick a piece of equipment you know and work back to what feeds it.
-If all you have is one sheet, start there. Your agent should tell you
-where the trail ends and which sheet would pick it back up.
-
-I'm Collin Velarde, a former foreman with 20 years in commercial electrical
-work through the IBEW. I got the idea for Fieldcraft using ChatGPT on the job.
-If you handed me the prints on a new job, I'd start at the service.
-Where's the main distribution? What feeds what? How much of that can
-we follow all the way down to the equipment?
-
-I built Fieldcraft so you can ask your AI those same questions, put your
-finger on the exact spot on the drawing and check the math yourself.
-Then the PM sends a new batch of files. Ask your agent to sort them,
-find the answer you got last week and flag anything that changes the work.
+My next question would be **“What's on circuits 2 and 12 of that panel?
+Show me the rows.”** Or pick a piece of equipment you know and work back
+to what feeds it. If all you have is one sheet, start there. Your agent
+should tell you where the trail ends and which sheet would pick it back up.
 
 ## Which sweeps do we order for H3?
 
@@ -130,7 +167,16 @@ the air handler feed around the production floor. Keep the same load and
 | [Old plan](examples/print-review/Prints/E-201_rev0_2026-11-04.pdf) | 240 ft | 2.58% |
 | [Current plan](examples/print-review/Prints/E-201_rev1_2026-11-18.pdf) | 420 ft | **4.51%** |
 
-[![Fictional practice print. The marked route runs from MDP-1 in Electrical 101 to AHU-2 in Mechanical 109. Open the field brief for the current and superseded plans.](docs/assets/ahu-2-print-review.png)](examples/print-review/field-brief.pdf)
+If you want to brush up on [the formula](knowledge/calculations/voltage-drop.md),
+here's what I'd ask.
+
+> Walk me through the voltage drop on AHU-2. Show me where each number
+> came from on the prints. Let me check the inputs, then run both lengths
+> and show me how to work it out by hand.
+
+![Concept illustration of MDP-1 to AHU-2. Dashed gold shows the original run. Solid cyan follows the revised overhead route.](docs/assets/ahu-2-route.jpg)
+
+[Open the marked practice drawing](examples/print-review/field-brief.pdf#page=2) · [Original graphic](docs/assets/ahu-2-print-review.png)
 
 The same review turned up a reason to hold the exhaust fan order. Electrical
 shows **480 V**. Mechanical calls for a **208 V** package. You get the sheet
@@ -191,10 +237,13 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## Help improve it
 
-A field lesson, a clearer explanation or a corrected example makes the kit
-better for the next electrician, and you don't need to program. Ask your
-agent to help using the [contribution guide](CONTRIBUTING.md). Keep real job
-information private and say where any technical correction comes from.
+What I'd like to see is an electrician open this up, recognize something
+they do every day and say, “Here, let me show you how we do it.”
+
+If you've got a better way to track a delivery, check a print or run a
+punch list, [here's how to share it](CONTRIBUTING.md). Your AI can help
+with the GitHub part. Keep real job information private and include the
+source for any technical correction.
 
 ## License
 

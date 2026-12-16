@@ -1,3 +1,5 @@
+<img src="../../../docs/assets/blue-hour-guide.jpg" width="540" alt="Ohmni Fieldcraft — Chicago at blue hour">
+
 # Northline Studio
 
 Mechanical changed the electric heat. Does the service we priced still work?

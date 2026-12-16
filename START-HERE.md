@@ -1,3 +1,5 @@
+<img src="docs/assets/blue-hour-guide.jpg" width="540" alt="Ohmni Fieldcraft — Chicago at blue hour">
+
 # How to use Fieldcraft
 
 **Have the folder open already?** [Start with your drawings](#walk-me-through-the-service),

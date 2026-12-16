@@ -1,3 +1,5 @@
+<img src="../../docs/assets/blue-hour-guide.jpg" width="540" alt="Ohmni Fieldcraft — Chicago at blue hour">
+
 # Finchglass Bindery · practice job
 
 **Want to check the answer yourself?** Start with the [foreman's question](challenge.pdf).

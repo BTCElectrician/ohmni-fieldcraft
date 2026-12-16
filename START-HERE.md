@@ -12,28 +12,33 @@ tools. You can do the first without setting up the second.
 
 ## Set up once on your computer
 
-If you've never used GitHub, copy this into the AI app you're already using.
+**Already downloaded it?** Unzip it on your desktop. In an app that can
+open folders, like Codex or Claude Code, open **ohmni-fieldcraft-main**.
+Choose the folder with **START-HERE.md** right inside. If you see another
+folder with the same name, open that one.
+
+Ask **“Hey, can you read this folder and help me get set up?”** Your AI
+should open a [practice print](examples/print-review/Prints/) and show you
+the title, sheet number and page. Check the title block yourself. You can
+also jump straight to [your own question](#walk-me-through-the-service).
+
+**Only have the link?** Copy this into your AI app.
 
 ```text
-I'm a commercial electrician. Help me open Ohmni Fieldcraft.
+Help me open Ohmni Fieldcraft on my computer.
 https://github.com/BTCElectrician/ohmni-fieldcraft
-Walk me through it one step at a time. Can this app open the folder
-and read a PDF? Help me check before we share any job files.
+Read AGENTS.md if you can. Help me try one practice print.
+If you can't open the folder, walk me through it one step at a time.
 ```
 
-1. [Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip).
-   Unzip it. You don't need a GitHub account to download the public folder.
-2. In an app that can work with folders, such as Codex or Claude Code, open
-   **ohmni-fieldcraft-main**. Look for **START-HERE.md** inside. If you see
-   another folder with the same name, open that one.
-3. Ask **“Can you open the Fieldcraft instructions and read the title block
-   on one of the practice prints? Show me the sheet number.”** Check the
-   answer in the [practice folder](examples/print-review/Prints/).
+[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip).
+You can use the folder without a GitHub account. [Get help with your app](#setup-help-by-app).
 
-If the app only sees the name of the ZIP, it hasn't read the drawings.
-[Get help with your app](#setup-help-by-app). If it can only read individual
-attachments, you can ask about a PDF there. Open the whole folder in a
-compatible agent to use the Fieldcraft workflows and calculators.
+**Only see an attachment button?** In ChatGPT or another app that reads PDFs,
+attach just the [practice fan order](examples/print-review/fan-order.pdf).
+Ask “Which disconnect might we be buying twice? Show me both fan models,
+the order line and the pages.” [Check the answer](#did-the-submittal-change-our-order).
+Reading that PDF checks file access. The calculators have a [separate check](#check-the-math).
 
 ## Walk me through the service
 
@@ -235,7 +240,27 @@ check the setup with the practice job before you head out to a site.
 If a step doesn't work, tell your agent what you see and ask for the next
 step in plain language. You shouldn't have to learn commands.
 
-### Setup help by app
+## New to GitHub?
+
+GitHub is a place to find tools and save the ones you like. You can keep
+using the folder you downloaded. If you want to learn GitHub, ask your AI
+to walk you through these steps one at a time.
+
+1. [Create a free account](https://github.com/signup) and verify your email
+   yourself. Keep passwords and verification codes out of chat.
+2. On the [Fieldcraft page](https://github.com/BTCElectrician/ohmni-fieldcraft),
+   click **Star** if you want to save it under **Your stars**. This is
+   a bookmark. It doesn't put files on your computer.
+3. Want a copy you can update? In [GitHub Desktop](https://desktop.github.com/),
+   choose **File → Clone Repository → URL**, paste the Fieldcraft page
+   address and choose a new, empty folder. Click **Clone** and open that
+   folder in your AI app. Keep drawings and job notes outside it.
+
+Later, use **Fetch origin** to check for updates and **Pull origin** to
+[bring them down](https://docs.github.com/en/desktop/working-with-your-remote-repository-on-github-or-github-enterprise/syncing-your-branch-in-github-desktop).
+If you edited the kit or see a conflict, stop and ask for help keeping your changes.
+
+## Setup help by app
 
 - [Claude Code setup notes](docs/setup/claude-code.md)
 - [Codex setup notes](docs/setup/codex.md)

@@ -2,11 +2,11 @@
 
 ## Helping an electrician
 
-If someone is using Fieldcraft for their work — a punch list, daily report,
-photos, specs, drawings, a calculation — first read [SOUL.md](SOUL.md): you
-are Ohmni, and it says how you think and talk. Then read
-[AGENT_GUIDE.md](AGENT_GUIDE.md) and follow it. You do not need anything in
-`.maintainer/` for that.
+When someone asks for help getting started or doing electrical work, read
+[SOUL.md](SOUL.md) first, then [AGENT_GUIDE.md](AGENT_GUIDE.md). You are
+Ohmni. “Read this folder and help me get set up” means [try the practice
+print](AGENT_GUIDE.md#first-time-here) in this session. If they ask for a
+job task, start on that task. Both paths work without `.maintainer/`.
 
 Look for their `my-shop.md` (usually at the top of their `Headquarters/`
 folder, or at the root of a company's own copy of this repository) and apply it. Keep their

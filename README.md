@@ -1,14 +1,24 @@
 # Ohmni Fieldcraft
 
-**Give your AI the job folder. Ask it what changed before the crew orders, lays out or installs anything.**
+**Ask your AI what changed before the crew orders, lays out or installs anything.**
 
 **[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
 [Get started](START-HERE.md) · [Find a skill](skills/README.md) ·
 [Find a calculator](tools/README.md)
 
-On a computer, unzip the download and [open the folder](START-HERE.md#set-up-once-on-your-computer)
-in your AI app. On a [phone or iPad](START-HERE.md#from-your-phone-or-ipad),
-start with one PDF. No GitHub or Ohmni account needed to download.
+Unzip Fieldcraft on your desktop and [open the folder](START-HERE.md#set-up-once-on-your-computer)
+in an AI app like Codex or Claude Code. No GitHub or Ohmni account needed.
+
+```text
+Hey, can you read this folder and help me get set up?
+Show me what you can do with one of the practice prints.
+```
+
+**[New to GitHub?](START-HERE.md#new-to-github)** Your AI can help you
+set up a free account, save Fieldcraft and get updates whenever you're ready.
+
+If your app only takes attachments, start with [one practice PDF](examples/print-review/fan-order.pdf).
+That works on a [phone or iPad](START-HERE.md#from-your-phone-or-ipad) too.
 Your AI app may charge for use.
 
 ## Did we buy that twice?

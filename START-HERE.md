@@ -24,12 +24,10 @@ also jump straight to [your own question](#walk-me-through-the-service).
 
 **Only have the link?** Copy this into your AI app.
 
-```text
-Help me open Ohmni Fieldcraft on my computer.
-https://github.com/BTCElectrician/ohmni-fieldcraft
-Read AGENTS.md if you can. Help me try one practice print.
-If you can't open the folder, walk me through it one step at a time.
-```
+> Help me open Ohmni Fieldcraft on my computer.
+> https://github.com/BTCElectrician/ohmni-fieldcraft
+> Read AGENTS.md if you can. Help me try one practice print.
+> If you can't open the folder, walk me through it one step at a time.
 
 [Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip).
 You can use the folder without a GitHub account. [Get help with your app](#setup-help-by-app).
@@ -47,11 +45,9 @@ folder. Keep private drawings outside Fieldcraft. Your AI app controls
 what it reads and how it handles your files. If you can't share this job,
 use [the public exercise](examples/print-review/before-you-order.pdf).
 
-```text
-Use Fieldcraft. Walk me through the service on these prints.
-Where's our main distribution? Follow one feed down to a panel.
-Show me the sheet and page. Tell me where the drawings disagree.
-```
+> Use Fieldcraft. Walk me through the service on these prints.
+> Where's our main distribution? Follow one feed down to a panel.
+> Show me the sheet and page. Tell me where the drawings disagree.
 
 **Check one thing you know.** Open the cited one-line and follow the
 equipment tags. Then ask “What's on 2 and 12 of that panel? What's the

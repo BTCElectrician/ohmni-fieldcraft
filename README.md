@@ -1,5 +1,9 @@
 # Ohmni Fieldcraft
 
+[![Download Fieldcraft free](docs/assets/download-fieldcraft.svg)](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)
+
+[Get started](START-HERE.md) · No GitHub account needed.
+
 I'm Collin Velarde. I've been in the IBEW for 20 years. I ran commercial
 electrical work as a foreman and general foreman.
 
@@ -15,9 +19,6 @@ an estimate and turn a day's worth of notes into a report.
 we can spend our time on the questions that take an electrician to answer.
 
 That's why I built **Fieldcraft**, a free toolbox for commercial electricians.
-
-**[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
-[Get started](START-HERE.md) · No GitHub account needed.
 
 ## What's in the toolbox?
 
@@ -52,10 +53,8 @@ job. You can [set up the calculators](START-HERE.md#running-a-calculator-for-the
 On a computer, unzip the download on your desktop and [open the folder](START-HERE.md#set-up-once-on-your-computer)
 in Codex or Claude Code. You can start with this.
 
-```text
-Hey, can you read this folder and help me get set up?
-Show me what you can do with one of the practice prints.
-```
+> Hey, can you read this folder and help me get set up?
+> Show me what you can do with one of the practice prints.
 
 If you're on a [phone or iPad](START-HERE.md#from-your-phone-or-ipad)
 or your app only takes attachments, try the [practice PDF](examples/print-review/fan-order.pdf)
@@ -96,12 +95,10 @@ Here's how I'd start that first pass through the distribution.
 With the [folder open in your AI app](START-HERE.md#set-up-once-on-your-computer),
 you can attach a print your shop allows it to read and ask out loud or in chat.
 
-```text
-Use Fieldcraft. Start at the service and walk me through what feeds what.
-Count the transformers by tag. Show me what each one feeds and where
-you found it on the drawings. Flag anything you can't trace.
-Let's pick one panel and double-check the loads together.
-```
+> Use Fieldcraft. Start at the service and walk me through what feeds what.
+> Count the transformers by tag. Show me what each one feeds and where
+> you found it on the drawings. Flag anything you can't trace.
+> Let's pick one panel and double-check the loads together.
 
 My next question would be **“What's on circuits 2 and 12 of that panel?
 Show me the rows.”** Or pick a piece of equipment you know and work back
@@ -174,7 +171,9 @@ here's what I'd ask.
 > came from on the prints. Let me check the inputs, then run both lengths
 > and show me how to work it out by hand.
 
-![Concept illustration of MDP-1 to AHU-2. Dashed gold shows the original run. Solid cyan follows the revised overhead route.](docs/assets/ahu-2-route.jpg)
+[![Concept illustration of MDP-1 to AHU-2. Dashed gold shows the original run. Solid cyan follows the revised overhead route.](docs/assets/ahu-2-route.jpg)](https://raw.githubusercontent.com/BTCElectrician/ohmni-fieldcraft/main/docs/assets/ahu-2-route.jpg)
+
+Tap the illustration to enlarge it.
 
 [Open the marked practice drawing](examples/print-review/field-brief.pdf#page=2) · [Original graphic](docs/assets/ahu-2-print-review.png)
 

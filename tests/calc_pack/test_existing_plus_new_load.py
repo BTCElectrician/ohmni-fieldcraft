@@ -74,20 +74,28 @@ class ExistingPlusNewLoad(unittest.TestCase):
         failed = ohmni_calc.run(NAME, job(existing_power_basis="unknown", recording_days=20))
         self.assertTrue(failed.answer["fits"].startswith("Does not fit"))
 
+    def test_exact_limit_has_no_margin(self):
+        r = ohmni_calc.run(NAME, job(
+            rating_amps=600, existing_peak_kva=None, existing_peak_amps=440,
+            existing_power_basis=None, new_loads=[{"name": "H-1", "source": "M-01",
+                                                   "amps": 40, "continuous": "yes", "phase": 3}]))
+        self.assertIn("600 A of 600 A", r.answer["fits"])
+        self.assertIn("at or below 600 A", check(r, "Within the limit").detail)
+
     def test_fits_clean(self):
         r = ohmni_calc.run(NAME, job())
         # 300 kVA x 1.25 = 375 kVA. + 100 kVA = 475 kVA. 475,000 / 831.3844 = 571.339 A of 800 A = 71.4 percent.
         # Nothing is assumed, so the heavy end is the same 571.34 A.
         self.assertTrue(r.answer["fits"].startswith("Fits: 571.34 A of 800 A (71.4 percent)"))
         self.assertEqual(r.answer["at the heavy end"], "475 kVA, 571.34 A")
-        self.assertEqual(check(r, "Fits under the limit").state, "pass")
+        self.assertEqual(check(r, "Within the limit").state, "pass")
         self.assertEqual(r.answer["limit"], "800 A, the service rating")
 
     def test_does_not_fit(self):
         r = ohmni_calc.run(NAME, job(new_loads=[dict(BASE["new_loads"][0], kva=300)]))
         # 375 + 300 = 675 kVA. 675,000 / 831.3844 = 811.896 A, over 800 A.
         self.assertTrue(r.answer["fits"].startswith("Does not fit: 811.9 A of 800 A"))
-        self.assertEqual(check(r, "Fits under the limit").state, "fail")
+        self.assertEqual(check(r, "Within the limit").state, "fail")
 
     def test_missing_must_haves_ask(self):
         for key in ("rating_amps", "existing_source", "existing_basis", "existing_on_highest_phase",
@@ -125,7 +133,7 @@ class ExistingPlusNewLoad(unittest.TestCase):
                     self.assertTrue(r.answer["fits"].startswith("MARGINAL: 727.7 A"))
                     self.assertIn("772.81 A", r.answer["at the heavy end"])
                     self.assertEqual(check(r, "Highest-loaded phase for the 30-day recording").state, "marginal")
-                    self.assertEqual(check(r, "Fits under the limit").state, "marginal")
+                    self.assertEqual(check(r, "Within the limit").state, "marginal")
                     self.assertIn("maximum 15-minute demand", r.answer["what clears it"])
                     self.assertIn("withheld", r.answer["room left, as the study counts it"])
 

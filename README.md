@@ -1,24 +1,48 @@
-# Ohmni Fieldcraft
+# [<img src="docs/assets/blue-hour.png" width="620" alt="Ohmni Fieldcraft — Download the free ZIP">](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)
 
-[![Download Fieldcraft free](docs/assets/download-fieldcraft.svg)](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)
+[Download ZIP](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip) · [Get started](START-HERE.md) · No GitHub account needed.
 
-[Get started](START-HERE.md) · No GitHub account needed.
+[Try the service study](examples/calculations/northline/README.md) · [Worksheets](examples/calculations/northline/Worksheets.pdf)
 
 I'm Collin Velarde. I've been in the IBEW for 20 years. I ran commercial
 electrical work as a foreman and general foreman.
 
-Give a couple of electricians a set of prints, a code book and a
-calculator and we can work through the distribution on a whole job.
-We've been doing it for years.
+Give a couple of electricians a set of prints, a code book and a calculator and we can work through the distribution on a whole job. We've been doing it for years.
 
-We also know how to lay two sets of prints side by side and find what
-changed on the floor we just roughed in. We can check a takeoff against
-an estimate and turn a day's worth of notes into a report.
+We can also lay two sets of prints side by side and find what changed on the floor we just roughed in. We can check a takeoff against an estimate and turn a day's worth of notes into a report.
 
-**With AI, we ought to be able to get a first pass in minutes.** Then
-we can spend our time on the questions that take an electrician to answer.
+**With AI, we ought to be able to get a first pass in minutes.** I want to spend that time on the questions that take an electrician to answer.
 
-That's why I built **Fieldcraft**, a free toolbox for commercial electricians.
+That's why I built Fieldcraft, a free toolbox for commercial electricians.
+
+## Mechanical changed one line. Do we still have the right service?
+
+The electrical plan is blank. We’ve got the architectural layout, the mechanical schedule and the building loads. We work up a 125 A service for the bid. Then an addendum comes in.
+
+![Electrical room and highlighted path to the duct heater](examples/calculations/northline/northline.jpg)
+
+**EH-1 went from 18 kW to 30 kW.** Same spot above the ceiling. Same voltage. Now we have to tell the estimator what changed on our end.
+
+[Open the practice prints](examples/calculations/northline/Practice.pdf) and ask your AI:
+
+> Size the service with me. Show me where each load came from and let me check the inputs. Run the original and revised schedules separately. Which phase drives the decision? Show me why the cheaper wire does or doesn’t work, then price the difference.
+
+### Here's what I’d bring back to the estimator
+
+Fieldcraft Free study | Bid | Addendum 1
+---|---|---
+Heaviest phase before allowances | 89.96 A | 123.27 A
+Conservative sizing check | 117.12 A | 165.19 A
+First passing package tested | 125 A · 1/0 Cu | 175 A · 3/0 Cu
+Service allowance | $5,860 | $8,100
+
+**Carry another $2,240 for the service alone.** We still need the heater submittal to price the branch circuit and disconnect. Hold the order until the design and utility requirements are confirmed.
+
+That 123.27 A is worth a second look. It’s below 125 A. Why doesn’t the original service pass?
+
+[Work through the answer](examples/calculations/northline/Answer.pdf) · [Check the original worksheet](examples/calculations/northline/Addendum.md)
+
+*Fictional 208Y/120 V study. The supplied demand schedule and installation assumptions drive the result. This is a comparison of the listed options, not an approved design.*
 
 ## What's in the toolbox?
 
@@ -29,9 +53,7 @@ what to bring, I'd open my bag and show you what I carry.
 I want the people who build the job to be able to work through the
 engineering behind it. The [skills](skills/README.md) help your AI [trace a circuit through the prints](#try-it-on-your-prints)
 and run the [calculators](tools/README.md). We [test the math against worked examples](docs/calculator-sources.md#what-was-compared).
-We're responsible for the inputs we give it. If it's been a while since
-you worked out [voltage drop](#the-route-got-180-feet-longer-can-we-still-pull-6)
-by hand, you can ask your AI to walk you through it line by line.
+We're responsible for the inputs we give it. If it's been a while since you checked a service load, ask your AI to walk you through the [service comparison](examples/calculations/northline/Answer.pdf) one line at a time.
 
 If you're **running a job**, try asking, “Which rooms on the second floor
 [changed in this revision](workflows/drawing-revisions.md)? Show me the old and new sheets side by side.”
@@ -63,6 +85,65 @@ below in an app like ChatGPT. You don't need an Ohmni account. Your AI app may c
 **[New to GitHub?](START-HERE.md#new-to-github)** Your AI can walk you
 through setting up a free account, saving Fieldcraft and getting updates.
 
+## Try it on your prints
+
+Here's how I'd start that first pass through the distribution.
+
+With the [folder open in your AI app](START-HERE.md#set-up-once-on-your-computer),
+you can attach a print your shop allows it to read and ask out loud or in chat.
+
+> Use Fieldcraft. Start at the service and walk me through what feeds what.
+> Count the transformers by tag. Show me what each one feeds and where
+> you found it on the drawings. Flag anything you can't trace.
+> Let's pick one panel and double-check the loads together.
+
+My next question would be **“What's on circuits 2 and 12 of that panel?
+Show me the rows.”** Or pick a piece of equipment you know and work back
+to what feeds it. If all you have is one sheet, start there. Your agent
+should tell you where the trail ends and which sheet would pick it back up.
+
+## What else can I ask?
+
+| When you're looking at | Try asking |
+| --- | --- |
+| [A folder from the PM](START-HERE.md#sort-the-new-files) | Which files belong on this job? Show me where they'd go before you file anything. |
+| [A returned submittal](START-HERE.md#did-the-submittal-change-our-order) | Did they answer the whole question? Show me what changes for our crew. |
+| [Turnover](START-HERE.md#check-the-work-across-trades) | Which data drops still need matching test reports? |
+| [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
+| [Gear](workflows/print-checks.md#before-the-gear-quote) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
+| [An upcoming pour](workflows/before-commitment.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
+| [A takeoff](START-HERE.md#check-a-count) | Did all 24 of these fixtures make it into the estimate? What would the difference cost us? |
+| [A revised set](workflows/drawing-revisions.md) | Which of yesterday's questions did this issue settle? What do I still need to ask? |
+| [Someone else's answer](START-HERE.md#check-an-answer) | Work it out from the prints first. Then check their answer against yours. |
+
+## The calculators
+
+[Browse calculators and checks by task](tools/README.md). Ask about a
+panel, a pull, a motor, a bend or a load. Tell the agent what you know and
+ask it to show you the numbers it used.
+
+- **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
+  gives **208.33 A** at 240 V single phase with a power factor of 0.8.
+- **See when to hold.** The [transformer example](examples/calculations/README.md#try-a-transformer-calculation)
+  gives a load in kVA but leaves the size open when motor starting matters.
+
+Use the results for practice and review. Qualified technical review is pending.
+The arc flash tool gathers inputs only. It cannot give incident energy or select PPE.
+
+## More ways to put it to work
+
+| Ask Ohmni | See an example |
+| --- | --- |
+| “Walk me through the service study. Which inputs did you have to assume?” | [Bullhead City service, panel and neutral studies](examples/calculations/bullhead-city-service/) |
+| “What changes if this transformer has to start a motor?” | [Transformer examples](examples/calculations/) |
+| “Compare the new drawing issue with the last one.” | [Revision review](workflows/review-print-set.md) |
+| “Keep a punch list while I walk the job.” | [Punch list](examples/warehouse/punch-list.csv) |
+| “Here's what we got done today. Draft my report.” | [Daily report](examples/warehouse/daily-report.md) |
+
+Already have a report form or a way of filing prints? Show Ohmni one
+example. It can follow that on the spot. If you want to save preferences
+for later, it asks before writing [my-shop.md](templates/my-shop.md).
+
 ## Did we buy that twice?
 
 In this [three-page practice job](examples/print-review/fan-order.pdf),
@@ -87,23 +168,6 @@ status and what the crew needs before anyone changes the order.
 
 [Try a real drawing](#which-sweeps-do-we-order-for-h3) ·
 [Check a 40 kW load](START-HERE.md#check-the-math)
-
-## Try it on your prints
-
-Here's how I'd start that first pass through the distribution.
-
-With the [folder open in your AI app](START-HERE.md#set-up-once-on-your-computer),
-you can attach a print your shop allows it to read and ask out loud or in chat.
-
-> Use Fieldcraft. Start at the service and walk me through what feeds what.
-> Count the transformers by tag. Show me what each one feeds and where
-> you found it on the drawings. Flag anything you can't trace.
-> Let's pick one panel and double-check the loads together.
-
-My next question would be **“What's on circuits 2 and 12 of that panel?
-Show me the rows.”** Or pick a piece of equipment you know and work back
-to what feeds it. If all you have is one sheet, start there. Your agent
-should tell you where the trail ends and which sheet would pick it back up.
 
 ## Which sweeps do we order for H3?
 
@@ -139,84 +203,7 @@ marks. The owner's PDF stays separate. Your agent needs PDF markup tools.
 [See how it works](examples/print-review/public-bids.md#put-the-marks-on-the-print)
 or [open the illustrated comparison](docs/assets/h3-sweeps.pdf).
 
-## What else can I ask?
-
-| When you're looking at | Try asking |
-| --- | --- |
-| [A folder from the PM](START-HERE.md#sort-the-new-files) | Which files belong on this job? Show me where they'd go before you file anything. |
-| [A returned submittal](START-HERE.md#did-the-submittal-change-our-order) | Did they answer the whole question? Show me what changes for our crew. |
-| [Turnover](START-HERE.md#check-the-work-across-trades) | Which data drops still need matching test reports? |
-| [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
-| [Gear](workflows/print-checks.md#before-the-gear-quote) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
-| [An upcoming pour](workflows/before-commitment.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
-| [A takeoff](START-HERE.md#check-a-count) | Did all 24 of these fixtures make it into the estimate? What would the difference cost us? |
-| [A revised set](workflows/drawing-revisions.md) | Which of yesterday's questions did this issue settle? What do I still need to ask? |
-| [Someone else's answer](START-HERE.md#check-an-answer) | Work it out from the prints first. Then check their answer against yours. |
-
-## The route got 180 feet longer. Can we still pull #6?
-
-On our [fictional practice job](examples/print-review/README.md#what-the-crew-should-catch), the new plan routes
-the air handler feed around the production floor. Keep the same load and
-#6 copper and we're **over the job's 3% voltage-drop limit**.
-
-| AHU-2 feed | One-way run | Running voltage drop |
-| --- | ---: | ---: |
-| [Old plan](examples/print-review/Prints/E-201_rev0_2026-11-04.pdf) | 240 ft | 2.58% |
-| [Current plan](examples/print-review/Prints/E-201_rev1_2026-11-18.pdf) | 420 ft | **4.51%** |
-
-If you want to brush up on [the formula](knowledge/calculations/voltage-drop.md),
-here's what I'd ask.
-
-> Walk me through the voltage drop on AHU-2. Show me where each number
-> came from on the prints. Let me check the inputs, then run both lengths
-> and show me how to work it out by hand.
-
-[![Concept illustration of MDP-1 to AHU-2. Dashed gold shows the original run. Solid cyan follows the revised overhead route.](docs/assets/ahu-2-route.jpg)](https://raw.githubusercontent.com/BTCElectrician/ohmni-fieldcraft/main/docs/assets/ahu-2-route.jpg)
-
-Tap the illustration to enlarge it.
-
-[Open the marked practice drawing](examples/print-review/field-brief.pdf#page=2) · [Original graphic](docs/assets/ahu-2-print-review.png)
-
-The same review turned up a reason to hold the exhaust fan order. Electrical
-shows **480 V**. Mechanical calls for a **208 V** package. You get the sheet
-and note on each side and a question you can take straight to coordination.
-
-[Try the four practice PDFs](examples/print-review/Prints/) ·
-[See the numbers and marked answer](examples/print-review/marked-answer.pdf) ·
-[Check a real pedestal on two different voltages](examples/print-review/public-bids.md#what-voltage-goes-to-the-food-truck-pedestal)
-
-For a calculation, ask the agent to check your setup and show the inputs
-and units alongside the result. Calculators run on your computer with
-Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). The first run may need internet access.
-A drawing question can start as soon as your app can read the PDF.
-
-## The calculators
-
-[Browse calculators and checks by task](tools/README.md). Ask about a
-panel, a pull, a motor, a bend or a load. Tell the agent what you know and
-ask it to show you the numbers it used.
-
-- **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
-  gives **208.33 A** at 240 V single phase with a power factor of 0.8.
-- **See when to hold.** The [transformer example](examples/calculations/README.md#try-a-transformer-calculation)
-  gives a load in kVA but leaves the size open when motor starting matters.
-
-Use the results for practice and review. Qualified technical review is pending.
-The arc flash tool gathers inputs only. It cannot give incident energy or select PPE.
-
-## More ways to put it to work
-
-| Ask Ohmni | See an example |
-| --- | --- |
-| “Walk me through the service study. Which inputs did you have to assume?” | [Bullhead City service, panel and neutral studies](examples/calculations/bullhead-city-service/) |
-| “What changes if this transformer has to start a motor?” | [Transformer examples](examples/calculations/) |
-| “Compare the new drawing issue with the last one.” | [Revision review](workflows/review-print-set.md) |
-| “Keep a punch list while I walk the job.” | [Punch list](examples/warehouse/punch-list.csv) |
-| “Here's what we got done today. Draft my report.” | [Daily report](examples/warehouse/daily-report.md) |
-
-Already have a report form or a way of filing prints? Show Ohmni one
-example. It can follow that on the spot. If you want to save preferences
-for later, it asks before writing [my-shop.md](templates/my-shop.md).
+[More practice · Compare two air-handler routes](examples/print-review/Route.md)
 
 ## Before you use it on a job
 

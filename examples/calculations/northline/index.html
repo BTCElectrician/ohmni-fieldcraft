@@ -1,0 +1,619 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fieldcraft | Northline Studio</title><style>*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:22px;color:#10283d;font:17px/1.55 'Avenir Next',Arial;overflow-wrap:anywhere}h1,h2,h3{line-height:1.14;letter-spacing:-.035em}h1{font-size:clamp(32px,6vw,52px)}h2{margin-top:32px}a{color:#005cba}img{max-width:100%}nav,b,label{color:#00716c;font-weight:750}nav{font-size:13px;letter-spacing:.08em;border-bottom:2px solid;padding-bottom:12px}blockquote,aside{margin:16px 0;padding:14px;background:#edf4f7;border-left:4px solid #008982}button{padding:12px;border:1px solid #abc;background:white;border-radius:6px;margin:3px;font:inherit;font-weight:bold;cursor:pointer}button[aria-pressed=true]{background:#112d47;color:white}table{border-collapse:collapse;width:100%;font-size:clamp(13px,2vw,16px)}td,th{padding:7px;text-align:left;border-bottom:1px solid #bfd1db}th{background:#e9f1f6}summary{cursor:pointer;font-weight:bold;padding:12px 0}section{break-after:page}section:last-child{break-after:auto}small{color:#526679}strong{font-weight:750}article{overflow:auto} @media print{body{font-size:15px;padding:0}h1{font-size:36px}a{color:inherit;text-decoration:none}section{padding:8px}nav{margin-bottom:25px}}section h1,.case h1{font-size:28px}section img,.case img{display:block}nav{font-size:12px}h1 img{display:block}li{break-inside:avoid}@media print{section{font:12px/1.32 Arial}section h1{font-size:21px}section h2{font-size:16px;margin:14px 0 4px}section img{width:192px}h2,h3{break-after:avoid}}</style><nav><img src="../../../docs/assets/fieldcraft.png" width="320" alt="Ohmni Fieldcraft"><br><a href="README.md">FULL README ↗</a></nav><h1>Does a bigger heater change our service?</h1><p>Northline Studio　 /　 208Y/120 V　 /　 Three-phase</p><img src="northline.jpg" alt="Electrical service and electric duct heater"><p>Mechanical just changed EH-1 from <strong>18 to 30 kW</strong>. You priced 125 A. Before the gear gets ordered, try the revised load on that same service.</p><a href="Practice.pdf">Read the drawings and schedules</a><h2>Which package would you carry?</h2><button onclick="pick(0)">18 kW · Bid</button><button onclick="pick(1)">30 kW · Keep gear</button><button onclick="pick(2)">150 A · 2/0</button><button onclick="pick(3)">175 A · 2/0</button><button onclick="pick(4)">175 A · 3/0</button><div class="case"><aside><b id="Bid">BID　 /　 125 A MAIN　 /　 1/0 Cu</b><h2>117.12 A sizing check</h2><div style="background:#cfdae2;position:relative"><div style="height:15px;background:#087d71;width:58.5577%"></div><div style="position:absolute;top:-6px;left:62.5%;height:27px;border-left:3px solid #172e41"></div></div><p>Bar shows phase A sizing. The black mark is the main rating.</p><strong>The original package passes. Now open the addendum.</strong><p>Q-01 allowance　 $5,860</p></aside><details><summary>See the original Fieldcraft worksheet</summary><a href="Bid.json">Study inputs</a><img src="../../../docs/assets/fieldcraft.png" width="224" alt="Ohmni Fieldcraft"><h1>2023 ordinary commercial service study</h1>
+<p>National study. A local service decision requires the job jurisdiction.</p>
+<h2>The answer</h2>
+<ul>
+<li><strong>study edition</strong> NEC 2023</li>
+<li><strong>phase fundamental (A)</strong> {'A': '89.963004064487', 'B': '84.963004064487', 'C': '79.963004064487'}</li>
+<li><strong>neutral fundamental (A)</strong> 8.660254037844</li>
+<li><strong>phase pre adjustment floors (A)</strong> {'A': '117.115384615385', 'B': '112.115384615385', 'C': '107.115384615385'}</li>
+<li><strong>phase post adjustment loads (A)</strong> {'A': '97.692307692308', 'B': '92.692307692308', 'C': '87.692307692308'}</li>
+<li><strong>conservative neutral requirement (A)</strong> 120</li>
+<li><strong>current carrying conductors</strong> 4</li>
+<li><strong>phase terminal ampacity (A)</strong> 150</li>
+<li><strong>phase adjusted ampacity (A)</strong> 136</li>
+<li><strong>neutral terminal ampacity (A)</strong> 150</li>
+<li><strong>neutral adjusted ampacity (A)</strong> 136</li>
+<li><strong>grounded conductor minimum size</strong> 6</li>
+</ul>
+<h2>Checks</h2>
+<ul>
+<li>[PASS] Phase conductor at terminals. 150 A compared with 117.115384615385 A</li>
+<li>[PASS] Phase conductor after adjustment. 136 A compared with 97.692307692308 A</li>
+<li>[PASS] Neutral conductor at terminals and after adjustment. 136 A compared with 120 A</li>
+<li>[PASS] Grounded conductor minimum size. 1/0 AWG copper compared with 6 AWG copper minimum from Table 250.102(C)(1)</li>
+<li>[PASS] Direct service protection. 125 A candidate, 117.115384615385 A conservative study lower bound, 125 A conductor/equipment ceiling</li>
+<li>[PASS] Device interrupting rating. 22000 A versus 10000 A</li>
+<li>[PASS] Equipment SCCR threshold. 25000 A versus 10000 A</li>
+</ul>
+<h2>Watch for</h2>
+<ul>
+<li>Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.</li>
+<li>The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.</li>
+</ul>
+<p>NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
+- Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
+- Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.</p>
+<p>NEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed
+- Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023
+- Conservative unreduced load and a separate minimum conductor size. No neutral reduction.
+- NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf</p>
+<p>NEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed
+- Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023
+- Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.</p>
+<p>NEC 2023 Direct service protection (230.90(A)): reviewed
+- Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023
+- Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.</p>
+<p>NEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed
+- Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023
+- Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.</p>
+<p>Code edition: NEC 2023, the edition this study uses for the job.</p>
+<p>Selected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023
+- Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023
+- Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>method_id: commercial-service-study-v5</p>
+<h2>What you gave me</h2>
+<ul>
+<li>line_to_line_voltage_v: 208</li>
+<li>line_to_neutral_voltage_v: 120</li>
+<li>system_basis: ABC four-wire wye</li>
+<li>load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Bid</li>
+<li>load_basis_edition: 2023</li>
+<li>load_basis_established: True</li>
+<li>loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '6000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Bid element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '6000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Bid element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '6000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Bid element group 3'}]</li>
+<li>phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}</li>
+<li>neutral_harmonic_bound_a: 0</li>
+<li>harmonic_basis: Fictional study establishes these conservative RMS bounds</li>
+<li>installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked</li>
+<li>ordinary_installation_confirmed: True</li>
+<li>phase_conductor_size: 1/0</li>
+<li>neutral_conductor_size: 1/0</li>
+<li>ambient_c: 30</li>
+<li>current_carrying_conductors: 4</li>
+<li>neutral_minimum_a: 100</li>
+<li>neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor</li>
+<li>service_device_a: 125</li>
+<li>service_equipment_limit_a: 125</li>
+<li>device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception</li>
+<li>fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}</li>
+<li>nec_edition: 2023</li>
+</ul>
+<h2>The work</h2>
+<ul>
+<li>1. Conservative neutral sizing bound
+  Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
+  120 A versus 100 A
+  \= 120 A</li>
+<li>2. Conservative phase sizing bounds
+  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.</li>
+<li>3. Apply the confirmed conductor count
+  Three phase conductors and the neutral counted for adjustment.
+  4 current-carrying conductors</li>
+<li>4. Apply conductor adjustment
+  90°C ampacity × conductor-count factor
+  0.8</li>
+</ul>
+<p>This is an electrician's study. It is not a stamped design, and the
+inspector and the engineer of record still decide.</p></details></div><div class="case"><aside><b>ADDENDUM 1　 /　 125 A MAIN　 /　 1/0 Cu</b><h2>165.19 A sizing check</h2><div style="background:#cfdae2;position:relative"><div style="height:15px;background:#ad4b17;width:82.59615%"></div><div style="position:absolute;top:-6px;left:62.5%;height:27px;border-left:3px solid #172e41"></div></div><p>Bar shows phase A sizing. The black mark is the main rating.</p><strong>Three checks fail. Even the adjusted capacity of 136 A misses 136.154 A.</strong><p>Q-01 allowance　 $5,860</p></aside><details><summary>See the original Fieldcraft worksheet</summary><a href="Addendum.json">Study inputs</a><img src="../../../docs/assets/fieldcraft.png" width="224" alt="Ohmni Fieldcraft"><h1>2023 ordinary commercial service study</h1>
+<p><strong>FAILED COMPARISONS: Phase conductor at terminals, Phase conductor after adjustment, Direct service protection</strong></p>
+<p>National study. A local service decision requires the job jurisdiction.</p>
+<h2>Checks that need attention</h2>
+<ul>
+<li>[FAIL] Phase conductor at terminals. 150 A compared with 165.192307692308 A</li>
+<li>[FAIL] Phase conductor after adjustment. 136 A compared with 136.153846153847 A</li>
+<li>[FAIL] Direct service protection. 125 A candidate, 165.192307692308 A conservative study lower bound, 125 A conductor/equipment ceiling</li>
+</ul>
+<h2>The answer</h2>
+<ul>
+<li><strong>study edition</strong> NEC 2023</li>
+<li><strong>phase fundamental (A)</strong> {'A': '123.271673440811', 'B': '118.271673440811', 'C': '113.271673440811'}</li>
+<li><strong>neutral fundamental (A)</strong> 8.660254037844</li>
+<li><strong>phase pre adjustment floors (A)</strong> {'A': '165.192307692308', 'B': '160.192307692308', 'C': '155.192307692308'}</li>
+<li><strong>phase post adjustment loads (A)</strong> {'A': '136.153846153847', 'B': '131.153846153847', 'C': '126.153846153847'}</li>
+<li><strong>conservative neutral requirement (A)</strong> 120</li>
+<li><strong>current carrying conductors</strong> 4</li>
+<li><strong>phase terminal ampacity (A)</strong> 150</li>
+<li><strong>phase adjusted ampacity (A)</strong> 136</li>
+<li><strong>neutral terminal ampacity (A)</strong> 150</li>
+<li><strong>neutral adjusted ampacity (A)</strong> 136</li>
+<li><strong>grounded conductor minimum size</strong> 6</li>
+</ul>
+<h2>Checks</h2>
+<ul>
+<li>[PASS] Neutral conductor at terminals and after adjustment. 136 A compared with 120 A</li>
+<li>[PASS] Grounded conductor minimum size. 1/0 AWG copper compared with 6 AWG copper minimum from Table 250.102(C)(1)</li>
+<li>[PASS] Device interrupting rating. 22000 A versus 10000 A</li>
+<li>[PASS] Equipment SCCR threshold. 25000 A versus 10000 A</li>
+</ul>
+<h2>Watch for</h2>
+<ul>
+<li>Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.</li>
+<li>The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.</li>
+</ul>
+<p>NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
+- Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
+- Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.</p>
+<p>NEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed
+- Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023
+- Conservative unreduced load and a separate minimum conductor size. No neutral reduction.
+- NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf</p>
+<p>NEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed
+- Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023
+- Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.</p>
+<p>NEC 2023 Direct service protection (230.90(A)): reviewed
+- Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023
+- Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.</p>
+<p>NEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed
+- Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023
+- Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.</p>
+<p>Code edition: NEC 2023, the edition this study uses for the job.</p>
+<p>Selected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023
+- Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023
+- Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>method_id: commercial-service-study-v5</p>
+<h2>What you gave me</h2>
+<ul>
+<li>line_to_line_voltage_v: 208</li>
+<li>line_to_neutral_voltage_v: 120</li>
+<li>system_basis: ABC four-wire wye</li>
+<li>load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Addendum</li>
+<li>load_basis_edition: 2023</li>
+<li>load_basis_established: True</li>
+<li>loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 3'}]</li>
+<li>phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}</li>
+<li>neutral_harmonic_bound_a: 0</li>
+<li>harmonic_basis: Fictional study establishes these conservative RMS bounds</li>
+<li>installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked</li>
+<li>ordinary_installation_confirmed: True</li>
+<li>phase_conductor_size: 1/0</li>
+<li>neutral_conductor_size: 1/0</li>
+<li>ambient_c: 30</li>
+<li>current_carrying_conductors: 4</li>
+<li>neutral_minimum_a: 100</li>
+<li>neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor</li>
+<li>service_device_a: 125</li>
+<li>service_equipment_limit_a: 125</li>
+<li>device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception</li>
+<li>fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}</li>
+<li>nec_edition: 2023</li>
+</ul>
+<h2>The work</h2>
+<ul>
+<li>1. Conservative neutral sizing bound
+  Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
+  120 A versus 100 A
+  \= 120 A</li>
+<li>2. Conservative phase sizing bounds
+  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.</li>
+<li>3. Apply the confirmed conductor count
+  Three phase conductors and the neutral counted for adjustment.
+  4 current-carrying conductors</li>
+<li>4. Apply conductor adjustment
+  90°C ampacity × conductor-count factor
+  0.8</li>
+</ul>
+<p>This is an electrician's study. It is not a stamped design, and the
+inspector and the engineer of record still decide.</p></details></div><div class="case"><aside><b>ADDENDUM 1　 /　 150 A MAIN　 /　 2/0 Cu</b><h2>165.19 A sizing check</h2><div style="background:#cfdae2;position:relative"><div style="height:15px;background:#ad4b17;width:82.59615%"></div><div style="position:absolute;top:-6px;left:75.0%;height:27px;border-left:3px solid #172e41"></div></div><p>Bar shows phase A sizing. The black mark is the main rating.</p><strong>The wire clears the load checks. The 150 A main still falls short.</strong><p>Q-01 allowance　 $6,880</p></aside><details><summary>See the original Fieldcraft worksheet</summary><a href="Intermediate.json">Study inputs</a><img src="../../../docs/assets/fieldcraft.png" width="224" alt="Ohmni Fieldcraft"><h1>2023 ordinary commercial service study</h1>
+<p><strong>FAILED COMPARISONS: Direct service protection</strong></p>
+<p>National study. A local service decision requires the job jurisdiction.</p>
+<h2>Checks that need attention</h2>
+<ul>
+<li>[FAIL] Direct service protection. 150 A candidate, 165.192307692308 A conservative study lower bound, 150 A conductor/equipment ceiling</li>
+</ul>
+<h2>The answer</h2>
+<ul>
+<li><strong>study edition</strong> NEC 2023</li>
+<li><strong>phase fundamental (A)</strong> {'A': '123.271673440811', 'B': '118.271673440811', 'C': '113.271673440811'}</li>
+<li><strong>neutral fundamental (A)</strong> 8.660254037844</li>
+<li><strong>phase pre adjustment floors (A)</strong> {'A': '165.192307692308', 'B': '160.192307692308', 'C': '155.192307692308'}</li>
+<li><strong>phase post adjustment loads (A)</strong> {'A': '136.153846153847', 'B': '131.153846153847', 'C': '126.153846153847'}</li>
+<li><strong>conservative neutral requirement (A)</strong> 120</li>
+<li><strong>current carrying conductors</strong> 4</li>
+<li><strong>phase terminal ampacity (A)</strong> 175</li>
+<li><strong>phase adjusted ampacity (A)</strong> 156</li>
+<li><strong>neutral terminal ampacity (A)</strong> 175</li>
+<li><strong>neutral adjusted ampacity (A)</strong> 156</li>
+<li><strong>grounded conductor minimum size</strong> 4</li>
+</ul>
+<h2>Checks</h2>
+<ul>
+<li>[PASS] Phase conductor at terminals. 175 A compared with 165.192307692308 A</li>
+<li>[PASS] Phase conductor after adjustment. 156 A compared with 136.153846153847 A</li>
+<li>[PASS] Neutral conductor at terminals and after adjustment. 156 A compared with 120 A</li>
+<li>[PASS] Grounded conductor minimum size. 2/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)</li>
+<li>[PASS] Device interrupting rating. 22000 A versus 10000 A</li>
+<li>[PASS] Equipment SCCR threshold. 25000 A versus 10000 A</li>
+</ul>
+<h2>Watch for</h2>
+<ul>
+<li>Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.</li>
+<li>The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.</li>
+</ul>
+<p>NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
+- Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
+- Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.</p>
+<p>NEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed
+- Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023
+- Conservative unreduced load and a separate minimum conductor size. No neutral reduction.
+- NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf</p>
+<p>NEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed
+- Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023
+- Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.</p>
+<p>NEC 2023 Direct service protection (230.90(A)): reviewed
+- Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023
+- Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.</p>
+<p>NEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed
+- Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023
+- Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.</p>
+<p>Code edition: NEC 2023, the edition this study uses for the job.</p>
+<p>Selected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023
+- Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023
+- Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>method_id: commercial-service-study-v5</p>
+<h2>What you gave me</h2>
+<ul>
+<li>line_to_line_voltage_v: 208</li>
+<li>line_to_neutral_voltage_v: 120</li>
+<li>system_basis: ABC four-wire wye</li>
+<li>load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Intermediate</li>
+<li>load_basis_edition: 2023</li>
+<li>load_basis_established: True</li>
+<li>loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Intermediate element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Intermediate element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Intermediate element group 3'}]</li>
+<li>phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}</li>
+<li>neutral_harmonic_bound_a: 0</li>
+<li>harmonic_basis: Fictional study establishes these conservative RMS bounds</li>
+<li>installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked</li>
+<li>ordinary_installation_confirmed: True</li>
+<li>phase_conductor_size: 2/0</li>
+<li>neutral_conductor_size: 2/0</li>
+<li>ambient_c: 30</li>
+<li>current_carrying_conductors: 4</li>
+<li>neutral_minimum_a: 100</li>
+<li>neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor</li>
+<li>service_device_a: 150</li>
+<li>service_equipment_limit_a: 150</li>
+<li>device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception</li>
+<li>fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}</li>
+<li>nec_edition: 2023</li>
+</ul>
+<h2>The work</h2>
+<ul>
+<li>1. Conservative neutral sizing bound
+  Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
+  120 A versus 100 A
+  \= 120 A</li>
+<li>2. Conservative phase sizing bounds
+  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.</li>
+<li>3. Apply the confirmed conductor count
+  Three phase conductors and the neutral counted for adjustment.
+  4 current-carrying conductors</li>
+<li>4. Apply conductor adjustment
+  90°C ampacity × conductor-count factor
+  0.8</li>
+</ul>
+<p>This is an electrician's study. It is not a stamped design, and the
+inspector and the engineer of record still decide.</p></details></div><div class="case"><aside><b>ADDENDUM 1　 /　 175 A MAIN　 /　 2/0 Cu</b><h2>165.19 A sizing check</h2><div style="background:#cfdae2;position:relative"><div style="height:15px;background:#ad4b17;width:82.59615%"></div><div style="position:absolute;top:-6px;left:87.5%;height:27px;border-left:3px solid #172e41"></div></div><p>Bar shows phase A sizing. The black mark is the main rating.</p><strong>The main clears the load. The wire tops out at 156 A after adjustment.</strong><p>Q-01 allowance　 $7,390</p></aside><details><summary>See the original Fieldcraft worksheet</summary><a href="Wire.json">Study inputs</a><img src="../../../docs/assets/fieldcraft.png" width="224" alt="Ohmni Fieldcraft"><h1>2023 ordinary commercial service study</h1>
+<p><strong>FAILED COMPARISONS: Direct service protection</strong></p>
+<p>National study. A local service decision requires the job jurisdiction.</p>
+<h2>Checks that need attention</h2>
+<ul>
+<li>[FAIL] Direct service protection. 175 A candidate, 165.192307692308 A conservative study lower bound, 156 A conductor/equipment ceiling</li>
+</ul>
+<h2>The answer</h2>
+<ul>
+<li><strong>study edition</strong> NEC 2023</li>
+<li><strong>phase fundamental (A)</strong> {'A': '123.271673440811', 'B': '118.271673440811', 'C': '113.271673440811'}</li>
+<li><strong>neutral fundamental (A)</strong> 8.660254037844</li>
+<li><strong>phase pre adjustment floors (A)</strong> {'A': '165.192307692308', 'B': '160.192307692308', 'C': '155.192307692308'}</li>
+<li><strong>phase post adjustment loads (A)</strong> {'A': '136.153846153847', 'B': '131.153846153847', 'C': '126.153846153847'}</li>
+<li><strong>conservative neutral requirement (A)</strong> 120</li>
+<li><strong>current carrying conductors</strong> 4</li>
+<li><strong>phase terminal ampacity (A)</strong> 175</li>
+<li><strong>phase adjusted ampacity (A)</strong> 156</li>
+<li><strong>neutral terminal ampacity (A)</strong> 175</li>
+<li><strong>neutral adjusted ampacity (A)</strong> 156</li>
+<li><strong>grounded conductor minimum size</strong> 4</li>
+</ul>
+<h2>Checks</h2>
+<ul>
+<li>[PASS] Phase conductor at terminals. 175 A compared with 165.192307692308 A</li>
+<li>[PASS] Phase conductor after adjustment. 156 A compared with 136.153846153847 A</li>
+<li>[PASS] Neutral conductor at terminals and after adjustment. 156 A compared with 120 A</li>
+<li>[PASS] Grounded conductor minimum size. 2/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)</li>
+<li>[PASS] Device interrupting rating. 22000 A versus 10000 A</li>
+<li>[PASS] Equipment SCCR threshold. 25000 A versus 10000 A</li>
+</ul>
+<h2>Watch for</h2>
+<ul>
+<li>Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.</li>
+<li>The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.</li>
+</ul>
+<p>NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
+- Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
+- Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.</p>
+<p>NEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed
+- Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023
+- Conservative unreduced load and a separate minimum conductor size. No neutral reduction.
+- NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf</p>
+<p>NEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed
+- Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023
+- Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.</p>
+<p>NEC 2023 Direct service protection (230.90(A)): reviewed
+- Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023
+- Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.</p>
+<p>NEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed
+- Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023
+- Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.</p>
+<p>Code edition: NEC 2023, the edition this study uses for the job.</p>
+<p>Selected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023
+- Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023
+- Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>method_id: commercial-service-study-v5</p>
+<h2>What you gave me</h2>
+<ul>
+<li>line_to_line_voltage_v: 208</li>
+<li>line_to_neutral_voltage_v: 120</li>
+<li>system_basis: ABC four-wire wye</li>
+<li>load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Wire</li>
+<li>load_basis_edition: 2023</li>
+<li>load_basis_established: True</li>
+<li>loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Wire element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Wire element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Wire element group 3'}]</li>
+<li>phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}</li>
+<li>neutral_harmonic_bound_a: 0</li>
+<li>harmonic_basis: Fictional study establishes these conservative RMS bounds</li>
+<li>installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked</li>
+<li>ordinary_installation_confirmed: True</li>
+<li>phase_conductor_size: 2/0</li>
+<li>neutral_conductor_size: 2/0</li>
+<li>ambient_c: 30</li>
+<li>current_carrying_conductors: 4</li>
+<li>neutral_minimum_a: 100</li>
+<li>neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor</li>
+<li>service_device_a: 175</li>
+<li>service_equipment_limit_a: 175</li>
+<li>device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception</li>
+<li>fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}</li>
+<li>nec_edition: 2023</li>
+</ul>
+<h2>The work</h2>
+<ul>
+<li>1. Conservative neutral sizing bound
+  Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
+  120 A versus 100 A
+  \= 120 A</li>
+<li>2. Conservative phase sizing bounds
+  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.</li>
+<li>3. Apply the confirmed conductor count
+  Three phase conductors and the neutral counted for adjustment.
+  4 current-carrying conductors</li>
+<li>4. Apply conductor adjustment
+  90°C ampacity × conductor-count factor
+  0.8</li>
+</ul>
+<p>This is an electrician's study. It is not a stamped design, and the
+inspector and the engineer of record still decide.</p></details></div><div class="case"><aside><b>ADDENDUM 1　 /　 175 A MAIN　 /　 3/0 Cu</b><h2>165.19 A sizing check</h2><div style="background:#cfdae2;position:relative"><div style="height:15px;background:#087d71;width:82.59615%"></div><div style="position:absolute;top:-6px;left:87.5%;height:27px;border-left:3px solid #172e41"></div></div><p>Bar shows phase A sizing. The black mark is the main rating.</p><strong>First revised package tested that passes. Carry $1,800 more material and four more hours.</strong><p>Q-01 allowance　 $8,100</p></aside><details><summary>See the original Fieldcraft worksheet</summary><a href="Reprice.json">Study inputs</a><img src="../../../docs/assets/fieldcraft.png" width="224" alt="Ohmni Fieldcraft"><h1>2023 ordinary commercial service study</h1>
+<p>National study. A local service decision requires the job jurisdiction.</p>
+<h2>The answer</h2>
+<ul>
+<li><strong>study edition</strong> NEC 2023</li>
+<li><strong>phase fundamental (A)</strong> {'A': '123.271673440811', 'B': '118.271673440811', 'C': '113.271673440811'}</li>
+<li><strong>neutral fundamental (A)</strong> 8.660254037844</li>
+<li><strong>phase pre adjustment floors (A)</strong> {'A': '165.192307692308', 'B': '160.192307692308', 'C': '155.192307692308'}</li>
+<li><strong>phase post adjustment loads (A)</strong> {'A': '136.153846153847', 'B': '131.153846153847', 'C': '126.153846153847'}</li>
+<li><strong>conservative neutral requirement (A)</strong> 120</li>
+<li><strong>current carrying conductors</strong> 4</li>
+<li><strong>phase terminal ampacity (A)</strong> 200</li>
+<li><strong>phase adjusted ampacity (A)</strong> 180</li>
+<li><strong>neutral terminal ampacity (A)</strong> 200</li>
+<li><strong>neutral adjusted ampacity (A)</strong> 180</li>
+<li><strong>grounded conductor minimum size</strong> 4</li>
+</ul>
+<h2>Checks</h2>
+<ul>
+<li>[PASS] Phase conductor at terminals. 200 A compared with 165.192307692308 A</li>
+<li>[PASS] Phase conductor after adjustment. 180 A compared with 136.153846153847 A</li>
+<li>[PASS] Neutral conductor at terminals and after adjustment. 180 A compared with 120 A</li>
+<li>[PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)</li>
+<li>[PASS] Direct service protection. 175 A candidate, 165.192307692308 A conservative study lower bound, 175 A conductor/equipment ceiling</li>
+<li>[PASS] Device interrupting rating. 22000 A versus 10000 A</li>
+<li>[PASS] Equipment SCCR threshold. 25000 A versus 10000 A</li>
+</ul>
+<h2>Watch for</h2>
+<ul>
+<li>Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.</li>
+<li>The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.</li>
+</ul>
+<p>NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
+- Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
+- Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.</p>
+<p>NEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed
+- Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023
+- Conservative unreduced load and a separate minimum conductor size. No neutral reduction.
+- NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf</p>
+<p>NEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed
+- Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023
+- Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.</p>
+<p>NEC 2023 Direct service protection (230.90(A)): reviewed
+- Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023
+- Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.</p>
+<p>NEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed
+- Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023
+- Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.</p>
+<p>Code edition: NEC 2023, the edition this study uses for the job.</p>
+<p>Selected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023
+- Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023
+- Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>Selected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023
+- Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
+- Selected entries checked against the printed 2023 NEC on 2026-11-23</p>
+<p>method_id: commercial-service-study-v5</p>
+<h2>What you gave me</h2>
+<ul>
+<li>line_to_line_voltage_v: 208</li>
+<li>line_to_neutral_voltage_v: 120</li>
+<li>system_basis: ABC four-wire wye</li>
+<li>load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Reprice</li>
+<li>load_basis_edition: 2023</li>
+<li>load_basis_established: True</li>
+<li>loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Reprice element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Reprice element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Reprice element group 3'}]</li>
+<li>phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}</li>
+<li>neutral_harmonic_bound_a: 0</li>
+<li>harmonic_basis: Fictional study establishes these conservative RMS bounds</li>
+<li>installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked</li>
+<li>ordinary_installation_confirmed: True</li>
+<li>phase_conductor_size: 3/0</li>
+<li>neutral_conductor_size: 3/0</li>
+<li>ambient_c: 30</li>
+<li>current_carrying_conductors: 4</li>
+<li>neutral_minimum_a: 100</li>
+<li>neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor</li>
+<li>service_device_a: 175</li>
+<li>service_equipment_limit_a: 175</li>
+<li>device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception</li>
+<li>fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}</li>
+<li>nec_edition: 2023</li>
+</ul>
+<h2>The work</h2>
+<ul>
+<li>1. Conservative neutral sizing bound
+  Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
+  120 A versus 100 A
+  \= 120 A</li>
+<li>2. Conservative phase sizing bounds
+  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.</li>
+<li>3. Apply the confirmed conductor count
+  Three phase conductors and the neutral counted for adjustment.
+  4 current-carrying conductors</li>
+<li>4. Apply conductor adjustment
+  90°C ampacity × conductor-count factor
+  0.8</li>
+</ul>
+<p>This is an electrician's study. It is not a stamped design, and the
+inspector and the engineer of record still decide.</p></details></div><script>function pick(i){document.querySelectorAll('.case').forEach((e,j)=>e.hidden=i!==j);document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}pick(1)</script><p><a href="Worksheets.pdf">All five worksheets</a></p><a href="Answer.pdf">Worked answer PDF</a>　·　<a href="README.md">README preview</a><h1>Why 123.27 A doesn’t settle it</h1>
+<p>The revised phase A fundamental current is below 125 A. It describes the modeled current before sizing allowances. Fieldcraft also checks continuous loads and deliberately gives no credit for cancellation between the individual current contributions in its conservative comparison.</p>
+<h2>01　 /　 Rebuild phase A from L-01</h2>
+<p>Lighting and air handling each contribute 1,200 VA ÷ 120 V = 10 A. Small power contributes 2,400 VA ÷ 120 V = 20 A. That gives 40 A before allowances. Counting both continuous allocations at 125% gives <strong>45 A</strong>. B and C start at 40 and 35 A after the same allowance.</p>
+<h2>02　 /　 Read the three banks on M-01</h2>
+<p>Each revised bank draws 10,000 W ÷ 208 V = 48.0769 A. A touches AB and CA. Combining those currents as vectors gives 83.27 A for balanced heat. Add the 40 A background and you get <strong>123.27 A</strong>.</p>
+<p>The conservative check adds both magnitudes instead. Phase A starts at 45 A and adds 1.25 × 2 × 10,000 ÷ 208, giving <strong>165.19 A</strong>. For the bid, substitute 6,000 per bank and get <strong>117.12 A</strong>. Keep full precision through the checks.</p>
+<table>
+<thead>
+<tr>
+<th>Study (A)</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bid sizing</td>
+<td>117.12</td>
+<td>112.12</td>
+<td>107.12</td>
+</tr>
+<tr>
+<td>Revised sizing</td>
+<td>165.19</td>
+<td>160.19</td>
+<td>155.19</td>
+</tr>
+<tr>
+<td>Revised after adjustment, load side</td>
+<td>136.15</td>
+<td>131.15</td>
+<td>126.15</td>
+</tr>
+</tbody>
+</table>
+<p>That last comparison uses 40 + 2 × 10,000 ÷ 208 on A. Even 136 A of adjusted capacity misses by 0.154 A. The 165.19 A figure is this method’s conservative threshold, not a measured current or a universal code minimum.</p>
+<h1>What goes back into the bid?</h1>
+<table>
+<thead>
+<tr>
+<th>Heat</th>
+<th>Main</th>
+<th>Cu</th>
+<th>Result under D-01</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18 kW</td>
+<td>125 A</td>
+<td>1/0</td>
+<td>Passes the modeled checks</td>
+</tr>
+<tr>
+<td>30 kW</td>
+<td>125 A</td>
+<td>1/0</td>
+<td>Fails terminal, adjusted and protection checks</td>
+</tr>
+<tr>
+<td>30 kW</td>
+<td>150 A</td>
+<td>2/0</td>
+<td>Main falls below 165.19 A</td>
+</tr>
+<tr>
+<td>30 kW</td>
+<td>175 A</td>
+<td>2/0</td>
+<td>Adjusted conductor ceiling is 156 A</td>
+</tr>
+<tr>
+<td>30 kW</td>
+<td>175 A</td>
+<td>3/0</td>
+<td>Passes the modeled checks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why change the wire?</strong> The 2/0 candidate clears the revised load checks, but its adjusted capacity does not cover the 175 A main under the direct protection assumption. The 3/0 candidate gives 200 A at the terminals and 180 A after adjustment. The full-size neutral clears the study’s conservative 120 A requirement. Balanced heater banks do not add line-to-neutral load.</p>
+<h2>Q-01　 /　 Service package only</h2>
+<p>The bid carries $4,100 + 16 hours at $110 = $5,860. The revised package carries $5,900 + 20 hours at $110 = $8,100. <strong>Add $1,800 material and four hours, or $2,240 total.</strong></p>
+<h2>Draft coordination question</h2>
+<p>M-01 Addendum 1 increases EH-1 to 30 kW. Our preliminary comparison now carries a 175 A service with 3/0 copper. Please confirm the heater selection, supply arrangement, branch protection and disconnect requirements, and issue the coordinated service one-line before release.</p>
+<p><strong>Still open</strong>　Verify actual load basis, bank staging, nameplate, neutral and harmonics, conductor routing, fault data, listing, local requirements and utility acceptance. Neither the heater circuit nor its cost is included.</p><hr>Fictional training example · Fieldcraft Free fefa8a2 · Gemini illustration · No field release

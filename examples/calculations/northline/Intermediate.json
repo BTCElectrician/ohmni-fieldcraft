@@ -1,0 +1,132 @@
+{
+  "nec_edition": 2023,
+  "line_to_line_voltage_v": "208",
+  "line_to_neutral_voltage_v": "120",
+  "system_basis": "ABC four-wire wye",
+  "load_basis": "Fictional L-01 NEC 2023 winter demand before continuous adjustment, Intermediate",
+  "load_basis_edition": 2023,
+  "load_basis_established": true,
+  "loads": [
+    {
+      "connection": "A-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 lighting A"
+    },
+    {
+      "connection": "A-N",
+      "apparent_va": "2400",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "L-01 small power A"
+    },
+    {
+      "connection": "A-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 air handling allocation A"
+    },
+    {
+      "connection": "A-B",
+      "apparent_va": "10000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "M-01 EH-1 Intermediate element group 1"
+    },
+    {
+      "connection": "B-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 lighting B"
+    },
+    {
+      "connection": "B-N",
+      "apparent_va": "1800",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "L-01 small power B"
+    },
+    {
+      "connection": "B-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 air handling allocation B"
+    },
+    {
+      "connection": "B-C",
+      "apparent_va": "10000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "M-01 EH-1 Intermediate element group 2"
+    },
+    {
+      "connection": "C-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 lighting C"
+    },
+    {
+      "connection": "C-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "noncontinuous",
+      "source": "L-01 small power C"
+    },
+    {
+      "connection": "C-N",
+      "apparent_va": "1200",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "L-01 air handling allocation C"
+    },
+    {
+      "connection": "C-A",
+      "apparent_va": "10000",
+      "power_factor": "1",
+      "reactive_direction": "unity",
+      "classification": "continuous",
+      "source": "M-01 EH-1 Intermediate element group 3"
+    }
+  ],
+  "phase_harmonic_bound_a": {
+    "A": "0",
+    "B": "0",
+    "C": "0"
+  },
+  "neutral_harmonic_bound_a": "0",
+  "harmonic_basis": "Fictional study establishes these conservative RMS bounds",
+  "installation_basis": "Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked",
+  "ordinary_installation_confirmed": true,
+  "phase_conductor_size": "2/0",
+  "neutral_conductor_size": "2/0",
+  "ambient_c": 30,
+  "current_carrying_conductors": 4,
+  "neutral_minimum_a": "100",
+  "neutral_minimum_basis": "Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor",
+  "service_device_a": "150",
+  "service_equipment_limit_a": "150",
+  "device_basis": "Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception",
+  "fault": {
+    "available_a": "10000",
+    "interrupting_a": "22000",
+    "equipment_sccr_a": "25000",
+    "complete_terminal_basis_confirmed": true,
+    "source": "Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings"
+  }
+}

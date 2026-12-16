@@ -27,6 +27,9 @@ artifacts = ["src/ohmni_fieldcraft/resources/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "docs/assets/h3-sweeps.pdf" = "ohmni_fieldcraft/resources/toolkit/docs/assets/h3-sweeps.pdf"
+"docs/assets/ahu-2-print-review.png" = "ohmni_fieldcraft/resources/toolkit/docs/assets/ahu-2-print-review.png"
+"docs/assets/ahu-2-route.jpg" = "ohmni_fieldcraft/resources/toolkit/docs/assets/ahu-2-route.jpg"
+"docs/assets/fieldcraft.png" = "ohmni_fieldcraft/resources/toolkit/docs/assets/fieldcraft.png"
 "README.md" = "ohmni_fieldcraft/resources/README.md"
 "AGENT_GUIDE.md" = "ohmni_fieldcraft/resources/toolkit/AGENT_GUIDE.md"
 "SOUL.md" = "ohmni_fieldcraft/resources/toolkit/SOUL.md"

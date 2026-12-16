@@ -4,6 +4,7 @@
 example to open and ask it to show the saved worksheet. Use these files for
 practice only. They are inputs, so the calculator still needs to run.
 
+- **Size a commercial service.** [Northline Studio](northline/README.md) follows a heater change from the mechanical schedule to the electrical estimate.
 - **Check a known answer.** [40 kW at 240 V single phase](electrical-power.json)
   with 0.8 power factor gives **208.33 A**.
 - **See a limit stay open.** Compare [one diameter](conduit-fill-study.json)

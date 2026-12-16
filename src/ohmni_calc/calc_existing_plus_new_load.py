@@ -514,21 +514,21 @@ def existing_plus_new_load(inputs: dict) -> Result:
     failed = [c for c in r.checks if c.state == "fail"]
     room = limit - base_amps
     if not fits_base:
-        r.check("Fits under the limit", False, f"{fmt(base_amps)} A against {fmt(limit)} A ({limit_name}), "
+        r.check("Within the limit", False, f"{fmt(base_amps)} A against {fmt(limit)} A ({limit_name}), "
                 f"{edge_pct(base_pct, places=1)} percent, as the study counts it.")
     elif not fits_heavy:
-        r.check("Fits under the limit", True, f"MARGINAL: {fmt(base_amps)} A as the study counts it, but "
+        r.check("Within the limit", True, f"MARGINAL: {fmt(base_amps)} A as the study counts it, but "
                 f"{fmt(heavy_amps)} A ({edge_pct(heavy_pct, places=1)} percent) at the heavy end, against "
                 f"{fmt(limit)} A. " + " ".join(heavy_reasons))
     elif highest_phase_open:
-        r.check("Fits under the limit", True, f"MARGINAL: the arithmetic is under {fmt(limit)} A ({limit_name}). "
+        r.check("Within the limit", True, f"MARGINAL: the arithmetic is at or below {fmt(limit)} A ({limit_name}). "
                 "The 30-day record still needs demand from the highest-loaded phase.")
     elif credit_base > 0:
-        r.check("Fits under the limit", True, f"{fmt(heavy_amps)} A without the credit against {fmt(limit)} A "
+        r.check("Within the limit", True, f"{fmt(heavy_amps)} A without the credit against {fmt(limit)} A "
                 f"({limit_name}). The supplied credit was used only in the comparison.")
     else:
-        r.check("Fits under the limit", True, f"{fmt(base_amps)} A as the study counts it and {fmt(heavy_amps)} A at "
-                f"the heavy end, both under {fmt(limit)} A ({limit_name}).")
+        r.check("Within the limit", True, f"{fmt(base_amps)} A as the study counts it and {fmt(heavy_amps)} A at "
+                f"the heavy end, both at or below {fmt(limit)} A ({limit_name}).")
     marginal = [c for c in r.checks if c.state == "marginal"]
     if failed or not fits_base:
         head = "Does not fit"

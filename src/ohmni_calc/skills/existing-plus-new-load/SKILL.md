@@ -82,11 +82,13 @@ with them). A condition nobody stated is MARGINAL, not a pass.
 3. For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).
 4. Write them to a JSON file and run it. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   fieldcraft calculate existing-plus-new-load --input input.json --output-directory <job folder>
+   uv run fieldcraft calculate existing-plus-new-load --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `fieldcraft tools existing-plus-new-load` prints the input shape and an example.
+   `uv run fieldcraft tools existing-plus-new-load` includes a sample input in `example` and an example.
 5. Give the answer first, exactly as it came back: fits, MARGINAL, or does not
    fit, with the amps and percent as counted and at the heavy end. Then the
    limit and which limit. For MARGINAL, say each reason and what clears it.
@@ -107,7 +109,7 @@ fall can miss the chillers. So the tool runs the study's own numbers, then runs
 them again the way this pack runs a raw recording, and tells you when the fit
 depends on the study's assumptions.
 
-Then show them the code: `ohmni_calc/calc_existing_plus_new_load.py`.
+Then show them the code: `src/ohmni_calc/calc_existing_plus_new_load.py`.
 
 ## What it will not do
 

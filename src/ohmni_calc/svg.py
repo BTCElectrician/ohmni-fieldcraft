@@ -7,7 +7,7 @@ title, a one-line subtitle, and room for a short caption at the bottom.
 from __future__ import annotations
 
 import math
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 INK = "#16283c"
 ACCENT = "#1570EF"
@@ -133,7 +133,9 @@ class Canvas:
     # ---- output
     def render(self) -> str:
         head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" '
-                f'height="{self.h}" role="img" aria-label="{escape(self.title)}">',
+                f'height="{self.h}" style="max-width:100%;height:auto" role="img" aria-label={quoteattr(self.title)}>',
+                f'<title>{escape(self.title)}</title>',
+                f'<desc>{escape(" ".join(filter(None, [self.subtitle, self.caption_text])))}</desc>',
                 f'<rect width="{self.w}" height="{self.h}" fill="{WHITE}"/>']
         if self.title:
             head.append(f'<rect x="0" y="0" width="{self.w}" height="6" fill="{INK}"/>')
@@ -148,7 +150,7 @@ class Canvas:
                         f'stroke-width="1"/>')
             tail.append(f'<text x="28" y="{self.h - 14}" font-family="{FONT}" font-size="12.5" fill="{SECONDARY}">'
                         f'{escape(self.caption_text)}</text>')
-        tail.append(f'<text x="{self.w - 28}" y="30" font-family="{FONT}" font-size="11" fill="{MUTED}" '
+        tail.append(f'<text x="{self.w - 28}" y="30" font-family="{FONT}" font-size="11" fill="{SECONDARY}" '
                     f'text-anchor="end">Ohmni field study. Not a stamped design.</text>')
         return "\n".join(head + self.items + tail + ["</svg>"])
 

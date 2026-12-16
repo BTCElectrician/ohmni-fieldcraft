@@ -30,13 +30,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run motor-feeder input.json --out out
+   uv run fieldcraft calculate motor-feeder --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example motor-feeder` prints the input shape: Annex D Example D8.
+   `uv run fieldcraft tools motor-feeder` includes a sample input in `example`: Annex D Example D8.
 5. Give the answer first, in one line. If a check failed, lead with that. "1/0 copper. Feeder fuses no bigger than 175."
-6. Show the picture (`out/motor-feeder.svg`).
+6. Show the picture (`sheet.svg` in the new result folder).
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly.
 9. Say every warning the calculator returned. Do not drop one.
@@ -66,7 +68,7 @@ Sometimes no standard size fits: the most the device may be rounds down under wh
 
 The terminal column: #14 to #1 is held to 60 C on any feeder unless every lug is marked 75 C (110.14(C)(1)(a)). When the lugs weren't said and a smaller wire would do at 75 C, the answer says so: tell them to read the lugs.
 
-Then show them the code: open `ohmni_calc/calc_motor_feeder.py`.
+Then show them the code: open `src/ohmni_calc/calc_motor_feeder.py`.
 
 ## What it will not do
 

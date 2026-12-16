@@ -3,7 +3,12 @@
 **Have the folder open already?** [Start with your drawings](#walk-me-through-the-service),
 [sort a batch from the PM](#sort-the-new-files) or
 [check a purchase against a submittal](#did-the-submittal-change-our-order).
-If you're just looking around, [try one real public drawing set](examples/print-review/before-you-order.pdf).
+You can also [find a field skill](skills/README.md), [pick a calculator](tools/README.md)
+or [start on a phone](#from-your-phone-or-ipad).
+
+**Try two separate checks.** [Read a practice print](#set-up-once-on-your-computer)
+to check file access. [Run the 40 kW example](#check-the-math) to check the math
+tools. You can do the first without setting up the second.
 
 ## Set up once on your computer
 
@@ -150,7 +155,17 @@ The calculators run without an Ohmni account or job upload. Your app may
 have its own fees or sign-in.
 
 > I have a 40 kW electrical load at 240 volts, single phase. Power factor
-> is 0.8. How many amps is that? Show me the math.
+> is 0.8. Run Fieldcraft's 40 kW practice load from the file
+> [electrical-power.json](examples/calculations/electrical-power.json). How many amps is that?
+> Show me the saved worksheet and the inputs you used.
+
+Look for **50 kVA and 208.33 A** on the sheet. Compare the inputs with
+[the practice load](examples/calculations/electrical-power.json). A number
+in chat alone doesn't tell you the tool ran. If your app can't show the
+result, [check the setup](#running-a-calculator-for-the-first-time).
+
+Then ask why the [motor-starting example](examples/calculations/README.md#try-a-transformer-calculation)
+can give a load without choosing a transformer size.
 
 **Checking a panel?** Give the agent the panel sheet and the panel feeding
 it. Ask “Do the printed totals match the categories? If the same gap shows
@@ -349,20 +364,18 @@ voltage drop changes.” The agent can compare separate study results once you
 confirm the load, route and conductor information. You can ask it to organize
 supplied loads or work through part of a cable pull as well. These methods
 await technical review and do not by themselves approve a wire or pull.
-The calculator carries its own tables from the 2023 and 2017 NEC. Tell it
-where the job is, and share the permit and local adoption source if you have
-them. Fieldcraft has built-in checks for Chicago and DuPage. For other areas,
-it can use the supplied code record to select a supported edition and keep
-open local questions visible. The worksheet tells you which edition it used
-and why. Every NEC table it carries has been
-checked value by value against the printed 2017 and 2023 code books, and every
-result names the tables it used and the date each was checked. Makers' figures,
-IEEE figures and the calculator's own lines are not from the code book, and a
-result that uses one says so at the top. Check the numbers against your own
-code book before you rely on them. If your job is under a
-different code edition, or you have a value from the maker or the engineer,
-tell your agent. It will use that value, show where it came from, and keep the
-code edition and any unresolved checks visible in the result.
+
+Tell the agent where the job is and share the permit and adoption record
+if you have them. Ask which edition the worksheet used and what local checks
+are still open. The engine has 2017 and 2023 NEC tables. Some checks instead
+need values from you. A comparison under a different edition does not settle
+your job's requirements.
+
+Match the code references to your adopted book, product limits to the
+maker's documents and assumptions to the actual job. Ask which values
+came from you, which came from a table and which are still missing.
+Checking a table against a printed book is separate from technical review
+of the method or approval of the installation.
 
 For a picture, say: “Show me the sample conduit fill and what happens if I
 add one wire,” or “Show this rolling offset from another angle.” Your agent

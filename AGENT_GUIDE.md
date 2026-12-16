@@ -68,7 +68,7 @@ Select the task's instructions yourself:
 | The electrician says something like | Follow |
 | --- | --- |
 | “Put the Fieldcraft H3 marks on a copy of this addendum.” | For the Lockhart example only, [apply the worked marks](examples/print-review/public-bids.md#put-the-marks-on-the-print). For other prints, [trace the actual drawing](workflows/review-print-set.md#mark-a-route-on-the-print). |
-| "Walk me through the service." / "What feeds that panel?" | [Trace the distribution](workflows/job-questions.md#walk-the-service) from the one-line through the receiving schedule. |
+| "Walk me through the service." / "What feeds panel 2HA?" | [Trace the distribution](workflows/job-questions.md#walk-the-service) from the one-line through the receiving schedule. |
 | "What are circuits 2 and 12?" | [Stay with that panel](workflows/job-questions.md#stay-with-that-panel). |
 | "How many air handlers do we have?" / "Pull the spec sheet up for this one." | [Identify the equipment and open its documents](workflows/job-questions.md#count-equipment-and-open-its-documents) for mechanical, plumbing or electrical work. |
 | "What do I need to catch before the pour or gear order?" | [Trace the package from both trades](workflows/before-commitment.md) inside the [print review](workflows/review-print-set.md). |
@@ -77,6 +77,7 @@ Select the task's instructions yourself:
 | The Concord food-truck pedestal example | Run the [saved example](examples/print-review/pedestal-check.json) with the [grouped review](workflows/print-checks.md). Keep the two current scenarios separate and return the open voltage question. |
 | "Check my circuit labels." / "Show me a practice swap." | [Compare named dedicated loads](workflows/print-checks.md#check-circuit-labels) from the plan and panel schedule. |
 | "Do these panel totals add up?" / "Did I read that number right?" | Use [panel-reconciliation](workflows/print-checks.md#check-a-panel) or [reading-check](workflows/print-checks.md#check-the-reading). Check the result inside the worksheet. |
+| "Run the 40 kW practice load." | Use `electrical-power` with [the 40 kW file](examples/calculations/electrical-power.json). Save the worksheet outside this checkout and show the input and result. |
 | "What current does this load draw?" | Use `electrical-power` for the stated electrical input, phase, voltage basis and power factor. Ask for missing facts. |
 | "Show me the free fixture example." / "Did that count make my saved bid?" | [Check a saved count](#check-a-saved-count) |
 | "Here's my job folder. How do I organize this?" / "Sort this drop." | [Job organization](skills/fieldcraft-job-organization/SKILL.md) for [one job](workflows/organize-files.md) or [a mixed inbox](workflows/sort-the-inbox.md). |
@@ -90,7 +91,7 @@ Select the task's instructions yourself:
 | "What’s missing for turnover in this building?" | [Check closeout evidence](skills/fieldcraft-turnover/SKILL.md). |
 | "Let's do today's report." | [daily report](workflows/daily-report.md) |
 | "Keep a punch list while I walk." | [punch list](workflows/walk-and-punch.md) |
-| "What does the spec say about…?" / "What feeds panel 2HA?" | [find it fast](workflows/find-it-fast.md) |
+| "What does the spec say about…?" / "Where is panel 2HA shown?" | [find it fast](workflows/find-it-fast.md) |
 | "Does this answer hold up?" / "Check their math against the prints." | [Second opinion](skills/fieldcraft-second-opinion/SKILL.md) with an [independent reading](workflows/second-opinion.md) of the original evidence first when possible. |
 | "Here are my prints. Put the engineering team on this job." / "What do I need to catch before rough-in and ordering?" | [Review the print set](workflows/review-print-set.md). Use [grouped calculation checks](workflows/print-checks.md) for checks with established inputs. |
 | "Trace H3 on this print." / "Mark where this feeder runs." | [Mark a route on the print](workflows/review-print-set.md#mark-a-route-on-the-print) using the supplied PDF. |
@@ -103,13 +104,13 @@ Select the task's instructions yourself:
 | "Set up a new job." | [start a job](workflows/start-a-job.md) |
 | "Help me work out which code applies here." | [choose the edition for the job](workflows/engine-calculations.md#choose-the-edition-for-the-job) |
 | "Make a panel schedule." | [panel schedule](workflows/create-panel-schedule.md) |
-| "What's my voltage drop?" / "Will this fit in the pipe?" / "Is this box big enough?" / "What's my fault current?" / "Size this transformer, ground, feeder or breaker." / "Can this service take more load?" / "Plan this pull." / "Derate this wire." | [calculations: the engine](workflows/engine-calculations.md) first, then the tool below if the engine lacks a value |
+| "What's my voltage drop?" / "Will this fit in the pipe?" / "Is this box big enough?" / "What's my fault current?" / "Size this ground, feeder or breaker." / "Can this service take more load?" / "Plan this pull." / "Derate this wire." | [calculations: the engine](workflows/engine-calculations.md) first, then the tool below if the engine lacks a value |
 | "Help me plan this cable pull." (a cable the engine does not list) | [cable-pull section planning](workflows/cable-pull.md) |
 | "Check pressure at this cable bend." | [cable bend pressure](workflows/cable-sidewall.md) |
 | "Estimate tension through this horizontal bend." | [horizontal cable bend](workflows/cable-bend.md) |
 | "Estimate tension up or down this conduit." | [inclined cable pull](workflows/cable-incline.md) |
 | "Compare pull directions along this route." | [cable route comparison](workflows/cable-route.md) |
-| "Work through this transformer." | [Transformer skill](skills/fieldcraft-transformer/SKILL.md) and [capacity calculations](workflows/transformer-capacity.md). |
+| "Size this transformer." / "Work through this transformer." | [Transformer skill](skills/fieldcraft-transformer/SKILL.md) and [capacity calculations](workflows/transformer-capacity.md). |
 | "Voltage drop with the maker's impedance." | [voltage drop with a given impedance](workflows/voltage-drop.md) |
 | "Compare conductor options for this route." | [conductor option comparison](workflows/conductor-options.md) |
 | "Check these branch circuit ampacities under the 2023 code." | [2023 branch ampacity comparison](workflows/branch-ampacity-2023.md) |
@@ -124,12 +125,13 @@ Select the task's instructions yourself:
 | "Work the office service demand from the schedules." | [Commercial office service study](workflows/commercial-service.md) |
 | "Check this office load and feeder." | [Commercial office feeder study](workflows/commercial-feeder.md) |
 | "Check this feeder under the 2023 code." | [2023 feeder ampacity comparison](workflows/feeder-ampacity.md) |
-| "Help me check this conduit fill under the 2023 code." | [2023 conduit fill study](workflows/conduit-fill-study.md) |
+| "Check this 2023 conduit fill with supplied diameters." | [2023 conduit fill study](workflows/conduit-fill-study.md) |
 | "Help me organize these electrical loads." | [load schedule](workflows/load-schedule.md) |
 | "Study the 2023 minimum lighting load for an office." | [2023 office lighting study](workflows/lighting-load.md) |
 | "Study the 2023 demand for non-dwelling receptacles." | [2023 receptacle demand study](workflows/receptacle-demand.md) |
 | "What happens when this motor starts?" | [motor-start estimate](workflows/motor-start.md) |
-| "Show me conduit fill for this odd raceway or cable / a rolling offset." | [Visuals skill](skills/fieldcraft-visuals/SKILL.md) for [visual sheets](workflows/visual-toolkit.md). |
+| "Draw this fill from supplied dimensions." / "Show the geometry of this rolling offset." | [Visuals skill](skills/fieldcraft-visuals/SKILL.md) for [visual sheets](workflows/visual-toolkit.md). |
+| "Where do I mark this offset or saddle?" | Use `offset-bend` for marks and fit checks in [the engine](workflows/engine-calculations.md). |
 | "Help me set up Fieldcraft for my shop." / "Interview me about the work I do." / "We work differently now." | [set up my shop](workflows/set-up-my-shop.md) |
 
 The print-review workflow is also available as the
@@ -227,10 +229,10 @@ provides voice/dictation; Fieldcraft itself does not capture audio.
 Fieldcraft's calculators exist so the math comes from code every time, never from
 the model. The calc engine (`src/ohmni_calc/`) is the one engine; start with
 [calculations: the engine](workflows/engine-calculations.md). Ask for the job
-jurisdiction and the applicable permit or plan date. The calculators run the
-2023 NEC by default and 2017 where the job's city is still on 2017, and each
-worksheet says which edition and why. A job on 2020, or one whose edition is
-not settled, is worked on both and held at the stricter result. The commercial service
+jurisdiction and the applicable permit or plan date. Read the calculation edition,
+adoption and any holds from the worksheet. An unsupported or unresolved
+edition can yield a provisional comparison. Never treat a comparison as the
+local rule or assume every method ran both editions. The commercial service
 study selects NEC 2017 or 2023 from the job's adoption record and confirms
 the demand schedule uses that edition. Chicago uses its Title 14E amendments
 and NEC 2017 base. Report a worksheet hold and say which references still
@@ -242,16 +244,15 @@ Run them from this repository with Python 3.12+ and uv:
 ```text
 uv run fieldcraft tools                          # list calculators
 uv run fieldcraft tools transformer-capacity     # input schema and an example
-uv run fieldcraft calculate transformer-capacity --input request.json
-uv run fieldcraft calculate transformer-capacity --input request.json --format markdown
+uv run fieldcraft calculate transformer-capacity --input "<job folder>/request.json" --format markdown --output-directory "<job folder>"
 uv run fieldcraft tools voltage-drop              # engine calculator: example and its skill (ask_from)
-uv run fieldcraft calculate voltage-drop --input request.json --output-directory <job folder>
-uv run fieldcraft review --input checks.json --output-directory <job folder>
+uv run fieldcraft calculate voltage-drop --input "<job folder>/request.json" --format markdown --output-directory "<job folder>"
+uv run fieldcraft review --input "<job folder>/checks.json" --output-directory "<job folder>"
 ```
 
-Engine calculators: `arc-flash-prep`, `box-fill`, `commercial-service-study`, `conduit-fill`, `continuous-load`, `existing-plus-new-load`, `fault-current`, `grounding`, `hvac-equipment`, `lighting-layout`, `load-study`, `motor-circuit`, `motor-feeder`, `offset-bend`, `one-line-study`, `panel-schedule-loads`, `parallel-rack`, `power`, `power-factor-harmonics`, `pull-box`, `pulling-tension`, `transformer`, `trapeze-weight`, `voltage-drop`, `wire-derating`.
-Fieldcraft tools that take supplied values: `commercial-addition`, `service-protection-2023`, `commercial-unbalanced-2023`, `feeder-protection-2023`, `commercial-service-2023`, `commercial-feeder-2023`, `branch-ampacity-2023`, `feeder-ampacity`, `conduit-fill-2023`, `lighting-load-2023`, `receptacle-demand-2023`, `cable-pull`, `cable-sidewall`, `cable-bend`, `cable-incline`, `cable-route`, `conductor-options`, `load-schedule`, `motor-start`, `oracle-panel-rows`, `electrical-power`, `transformer-capacity`, `voltage-drop-given-impedance`, `unit-convert`,
-`concrete-volume`, `conduit-fill-picture`, `rolling-offset`. Look for the
+Use the [calculators and checks directory](tools/README.md) to choose the
+tool by task. Use `uv run fieldcraft tools <name>` for its current inputs.
+Only the `example` field is an example request. Look for the
 needed facts in the job's existing records first, then ask about unresolved
 facts. Write the request JSON in the private job folder using the found sources
 and the electrician's confirmations; preserve unknowns and disagreements.

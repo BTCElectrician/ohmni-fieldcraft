@@ -31,11 +31,13 @@ Talk first. This one has the most inputs, so build it with them board by board, 
 5. **For live inputs, read the whole tree back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** A wrong length on one feeder throws off every board under it.
 6. Write the tree to a JSON file and run the calculator. Never do the arithmetic yourself. Put nothing in a note or comment: the calculator refuses notes, comments, keys that start with an underscore, and any input that is not on its page. The taken-out inputs are refused too, with one line on why.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run one-line-study input.json --out out
+   uv run fieldcraft calculate one-line-study --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example one-line-study` prints a full example tree. Start from it and change the names and numbers to their job.
+   `uv run fieldcraft tools one-line-study` includes a sample tree in `example`. Start from it and change the names and numbers to their job.
 7. Give the answer first: a failed transformer or main, then the boards with a failed check, then the marginal ones, each with what. Say the four counts: boards checked against an interrupting rating (the transformer's terminals included), for loading, for drop, and against a breaker. Name any board that got the light-feeder warning, and any board that gave no load. Say the fault-current lines: one source, what leaned high, what is not counted, and the duty with no motors or on an infinite bus where the answer shows one.
 8. Say the states plainly:
    - Fault current, by the fault-current page: at or under 85 percent of the rating passes, over 85 up to 100 is MARGINAL, over the rating fails, and every doubt there turns a pass into MARGINAL.
@@ -47,7 +49,7 @@ Talk first. This one has the most inputs, so build it with them board by board, 
    - Drop from the source: at or under 3 percent passes, over 3 up to 5 is MARGINAL (little left for the branch circuits: a larger feeder or a shorter run clears it, or a branch drop that keeps the two together at or under 5 percent), over 5 fails.
 9. **The raceway and the drop.** Steel wins: any raceway that names steel takes the steel column, a PVC coating or jacket included. Plain PVC takes the PVC column. Any other raceway, like MC cable, tray, or aluminum conduit, takes the steel column with R raised 15 percent, and a step says so. Open overhead wire (overhead, open wire, aerial, messenger) is not worked for drop, and neither is busway: that board and every board below it read MARGINAL for drop, with the reason. For busway, the way out is to add the busway's drop from the maker's table at that load. A drop already over 5 percent below one stays a failure. The fault current takes its own column, by the fault-current page.
 10. **A light feeder.** When the load through a feeder is under 2 percent of its ampacity, the run warns them to read the load back: if it was meant in kVA, the loading and the drop below it are both different. It is not refused.
-11. Show the picture (`out/one-line-study.svg`). The transformer is at the top, each board is a bus with its feeder written under it, and every board has three numbers across from it: the fault duty against its rating, the drop from the source, and the feeder loading. Green is a pass, blue is marginal, red is a failure, grey means there was nothing to check it against. It never says every limit was checked while a board has no breaker.
+11. Show the picture (`sheet.svg` in the new result folder). The transformer is at the top, each board is a bus with its feeder written under it, and every board has three numbers across from it: the fault duty against its rating, the drop from the source, and the feeder loading. Green is a pass, blue is marginal, red is a failure, grey means there was nothing to check it against. It never says every limit was checked while a board has no breaker.
 12. Walk the worksheet only as far as they want. It's long. Go to the board they care about. Read them the lines at the top of the warnings: what this study does not count.
 13. Say every warning and every failed check. All of them.
 14. Offer the what-ifs: "Want to see LP-3A with the DP-3 feeder bumped to 3/0? Want DP-2 moved to a 35 kA board? What if you get me the real motor load?"
@@ -58,7 +60,7 @@ Explain it the way a journeyman explains it to a first-year. The study is the ot
 
 The fault check uses the high figure, and more load and more drop are the side to lean to on the other two checks. Each number leans the way that keeps them out of trouble.
 
-Then show them the code: open `ohmni_calc/calc_one_line_study.py`. The fault math is in `calc_fault_current.py`.
+Then show them the code: open `src/ohmni_calc/calc_one_line_study.py`. The fault math is in `calc_fault_current.py`.
 
 ## In the City of Chicago
 
@@ -81,4 +83,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-From `ohmni_calc/tables.py` and registered by the calculators. The NEC tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet names each one with its date: resistance and reactance per 1000 feet (believed to match Chapter 9, Table 9), the 60 C and 75 C ampacity columns (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), standard breaker sizes (240.6(A)), the small-conductor limits (240.4(D)), the 60 C terminal rule at 100 A and under (110.14(C)), the next-size-up limit of 800 A (240.4(B)), and the smallest size in parallel (310.10(H)). This pack's own lines, in one keyed table: the 80 percent loading line, the 125 percent line for a sum of boards, the 2 percent light-feeder warning, the 15 percent on R for other raceways, and the 3 and 5 percent drop lines. Those are not checked against a printed code. The fault side's tables are listed in the `ohmni-fault-current` skill. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run: see "In the City of Chicago".
+From `src/ohmni_calc/tables.py` and registered by the calculators. The NEC tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet names each one with its date: resistance and reactance per 1000 feet (believed to match Chapter 9, Table 9), the 60 C and 75 C ampacity columns (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), standard breaker sizes (240.6(A)), the small-conductor limits (240.4(D)), the 60 C terminal rule at 100 A and under (110.14(C)), the next-size-up limit of 800 A (240.4(B)), and the smallest size in parallel (310.10(H)). This pack's own lines, in one keyed table: the 80 percent loading line, the 125 percent line for a sum of boards, the 2 percent light-feeder warning, the 15 percent on R for other raceways, and the 3 and 5 percent drop lines. Those are not checked against a printed code. The fault side's tables are listed in the `ohmni-fault-current` skill. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run: see "In the City of Chicago".

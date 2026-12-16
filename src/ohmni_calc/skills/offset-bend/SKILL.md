@@ -30,16 +30,18 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Offset, 6 inches deep, 30 degrees, 24 inches from the end to the face, half inch EMT. Right?" A misheard depth makes a wrong mark look exact.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run offset-bend input.json --out out
+   uv run fieldcraft calculate offset-bend --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
    Never write a note or a comment into the input file. The calculator refuses them. A fact that changes the answer goes in as one of its inputs, or you tell them it does not count it.
 
-   `python3 -m ohmni_calc example offset-bend` prints the input shape. `kind` picks the bend: `offset`, `stub`, `back-to-back`, `three-point-saddle`, `four-point-saddle`, `rolling-offset`.
+   `uv run fieldcraft tools offset-bend` includes a sample input in `example`. `kind` picks the bend: `offset`, `stub`, `back-to-back`, `three-point-saddle`, `four-point-saddle`, `rolling-offset`.
 5. Give the answer first, in one line: "First mark 25-5/8, second mark 13-5/8, both from the end. It shrinks 1-5/8." If the answer starts with a `verdict`, say that first. FAIL means it cannot be done this way, and the words say why and what works. MARGINAL means one thing they have not told you decides it, and the words lead with the question that settles it: ask it.
    - For a rack, clear any fit question first. Copy the full numeric value of `parallel_rack_first_mark_in` into `first_mark` in `parallel-rack`. Keep the same depth and angle. Rounding that number to the tape can move the other marks. Check both readings on pipe 1 from the squared end. In this example, mark 2 reads 13-5/8 and the far mark reads 25-5/8. Bend the far mark first.
-6. Show the picture (`out/offset-bend.svg`). The straight stick shows each tape reading. Offsets below it use sharp corners to show the marks. Read the separate checks for the length of pipe and room before the obstruction. These allow for the two curves and the straight between them. They give minimums with no allowance for the bender to grip the ends.
+6. Show the picture (`sheet.svg` in the new result folder). The straight stick shows each tape reading. Offsets below it use sharp corners to show the marks. Read the separate checks for the length of pipe and room before the obstruction. These allow for the two curves and the straight between them. They give minimums with no allowance for the bender to grip the ends.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every warning the calculator returned. Do not drop one. That includes which way the hook faces: on a stub the hook faces the end they measured from, the end that comes up; on the second 90 of a back to back the bender turns around and the hook faces the long end.
 9. Offer the next move: "Want it at 22-1/2 to spread the marks out? Want it with your bender's take-up? Want the rack version for six pipes?" Rerunning costs a second.
@@ -56,7 +58,7 @@ A rolling offset moves two ways at once. The true offset is the long side of the
 
 Each leg of a 90, measured to the back of the bend, has to be at least the bend's radius plus half the pipe's outside diameter. Shorter than that and there is no straight pipe left for the curve to come out of.
 
-Then show them the code: open `ohmni_calc/calc_offset_bend.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_offset_bend.py`. Their numbers go in at the top.
 
 ## In the City of Chicago
 
@@ -78,4 +80,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-`emt_bender_takeup_in` (typical take-up and gain for EMT hand benders, read only for stubs and back-to-backs when they don't give their own) and `conduit_od_in` (to draw the pipe to scale and size a tight back to back), both from `ohmni_calc/tables.py`. `bend_radius_one_shot_in` and `bend_radius_other_in` (smallest bend radius to the centerline by trade size, believed to match Chapter 9 Table 2 for one shot and full shoe benders and for other bends; check your book) and `bend_shoe_heavy_end_factor` (the pack's own 1.5 times the code minimum for a shoe they did not give), keyed in `ohmni_calc/calc_offset_bend.py`. The multiplier and the shrink are trig, figured on the spot. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.
+`emt_bender_takeup_in` (typical take-up and gain for EMT hand benders, read only for stubs and back-to-backs when they don't give their own) and `conduit_od_in` (to draw the pipe to scale and size a tight back to back), both from `src/ohmni_calc/tables.py`. `bend_radius_one_shot_in` and `bend_radius_other_in` (smallest bend radius to the centerline by trade size, believed to match Chapter 9 Table 2 for one shot and full shoe benders and for other bends; check your book) and `bend_shoe_heavy_end_factor` (the pack's own 1.5 times the code minimum for a shoe they did not give), keyed in `src/ohmni_calc/calc_offset_bend.py`. The multiplier and the shrink are trig, figured on the spot. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.

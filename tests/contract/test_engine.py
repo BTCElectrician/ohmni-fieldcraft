@@ -49,7 +49,11 @@ def test_engine_example_runs_and_keeps_the_unchecked_table_warning(name):
     if data["machine_checked_tables"]:
         assert "Checked against the printed" in data["worksheet"] or "checked against the printed" in data["worksheet"]
         assert "machine reader" not in data["worksheet"] and "by a person" not in data["worksheet"]
-    assert data["worksheet"] in data["markdown"]
+    from ohmni_fieldcraft.documents.engine import render
+
+    assert data["markdown"] == render(data["worksheet"], data["answer"])
+    assert data["markdown"].index("## The answer") < data["markdown"].index("## The work")
+    assert "```text" not in data["markdown"]
     described = tool.describe(name)
     assert Path(described["ask_from"]) == engine_skill(name) and engine_skill(name).is_file()
 

@@ -1017,8 +1017,8 @@ class Readers(Base):
         self.assertIn("Checked against the printed 2023 NEC on 2026-12-10: ", r.worksheet())
         self.assertIn("Checked against the printed 2017 NEC on 2026-11-20: ",
                       run(dict(CASE1, nec_edition=2017)).worksheet())
-        unchecked = [ln for ln in r.worksheet().splitlines() if ln.startswith("TABLE VALUES NOT YET CHECKED")]
-        self.assertFalse(any("motor_flc_3ph" in ln for ln in unchecked))
+        _, _, verification = r.worksheet().partition("TABLE VALUES NOT YET CHECKED\n")
+        self.assertNotIn("motor_flc_3ph", verification.split("\n\n", 1)[0])
         self.assertNotIn("synchronous", tables.TABLES["motor_short_circuit_percent"]["values"])
         self.assertIn("MARGINAL", run(dict(CASE1, breaker_amps=125)).figure_svg)
 

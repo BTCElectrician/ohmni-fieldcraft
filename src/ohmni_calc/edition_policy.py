@@ -64,7 +64,7 @@ def _place_name(jurisdiction) -> str:
 _OTHER = {2017: 2023, 2023: 2017}
 
 
-def table_edition(basis: dict) -> int:
+def table_edition(basis: dict, *, compare_both: bool = True) -> int:
     """Pick the NEC edition whose tables a run uses, and say why on the basis (table_edition, table_edition_reason).
     NEC 2023 by default; NEC 2017 where the job's jurisdiction enforces 2017 on the job's date (Chicago, Naperville
     before April 1, 2026, Glen Ellyn, Itasca). An edition this pack has no tables for (2020, 2026) runs on the 2023
@@ -113,7 +113,9 @@ def table_edition(basis: dict) -> int:
             why = (f"{place}: the adopted edition is not settled for this job (give permit_date), so the "
                    f"{BUNDLED_EDITION} tables are used until it is.")
             held = True
-    if held:
+    if held and not compare_both and calculation is None:
+        why = "No supported calculation edition selected. The code check is on hold."
+    if held and compare_both:
         # Review finding 5 (2026-12-10): the job's edition is not one this pack keys, or is not settled. The
         # items that changed between 2017 and 2023 (a 10 A device, NMC in a wet location, EMT and IMC 5 and 6 in,
         # aluminum equipment grounds at 5000 and 6000 A, the rooftop line) are worked on both, and the stricter
@@ -208,8 +210,10 @@ def apply(result, basis: dict, *, method_edition: int | None, explicit: bool,
         for name, evidence in result.edition_table_evidence.items():
             status = evidence["status"]
             if status == "wrong_edition":
-                reasons.append(f"{name} uses NEC {evidence['edition']} values without verified "
-                               f"NEC {evidence['expected_edition']} evidence.")
+                # A study may use IEEE limits, equipment data or internal assumptions.
+                # The selected edition does not establish the source of an input.
+                reasons.append(f"{name} was used in the {evidence['edition']} study. "
+                               f"Applicability to the NEC {evidence['expected_edition']} job is unverified.")
             elif status in ("missing", "unverified"):
                 reason = ("Verified local Chicago rules are missing for this calculation." if name == "local_chicago"
                           else f"Verified evidence is missing for {name}.")
@@ -255,6 +259,10 @@ def _hold(result) -> None:
         "code decision": "On hold. Arithmetic and conclusions below are provisional.",
         **result.answer,
     }
+    if result.calc == "pulling-tension":
+        for key in ("verdict", "pull from"):
+            if key in result.answer:
+                result.answer[key] = f"On hold. Provisional comparison only. {result.answer[key]}"
     if result.calc == "wire-derating":
         for key in ("the load", "the device", "largest device", "smallest wire for the load"):
             if key in result.answer:

@@ -32,13 +32,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "480 three-phase, MCA 28.5, max fuse 45, fuse only, copper, lugs marked 75, number 10 in, 45 amp fuses. That what you have?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run hvac-equipment input.json --out out
+   uv run fieldcraft calculate hvac-equipment --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example hvac-equipment` prints the input shape.
+   `uv run fieldcraft tools hvac-equipment` includes a sample input in `example`.
 5. Give the answer first, in one line. If a check failed, lead with that. "Number 10 copper. Fuses no bigger than 45, and the plate says fuse only, so no breaker."
-6. Show the picture (`out/hvac-equipment.svg`).
+6. Show the picture (`sheet.svg` in the new result folder).
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The worksheet names each table and when it was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017). If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code, and they should check them against their own book.
 9. Say every warning the calculator returned. Do not drop one, including the reminders about the service receptacle, the GFCI, and the short-circuit current rating.
@@ -66,7 +68,7 @@ NM cable is held to the 60 C column whatever the lugs say. On a roof or outdoors
 
 On a roof in the sun, the pipe runs hot. Under 3/4 inch off the roof (7/8 inch in a city still on the 2017 code), the wire takes 33 C on top of the outside air. Give the insulation, the ambient, and the height, and the worksheet derates it.
 
-Then show them the code: open `ohmni_calc/calc_hvac_equipment.py`.
+Then show them the code: open `src/ohmni_calc/calc_hvac_equipment.py`.
 
 ## What it will not do
 

@@ -29,13 +29,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "480 three-phase, 200 amps, 250 feet one way, one set of 3/0 copper, steel pipe. Right?" Watch 3 and 3/0.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run voltage-drop input.json --out out
+   uv run fieldcraft calculate voltage-drop --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example voltage-drop` prints the input shape.
+   `uv run fieldcraft tools voltage-drop` includes a sample input in `example`.
 5. Give the answer first, in one line: "8.2 volts, 1.7 percent. You've got 472 at the load. Under 3. The 3/0 carries the 200 amps."
-6. Show the picture (`out/voltage-drop.svg`). Source on the left, load on the right, the volts at each end, and the drop as a bar against their target line.
+6. Show the picture (`sheet.svg` in the new result folder). Source on the left, load on the right, the volts at each end, and the drop as a bar against their target line.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every check and every warning, and every MARGINAL with the question that clears it. Their own wire is checked against the amps in the terminal column, and a wire that cannot carry them fails even when the drop is fine. Say it that way. A load over the small-conductor limit (15 A on #14, 20 A on #12, 30 A on #10 copper; 15 and 25 A on #12 and #10 aluminum) is MARGINAL: ask whether it is one of the circuits 240.4(G) lists, like a motor, an HVAC unit, or a welder. The "smallest for the drop and the amps" line is plain table ampacity for the amps they gave. It is before the 125 percent for a continuous load and before derating. Send them to `wire-derating` for the size they pick.
 9. Offer the next move: "Want it in aluminum? Two sets? What if the run is 400 feet?"
@@ -44,7 +46,7 @@ Talk first. It should feel like working the problem with another electrician, no
 
 Explain it the way a journeyman explains it to a first-year. Wire has resistance. Push current through it and you lose some volts along the way, more the longer the run and the smaller the wire. In a steel pipe there's also reactance from the magnetic field, which matters more on big wire. Power factor decides how much each one counts. When you don't know it, the calculator works every power factor from 0.20 to 1, so the drop never comes out low on a guess and never fails on one either. It works the drop exactly, as phasors, the way the volts really add up. The book's short method in the Table 9 notes is an approximation that can run a little low on a big feeder at low voltage, so it is on the worksheet for checking by hand, and the answer uses the exact figure. Three-phase uses 1.732 because the drop is between two phases. Single-phase uses 2 because the current goes out and comes back.
 
-Then show them the code: open `ohmni_calc/calc_voltage_drop.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_voltage_drop.py`. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -72,4 +74,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-Resistance and reactance per 1000 feet for copper and aluminum in steel and PVC, with every cable method in the steel column and aluminum conduit on the PVC reactance with its resistance read from their book (believed to match Chapter 9, Table 9; check your book), the small-conductor limits (believed to match 240.4(D)), and the ampacity table in the terminal column (60 C on 100 amps and under unless marked 75 C, 75 C over 100 amps), all from `ohmni_calc/tables.py`. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a run marked for the city.
+Resistance and reactance per 1000 feet for copper and aluminum in steel and PVC, with every cable method in the steel column and aluminum conduit on the PVC reactance with its resistance read from their book (believed to match Chapter 9, Table 9; check your book), the small-conductor limits (believed to match 240.4(D)), and the ampacity table in the terminal column (60 C on 100 amps and under unless marked 75 C, 75 C over 100 amps), all from `src/ohmni_calc/tables.py`. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a run marked for the city.

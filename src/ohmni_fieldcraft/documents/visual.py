@@ -49,7 +49,7 @@ def short(value: object, limit: int) -> str:
 def page_frame(title: str, subtitle: str, body: str, footer: str) -> str:
     """Editorial technical-sheet frame; all geometry remains in the caller."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1188" '
-            f'viewBox="0 0 840 1188" role="img" aria-label="{t(title)}">'
+            f'viewBox="0 0 840 1188" style="max-width:100%;height:auto" role="img" aria-label="{t(title)}">'
             f'<rect width="840" height="1188" fill="{PAPER}"/>'
             f'<rect x="44" y="34" width="3" height="1120" fill="{BLUE}"/>'
             f'{text(58, 55, "OHMNI  /  FIELDCRAFT", 16, NAVY, 700)}'
@@ -102,7 +102,7 @@ def conduit_svg(label: str, inner_diameter: str, groups: list[tuple[str, int, st
                + f'<line x1="{cx+radius}" y1="{cy+radius+18}" x2="{cx+radius}" y2="{cy+radius+32}" stroke="{STEEL}"/>'
                + text(111, 601, 'RACEWAY INSIDE DIAMETER', 14, STEEL, 700)
                + text(111, 633, compact(inner_diameter) + ' in', 24, NAVY, 700)
-               + text(459, 311, 'AREA OCCUPIED', 15, BLUE, 700)
+               + text(459, 298, 'AREA OCCUPIED', 15, BLUE, 700)
                + display(455, 390, percent_label, 68, RED if alert else NAVY)
                + f'<rect x="458" y="424" width="322" height="12" fill="{PALE}"/>'
                + f'<rect id="area-bar" x="458" y="424" width="{bar_width:.1f}" height="12" fill="{RED if alert else BLUE}"/>'
@@ -180,7 +180,8 @@ def sheet(title: str, values: dict, evidence: VisualEvidence,
         groups = resolved_groups or []
         raceway_id = supplied["raceway_inner_diameter_in"]
         percent_shown = f'{Decimal(values["fill_percent"]):.2f}'
-        lines += ["## What are we finding?", "",
+        lines += [f"**{percent_shown}% occupied area.** Check the applicable limit separately.", "",
+                  "## What are we finding?", "",
                   "The percentage of the raceway's inside cross-sectional area occupied by the stated round cables. This is an area calculation, not a permitted fill percentage or a pulling plan.",
                   "", "## Numbers to use", "",
                   f'- Raceway inside diameter: **{literal(raceway_id)} in** ({literal(supplied["raceway_label"])}).']
@@ -211,7 +212,8 @@ def sheet(title: str, values: dict, evidence: VisualEvidence,
         angle = supplied["bend_angle_deg"]
         offset = compact(values["true_offset_in"])
         travel = compact(values["centerline_travel_in"])
-        lines += ["## What are we finding?", "",
+        lines += [f"**{offset} in true offset · {travel} in ideal travel.** This is geometry only.", "",
+                  "## What are we finding?", "",
                   "First combine the perpendicular rise and sideways offset into one true offset. Then find the ideal sloped centerline distance between two equal-angle bends.",
                   "", "## Numbers to use", "",
                   f'- Rise: **{literal(rise)} in**; sideways offset: **{literal(lateral)} in**. These are perpendicular centerline changes.',

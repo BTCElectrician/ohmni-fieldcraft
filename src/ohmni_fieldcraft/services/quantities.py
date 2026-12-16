@@ -101,13 +101,18 @@ def _receipt(method_id: str, input_snapshot: dict, result_quantities: dict, scen
 
 def _sheet(title: str, receipt: dict) -> str:
     lines = [f"# {title}", "", "**Study result. Confirm supplied values; technical review is pending.**",
-             "", "## Inputs", ""]
+             "", "## Results", ""]
+    quantities = receipt["result_quantities"]
+    if "unit" in quantities:
+        lines.append(f"**{quantities['value']} {quantities['unit']}**")
+    else:
+        for key in ("total", "net", "allowance", "gross"):
+            quantity = quantities[key]
+            lines.append(f"- {key.capitalize()} **{quantity['value']} {quantity['unit']}**")
+    lines += ["", "## Inputs", ""]
     lines += [f"- {literal(key)}: {literal(str(value))}" for key, value in receipt["input_snapshot"].items()]
     lines += [f"- Scenario: {literal(receipt['scenario_id']) if receipt['scenario_id'] is not None else 'not supplied'}"]
     lines += [f"- Source: {source_reference(source)}" for source in receipt["source_refs"]]
-    lines += ["", "## Results", ""]
-    for key, value in receipt["result_quantities"].items():
-        lines.append(f"- {literal(key)}: {literal(str(value))}")
     lines += ["", "## Method and limits", "", f"- Method: {literal(receipt['method_id'])}",
               f"- {receipt['precision']}", f"- Input SHA-256: {receipt['input_hash']}"]
     if receipt.get("method_description"):

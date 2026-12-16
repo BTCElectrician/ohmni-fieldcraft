@@ -37,14 +37,16 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Four pipes, left to right, at 4, 9 and a half, 14, and 18 inches off the left rod, copper THHN, 8 foot longest spacing, half inch rod, two rods 24 inches apart, single strut. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself. Put nothing in a note or comment. The calculator refuses notes, comments, and keys that start with an underscore.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run trapeze-weight input.json --out out
+   uv run fieldcraft calculate trapeze-weight --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example trapeze-weight` prints the input shape.
+   `uv run fieldcraft tools trapeze-weight` includes a sample input in `example`.
 5. Give the load on each rod first, then the rod table line, in the same breath: "Left rod 187 pounds, right rod 95. Those are your numbers for the rod and its anchor. The rod table lists 1,130 for half inch rod, so the rod is within it. The anchor, the strut span, and the deck are not checked." Then the strut: read them each pipe's load and where it sits, and tell them to read the strut maker's beam table for that pattern, because a load at the middle bends the strut twice as hard as the same load spread out. If a check failed, lead with the failure. If a rod is MARGINAL because it carries under 10 percent, say it carries almost nothing and can lift, and tell them what clears it: move the heavy pipe toward the middle, or bring the rods in toward it. If a rod is MARGINAL because it lifts only when a pipe holding it down ends at this hanger, say that in their words: "That rod holds only if the pipes on the other side run through this hanger. A pipe that ends here weighs far less on it." Then what clears it: move the outboard pipe in, or add a third rod (or back to back strut, when the worksheet says so). If a rod is MARGINAL because it is over the table only at the heavy end of the weights, say what tips it (the couplings and straps, or PVC, whose weight varies by maker), and the makers' weights settle it. If a rod is over the table only when an outboard pipe ends at this hanger, say it holds only if that pipe runs through, and a larger rod clears it, or moving the heavy pipes toward the middle and running it again. Do not tell them to move the outboard pipe in there: that puts more load on this rod. If a support spacing is MARGINAL for rigid or IMC, ask whether the run is straight with threaded couplings. With no positions, say "each rod up to" the figure, that it is worked with every pipe between the rods, and that a MARGINAL there clears when they give each pipe's position.
    - If the rod depends on a balancing pipe, give the equal-span result and the risk without that weight together. A short span or a pipe ending here can change the outcome. Report which case governs. Keep an unequal arrangement open for a support-specific review.
-6. Show the picture (`out/trapeze-weight.svg`). Read them the line across the top of it.
+6. Show the picture (`sheet.svg` in the new result folder). Read them the line across the top of it.
 7. Walk the worksheet only as far as they want. The hardware allowance, the 1.25 for the worst hanger, the strut, and the lever split are each their own step.
 8. Say every warning the calculator returned. Do not drop one. Never let the rod number stand alone.
 9. Offer the next move: "Want it at 10 foot spacing? The heavy pipes moved toward the middle? 3/8 rod?" Rerunning costs a second.
@@ -61,7 +63,7 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 Explain it the way a journeyman explains it to a first-year. Each hanger holds the pipe halfway to the next hanger on each side. But pipe runs on over the hangers like a beam, and the hanger next to the end of a run picks up more than its share, up to a quarter more. So the worst hanger gets one spacing times 1.25. Couplings, straps, and hardware add a little to the pipe. The calculator puts 5 percent on it. Wire is heavy. Four 500s weigh more than the 4 inch EMT they're in. The strut is a lever: a heavy pipe near one rod puts most of its weight on that rod, and a pipe out past a rod can lift the other one. Then the chain: rod, nut, strut, anchor, deck. The rod is usually the strongest link. The anchor in old concrete or a thin deck is usually the weakest. And the day you pull wire, the rope pulls on the rack too.
 
-Then show them the code: open `ohmni_calc/calc_trapeze_weight.py`. Their rack goes in at the top.
+Then show them the code: open `src/ohmni_calc/calc_trapeze_weight.py`. Their rack goes in at the top.
 
 ## What it will not do
 
@@ -85,4 +87,4 @@ Then show them the code: open `ohmni_calc/calc_trapeze_weight.py`. Their rack go
 
 ## Tables it uses
 
-Empty conduit weight, conduit outside and inside diameters, the fill limit, threaded rod safe working load, strut weight, PVC weight, coupling and strap weights, and the code's support spacing, from `ohmni_calc/tables.py` and the calculator. Three factors are keyed tables too, so they print with their status: the 1.05 hardware allowance (the light end, this pack's own figure, from no book), the 1.25 worst-hanger factor, the 0.929 least share for a pipe that runs through this hanger, and the 0.375 for a pipe that ends at this hanger (beam rules). Wire weight is computed: the metal plus the insulation's own volume times its density, from the THHN, XHHW-2, or bare diameter. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments are not applied.
+Empty conduit weight, conduit outside and inside diameters, the fill limit, threaded rod safe working load, strut weight, PVC weight, coupling and strap weights, and the code's support spacing, from `src/ohmni_calc/tables.py` and the calculator. Three factors are keyed tables too, so they print with their status: the 1.05 hardware allowance (the light end, this pack's own figure, from no book), the 1.25 worst-hanger factor, the 0.929 least share for a pipe that runs through this hanger, and the 0.375 for a pipe that ends at this hanger (beam rules). Wire weight is computed: the metal plus the insulation's own volume times its density, from the THHN, XHHW-2, or bare diameter. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments are not applied.

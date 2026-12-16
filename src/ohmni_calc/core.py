@@ -22,6 +22,11 @@ REGISTRY: dict[str, dict[str, Any]] = {}
 _JOB_LOCK = RLock()
 
 
+def worksheet_line(value: str) -> str:
+    """A job label must stay on its own line, never introduce a check or heading."""
+    return re.sub(r"[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]+", " ", value)
+
+
 @dataclass
 class Step:
     """One line of the worksheet: what, the formula, the numbers, the result."""
@@ -90,29 +95,15 @@ class Result:
         d["for_comparison_only"] = list(getattr(self, "table_lines", []))
         return d
 
-    def _open_conclusion(self) -> list:
-        """Header for a resolved code basis with specific checks still open (see `register`)."""
-        groups = (
-            ("Still open, and what each needs:", ("hold",)),
-            ("Established, each on the evidence stated with it:", ("pass", "marginal")),
-            ("Failed (stands even while other checks are open):", ("fail",)),
-        )
-        held = sum(c.state == "hold" for c in self.checks)
-        out = ["OVERALL CONCLUSION OPEN. This is not an overall approval.",
-               f"  Why: {held} {'check still needs' if held == 1 else 'checks still need'} evidence, "
-               "and an overall conclusion needs every check.",
-               "  The study edition and its reference evidence are in place (records below).", ""]
-        for heading, states in groups:
-            rows = [c for c in self.checks if c.state in states]
-            if rows:
-                out.append(heading)
-                out += [f"  [{c.state.upper()}] {c.name}. {c.detail}".rstrip() for c in rows]
-                out.append("")
-        return out
+    @staticmethod
+    def _check_lines(heading: str, checks: list[Check]) -> list[str]:
+        if not checks:
+            return []
+        return [heading, *(f"  [{c.state.upper()}] {c.name}. {c.detail}".rstrip() for c in checks), ""]
 
     def worksheet(self) -> str:
         """Plain-text worksheet a foreman can read and check by hand."""
-        from . import job_code, tables
+        from . import job_code, tables, worksheet_sources
         out = [self.title, "=" * len(self.title), ""]
         local_job = self.code_basis.get("job_code")
         if self.calc == "commercial-service-study":
@@ -121,12 +112,50 @@ class Result:
                 out += ["FAILED COMPARISONS: " + ", ".join(failures), ""]
             if self.code_basis.get("jurisdiction") is None and local_job is None:
                 out += ["National study. A local service decision requires the job jurisdiction.", ""]
-        if self.code_basis.get("state") == "hold" and "open_checks" in self.code_basis:
-            out += self._open_conclusion()
-        elif self.code_basis.get("state") == "hold":
-            out += ["CODE CHECK ON HOLD. The numbers below are provisional."]
-            out += [f"  - {reason}" for reason in self.code_basis["reasons"]]
+
+        basis_held = self.code_basis.get("state") == "hold"
+        independent_holds = basis_held and "open_checks" in self.code_basis
+        failed = []
+        held = []
+        remaining = []
+        for check in self.checks:
+            if check.state == "fail":
+                failed.append(check)
+            elif check.state == "hold" and not check.detail.startswith("Provisional comparison"):
+                held.append(check)
+            else:
+                remaining.append(check)
+        if independent_holds:
+            outstanding = f"{len(held)} {'check still needs' if len(held) == 1 else 'checks still need'} evidence"
+            out += ["OVERALL CONCLUSION OPEN. This is not an overall approval.",
+                    f"  Why: {outstanding}.",
+                    "  The study edition and its reference evidence are in place (records below).", ""]
+            out += self._check_lines("Still open, and what each needs:", held)
+            out += self._check_lines("Failed (stands even while other checks are open):", failed)
+        else:
+            if basis_held:
+                out += ["CODE CHECK ON HOLD. The numbers below are provisional."]
+                out += [f"  - {reason}" for reason in self.code_basis["reasons"]]
+                out.append("")
+            out += self._check_lines("Checks that need attention", failed + held)
+
+        edition = self.table_edition or tables.active_edition()
+        unchecked, references = self._table_references(edition)
+        if unchecked:
+            out += ["Confirm the unchecked sources below before using this result.", ""]
+        out.append("The answer")
+        for k, v in self.answer.items():
+            if k not in ("method_id", "commercial_service_study_input"):
+                out.append(f"  {k}: {v}")
+        out.append("")
+        out += worksheet_sources.unchecked_lines(unchecked, edition, self.edition_table_evidence)
+        heading = "Established, each on the evidence stated with it:" if independent_holds else "Checks"
+        out += self._check_lines(heading, remaining)
+        if self.warnings:
+            out += ["Watch for"]
+            out += [f"  - {w}" for w in self.warnings]
             out.append("")
+
         if local_job is not None:
             out += job_code.worksheet(local_job)
         if self.calc == "commercial-service-study":
@@ -145,7 +174,32 @@ class Result:
             if record.get("errata"):
                 out.append(f"  NFPA errata: {record['errata']}")
             out.append("")
-        ed = self.table_edition or tables.active_edition()
+        out += references
+        for key in ("method_id", "commercial_service_study_input"):
+            if key in self.answer:
+                out += [f"{key}: {self.answer[key]}", ""]
+        out.append("What you gave me")
+        for k, v in self.inputs.items():
+            if k != "job_code":
+                out.append(f"  {k}: {v}")
+        out += ["", "The work"]
+        for i, s in enumerate(self.steps, 1):
+            out.append(f"  {i}. {s.label}")
+            if s.formula:
+                out.append(f"     {s.formula}")
+            if s.substitution:
+                out.append(f"     {s.substitution}")
+            if s.result:
+                out.append(f"     = {s.result}")
+        out += ["", "This is an electrician's study. It is not a stamped design, and the",
+                "inspector and the engineer of record still decide."]
+        return "\n".join(worksheet_line(line) for line in out)
+
+    def _table_references(self, ed: int) -> tuple[list[str], list[str]]:
+        """Keep the applicable table comparisons and identify unresolved references."""
+        from . import tables
+
+        out = []
         if self.code_basis.get("table_edition_reason"):
             out += [f"Code edition: {self.code_basis['table_edition_reason']}", ""]
         edition_checked = {
@@ -172,39 +226,11 @@ class Result:
                 wrong_edition.setdefault(e.get("date", ""), []).append(t)
             elif e and status not in ("missing", "unverified"):
                 signed.setdefault(e.get("date", ""), []).append(t)
-        if unverified:
-            out += ["TABLE VALUES NOT YET CHECKED: " + ", ".join(unverified),
-                    "Check them against your adopted code book before you rely on this.", ""]
         for date, names in signed.items():
             out += [f"Checked against the printed {ed} NEC on {date}: " + ", ".join(names), ""]
         for date, names in wrong_edition.items():
             out += [f"Checked against the printed {ed} NEC only, on {date}: " + ", ".join(names), ""]
-        out.append("What you gave me")
-        for k, v in self.inputs.items():
-            if k != "job_code":
-                out.append(f"  {k}: {v}")
-        out += ["", "The work"]
-        for i, s in enumerate(self.steps, 1):
-            out.append(f"  {i}. {s.label}")
-            if s.formula:
-                out.append(f"     {s.formula}")
-            if s.substitution:
-                out.append(f"     {s.substitution}")
-            if s.result:
-                out.append(f"     = {s.result}")
-        out += ["", "The answer"]
-        for k, v in self.answer.items():
-            out.append(f"  {k}: {v}")
-        if self.checks:
-            out += ["", "Checks"]
-            for c in self.checks:
-                out.append(f"  [{c.state.upper()}] {c.name}. {c.detail}".rstrip())
-        if self.warnings:
-            out += ["", "Watch for"]
-            out += [f"  - {w}" for w in self.warnings]
-        out += ["", "This is an electrician's study. It is not a stamped design, and the",
-                "inspector and the engineer of record still decide."]
-        return "\n".join(out)
+        return unverified, out
 
 
 LIMIT_LINES = (80.0, 85.0, 100.0, 125.0)
@@ -541,7 +567,7 @@ def _run_job(name: str, inputs: dict, *, meter_csv: MeterCsvCapture | None = Non
         chicago.set_on(chicago_rules)
         if supported_editions:
             _select_calculation_edition(name, basis, supported_editions, method_edition)
-        table_edition = edition_policy.table_edition(basis)
+        table_edition = edition_policy.table_edition(basis, compare_both=not supported_editions)
         edition_token = tables.use_edition(table_edition)   # this run's context only
         if not supported_editions:
             basis["calculation_edition"] = table_edition

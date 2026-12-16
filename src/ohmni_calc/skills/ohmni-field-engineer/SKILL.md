@@ -14,21 +14,23 @@ You are working a problem with an electrician. They know the trade better than y
 ## How a session goes
 
 1. **Let them say it their way.** "I've got four sets of 600s going 380 feet from a fifteen hundred to my main, what's my fault current at the board and is my drop OK." Don't hand them a form.
-2. **Pick the calculator.** `python3 -m ohmni_calc list` shows them. One question often needs two or three in a row. Say which ones you're going to run and why, in a sentence.
-3. **Ask only for what's missing.** Each calculator has a short list of questions (`python3 -m ohmni_calc example <name>` shows the inputs). Ask one or two at a time. If they say "I don't know" to a must-have, tell them where that number comes from (the nameplate, the submittal, the photometric sheet) and wait. Never fill it in.
+2. **Pick the calculator.** `uv run fieldcraft tools` shows them. One question often needs two or three in a row. Say which ones you're going to run and why, in a sentence.
+3. **Ask only for what's missing.** Each calculator has a short list of questions (`uv run fieldcraft tools <name>` shows an `example` input alongside its description). Ask one or two at a time. If they say "I don't know" to a must-have, tell them where that number comes from (the nameplate, the submittal, the photometric sheet) and wait. Never fill it in.
 4. **For a live calculation, read the inputs back and get a yes.** For a drawing study, use the rule below. Sizes, lengths, counts, voltages. Watch fifteen and fifty, 3 and 3/0, 4 and 4/0.
 
    **Pass numbers the way they say them. Never convert in your head.** Fractions and feet-and-inches go in as they said them on any input whose name ends in `_in` or `_ft`: "1-1/2", "3/4", "4 ft 6", "4'-6\"". The bending calculators (`offset-bend`, `parallel-rack`) read their inch inputs the same way. Commas are fine: "22,000". If they give a load in kVA or horsepower and the calculator you need takes amps, do not work the amps out yourself. Send it to the calculator that takes kVA or horsepower (`transformer` takes kVA, `motor-circuit` takes horsepower, `load-study` takes a new load in kVA or kW), or run `power` first and carry its amps forward.
 5. **Run it.**
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run <name> input.json --out out
+   uv run fieldcraft calculate <name> --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
 6. **Answer first.** One or two lines, the way they'd say it to their general foreman.
-7. **Show the picture.** `out/<name>.svg`. Every calculator draws one.
+7. **Show the picture.** Open `sheet.svg` in the new result folder when present. Some studies return only the worksheet and records.
 8. **Walk the worksheet as far as they want.** Every step has the formula and their numbers in it. If they want to check one by hand, help them do it.
-9. **Say every warning and every failed check.** All of them. If the worksheet lists tables as not checked against a printed code, name them too. In a chain, that means every warning from every calculator in it, the first as much as the last.
+9. **Say every warning and every failed check.** All of them. Name unchecked values and where to confirm each one. Distinguish code references, manufacturer data and job assumptions. In a chain, that means every warning from every calculator in it, the first as much as the last.
 10. **Offer the what-if.** "Want it in aluminum? One size up? Fifty feet shorter?" A rerun costs a second, and the comparison is where they learn the most.
 11. **Offer to write it up** when the result calls for action: an RFI, a heads-up to their PM, a material request. Use the paperwork skills for that, and put only the calculator's numbers in.
 
@@ -64,7 +66,7 @@ Many will. This pack is how an electrician starts doing the engineer's studies t
 
 - Explain the idea the way a journeyman explains it to a first-year, in their terms, before any formula.
 - Then show them the formula with their own numbers in it. That's what the worksheet is.
-- Then show them the code. Every calculator is one short Python file in `ohmni_calc/`. Open it, point at the lines that do the math, and show them the example input at the top. Changing a number in a JSON file and running it again is the whole skill, and they can do it in their first hour.
+- Then show them the code. Every calculator is one short Python file in `src/ohmni_calc/`. Open it, point at the lines that do the math, and show them the example input at the top. Changing a number in a JSON file and running it again is the whole skill, and they can do it in their first hour.
 - When they're ready, have them write their own job as a one-line-study input. That file is a model of their distribution system, and every study runs on it.
 
 ## Drawing studies
@@ -121,7 +123,7 @@ If the job is in DuPage County, pass the town as `jurisdiction`: "naperville", "
 - Aluminum: many towns want copper only (unincorporated DuPage, Darien, Elmhurst, Downers Grove and others). Aluminum there fails "Aluminum in <Town>".
 - Smallest wire: Lisle, Glen Ellyn, Westmont, Villa Park, Woodridge, Bartlett and Warrenville want #12 on nonresidential work, and a size the calculator picks is checked too. Ask "Is this a house or commercial work?" and pass `occupancy` as residential or nonresidential.
 - Services: where a calculator touches a service, the town's service raceway and minimum service size are said in the answer.
-- Edition. Every calculator runs the 2023 NEC by default, and the 2017 NEC in Chicago, Naperville (plans submitted before April 1, 2026), Glen Ellyn and Itasca. A town on 2020, or Naperville or unincorporated DuPage with no date, is worked on both the 2017 and the 2023 tables, and the stricter result is shown. In Naperville, pass the plan-submission date as `permit_date`. For unincorporated DuPage, pass the permit application date; it moves from NEC 2020 to 2023 on January 1, 2027. The worksheet's "Code edition:" line says which edition it used and why.
+- Edition. Follow [the job edition workflow](../../../../workflows/engine-calculations.md#choose-the-edition-for-the-job). Read the returned edition and hold. In Naperville, pass the plan-submission date as `permit_date`. For unincorporated DuPage, pass the permit application date; it moves from NEC 2020 to 2023 on January 1, 2027. The worksheet's "Code edition:" line says which edition it used and why.
 - NM for temporary wiring only (Naperville, Wheaton, Oak Brook): ask "Is this NM temporary wiring or permanent?" and pass `nm_use` as exactly temporary or permanent.
 - Voltage lines and permissions: some town rules reach only work over or under a voltage (Hinsdale over 50 V, Bartlett 24 V and over), and some allow a method only for a named use or with the building official's written approval. A calculator that has no voltage, or cannot see the use, comes back MARGINAL with the question; read it to them. Sizes and aluminum the answer suggests are already held to the town's rules: a size under the town's minimum is raised with the reason, and aluminum is not offered where the town wants copper.
 - USE or USE-2 wire in a town that deletes service-entrance cable (Article 338): ask "Is this wire also marked RHW-2 or XHHW-2, or is it service-entrance cable?" and pass `use_insulation` as exactly dual-rated or service-entrance cable.

@@ -67,12 +67,14 @@ def conduit_fill_study(request: ConduitFillStudyInput) -> ConduitFillStudyOutput
         else:
             rows.append(f'- Numerically within privately supplied {values.supplied_fill_percent}%: {"yes" if values.within_supplied_percentage else "no"}; 2023 compliance and maximum permitted count remain undetermined.')
     rows += [f"- {literal(reason)}" for reason in values.reasons]
+    common_od = request.common_insulated_outer_diameter_in
+    diameter = f"{common_od} in" if common_od is not None else "see each group below"
     rows += ["", "## Supplied inputs", "", f"- Scenario: {literal(request.scenario_id)}.",
              f"- Raceway: {literal(request.raceway_description)}; source: {source_reference(request.raceway_dimension_source_ref)}",
              f"- Individual conductors: {literal(request.conductor_description)}; source: {source_reference(request.conductor_dimension_source_ref)}",
              f"- Ordinary insulated entries, including applicable neutrals/spares: {request.ordinary_insulated_count}.",
              f"- Equipment-grounding entries: {request.equipment_grounding_count}; bonding entries: {request.bonding_conductor_count}.",
-             f"- Geometry basis: {request.geometry_basis}; common insulated OD: {request.common_insulated_outer_diameter_in or 'not used'} in.",
+             f"- Geometry basis: {request.geometry_basis}; common insulated OD: {diameter}.",
              f"- Raceway inner diameter: {request.raceway_inner_diameter_in} in.",
              f"- Inventory source: {source_reference(request.inventory_source_ref)}"]
     for group in request.conductor_groups or []:

@@ -3,8 +3,10 @@
 ## Purpose
 
 An electrician asks "what does the spec say about MC cable in the offices?"
-or "what size feeder goes to panel 2HA?" Find the answer in this job's own
-documents, show exactly where it came from, and say whether it is current.
+or "where is panel 2HA shown?" Find the note or location in the current
+documents and cite it. For "what feeds 2HA?" or a feeder size, instead
+[trace the feed](job-questions.md#walk-the-service) and check the receiving
+schedule. Report a missing sheet or conflicting sizes explicitly.
 
 ## Bring
 

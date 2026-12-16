@@ -27,13 +27,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "42 fixtures, 0.35 amps each, nothing non-continuous, on a 20 amp circuit, copper in EMT, more than one outlet. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run continuous-load input.json --out out
+   uv run fieldcraft calculate continuous-load --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example continuous-load` prints the input shape.
+   `uv run fieldcraft tools continuous-load` includes a sample input in `example`.
 5. Give the answer first, in one line: "18.4 amps sized. Fits a 20. You can hang 45 on it."
-6. Show the picture (`out/continuous-load.svg`). The breaker is the bar, the dashed line is 80 percent.
+6. Show the picture (`sheet.svg` in the new result folder). The breaker is the bar, the dashed line is 80 percent.
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The worksheet names each table it used. The breaker ratings and wire tables are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code. Never call a value checked that the worksheet does not list as checked.
 9. Say every warning the calculator returned. Do not drop one.
@@ -55,7 +57,7 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 Explain it the way a journeyman explains it to a first-year. A breaker is built to hold its rating for a while, not all day. Load it near the top for hours and it heats up and trips, or it cooks the lugs. So for loads that run three hours or more you size the breaker 25 percent bigger than the load. Same thing said the other way: keep a continuous load at or under 80 percent of the breaker. A 20 amp circuit carries 16 amps of lights all night.
 
-Then show them the code: open `ohmni_calc/calc_continuous_load.py`.
+Then show them the code: open `src/ohmni_calc/calc_continuous_load.py`.
 
 ## What it will not do
 
@@ -71,4 +73,4 @@ Then show them the code: open `ohmni_calc/calc_continuous_load.py`.
 
 ## Tables it uses
 
-The 1.25 continuous-load factor (believed to match 210.20(A) and 215.3, added by the calculator), standard breaker ratings (believed to match 240.6(A)), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the copper and aluminum small-wire limits (believed to match 240.4(D)), the 60 C terminal rule (believed to match 110.14(C)(1)), and the 800 amp next-size-up limit (believed to match 240.4(B)), in `ohmni_calc/tables.py`, plus the number 14 through number 1 60 C terminal sizes (believed to match 110.14(C)(1)(a)) and the multi-outlet branch ratings 15, 20, 30, 40, 50 A, and in 2023 10 A, which never feeds receptacle outlets (believed to match 210.18 and, in 2023, 210.18 Exception No. 2; 210.3 in 2014 and earlier; the limits in 210.23), added by the calculator. The NM and UF 60 C rule is believed to match 334.80 and 340.80, and AC in thermal insulation 320.80(A). All were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. Chicago's amendments run as the separate checks above; they do not change these tables.
+The 1.25 continuous-load factor (believed to match 210.20(A) and 215.3, added by the calculator), standard breaker ratings (believed to match 240.6(A)), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the copper and aluminum small-wire limits (believed to match 240.4(D)), the 60 C terminal rule (believed to match 110.14(C)(1)), and the 800 amp next-size-up limit (believed to match 240.4(B)), in `src/ohmni_calc/tables.py`, plus the number 14 through number 1 60 C terminal sizes (believed to match 110.14(C)(1)(a)) and the multi-outlet branch ratings 15, 20, 30, 40, 50 A, and in 2023 10 A, which never feeds receptacle outlets (believed to match 210.18 and, in 2023, 210.18 Exception No. 2; 210.3 in 2014 and earlier; the limits in 210.23), added by the calculator. The NM and UF 60 C rule is believed to match 334.80 and 340.80, and AC in thermal insulation 320.80(A). All were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. Chicago's amendments run as the separate checks above; they do not change these tables.

@@ -435,7 +435,7 @@ def test_known_failure_stays_visible_while_the_fault_record_is_open(tmp_path):
     sheet = saved(packet, "sheet.md").read_text(encoding="utf-8")
     assert "FAILED COMPARISONS: Neutral conductor at terminals and after adjustment" in sheet
     failed = sheet.split("Failed (stands even while other checks are open):")[1]
-    assert failed.lstrip().startswith("[FAIL] Neutral conductor at terminals and after adjustment. 60 A compared with 77.5 A")
+    assert failed.lstrip().startswith("- [FAIL] Neutral conductor at terminals and after adjustment. 60 A compared with 77.5 A")
 
 
 def test_completed_what_if_saves_beside_the_open_study_and_replays(tmp_path):

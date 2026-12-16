@@ -34,13 +34,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 4. Write the inputs to a JSON file and run the calculator.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run arc-flash-prep input.json --out out
+   uv run fieldcraft calculate arc-flash-prep --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example arc-flash-prep` prints the input shape.
+   `uv run fieldcraft tools arc-flash-prep` includes a sample input in `example`.
 5. Give the answer first, starting with the line above, then the `sheet` line: COMPLETE only when all 16 are in hand and every number is inside the model's range; MARGINAL leads with the one thing to get first; FAIL means a number is outside the model at any voltage and the engineer needs another method. "This is a data sheet, no energy and no PPE. MARGINAL: you have 9 of 16. First get the trip settings off the trip unit or the coordination study..."
-6. Show the picture (`out/arc-flash-prep.svg`). The red banner across the top says it gives no energy, no PPE, no boundary. Point at it. A number outside the model shows FAIL in red, one waiting on the voltage shows CHECK, and the tag at the bottom says COMPLETE (green), MARGINAL or FAIL.
+6. Show the picture (`sheet.svg` in the new result folder). The red banner across the top says it gives no energy, no PPE, no boundary. Point at it. A number outside the model shows FAIL in red, one waiting on the voltage shows CHECK, and the tag at the bottom says COMPLETE (green), MARGINAL or FAIL.
 7. Walk the sheet only as far as they want.
 8. **Say where the tables come from.** The model range is an IEEE 1584 figure, not from the NEC, and it is not checked against the printed standard. The worksheet lists it under "TABLE VALUES NOT YET CHECKED." Tell them that plainly.
 9. Say every warning the calculator returned. Do not drop one.
@@ -50,7 +52,7 @@ Talk first. It should feel like working the problem with another electrician, no
 
 Explain it the way a journeyman explains it to a first-year. Arc flash energy depends mostly on two things: how much current the arc draws and how long it lasts. How long is set by the breaker or fuse upstream and how it's set. That's why the device, its settings, and its maintenance matter as much as the fault current. And bigger fault current does not always mean worse. A smaller arc can sit on a breaker's curve longer and put out more energy. Only the engineer's study sorts that out, and that's why this sheet stops at the data.
 
-Then show them the code: open `ohmni_calc/calc_arc_flash_prep.py`. There is no energy formula in it on purpose.
+Then show them the code: open `src/ohmni_calc/calc_arc_flash_prep.py`. There is no energy formula in it on purpose.
 
 ## What it will not do
 
@@ -64,4 +66,4 @@ Then show them the code: open `ohmni_calc/calc_arc_flash_prep.py`. There is no e
 
 ## Tables it uses
 
-The range the common arc flash model covers (believed to match IEEE 1584-2018 as remembered), added by the calculator to `ohmni_calc/tables.py` at import. It is not checked against the printed standard. Say so out loud.
+The range the common arc flash model covers (believed to match IEEE 1584-2018 as remembered), added by the calculator to `src/ohmni_calc/tables.py` at import. It is not checked against the printed standard. Say so out loud.

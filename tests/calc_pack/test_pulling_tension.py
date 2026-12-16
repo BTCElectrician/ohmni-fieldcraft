@@ -375,7 +375,7 @@ class HandCases(unittest.TestCase):
                 r = run(**dict(CASE2, friction=f))
                 self.assertEqual(step(r, "Friction").result, "0.25")
                 self.assertIn(f"given as {f:g}, under 0.25, the light end", step(r, "Friction").formula)
-                self.assertIn("lab figure", step(r, "Friction").formula)
+                self.assertIn("Confirm the supplied figure", step(r, "Friction").formula)
                 self.assertEqual(outs(r, "end b"), outs(run(**dict(CASE2, friction=0.25)), "end b"))
         r = run(**dict(CASE2, conductors=[T(3, "4/0", "XHHW-2")], friction=0.15))
         self.assertEqual(step(r, "Friction").result, "0.35")
@@ -1063,13 +1063,13 @@ class OutsideReview(unittest.TestCase):
         self.assertIn("For two wires this is the heavy end", step(r, "Weight correction, a bundle").formula)
         self.assertEqual(checks(r, "Tension")[0].state, "marginal")
 
-    def test_8_a_lab_friction_is_worked_at_the_light_end(self):
+    def test_8_a_low_friction_is_worked_at_the_light_end(self):
         # Case 44: three 1/0 THHN in 2 in PVC 40 with 0.08 typed: worked at 0.25, the nylon light end. 29.0 + 1.1591
         # x 100 x 1.1292 x 0.25 = 61.7 lb. Case 45: three 1/0 XHHW-2 in 2 in rigid with 0.14 typed: worked at 0.35.
         r = run(conductors=[T(3, "1/0")], conduit_type="PVC40", trade_size="2", attachment="eye", friction=0.08,
                 segments=[S(100)])
         self.assertEqual(step(r, "Friction").result, "0.25")
-        self.assertIn("lab figure", step(r, "Friction").formula)
+        self.assertIn("Confirm the supplied figure", step(r, "Friction").formula)
         self.assertEqual(outs(r, "end b"), [61.7])
         r = run(conductors=[T(3, "1/0", "XHHW-2")], conduit_type="rigid", trade_size="2", attachment="eye",
                 friction=0.14, segments=[S(100)])
@@ -1134,19 +1134,20 @@ class ConfirmingRead(unittest.TestCase):
                     self.assertNotIn("[", str(v))
                     self.assertNotIn("]", str(v))
 
-    def test_r2_a_lab_friction_cannot_make_a_fail_alone(self):
+    def test_r2_a_low_friction_cannot_make_a_fail_alone(self):
         # Case 47: three 1/0 in 2 in PVC 40, 150 ft, friction 0.08 typed, puller 50 lb. At 0.25 (the light end):
         # 29.0 + 1.1591 x 150 x 1.1292 x 0.25 = 78.1 lb, and 55 fed by hand: over. At the typed 0.08 fed by hand:
-        # 5.8 + 15.7 = 21.5: under. MARGINAL, and it says the 0.08 is a lab figure.
+        # 5.8 + 15.7 = 21.5: under. MARGINAL, and the 0.08 is identified as supplied.
         r = run(conductors=[T(3, "1/0")], conduit_type="PVC40", trade_size="2", attachment="eye", friction=0.08,
                 puller_limit_lb=50, segments=[S(150)])
         self.assertEqual(checks(r, "Tension")[0].state, "marginal")
-        self.assertIn("It passes only at the lube maker's 0.08, a lab figure", r.answer["verdict"])
+        self.assertIn("It passes only at the supplied friction of 0.08", r.answer["verdict"])
         self.assertIn("Rerun", r.answer["verdict"])
         self.assertNotIn("clears it", r.worksheet())
         self.assertNotIn("clears it", r.figure_svg)
-        self.assertTrue(r.answer["friction"].startswith("0.08 given, a lab figure under the light end, so worked at "
-                                                        "0.25"))
+        self.assertTrue(r.answer["friction"].startswith("0.08 supplied, below the light end. Worked at 0.25"))
+        self.assertIn("Friction 0.08 given, worked at the light end 0.25.", r.figure_svg)
+        self.assertNotIn("lab figure", r.worksheet() + r.figure_svg)
         # over at the typed figure too is a FAIL
         r = run(conductors=[T(3, "1/0")], conduit_type="PVC40", trade_size="2", attachment="eye", friction=0.08,
                 puller_limit_lb=50, segments=[S(500)])
@@ -1374,7 +1375,7 @@ class Picture(unittest.TestCase):
                 self.assertNotIn("...<", run(**d).figure_svg.replace("...</text>", "...<"),
                                  "a line under the banner was cut short") if name != "kick" else None
         r2 = ohmni_calc.run("pulling-tension", example())
-        self.assertIn("Friction 0.50 as given", r2.figure_svg)
+        self.assertIn("Friction 0.50 as supplied", r2.figure_svg)
 
     def test_no_text_overlaps_and_none_crosses_the_run(self):
         for name, d in PICTURE_CASES.items():

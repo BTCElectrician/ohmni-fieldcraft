@@ -33,13 +33,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "75 kVA, 480 primary, 208 secondary, three-phase, copper. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run transformer input.json --out out
+   uv run fieldcraft calculate transformer --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example transformer` prints the input shape.
+   `uv run fieldcraft tools transformer` includes a sample input in `example`.
 5. Give the answer first, in one line: "90.2 amps primary, 208.2 secondary. Up to a 300 amp secondary breaker, and on a 300 that means 350 kcmil copper, not 300." If the answer has a FAIL or MARGINAL line, say it right after, and ask the question the MARGINAL names. Read the "not checked" line out loud too.
-6. Show the picture (`out/transformer.svg`). Primary on the left, secondary on the right, both schemes written out, and every FAIL and MARGINAL along the bottom.
+6. Show the picture (`sheet.svg` in the new result folder). Primary on the left, secondary on the right, both schemes written out, and every FAIL and MARGINAL along the bottom.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. **Say where the tables come from.** The worksheet names each table it used. The NEC tables (protection percents, breaker ratings, ampacity, grounding) were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. The standard kVA sizes are makers' data and are not checked against a printed code. Whatever the worksheet lists under "TABLE VALUES NOT YET CHECKED," name plainly every time, and tell them to check those against their own book or the nameplate. Never call a value checked that the worksheet does not list as checked.
 9. Say every warning the calculator returned. Do not drop one. The big one: the secondary is a new source and needs its own bond and grounding electrode connection. The bond wire from the transformer to its first disconnect is the supply-side bonding jumper. It is sized from the secondary wire, not from the breaker, and it comes out bigger than the ground by breaker size. On parallel sets, say that each set is its own raceway and every conductor has to match in size, length, and termination. And say the 10 foot and 25 foot secondary length rules are not checked.
@@ -51,7 +53,7 @@ Explain it the way a journeyman explains it to a first-year. A transformer pulls
 
 The secondary wire is the trap. On a normal feeder you can round the breaker up to the next size above the wire. Not here. The secondary wire has to carry the whole secondary breaker rating. That's why 260 amps of load on a 300 amp breaker needs 350 kcmil and not 300. Small wire gets one more limit: #14 copper on no more than 15 amps, #12 on 20, #10 on 30. The calculator holds the secondary to that too, leaning safe.
 
-Then show them the code: open `ohmni_calc/calc_transformer.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_transformer.py`. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -77,4 +79,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-The transformer protection percents (believed to match Table 450.3(B)), standard breaker ratings and the extra fuse-only ratings (believed to match 240.6(A)), the 125 percent continuous-load rule (believed to match 215.2(A)(1) and 215.3), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the copper and aluminum small-wire limits (believed to match 240.4(D)), held on both primary and secondary wire, the 60 C terminal rule (believed to match 110.14(C)(1)), the smallest wire allowed in parallel (believed to match 310.10(H)), and common transformer kVA sizes from makers' catalogs, all in `ohmni_calc/tables.py` or added by the calculator. The NEC tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the makers' figures were not checked against a printed code. The worksheet says which; say so out loud. Chicago's amendments apply only on a run with jurisdiction "chicago".
+The transformer protection percents (believed to match Table 450.3(B)), standard breaker ratings and the extra fuse-only ratings (believed to match 240.6(A)), the 125 percent continuous-load rule (believed to match 215.2(A)(1) and 215.3), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the copper and aluminum small-wire limits (believed to match 240.4(D)), held on both primary and secondary wire, the 60 C terminal rule (believed to match 110.14(C)(1)), the smallest wire allowed in parallel (believed to match 310.10(H)), and common transformer kVA sizes from makers' catalogs, all in `src/ohmni_calc/tables.py` or added by the calculator. The NEC tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the makers' figures were not checked against a printed code. The worksheet says which; say so out loud. Chicago's amendments apply only on a run with jurisdiction "chicago".

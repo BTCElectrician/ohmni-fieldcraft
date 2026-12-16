@@ -38,8 +38,8 @@ authorized local file access.
 
 | Term | What it is | What it is not |
 | --- | --- | --- |
-| **Skill** | A small entry point to the canonical workflow files in `workflows/`; discovery entries cover print review, second opinions, commercial service, transformers and visuals | Not a copy of the logic or proof of native-host acceptance; broader starter-kit bindings remain deferred |
-| **CLI** (`fieldcraft`) | Runs Fieldcraft's checked calculators (units, concrete, transformer and power, conduit/box fill, rolling offsets) | Not required for any plain-file workflow |
+| **Skill** | A host entry pointing to [shared instructions](../../skills/README.md) | Discovery alone does not establish that the host can complete a task |
+| **CLI** (`fieldcraft`) | Runs the [calculators and checks](../../tools/README.md) | Plain-file workflows can start without it |
 | **Connector** | Approved external access (Gmail, Drive, and equivalents) your host manages | Not a Fieldcraft-hosted service; Fieldcraft never stores your credentials |
 | **MCP** | An interface a host uses to expose tools/data | Not automatically a cloud requirement or an extra subscription |
 | **Plugin** | A packaging format for bundling capabilities | Not a second copy of workflow content — see each host's page for its actual packaging rules |
@@ -91,8 +91,8 @@ one shared workflow and Python implementation. This repository includes thin
 locations follow the official [Codex](https://learn.chatgpt.com/docs/build-skills)
 and [Claude Code](https://code.claude.com/docs/en/skills) documentation checked
 2026-09-22. Claude Code discovered the transformer and visual skills in a
-cloud session on 2026-10-13. The local Codex app server listed all three
-repository skills on 2026-11-30. Running the first job workflow through a
+cloud session on 2026-10-13. The local Codex app server listed the three
+repository skills available then on 2026-11-30. Running the first job workflow through a
 fresh session remains a separate check.
 
 Start the host in this checkout to evaluate repository discovery. For a private

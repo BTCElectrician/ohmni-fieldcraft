@@ -4,25 +4,19 @@ Electrical math an electrician runs by talking to an AI. The AI gathers the job 
 
 ## Run it
 
-From the Fieldcraft checkout, with Python 3.12 or newer (put `uv run` in front of each command, or install the wheel). The engine needs no other package:
+From the unzipped Fieldcraft folder, use Python 3.12+ and uv. Run each command
+separately. For a practice run, save only the `example` field as `input.json`
+in a private directory outside the checkout. Substitute that path below.
 
 ```bash
-python3 -m ohmni_calc list
+uv run fieldcraft tools voltage-drop
+uv run fieldcraft calculate voltage-drop --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
 ```
 
-```bash
-python3 -m ohmni_calc demo one-line-study --out out
-```
-
-```bash
-python3 -m ohmni_calc example voltage-drop
-```
-
-```bash
-python3 -m ohmni_calc run voltage-drop my_input.json --out out
-```
-
-Every run prints a worksheet and, with `--out`, saves three files: the worksheet as text, the full result as JSON, and a picture as SVG.
+This prints the worksheet and saves the input, JSON result, Markdown and
+available SVG in a new folder. With the installed Fieldcraft package, omit
+`uv run`. For the engine alone, `python -m ohmni_calc` in that installed
+environment offers a separate interface with different output filenames.
 
 ## Check it
 
@@ -35,11 +29,11 @@ Every calculator has hand-worked cases in its test file, with the hand calculati
 ## The tables
 
 ```bash
-python3 -m ohmni_calc tables
+uv run python -m ohmni_calc tables
 ```
 
 ```bash
-python3 -m ohmni_calc check-sheet
+uv run python -m ohmni_calc check-sheet
 ```
 
 The first shows every table and whether it has been checked: 56 tables, every NEC table in the pack, were compared cell by cell with the printed 2017 NEC on 2026-11-20 or 2026-12-09 and with the printed 2023 NEC on 2026-12-10, and the rest (makers' data, IEEE figures, this pack's own lines and local codes) are not checked against a printed code. The second prints a sheet to check from. For a printable form, run `uv run python ops/calc_pack/make_check_sheet.py <file>.html` with a file outside the checkout, and open it in a browser. Until a table is signed off for the run's edition, in `verified.json` (2017) or `verified_2023.json` (2023), every worksheet that uses it says so at the top; a signed table prints as checked against the printed NEC of the run's edition, with its date.
@@ -63,11 +57,10 @@ Change one value in the table and the hash changes, so the sign-off drops and th
 
 ## Use it with an AI
 
-- **Claude (desktop or web, with code execution on):** zip this folder and add it as a skill, or point Claude Code or Cowork at it. Start with `skills/ohmni-field-engineer/SKILL.md`.
-- **ChatGPT:** make a custom GPT or a project with code interpreter on, upload the zip, and paste the body of `skills/ohmni-field-engineer/SKILL.md` as the instructions.
-- **Fieldcraft:** the calculators run beside Fieldcraft's own through `fieldcraft calculate`. `SOURCE.md` says where this engine came from and what Fieldcraft added.
-
-None of those three has been tried yet. Whether the phone apps will run Python from an uploaded pack is the first thing to test.
+Open the whole Fieldcraft folder. Start with the
+[calculator guide](skills/ohmni-field-engineer/SKILL.md) and
+[check the host separately](../../docs/setup/README.md). Opening a PDF on
+a phone does not establish that the host can run Python or save a worksheet.
 
 ## What it is not
 

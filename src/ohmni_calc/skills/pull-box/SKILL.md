@@ -28,13 +28,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Angle pull. West wall, two 3 inch, north to south. North wall, two 3 inch, west to east. West 1 goes to north 1, west 2 to north 2. Checking a 24 by 24. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself. Never put a fact in a note: the calculator refuses notes, and a fact with no input is a fact it does not count.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run pull-box input.json --out out
+   uv run fieldcraft calculate pull-box --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example pull-box` prints the input shape.
+   `uv run fieldcraft tools pull-box` includes a sample input in `example`.
 5. Give the answer first, in one line: "Code says 21 by 21. Your 24 by 24 works with those pairs. Set the west pipes 15-1/8 and 20-1/8 down from the north wall."
-6. Show the picture (`out/pull-box.svg`). It is to scale in plan. It draws conductor paths only when the pairs are known, and it lists every FAIL and MARGINAL. A side they did not give is drawn dashed.
+6. Show the picture (`sheet.svg` in the new result folder). It is to scale in plan. It draws conductor paths only when the pairs are known, and it lists every FAIL and MARGINAL. A side they did not give is drawn dashed.
 7. Walk the worksheet only as far as they want. Each step has the rule and their numbers in it.
 8. Say every check and every warning the calculator returned. Do not drop one. A MARGINAL leads with the one question that settles it: the pairs, the splices, the missing side, or the fitting maker's dimension. Ask it.
 9. Say the "not checked" line out loud: depth and cover room, the real fittings, the removable-cover exception with the bending-space table, listed boxes smaller than the rule, and local amendments. On a City of Chicago job, pass `"jurisdiction": "chicago"`: Chicago adopts the pull box rule without change, and the answer says so.
@@ -44,7 +46,7 @@ Talk first. It should feel like working the problem with another electrician, no
 
 Explain it the way a journeyman explains it to a first-year. Big wire can't be bent tight. On a straight pull the box has to be long enough to get the wire in and out without kinking it, so it's 8 times the biggest pipe. On a turn, or where the wire is spliced, it needs room to swing around, so the distance to the far wall is 6 times the biggest pipe plus the other pipes in that row. And the two ends of the same conductor can't come in right next to each other, or the wire has to fold back on itself; they have to be 6 times the pipe size apart. Which pipe goes to which matters: two U pairs side by side need a lot more wall than the same pipes nested. The code numbers are the floor. Real locknuts and bushings take room too.
 
-Then show them the code: open `ohmni_calc/calc_pull_box.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_pull_box.py`. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -57,4 +59,4 @@ Then show them the code: open `ohmni_calc/calc_pull_box.py`. Their numbers go in
 
 ## Tables it uses
 
-Rigid conduit outside diameters for the knockout layout, and the pull box multipliers (8 and 6) kept as a rule table, from `ohmni_calc/tables.py` and the calculator. The 1-1/2 inch clear space is the pack's own figure, not a code value. The math reads the multipliers from the table, so a corrected table corrects every answer. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments are not applied.
+Rigid conduit outside diameters for the knockout layout, and the pull box multipliers (8 and 6) kept as a rule table, from `src/ohmni_calc/tables.py` and the calculator. The 1-1/2 inch clear space is the pack's own figure, not a code value. The math reads the multipliers from the table, so a corrected table corrects every answer. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments are not applied.

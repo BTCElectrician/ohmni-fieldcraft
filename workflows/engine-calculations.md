@@ -10,13 +10,15 @@ data sheets and a whole one-line.
 
 ## Choose the edition for the job
 
-Ask for the jurisdiction and the date the adoption ordinance uses. Every
-engine calculator runs the 2023 NEC tables by default and the 2017 tables
-where the job's city is still on 2017: the City of Chicago, Naperville for
-plans submitted before April 1, 2026, Glen Ellyn and Itasca. A town on 2020
-runs the 2023 tables and holds the code check. `nec_edition` 2017 or 2023
-picks an edition directly. The worksheet's "Code edition:" line says which
-edition it used and why. The
+Ask for the jurisdiction and the date the adoption ordinance uses. Read the
+worksheet's code basis and the job's adoption record separately. The engine
+has 2017 and 2023 NEC tables. Some methods are edition-independent. Others
+have their own default edition. An unresolved edition or a job under 2020
+can put the code check on hold. Depending on the method, the worksheet may
+show a provisional comparison or compare both supported editions. Report
+only the comparisons actually returned. Keep the hold visible even when
+the numbers agree. Never substitute a supported edition for the adopted one.
+The
 `commercial-service-study` selects NEC 2017 or 2023 from those job facts.
 It checks phase load, neutral ampacity and minimum size, copper ampacity
 and direct service protection from a complete sourced demand schedule for
@@ -110,7 +112,7 @@ electrician wants conduit fill.
    [ohmni-field-engineer](../src/ohmni_calc/skills/ohmni-field-engineer/SKILL.md).
    It picks the calculator, says which ones chain, and says what never to do.
 2. Read that calculator's own skill, `src/ohmni_calc/skills/<name>/SKILL.md`
-   (`fieldcraft tools <name>` prints its path as `ask_from` and an example
+   (`uv run fieldcraft tools <name>` prints its path as `ask_from` and an example
    input). Ask what it lists, one or two questions at a time, in the
    electrician's own words. Never fill in a missing fact.
 3. Read live inputs back and get a yes. When reviewing a print set, use
@@ -118,22 +120,21 @@ electrician wants conduit fill.
 
 ## Run it
 
-Save the input as JSON in the job's folder, outside the Fieldcraft checkout:
+From the unzipped Fieldcraft folder, use Python 3.12+ and uv.
+Replace the example paths with the approved private job folder. Use only the
+`example` field of the first response as a practice input. For real work,
+write a separate input from confirmed job facts, never from sample defaults.
 
 ```bash
-uv run fieldcraft calculate voltage-drop --input <job folder>/voltage-drop-input.json --output-directory <job folder>
+uv run fieldcraft tools voltage-drop
+uv run fieldcraft calculate voltage-drop --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
 ```
 
-That saves the input, the full result, the worksheet and the picture together
-in a new folder and never overwrites an earlier one. `--format markdown` prints
-the worksheet; `--format svg` prints the picture. Give both flags in the same
-call (`--format markdown --output-directory <job folder>/calcs/<check>`): it
-prints the worksheet and saves the folder at once. Run each calculation once
-that way, as a plain command. Do not run it a second time just to save it, and
-do not chain or redirect it; some agent hosts refuse chained commands, and in
-one test most results were printed but never saved. From an installed copy,
-`python -m ohmni_calc run voltage-drop input.json --out <folder>` does the same
-math.
+Run each command separately. The second prints the worksheet and saves
+the input, result, `sheet.md` and, when available, `sheet.svg` together in
+a new folder. Run it once. Do not chain commands or redirect the output.
+With the installed Fieldcraft package, use the same commands without
+`uv run` from the environment containing `fieldcraft`.
 
 Ask what town the job is in. For the City of Chicago, add
 `"jurisdiction": "chicago"` to the input. For a DuPage County town (31 towns and
@@ -176,7 +177,8 @@ user, and keep the source of that value:
 | The job has | Use |
 | --- | --- |
 | A manufacturer's or engineer's R and X for the conductor | [voltage drop with a given impedance](voltage-drop.md), or [conductor options](conductor-options.md) to compare several |
-| A raceway the engine does not list (FMC, LFMC, ENT, HDPE and others), a cable as one round object, or a picture of the fill | [conduit fill picture](visual-toolkit.md) or the [2023 conduit fill study](conduit-fill-study.md) |
+| A supplied round raceway and individual round insulated wires, including mixed diameters | [2023 conduit fill study](conduit-fill-study.md) |
+| Draw the fill from dimensions, including a round cable as one object | [conduit fill picture](visual-toolkit.md) |
 | A load to size a transformer from, with the maker's list of sizes | [transformer calculations](transformer-capacity.md) |
 | A cable the engine does not list, with its weight and friction from the maker | [cable pull](cable-pull.md), [cable bend](cable-bend.md), [cable bend pressure](cable-sidewall.md) |
 | An ampacity from a table or condition the engine does not carry (tray, free air, 1250 kcmil and up, DC, engineering supervision) | [2023 branch ampacity](branch-ampacity-2023.md) or [2023 feeder ampacity](feeder-ampacity.md) |

@@ -1,4 +1,24 @@
-# Try a transformer calculation
+# Practice calculations
+
+[Browse all calculators and checks](../../tools/README.md). Tell your agent which
+example to open and ask it to show the saved worksheet. Use these files for
+practice only. They are inputs, so the calculator still needs to run.
+
+- **Check a known answer.** [40 kW at 240 V single phase](electrical-power.json)
+  with 0.8 power factor gives **208.33 A**.
+- **See a limit stay open.** Compare [one diameter](conduit-fill-study.json)
+  with [mixed diameters](conduit-fill-mixed-study.json). The second gives
+  **11% occupied area** with no allowable percentage supplied.
+- **Compare pull directions.** Try the [whole route](cable-route.json)
+  or one [straight](cable-pull.json), [incline](cable-incline.json),
+  [bend](cable-bend.json) or [sidewall check](cable-sidewall.json).
+- **Follow a service.** Start with the [Bullhead City drawings](bullhead-city-service/README.md)
+  or work through the [office service](commercial-service.json),
+  [feeder](commercial-feeder.json) and [neutral](commercial-unbalanced.json).
+- **Check a load.** Try the [lighting](lighting-load.json) and
+  [receptacle demand](office-receptacle-demand.json) examples.
+
+## Try a transformer calculation
 
 These are practice jobs. Tell your agent which one you want to work through;
 it can open the example, ask you what you think, run the calculation, and then

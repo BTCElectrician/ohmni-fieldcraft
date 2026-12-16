@@ -40,13 +40,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Number 12 copper THHN in EMT, 40 C, not on a roof, six current-carrying the whole run, dry, lugs not marked 75, 16 amps of lighting that runs all night. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run wire-derating input.json --out out
+   uv run fieldcraft calculate wire-derating --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example wire-derating` prints the input shape.
+   `uv run fieldcraft tools wire-derating` includes a sample input in `example`.
 5. Give the answer first, in one line. Read the verdict word on each check: PASS, MARGINAL, or FAIL. Say "it carries it" only when the answer says "carries it" and every check reads PASS: "21.9 amps after derating, 20 at the 60 degree lug, carries it on a 20 amp breaker." A MARGINAL is never a pass. Lead with the question it asks: "Not yet. Read me the temperature on the lugs at both ends. At 75 it carries it; at 60 it does not." If a check failed, lead with the failure, named for what failed: the load, the terminals, or the protection. "A 25 amp breaker is over the 20 this wire allows" is a protection failure. Say it that way.
-6. Show the picture (`out/wire-derating.svg`). Each bar is one more step down. The shortest one governs. Their breaker is drawn as theirs, and the largest device the wire allows is drawn on its own line. The verdict names the failure.
+6. Show the picture (`sheet.svg` in the new result folder). Each bar is one more step down. The shortest one governs. Their breaker is drawn as theirs, and the largest device the wire allows is drawn on its own line. The verdict names the failure.
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The worksheet names each table it used. The ampacity table and the bundling factors are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code. Never call a value checked that the worksheet does not list as checked.
 9. Say every warning the calculator returned. Do not drop one.
@@ -70,7 +72,7 @@ Explain it the way a journeyman explains it to a first-year. Ampacity is how muc
 
 Continuous load gets two looks. At the lug, the wire has to handle 125 percent of the continuous part, because that is where the heat builds up all night. Out in the pipe, the derated wire only has to carry the real load. Whichever is tighter wins.
 
-Then show them the code: open `ohmni_calc/calc_wire_derating.py`.
+Then show them the code: open `src/ohmni_calc/calc_wire_derating.py`.
 
 ## What it will not do
 
@@ -85,4 +87,4 @@ Then show them the code: open `ohmni_calc/calc_wire_derating.py`.
 
 ## Tables it uses
 
-The ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the bundling factors (believed to match Table 310.15(C)(1) in 2023, Table 310.15(B)(3)(a) in 2017), standard breaker ratings and the fuse-only ratings, 1, 3, 6, 10, and 601 amps in 2017 and 1, 3, 6, and 601 in 2023, where 10 A is a standard breaker rating too (believed to match 240.6(A)), the copper and aluminum small-wire limits (believed to match 240.4(D)), the 60 C terminal rule (believed to match 110.14(C)(1)), and the 800 amp next-size-up limit (believed to match 240.4(B)), in `ohmni_calc/tables.py`, plus the number 14 through number 1 60 C terminal sizes (believed to match 110.14(C)(1)(a)) and the 1.25 continuous-load factor (believed to match 210.19(A)(1) and 215.2(A)(1)) both added by the continuous-load calculator, and, added by this calculator: the insulation names by column dry and wet (believed to match Table 310.4(1) in 2023, Table 310.104(A) in 2017), the cable 60 C column (believed to match 334.80 and 340.80), the rooftop sun adder (believed to match 310.15(B)(2) in 2023, 310.15(B)(3)(c) in 2017), and the 24 inch short-raceway rule (believed to match 310.15(C)(1)(b) in 2023, 310.15(B)(3)(a)(2) in 2017). The heat correction is the square-root formula. The tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. Chicago's amendments run as the separate checks above; they do not change these tables.
+The ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), the bundling factors (believed to match Table 310.15(C)(1) in 2023, Table 310.15(B)(3)(a) in 2017), standard breaker ratings and the fuse-only ratings, 1, 3, 6, 10, and 601 amps in 2017 and 1, 3, 6, and 601 in 2023, where 10 A is a standard breaker rating too (believed to match 240.6(A)), the copper and aluminum small-wire limits (believed to match 240.4(D)), the 60 C terminal rule (believed to match 110.14(C)(1)), and the 800 amp next-size-up limit (believed to match 240.4(B)), in `src/ohmni_calc/tables.py`, plus the number 14 through number 1 60 C terminal sizes (believed to match 110.14(C)(1)(a)) and the 1.25 continuous-load factor (believed to match 210.19(A)(1) and 215.2(A)(1)) both added by the continuous-load calculator, and, added by this calculator: the insulation names by column dry and wet (believed to match Table 310.4(1) in 2023, Table 310.104(A) in 2017), the cable 60 C column (believed to match 334.80 and 340.80), the rooftop sun adder (believed to match 310.15(B)(2) in 2023, 310.15(B)(3)(c) in 2017), and the 24 inch short-raceway rule (believed to match 310.15(C)(1)(b) in 2023, 310.15(B)(3)(a)(2) in 2017). The heat correction is the square-root formula. The tables were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. Chicago's amendments run as the separate checks above; they do not change these tables.

@@ -17,23 +17,32 @@ from the electrician. Never substitute model arithmetic for an unavailable tool.
 
 ## Confirm the actual physical inventory
 
-This slice supports only a complete round conduit/tubing system with identical
-round individual insulated conductors. Separately count ordinary conductors
-(including applicable neutrals/spares), equipment grounds and bonding conductors.
-Include every installed entry without duplication. Do not substitute the thermal
-current-carrying count or leave grounds out. Confirm that all entries, including
-grounds/bonding, share the same supported actual insulated outer diameter.
+Confirm a complete round raceway and a full count of individual round
+insulated conductors. Count ordinary conductors (including neutrals and
+spares), equipment grounds and bonding conductors separately. Include each
+physical entry once, even if it does not carry current in normal operation.
 
-Confirm sourced common insulated outer diameter and actual raceway inner diameter
-in inches. Do not infer them from AWG/category/trade-size labels. The input
-precision limit is six integer and six fractional digits; do not round a more
-precise source silently. Counts are limited to 1–200 by this software slice.
+Confirm the actual raceway inside diameter and conductor outside diameters
+in inches from applicable sources. Never infer them from trade sizes or AWG.
+Use one geometry basis for the whole study.
 
-Ask whether the case involves cable, tied/bundled assemblies, nipples,
-elliptical/nonround shapes, bare or differently sized conductors, protective
-sleeves or other special fill rules. Unknown/present cases withhold complete
-geometry and percentage results; do not relabel them as ordinary individual
-round conductors. A tied conductor assembly must not be counted as one cable.
+- [One diameter](../examples/calculations/conduit-fill-study.json) (`common_diameter`).
+  Confirm that every conductor, including grounds and bonds, has the same
+  insulated outside diameter.
+- [Mixed diameters](../examples/calculations/conduit-fill-mixed-study.json)
+  (`grouped_diameters`). Give each group a unique ID, positive physical
+  count, diameter, source and confirmation. Reconcile ordinary, grounding
+  and bonding counts separately against the inventory. Omit the common
+  diameter. A group is a way to record individual wires, never an assembly.
+
+Verify dimensions privately and get the electrician's confirmation. The
+tool accepts up to six integer and six fractional digits and 1–200 entries.
+Do not round a more precise source silently.
+
+Hold the geometry and percentage if any dimension or count is unresolved,
+roles disagree, or a special case is present or unknown. Check for cables,
+bundles, nipples, nonround shapes, bare conductors, protective sleeves,
+maximum-count rounding and other special rules.
 
 ## Look up the applicable category using the host
 
@@ -53,11 +62,12 @@ not a real person's confirmation. Unknown adoption can remain a
 
 ## Execute and keep the comparison narrow
 
-The agent can run this fictional example without a source percentage:
+Both fictional examples run without a source percentage. The mixed example
+returns **11% occupied area**. Neither run establishes an allowable fill.
 
 ```sh
 uv run fieldcraft calculate conduit-fill-2023 --input examples/calculations/conduit-fill-study.json --format markdown
-uv run fieldcraft calculate conduit-fill-2023 --input examples/calculations/conduit-fill-study.json --json
+uv run fieldcraft calculate conduit-fill-2023 --input examples/calculations/conduit-fill-mixed-study.json --format markdown
 uv run fieldcraft tools conduit-fill-2023
 ```
 
@@ -78,6 +88,3 @@ authorized result outside the toolkit, preserving prior calculations and user
 edits. Host tools handle Word/PDF copies; sending/sharing needs authorization.
 Keep physical packing, jamming, pulling, bend radius, ampacity, other code
 requirements open until separately established.
-
-
-For mixed known round insulated ODs, choose `grouped_diameters` and use the [mixed practice example](../examples/calculations/conduit-fill-mixed-study.json). Inventory each OD group separately with ordinary, equipment-grounding and bonding counts, applicable known OD/source and confirmation. Have the host privately verify each selected dimension and obtain electrician confirmation. Supply aggregate totals that reconcile each count role independently. Do not also supply a common OD or call a physical bundle/cable a group of independent wires. Unknown dimensions, assemblies, bare/nonround or exception cases hold every result. Canonical code passes all groups into the same geometry; the host need not invent group-area arithmetic. For a changed count category, look up and confirm the new applicable percentage before comparison. Source authorization, review and all physical installation requirements remain separate.

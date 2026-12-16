@@ -25,15 +25,17 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Three-phase, 208 volts, 75 kVA, power factor 0.85. Right?" 208 and 280 sound alike on a jobsite.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run power input.json --out out
+   uv run fieldcraft calculate power --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
    No notes or comments in the JSON. They are refused. Anything that changes the answer goes in as one of the inputs above.
 
-   `python3 -m ohmni_calc example power` prints the input shape.
+   `uv run fieldcraft tools power` includes a sample input in `example`.
 5. Give the answer first, in one line, with its words: "208 amps on each phase if it's balanced. 64 kW, 40 kVAR." On three-phase without the load on each phase, say the "if balanced" every time, and say that all of it on one phase would be up to 3 times that. For one-pole loads to neutral, lead with the highest phase. For a possible multipole split, label the upper estimate and allocation reference separately. Actual line currents and the most heavily loaded line remain unresolved until the connections and load details or measured currents settle them. For driver counts, pass source inputs directly to continuous-load to preserve precision. Say that the kVAR and the angle are a sine-wave triangle: with drives, rectifiers, or LED drivers part of the power factor comes from harmonics, and then the kVAR is not what a capacitor would correct. That is `power-factor-harmonics`.
-6. Show the picture (`out/power.svg`). The triangle is to scale: kW along the bottom, kVAR up the side, kVA on the slant.
+6. Show the picture (`sheet.svg` in the new result folder). The triangle is to scale: kW along the bottom, kVAR up the side, kVA on the slant.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every warning and every check that is not a clean pass. Readings within 2 percent of each other are rounding: the calculator carries forward the one that gives more amps, never the lower one they typed, and the worksheet says so. Readings more than 2 percent apart come back MARGINAL: the answer leads with which two fight and builds nothing from them, no amps, kW, kVAR, or triangle they didn't give. If the kW and the power factor they gave would draw two different triangles (98 kW on 100 kVA at a power factor of 1), the amps stand and the kW and kVAR are not worked out, MARGINAL. Help them find which one is off, then run it again with only the numbers they trust.
 9. Offer the next move: "Want it at 480? Want to see what correcting to 0.95 does? Want the wire size for it?"
@@ -42,7 +44,7 @@ Talk first. It should feel like working the problem with another electrician, no
 
 Explain it the way a journeyman explains it to a first-year. Volts times amps is what the wire and the transformer have to carry. That's kVA. Not all of it does work. The part that turns a shaft or makes heat is kW. The rest, kVAR, sloshes back and forth to keep motor and ballast magnetics going. Power factor is the share that does work. Three-phase moves the same power on less current per wire, which is where the 1.732 comes from.
 
-Then show them the code: open `ohmni_calc/calc_power.py`. It is short. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_power.py`. It is short. Their numbers go in at the top.
 
 ## What it will not do
 

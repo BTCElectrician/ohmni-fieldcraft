@@ -87,9 +87,9 @@ tables.TABLES.setdefault("pulling_friction", {
                          "power cable installation guide lists 0.40 for a nylon jacket in metal conduit, so 0.35 was "
                          "not the heavy end there), or 0.35 in PVC; anything else at 0.35 and 0.5. A check passes "
                          "clean only at the higher figure, and one that fails there and passes at the lower is MARGINAL "
-                         "until the lube maker's figure is given. A given figure under the lower one is worked at the "
-                         "lower one: a lube maker's figure is a lab figure, and the pull on the job runs higher. A dry "
-                         "pull runs higher still. THE LUBE MAKER'S FIGURE GOVERNS.",
+                         "until the lube maker's figure is given. A supplied figure under the lower one is worked at "
+                         "the lower one. Published lab friction can differ from job conditions. A dry pull runs "
+                         "higher still. THE LUBE MAKER'S FIGURE GOVERNS.",
     "values": {"nylon: worked at": 0.25, "nylon in EMT, IMC, or rigid: checked at": 0.40,
                "nylon in PVC: checked at": 0.35, "other: worked at": 0.35, "other: checked at": 0.5},
 })
@@ -271,7 +271,7 @@ def _groups(r, inputs) -> list:
             metal_a = cm * math.pi / 4.0 * 1e-6
             ins_a = max(math.pi / 4.0 * d * d - metal_a, 0.0)
             w = tables.bare_weight_lb_per_ft(metal, size) + ins_a * 12.0 * tables.INSULATION_DENSITY_LB_PER_IN3
-            src = f"{ins}, outside diameter as given off the maker's sheet, held to {lo:.3f} to {hi:.3f} in"
+            src = f"{ins}, outside diameter as supplied, confirm with the maker, held to {lo:.3f} to {hi:.3f} in"
         out.append({"n": i, "size": size, "count": count, "material": metal, "ins": ins, "in_tables": in_tables,
                     "d": d, "w": w, "cmil": cm, "bare_d": bare_d, "src": src})
     return out
@@ -901,10 +901,10 @@ def pulling_tension(inputs: dict) -> Result:
     if fr_given:
         if fr_typed is not None:
             r.step("Friction", f"given as {fr_typed:g}, under {fr_light:g}, the light end of a lubricated pull for "
-                   "this jacket and this pipe, so it is worked at the light end. A lube maker's figure is a lab "
-                   "figure; the pull on the job runs higher", "", f"{mu:.2f}")
+                   "this jacket and this pipe, so it is worked at the light end. Confirm the supplied figure with "
+                   "the lubricant maker for this jacket and raceway", "", f"{mu:.2f}")
         else:
-            r.step("Friction", "as given, off the lube maker's sheet", "", f"{mu:.2f}")
+            r.step("Friction", "as supplied for a lubricated pull", "", f"{mu:.2f}")
     else:
         r.step("Friction", "not given, so assumed for a lubricated pull: "
                + ("every cable is THHN or THWN-2, the nylon jacket, riders aside" if nylon else
@@ -1192,14 +1192,13 @@ def pulling_tension(inputs: dict) -> Result:
                     "either": f"{by_hand} or get a lube figure", "both": f"{by_hand} and get a lube figure"}
     light = ("with the wire fed by hand" if hand_in_play else "") + (
         (" at " if hand_in_play else "at ") + f"{mu_low:g}" if lube_in_play else "")
-    least_parts = ([f"at the lube maker's {fr_typed:g}"] if fr_typed is not None else []) + (
+    least_parts = ([f"at the supplied friction of {fr_typed:g}"] if fr_typed is not None else []) + (
         [f"with the two wires side by side ({wc_lo:.4f})"] if two_wire else []) + (
         [f"at the pack's own weight correction for three with a rider ({wc_lo:.4f})"] if rider_doubt else [])
     doubt_why = []
     if fr_typed is not None:
-        doubt_why.append(f"It passes only at the lube maker's {fr_typed:g}, a lab figure; {fr_light:g} is the light "
-                         "end of a "
-                   "lubricated pull on the job")
+        doubt_why.append(f"It passes only at the supplied friction of {fr_typed:g}. The study uses {fr_light:g} "
+                         "as the light end of a lubricated pull on the job")
     if two_wire:
         doubt_why.append(f"How the two wires lie is not known: at {wc:.2f} one rides the other, at {wc_lo:.4f} they "
                          "lie side "
@@ -1582,9 +1581,9 @@ def pulling_tension(inputs: dict) -> Result:
     if fr_given:
         fr_words = (f"at friction {mu:.2f}, the light end, for the {fr_typed:g} given" if fr_typed is not None else
                     f"at friction {mu:.2f}, as given")
-        fr_line = (f"{fr_typed:g} given, a lab figure under the light end, so worked at {mu:.2f}; it can turn a FAIL into "
-                   "MARGINAL, never into a pass" if fr_typed is not None else
-                   f"{mu:.2f} as given, off the lube maker's sheet, for a lubricated pull")
+        fr_line = (f"{fr_typed:g} supplied, below the light end. Worked at {mu:.2f}. The lower figure can turn a "
+                   "FAIL into MARGINAL only." if fr_typed is not None else
+                   f"{mu:.2f} as supplied for a lubricated pull")
     else:
         fr_words = f"at friction {mu:.2f}, assumed for a lubricated pull"
         fr_line = (f"not given, so assumed for a lubricated pull: worked at {mu_low:g} and {mu:g}, and a clean pass "
@@ -1644,9 +1643,9 @@ def pulling_tension(inputs: dict) -> Result:
     r.answer = answer
 
     # ---- warnings
-    r.warn("The cable maker's figures govern: their tension per circular mil, their sidewall limit, and their pulling "
-           "program. The lube maker's friction figure for this jacket and this pipe governs. Every limit here comes "
-           "from general pulling guides. Get theirs.")
+    r.warn("Confirm tension per circular mil and sidewall limits in the cable maker's pulling guide. "
+           "Confirm friction for the actual jacket and raceway with the lubricant maker. "
+           "Use the maker's pulling program and check the attachment and pulling equipment ratings.")
     r.warn("These figures are for a lubricated pull. A dry pull runs higher, and this calculator does not do one.")
     r.warn("The rope, the swivel, and the puller each have their own rating. The lowest one in the chain governs. If "
            "one is under the allowed tension here, give it as puller_limit_lb and rerun.")
@@ -1728,10 +1727,10 @@ def pulling_tension(inputs: dict) -> Result:
            "says. Line the reel up with the pipe and use a feed sheave.")
 
     pic_fr = (f"friction {mu:.2f} for {fr_typed:g} given" if fr_typed is not None else
-              f"friction {mu:.2f}" if fr_given else
+              f"friction {mu:.2f} supplied" if fr_given else
               f"friction {mu:.2f} assumed for a lubricated pull")
     fr_pic = (f"Friction {fr_typed:g} given, worked at the light end {mu:.2f}." if fr_typed is not None else
-              f"Friction {mu:.2f} as given, for a lubricated pull." if fr_given else
+              f"Friction {mu:.2f} as supplied for a lubricated pull." if fr_given else
               f"Friction not given: assumed for a lubricated pull, checked at {mu:g}. At {mu_low:g}: "
               f"{_lb0(lr['tend'])} lb, " + (f"worst sidewall {fmt(lr['swmax'], 0)} lb/ft." if lr["sws"] else
                                            "no bends."))

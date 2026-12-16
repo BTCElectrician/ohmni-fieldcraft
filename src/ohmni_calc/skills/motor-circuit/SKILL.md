@@ -34,13 +34,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "25 horse, 460 volt three-phase, squirrel cage, nameplate 32 amps, service factor 1.15, not slow or high-torque, design B, lugs marked 75, copper. That what you have?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run motor-circuit input.json --out out
+   uv run fieldcraft calculate motor-circuit --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example motor-circuit` prints the input shape.
+   `uv run fieldcraft tools motor-circuit` includes a sample input in `example`.
 5. Give the answer first, in one line. If a check failed, lead with that. "Number 8 copper. Breaker 90 amps max, or a 60 amp dual-element fuse. The overload must trip at or under 40 amps." Never tell them to set the overload to that figure. Say what the answer says: set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.
-6. Show the picture (`out/motor-circuit.svg`). Breaker, wire, overload, motor, each with its number.
+6. Show the picture (`sheet.svg` in the new result folder). Breaker, wire, overload, motor, each with its number.
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The worksheet names each table it used. The motor table and the ampacity table are NEC tables checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. If it prints "TABLE VALUES NOT YET CHECKED," name those tables plainly: they are not checked against a printed code, and they should check them against their own book.
 9. Say every warning the calculator returned. Do not drop one.
@@ -60,7 +62,7 @@ The wire is held to the coolest end it lands on. The circuit counts as 100 amps 
 
 A number 14 can sit on a 30 amp breaker on a motor. The small-wire limits do not apply on a motor branch: the overload covers overload, and the breaker only has to clear a short. The worksheet says what the rule allows when it happens.
 
-Then show them the code: open `ohmni_calc/calc_motor_circuit.py`.
+Then show them the code: open `src/ohmni_calc/calc_motor_circuit.py`.
 
 ## What it will not do
 
@@ -78,4 +80,4 @@ Then show them the code: open `ohmni_calc/calc_motor_circuit.py`.
 
 ## Tables it uses
 
-The motor full-load current table (believed to match Table 430.250), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), standard breaker ratings and the fuse-only ratings (believed to match 240.6(A)), in `ohmni_calc/tables.py`, the terminal rule (believed to match 110.14(C)(1)), plus the motor percentages: 125 for the wire, 125 or 115 for the overload, 115 for the disconnect (believed to match 430.22, 430.32(A)(1), and 430.110), the short-circuit device percents by motor type (believed to match Table 430.52(C)(1) in 2023, Table 430.52 in 2017), the starting ceilings (believed to match 430.52(C)(1)(b) in 2023, 430.52(C)(1) Exception No. 2 in 2017), and the smallest wire allowed in parallel (believed to match 310.10(G) in 2023, 310.10(H) in 2017), added by the calculator. All were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. On a Chicago run the worksheet says Chicago adopts the sections this calculation uses without change.
+The motor full-load current table (believed to match Table 430.250), the ampacity table (believed to match Table 310.16 in 2023, Table 310.15(B)(16) in 2017), standard breaker ratings and the fuse-only ratings (believed to match 240.6(A)), in `src/ohmni_calc/tables.py`, the terminal rule (believed to match 110.14(C)(1)), plus the motor percentages: 125 for the wire, 125 or 115 for the overload, 115 for the disconnect (believed to match 430.22, 430.32(A)(1), and 430.110), the short-circuit device percents by motor type (believed to match Table 430.52(C)(1) in 2023, Table 430.52 in 2017), the starting ceilings (believed to match 430.52(C)(1)(b) in 2023, 430.52(C)(1) Exception No. 2 in 2017), and the smallest wire allowed in parallel (believed to match 310.10(G) in 2023, 310.10(H) in 2017), added by the calculator. All were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the worksheet gives the date. On a Chicago run the worksheet says Chicago adopts the sections this calculation uses without change.

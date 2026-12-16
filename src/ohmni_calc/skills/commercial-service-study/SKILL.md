@@ -64,7 +64,7 @@ and equipment at actual voltage. A transformer-secondary estimate alone
 leaves these comparisons on HOLD. Equipment listing, coordination and the
 full fault path still need separate review.
 
-The agent runs `fieldcraft calculate commercial-service-study` and saves
+The agent runs `uv run fieldcraft calculate commercial-service-study` and saves
 the inputs and worksheet in the job folder. Read any HOLD and its reason
 before giving a conclusion. When the worksheet opens with OVERALL CONCLUSION
 OPEN, the service is not approved. Read back the established and failed
@@ -84,7 +84,7 @@ does not establish qualified technical or installation approval.
 1. Write the schedule rows down and mark each one continuous, nonlinear and
    receptacle or not, from the drawing. The
    [panel-schedule-loads skill](../panel-schedule-loads/SKILL.md) says how.
-2. Run `fieldcraft calculate panel-schedule-loads` with the same
+2. Run `uv run fieldcraft calculate panel-schedule-loads` with the same
    `nec_edition` or `jurisdiction` this study will use.
 3. Merge its `commercial_service_study_input` into this study's input. That
    sets `load_basis_established` to true with the label "Fieldcraft
@@ -147,3 +147,12 @@ printed pages. The neutral sizing rule uses 250.24(C)(1) in 2017 and
 The original 2023 direct protection rule in 230.90(A) is on printed page
 70-115. [NFPA Errata 70-23-5](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf)
 corrects a cross-reference in 250.24(D). Human technical review remains open.
+
+## Run this check
+
+From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
+```bash
+uv run fieldcraft tools commercial-service-study
+uv run fieldcraft calculate commercial-service-study --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
+```

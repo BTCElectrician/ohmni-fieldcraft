@@ -50,13 +50,15 @@ Talk first. It should feel like working the problem with another electrician, no
 4. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 5. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself, and never fill an input they didn't give.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run load-study input.json --out out
+   uv run fieldcraft calculate load-study --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example load-study` prints the input shape.
+   `uv run fieldcraft tools load-study` includes a sample input in `example`.
 6. Give the answer first, the headline exactly as it came back, then the total against the limit and which limit. Every number you say comes off the worksheet. For MARGINAL, say each reason and what clears it.
-7. Show the picture (`out/load-study.svg`). The blue curve is the demand on the highest phase, and its peak is the answer's figure.
+7. Show the picture (`sheet.svg` in the new result folder). The blue curve is the demand on the highest phase, and its peak is the answer's figure.
 8. Walk the worksheet only as far as they want. Say every warning. Do not drop one.
 9. Offer the next move: clamp the phases, get the utility's year or the twelve bills, record again, add the load that was not running. Rerunning costs a second.
 
@@ -64,7 +66,7 @@ Talk first. It should feel like working the problem with another electrician, no
 
 Explain it the way a journeyman explains it to a first-year. The meter tells you what the building really does, but only if the meter is right and the data is all there. A recorder with its CT ratio set wrong draws a nice curve at the wrong height, so you check it with a clamp at a time you wrote down. A utility file with the afternoon peak missing, or filled with zeros, looks like a quiet building. A month recorded in April with the chiller off misses the biggest load, so you add that load in by hand. A battery shaving the peak hides what the building pulls, so you add its rating back. And kW tells you the whole building split evenly while the breaker trips on the heaviest phase, so the heavy phase is taken over the average unless the clamps say how far.
 
-Then show them the code: open `ohmni_calc/calc_load_study.py`, and `contracts/load-study.md`, the page it is built to.
+Then show them the code: open `src/ohmni_calc/calc_load_study.py`, and `contracts/load-study.md`, the page it is built to.
 
 ## What it will not do
 

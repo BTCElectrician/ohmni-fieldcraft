@@ -85,3 +85,12 @@ into a new study. Keep reconstructed load rows separate from field evidence.
 Save both runs in the job folder. The
 [Bullhead City example](../../../../examples/calculations/bullhead-city-service/README.md)
 shows the whole path on a real drawing.
+
+## Run this check
+
+From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
+```bash
+uv run fieldcraft tools panel-schedule-loads
+uv run fieldcraft calculate panel-schedule-loads --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
+```

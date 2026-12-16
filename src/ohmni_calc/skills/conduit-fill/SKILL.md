@@ -25,13 +25,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "EMT, 3 inch, four 500 THHN and one number 3 THHN. Right?" A misheard size makes a wrong answer look exact.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run conduit-fill input.json --out out
+   uv run fieldcraft calculate conduit-fill --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example conduit-fill` prints the input shape.
+   `uv run fieldcraft tools conduit-fill` includes a sample input in `example`.
 5. Give the answer first, in one line: "33 percent in 3 inch EMT. It fits. Limit is 40." If it says MARGINAL, lead with the question it asks (read the jacket, is it compact) and offer the smallest pipe that works every way.
-6. Show the picture (`out/conduit-fill.svg`). It is drawn to scale, and each row is listed with its own insulation and area.
+6. Show the picture (`sheet.svg` in the new result folder). It is drawn to scale, and each row is listed with its own insulation and area.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every warning the calculator returned. Do not drop one.
 9. Offer the next move: "Want to see it in 2-1/2? Want the derating for five wires? Want aluminum?" Rerunning costs a second.
@@ -44,7 +46,7 @@ A percent is not the whole test. Two wires side by side need the two diameters a
 
 All wires the same size get one break (believed to match Chapter 9 Table 1 Note 7): when the count that fits comes out 6.8 or 6.9, it rounds up to 7.
 
-Then show them the code: open `ohmni_calc/calc_conduit_fill.py`. It is short. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_conduit_fill.py`. It is short. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -68,4 +70,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-Wire diameters, pipe inside diameters, and the fill limits, all from `ohmni_calc/tables.py`. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run.
+Wire diameters, pipe inside diameters, and the fill limits, all from `src/ohmni_calc/tables.py`. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code. Chicago's amendments apply only on a Chicago run.

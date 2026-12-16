@@ -2,29 +2,37 @@
 
 **Give your AI the job folder. Ask it what changed before the crew orders, lays out or installs anything.**
 
-I'm Collin Velarde, a former foreman with 20 years in commercial electrical
-work through the IBEW. I got the idea for Fieldcraft using ChatGPT on the job.
-If you handed me the prints on a new job, I'd start at the service.
-Where's the main distribution? What feeds what? How much of that can
-we follow all the way down to the equipment?
-
-I built Fieldcraft so you can ask your AI those same questions, put your
-finger on the exact spot on the drawing and check the math yourself.
-Then the PM sends a new batch of files. Ask your agent to sort them,
-find the answer you got last week and flag anything that changes the work.
-
 **[Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)** ·
-[How to use Fieldcraft](START-HERE.md) ·
-[Try a real drawing](#which-sweeps-do-we-order-for-h3)
+[Get started](START-HERE.md) · [Find a skill](skills/README.md) ·
+[Find a calculator](tools/README.md)
+
+On a computer, unzip the download and [open the folder](START-HERE.md#set-up-once-on-your-computer)
+in your AI app. On a [phone or iPad](START-HERE.md#from-your-phone-or-ipad),
+start with one PDF. No GitHub or Ohmni account needed to download.
+Your AI app may charge for use.
 
 ## Did we buy that twice?
 
-The disconnects are on order. Mechanical just sent back the fan submittal.
-One fan comes with a disconnect. The other doesn't. Which line do you call
-about before the supplier ships?
+Open the [three-page practice job](examples/print-review/fan-order.pdf)
+in your app. The disconnects are on order. Mechanical just sent back the
+fan submittal. Ask this before the supplier ships.
 
-[Try the three-page practice job](examples/print-review/fan-order.pdf) ·
-[Check your answer and try it on your own order](START-HERE.md#did-the-submittal-change-our-order)
+> Which fan comes with a disconnect? Show me the order line next to the
+> selected option. Who do I call before it ships?
+
+<details>
+<summary>Check your answer</summary>
+
+**Call purchasing about line 14 for EF-1.** The returned package includes
+the disconnect. Line 15 is for EF-2, which excludes it. Confirm the order
+status and what the crew needs before anyone changes the order.
+
+[Follow both lines and try the controls question](START-HERE.md#did-the-submittal-change-our-order)
+
+</details>
+
+[Try a real drawing](#which-sweeps-do-we-order-for-h3) ·
+[Check a 40 kW load](START-HERE.md#check-the-math)
 
 ## Try it on your prints
 
@@ -42,8 +50,16 @@ Or pick a piece of equipment you know and work back to what feeds it.
 If all you have is one sheet, start there. Your agent should tell you
 where the trail ends and which sheet would pick it back up.
 
-Fieldcraft is free and needs no Ohmni account. Your AI app handles access
-and may charge for use.
+I'm Collin Velarde, a former foreman with 20 years in commercial electrical
+work through the IBEW. I got the idea for Fieldcraft using ChatGPT on the job.
+If you handed me the prints on a new job, I'd start at the service.
+Where's the main distribution? What feeds what? How much of that can
+we follow all the way down to the equipment?
+
+I built Fieldcraft so you can ask your AI those same questions, put your
+finger on the exact spot on the drawing and check the math yourself.
+Then the PM sends a new batch of files. Ask your agent to sort them,
+find the answer you got last week and flag anything that changes the work.
 
 ## Which sweeps do we order for H3?
 
@@ -121,17 +137,17 @@ A drawing question can start as soon as your app can read the PDF.
 
 ## The calculators
 
-You talk. The agent collects the job facts, confirms them with you, runs the
-calculator and explains the answer. You can ask in plain English.
+[Browse calculators and checks by task](tools/README.md). Ask about a
+panel, a pull, a motor, a bend or a load. Tell the agent what you know and
+ask it to show you the numbers it used.
 
-| Area | Calculators |
-| --- | --- |
-| Drawing checks | compare two readings of a printed quantity, reconcile printed panel load totals |
-| Services and feeders | commercial service study, existing load plus new load (from a printed load study), load study (from meter data), one-line study, panel schedule loads, continuous load |
-| Wire and raceway | voltage drop, wire derating, conduit fill, box fill, pull box, pulling tension, parallel racks, trapeze weight |
-| Equipment | transformer, motor circuit, motor feeder, air conditioning and refrigeration (HVAC) equipment, fault current, grounding, power, power factor and harmonics |
-| Layout and bending | lighting layout, offset bends |
-| Arc flash | gathers inputs for a study. It does not calculate incident energy or select PPE |
+- **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
+  gives **208.33 A** at 240 V single phase with a power factor of 0.8.
+- **See when to hold.** The [transformer example](examples/calculations/README.md#try-a-transformer-calculation)
+  gives a load in kVA but leaves the size open when motor starting matters.
+
+Use the results for practice and review. Qualified technical review is pending.
+The arc flash tool gathers inputs only. It cannot give incident energy or select PPE.
 
 ## More ways to put it to work
 
@@ -149,14 +165,15 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## Before you use it on a job
 
-- **Code.** The calculators default to the 2023 NEC tables and can use the
-  2017 tables when the job calls for them. Each worksheet identifies the
-  edition and the tables it used. For jobs outside Chicago and DuPage, show
+- **Code.** Ask which code edition applies and which tables the tool used.
+  A study can show numbers while the local code check is still open.
+  For jobs outside Chicago and DuPage, show
   Ohmni your permit and the code sources if you have them. It can use the
   supplied local record to select a supported edition and flag open local
   checks. See [a fictional local-code example](knowledge/calculations/job-code-profile.md#worked-example-from-commerce-city-colorado).
 - **Check it like any tool.** Review the cited drawings and assumptions.
-  Check the numbers against your own code book before they go on the job. A result isn't an approval or an inspection.
+  Check code values against the adopted book, equipment data against the
+  manufacturer's documents and job assumptions against the actual work. A result isn't an approval or an inspection.
 - **Your files.** Keep the originals where the crew uses them, outside Fieldcraft.
   Check what your AI app can access before you share.
 - **Phone or iPad.** [Use your app's voice or file tools](START-HERE.md#from-your-phone-or-ipad)

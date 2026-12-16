@@ -30,13 +30,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Six pipes, 2 inches on center, 30 degrees, first mark 20 on the inside pipe. Right?" Which pipe is the inside one matters. Make them say it.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run parallel-rack input.json --out out
+   uv run fieldcraft calculate parallel-rack --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example parallel-rack` prints the input shape.
+   `uv run fieldcraft tools parallel-rack` includes a sample input in `example`.
 5. Give the answer first, in one line: "Each pipe moves 9/16. Marks are 20, 20-9/16, 21-1/16, 21-5/8, 22-1/8, 22-11/16."
-6. Show the picture (`out/parallel-rack.svg`). It is the rack in plan, to scale, with each pipe's mark at its bend and the full list on the right.
+6. Show the picture (`sheet.svg` in the new result folder). It is the rack in plan, to scale, with each pipe's mark at its bend and the full list on the right.
 7. Walk the worksheet only as far as they want. Each pipe has its own line with their numbers in it.
 8. Say every warning the calculator returned. Do not drop one. The rounding warning is the one that saves the rack.
    - A MARGINAL leads with what clears it: the diameter off the sheet, a wider spacing it names, the pipe size, or the bender to use. Say that first.
@@ -53,7 +55,7 @@ Do not round that move and step it off with the tape. A small rounding on every 
 
 Concentric bends are the other way to do it. Every pipe starts its bend on the same line square across the rack, and each radius grows by the spacing. That needs a bender that can set each radius.
 
-Then show them the code: open `ohmni_calc/calc_parallel_rack.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_parallel_rack.py`. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -76,4 +78,4 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-`conduit_od_in` from `ohmni_calc/tables.py`, to check the pipes clear and to draw them to scale. IMC has no column there: rigid's diameter is the heavy end and 4 percent under it the light end (the pack's own figure). Coated pipe with no figure from the maker is worked from bare up to bare plus 1/4 inch on the diameter (the pack's own figure). `bend_radius_one_shot_in` and `bend_radius_other_in`, keyed in `calc_parallel_rack.py` (believed to match Chapter 9 Table 2; check your book), for the minimum radius. `bend_shoe_heavy_end_factor` (1.5, the pack's own heavy end for a shoe it was not told). The shift itself is trig, figured on the spot. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.
+`conduit_od_in` from `src/ohmni_calc/tables.py`, to check the pipes clear and to draw them to scale. IMC has no column there: rigid's diameter is the heavy end and 4 percent under it the light end (the pack's own figure). Coated pipe with no figure from the maker is worked from bare up to bare plus 1/4 inch on the diameter (the pack's own figure). `bend_radius_one_shot_in` and `bend_radius_other_in`, keyed in `calc_parallel_rack.py` (believed to match Chapter 9 Table 2; check your book), for the minimum radius. `bend_shoe_heavy_end_factor` (1.5, the pack's own heavy end for a shoe it was not told). The shift itself is trig, figured on the spot. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.

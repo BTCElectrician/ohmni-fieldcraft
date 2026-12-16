@@ -27,13 +27,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "30 by 20, 8-1/2 feet above the desks, 40 foot-candles, 4,000 lumens, CU 0.65. Right?" A misheard lumen rating moves the count by whole fixtures.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run lighting-layout input.json --out out
+   uv run fieldcraft calculate lighting-layout --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example lighting-layout` prints the input shape.
+   `uv run fieldcraft tools lighting-layout` includes a sample input in `example`.
 5. Give the answer first, in one line. If the answer has a FAILED or MARGINAL line, that goes first, in its own words, with the question it asks: "Four fixtures, 2 rows of 2, but I need the spacing criterion off the sheet. This layout needs 1.3 each way to clear." Say "spacing's fine" only when the spacing check passed against the sheet's figure. A clean run sounds like: "12 fixtures, 3 rows of 4. You get about 42 foot-candles. Spacing is inside the sheet's limit." If the run had no CU, the answer is the room cavity ratio and what to look up, and nothing else. Do not give a count.
-6. Show the picture (`out/lighting-layout.svg`). It is the room in plan, to scale, with every fixture and the spacing and wall gaps dimensioned.
+6. Show the picture (`sheet.svg` in the new result folder). It is the room in plan, to scale, with every fixture and the spacing and wall gaps dimensioned.
 7. Walk the worksheet only as far as they want. Each step has the formula and their numbers in it.
 8. Say every warning the calculator returned. Do not drop one.
 9. Offer the next move: "Want to try a 5,000 lumen fixture? Want the fixtures turned the other way? Want it at 50 foot-candles?" Rerunning costs a second.
@@ -54,7 +56,7 @@ Explain it the way a journeyman explains it to a first-year. Foot-candles are lu
 
 Spacing has its own limit. Hang them too far apart for how high they are and you get bright spots under each fixture and dark bands between rows, even when the average is right.
 
-Then show them the code: open `ohmni_calc/calc_lighting_layout.py`. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_lighting_layout.py`. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -69,6 +71,6 @@ Then show them the code: open `ohmni_calc/calc_lighting_layout.py`. Their number
 
 ## Tables it uses
 
-`lighting_target_fc` from `ohmni_calc/tables.py`, only when they name the kind of room instead of giving the foot-candles. Those are this pack's guidance figures, typical of IES practice, not checked against a printed standard, and not code. The NEC sets no foot-candle figure: 110.26(D) asks for illumination at the working space around electrical equipment, with no number. The designer, the owner's standard, and the energy code govern.
+`lighting_target_fc` from `src/ohmni_calc/tables.py`, only when they name the kind of room instead of giving the foot-candles. Those are this pack's guidance figures, typical of IES practice, not checked against a printed standard, and not code. The NEC sets no foot-candle figure: 110.26(D) asks for illumination at the working space around electrical equipment, with no number. The designer, the owner's standard, and the energy code govern.
 
-`lighting_llf_bounds`, kept in `ohmni_calc/calc_lighting_layout.py`, only when they give a light loss factor over 0.9. It is the pack's own warning line, not from a code or a standard.
+`lighting_llf_bounds`, kept in `src/ohmni_calc/calc_lighting_layout.py`, only when they give a light loss factor over 0.9. It is the pack's own warning line, not from a code or a standard.

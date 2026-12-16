@@ -46,11 +46,13 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Three-phase, one 1,500 kVA transformer, 480 V, 5.75 percent, 2,000 amp main, nothing else feeding the bus, no utility letter, 400 amps of motors. MDP 380 feet one way, four sets of 600 copper in EMT, rated 65,000. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself. Put nothing in a note or comment: the calculator refuses notes, comments, keys that start with an underscore, and any input that is not on its page.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run fault-current input.json --out out
+   uv run fieldcraft calculate fault-current --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example fault-current` prints the input shape.
+   `uv run fieldcraft tools fault-current` includes a sample input in `example`.
 5. Give the answer first. Read them the `result` line, then the figure that was checked at each point and which fault governed. For the example: "LP-1 is over its rating. The check at LP-1 uses 14,101 amps, line to ground, against a 10,000 amp panel. PP-1 is marginal at 90 percent. The terminals and the MDP are under 85 percent." Then say the `what leaned high` line and the `not counted` line in their words.
 6. Say the three states plainly. At or under 85 percent of the rating passes. Over 85 up to 100 percent is MARGINAL: the engineer confirms it. A worked fault over the rating fails. On a single-phase line-to-neutral fault a clean pass needs the heavy end under the line, a FAIL needs the light end over the rating, and in between is MARGINAL until the transformer maker's half-winding impedance is in hand.
 7. **Bounds.** The lighting-winding bound at 240 V three-phase, and the bounds with a letter and no impedance, are upper limits, not worked faults. When a bound is the largest duty and it is at or under 85 percent, the point passes clean. Over that it is MARGINAL, even past 100 percent, and the reason says what would let the real figure be worked. Tell them both numbers: the bound and the worked duty.
@@ -61,7 +63,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Device words that leave the rating in doubt: words that say series rated ("series", "series-rated", "series combination"), or two interrupting figures in the device words, or one that differs from the rating given, or a figure stated only at a voltage under the system's line to line ("65 kA at 240 V" or "65 kA at 277 V" on 480 V; "480Y/277" and 600 V count). These are MARGINAL ("not series rated" is not series rated). With ratings at more than one voltage, the one that counts is the one at the system's line-to-line voltage, then the lowest stated voltage above it (a 600 V rating holds on 480 V); if every one is under, it is MARGINAL. The figure that counts, like "14 kA at 480 V" on a 480 V job, is the rating checked, and the reason says so. The doubts are MARGINAL, and the reason asks for the device's own rating at this voltage, or the listed combination from the maker.
    - Motors given as amps: see the motors question above.
    - The utility doubt: a utility figure under 50 times the kVA. The point is also worked on an infinite bus, and when that comes out worse, the infinite-bus duty is shown beside it. The way out: get the figure in writing from the utility, or from the study of the board that feeds this transformer, and keep it with the worksheet.
-9. Show the picture (`out/fault-current.svg`). The transformer is at the top, each point below it with the high figure in a tag. Green is under 85 percent, blue is MARGINAL, red is a worked fault over the rating, grey had no rating. The bar is the duty against the rating, with a dashed line at 85 percent. Any doubt, and any bound over the 85 percent line, is written in blue under the headline with its reason.
+9. Show the picture (`sheet.svg` in the new result folder). The transformer is at the top, each point below it with the high figure in a tag. Green is under 85 percent, blue is MARGINAL, red is a worked fault over the rating, grey had no rating. The bar is the duty against the rating, with a dashed line at 85 percent. Any doubt, and any bound over the 85 percent line, is written in blue under the headline with its reason.
 10. Walk the worksheet only as far as they want. Every step has the formula and their numbers in it.
 11. Say every warning the calculator returned. Do not drop one.
 12. Offer the next move: "Want to see it with the utility's letter? With your real motor load? With the panel 50 feet farther out?"
@@ -82,7 +84,7 @@ Explain it the way a journeyman explains it to a first-year. A transformer can o
 
 The high figure leans high on purpose. The real impedance can come in under the nameplate, so it is taken 10 percent low, and that also covers a service running a little over nominal. Cold wire has less resistance than the 75 C table. Running motors turn into generators for a few cycles and dump current into the fault, and big ones dump more. With no utility figure the utility adds nothing. A breaker has to open on the worst of that without coming apart. That's the interrupting rating.
 
-Then show them the code: open `ohmni_calc/calc_fault_current.py`.
+Then show them the code: open `src/ohmni_calc/calc_fault_current.py`.
 
 ## In the City of Chicago
 
@@ -107,7 +109,7 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 ## Tables it uses
 
-From `ohmni_calc/tables.py` and registered by the calculator. The NEC tables among them were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the IEEE and UL figures, the typical industry figures and this pack's own lines were not checked against a printed code. The worksheet says which is which:
+From `src/ohmni_calc/tables.py` and registered by the calculator. The NEC tables among them were checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the IEEE and UL figures, the typical industry figures and this pack's own lines were not checked against a printed code. The worksheet says which is which:
 
 - Resistance and reactance per 1000 feet for copper and aluminum in steel and PVC (believed to match Chapter 9, Table 9; check your book). Resistance is moved to 25 C for the high figure by physics.
 - The 75 C ampacity column, used only for the kVA doubt and the chain bound.

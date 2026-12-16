@@ -12,6 +12,7 @@ from ohmni_calc import tables
 from ohmni_calc.core import to_json
 from ohmni_calc.meter_csv import MeterCsvCapture
 from ohmni_fieldcraft.contracts.engine import EngineRequest
+from ohmni_fieldcraft.documents.engine import render
 
 ENGINE_SOURCE = "ohmni-hq c40c6b1bf6fb4b5d5d5d9796d8a5062891680fe0 base with Fieldcraft updates, see src/ohmni_calc/SOURCE.md"
 
@@ -67,7 +68,7 @@ def engine_handler(name: str):
             "machine_checked_tables": checked,
             "edition_basis": edition_basis, "edition_table_evidence": evidence,
             "edition_rule_evidence": full["edition_rule_evidence"],
-            "worksheet": worksheet, "markdown": f"# {result.title}\n\n```text\n{worksheet}\n```\n",
+            "worksheet": worksheet, "markdown": render(worksheet, result.answer),
             "svg": result.figure_svg or "", "result": full,
             "record": {"engine": "ohmni_calc", "engine_source": ENGINE_SOURCE, "calculator": name,
                        "input_snapshot": facts},

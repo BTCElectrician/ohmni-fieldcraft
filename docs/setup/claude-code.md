@@ -13,11 +13,17 @@ to the guide if the host has not loaded it.
 Ohmni's personality comes from [SOUL.md](../../SOUL.md), which `AGENTS.md`
 tells Claude to read. No output style or other setting is needed.
 
-The print review, second opinion, commercial service, transformer and visual skills are in `.claude/skills/`.
-The calculators run with Python 3.12+ and [uv](https://docs.astral.sh/uv/).
-Ask your agent to check that it can run a calculator. The first run may
-need internet access to download supporting software. You can test the
-setup with the [four fictional prints](../../examples/print-review/Prints/).
+See the [field skills](../../skills/README.md). The entries in `.claude/skills/`
+point to those shared instructions.
+
+## Check the setup
+
+1. Ask for a sheet number from the title block on one of the
+   [practice prints](../../examples/print-review/Prints/). Compare it with the PDF.
+2. Separately, ask the agent to [run the practice load](../../START-HERE.md#check-the-math)
+   and open the saved worksheet. Look for 208.33 A and check the inputs.
+   The tools need Python 3.12+ and [uv](https://docs.astral.sh/uv/) in the
+   checkout. The first run may need internet access.
 
 ## From your phone or iPad
 

@@ -27,7 +27,13 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
               "precision": "80-digit Decimal; results rounded to 12 decimal places HALF_UP; limit comparison uses unrounded values.",
               "limitations": limitations, "engineering_use_approved": False}
     lines = ["# Voltage drop estimate", "", "**Study sheet; technical review is pending. Confirm the inputs.**", "",
-             "## Confirmed inputs", ""]
+             "## Estimate", "",
+              f"- Approximate drop: **{values.drop_v} V**, **{values.drop_percent_of_source}% of source voltage**.",
+              (f"- Estimated load voltage: {values.estimated_load_voltage_v} V." if values.estimated_load_voltage_v is not None
+               else "- Estimated load voltage withheld: calculated drop is at least the source voltage; recheck assumptions and use a more detailed analysis."),
+              ("- No voltage-drop limit was supplied." if values.exceeds_supplied_limit is None else
+               "- The supplied limit is exceeded." if values.exceeds_supplied_limit else "- The supplied limit is not exceeded."),
+              "", "## Confirmed inputs", ""]
     labels = {"system": "Circuit", "source_voltage_v": "Source voltage (V)", "current_a": "Load current (A)",
               "one_way_length_ft": "One-way route length (ft)", "resistance_ohm_per_1000ft": "AC resistance at operating temperature (ohms/1000 ft)",
               "reactance_ohm_per_1000ft": "Reactance (ohms/1000 ft)", "power_factor_lagging": "Lagging power factor",
@@ -42,11 +48,6 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
               "- Effective impedance = resistance × power factor + reactance × √(1 − power factor²).",
               f"- Effective impedance: {values.effective_impedance_ohm_per_1000ft} ohms/1000 ft.",
               "- Approximate drop = phase factor × current × effective impedance × one-way feet / 1000; phase factor is 2 for single-phase, √3 for balanced three-phase.",
-              f"- Approximate drop: **{values.drop_v} V**, **{values.drop_percent_of_source}% of source voltage**.",
-              (f"- Estimated load voltage: {values.estimated_load_voltage_v} V." if values.estimated_load_voltage_v is not None
-               else "- Estimated load voltage withheld: calculated drop is at least the source voltage; recheck assumptions and use a more detailed analysis."),
-              ("- No voltage-drop limit was supplied." if values.exceeds_supplied_limit is None else
-               "- The supplied limit is exceeded." if values.exceeds_supplied_limit else "- The supplied limit is not exceeded."),
               "", "## Method and limitations", "",
               f"- Method: {record['method_id']}; {record['method_source_location']}; [Southwire installation guide]({SOURCE}).",
               f"- {record['method_source_version']}.", f"- {record['precision']}", f"- Input SHA-256: {digest}"]

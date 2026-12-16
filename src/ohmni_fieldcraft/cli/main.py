@@ -167,13 +167,13 @@ def dispatch(args):
     if args.command == "review":
         return review_prints(args)
     if args.command == "agent-guide":
-        soul_file, guide_file = (toolkit_file(name, name) for name in ("SOUL.md", "AGENT_GUIDE.md"))
+        soul_file, guide_file = (toolkit_file(name, f"toolkit/{name}") for name in ("SOUL.md", "AGENT_GUIDE.md"))
         soul, guide = (path.read_text(encoding="utf-8") for path in (soul_file, guide_file))
         workflows = toolkit_file("workflows", "toolkit/workflows")
         knowledge = toolkit_file("knowledge/calculations", "toolkit/knowledge/calculations")
         examples = toolkit_file("examples/calculations", "toolkit/examples/calculations")
         scope = ("General workflows are available in this checkout." if is_toolkit_checkout(CHECKOUT_ROOT)
-                 else "General workflows not packaged here require a source checkout.")
+                 else "Fieldcraft workflows are included here. For host discovery, open the full checkout.")
         locations = (f"Agent guide file: {guide_file}\nCalculation workflows: {workflows}\n"
                      f"Calculation references: {knowledge}\nCalculation examples: {examples}\n{scope}")
         print(soul.rstrip() + "\n\n---\n\n" + locations + "\n\n---\n\n" + guide)

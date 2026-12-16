@@ -463,7 +463,9 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
             installed = toolkit / source.relative_to(ROOT)
             if not installed.is_file() or installed.read_bytes() != source.read_bytes():
                 raise SystemExit(f"wheel missing or stale skill: {source.parent.name}")
-        for asset in ("workflows/before-commitment.md", "workflows/drawing-revisions.md",
+        for asset in ("AGENTS.md", "CLAUDE.md", "docs/setup/codex.md", "docs/setup/claude-code.md",
+                      "skills/README.md", "tools/README.md", "tools/concrete-volume.md", "START-HERE.md",
+                      "workflows/before-commitment.md", "workflows/drawing-revisions.md",
                       "workflows/review-print-set.md", "workflows/print-checks.md", "workflows/job-questions.md",
                       "workflows/receive-prints.md", "examples/print-review/public-bids.md",
                       "examples/print-review/fan-order.pdf", "examples/print-review/H3-marks.pdf", "docs/assets/h3-sweeps.pdf",
@@ -527,8 +529,9 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
                 or not workflow.is_file() or "commercial-addition" not in workflow.read_text(encoding="utf-8")
                 or not locations["Calculation references"].is_dir() or not locations["Calculation examples"].is_dir()
                 or not (locations["Calculation workflows"] / "organize-files.md").is_file()
-                or (locations["Calculation workflows"] / "use-your-reference-binder.md").exists()
-                or "General workflows not packaged here require a source checkout." not in guide
+                or {p.name for p in locations["Calculation workflows"].glob("*.md")}
+                != {p.name for p in (ROOT / "workflows").glob("*.md")}
+                or "Fieldcraft workflows are included here." not in guide
                 or ROOT in workflow.resolve().parents):
             raise SystemExit("wheel agent-guide locations or checkout boundary are wrong")
         guide_input = root / "guide-discovered-input.json"
@@ -545,7 +548,7 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
             raise SystemExit("wheel guide-discovered calculation or saved packet mismatch")
         script = r"""from importlib.resources import files
 import re
-r=files('ohmni_fieldcraft.resources')
+r=files('ohmni_fieldcraft.resources').joinpath('toolkit')
 for name in ('SOUL.md','AGENT_GUIDE.md'):
  for target in re.findall(r'\[[^]]+\]\(([^)]+)\)',r.joinpath(name).read_text(encoding='utf-8')):
   if name=='SOUL.md' and not target.startswith(('https://','http://')):

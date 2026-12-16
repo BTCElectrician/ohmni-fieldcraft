@@ -31,13 +31,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "4 square by 1-1/2, six number 12, no long loops, two 12 grounds, no isolated grounds, one duplex on 12s, no clamps. Right?" A missed device is four and a half cubic inches.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run box-fill input.json --out out
+   uv run fieldcraft calculate box-fill --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example box-fill` prints the input shape.
+   `uv run fieldcraft tools box-fill` includes a sample input in `example`.
 5. Give the answer first, in one line: "20 and a quarter of 21 cubic inches. It fits, barely." On a MARGINAL, lead with the question it asks; their answer clears it on the rerun. On a code HOLD, say the numbers are provisional and explain what evidence is missing.
-6. Show the picture (`out/box-fill.svg`). The bar is the box; each colored piece is something the rule counts.
+6. Show the picture (`sheet.svg` in the new result folder). The bar is the box; each colored piece is something the rule counts.
 7. Walk the worksheet only as far as they want. Each step has the rule and their numbers in it.
 8. Say every warning the calculator returned. Do not drop one.
 9. When the electrician asks to compare options, offer the next move: "Want it in a 2-1/8 deep? Want to add a ring? Want to see it with a second device?" Rerunning costs a second.
@@ -56,7 +58,7 @@ Ask which town the job is in, and pass it as `jurisdiction`: "naperville", "lisl
 
 Explain it the way a journeyman explains it to a first-year. The rule doesn't measure wire. It gives every item a fixed number of cubic inches by wire size. Each wire that lands in the box gets one. A wire looped through uncut with 12 inches or more of slack gets two. The grounds all share one, at the biggest ground. Under 2017 a second set of grounds for isolated ground receptacles gets its own, at its biggest; from the 2020 code on, all the grounds are one group and every one past four adds a quarter more. Up to four little fixture wires and the fixture's ground that come down from a domed canopy and end in the box get none. Clamps get one, at the biggest wire in the box, the wires on the devices included. Fixture studs get one for the lot, and hickeys get one for the lot, at the biggest wire. A device gets two for each gang it fills, because a device takes up the room of two wires and the wires fold behind it. A range receptacle that fills two gangs gets four. Add them up, and the box has to hold that many cubic inches. The box's own number is in the table or stamped inside it.
 
-Then show them the code: open `ohmni_calc/calc_box_fill.py`. It is short. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_box_fill.py`. It is short. Their numbers go in at the top.
 
 ## What it will not do
 
@@ -70,4 +72,4 @@ Then show them the code: open `ohmni_calc/calc_box_fill.py`. It is short. Their 
 
 ## Tables it uses
 
-The cubic inch allowance per wire size and, when used to check the existing box or an extension or to suggest a replacement, the standard metal box volumes from `ohmni_calc/tables.py`. Replacement suggestions also reference the device yoke catalog. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.
+The cubic inch allowance per wire size and, when used to check the existing box or an extension or to suggest a replacement, the standard metal box volumes from `src/ohmni_calc/tables.py`. Replacement suggestions also reference the device yoke catalog. If the worksheet prints "TABLE VALUES NOT YET CHECKED," name those tables out loud: they are not checked against a printed code.

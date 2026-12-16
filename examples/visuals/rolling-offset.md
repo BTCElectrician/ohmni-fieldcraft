@@ -2,6 +2,8 @@
 
 **Work the example, then ask your agent to change the numbers.**
 
+**5 in true offset · 10 in ideal travel.** This is geometry only.
+
 ## What are we finding?
 
 First combine the perpendicular rise and sideways offset into one true offset. Then find the ideal sloped centerline distance between two equal-angle bends.

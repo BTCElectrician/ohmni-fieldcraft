@@ -2,6 +2,8 @@
 
 **Work the example, then ask your agent to change the numbers.**
 
+**44.34% occupied area.** Check the applicable limit separately.
+
 ## What are we finding?
 
 The percentage of the raceway's inside cross-sectional area occupied by the stated round cables. This is an area calculation, not a permitted fill percentage or a pulling plan.

@@ -29,13 +29,15 @@ Talk first. It should feel like working the problem with another electrician, no
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "100 kW at 0.75 lagging, want 0.95, 480 three-phase, no drives to speak of, bank on the switchboard bus. Right?"
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself. Set `"tool"` to `"correction"` or `"harmonics"`.
 
+   From the unzipped Fieldcraft folder, replace `<job folder>` with the private job path outside Fieldcraft. With the installed package, omit `uv run`.
+
    ```bash
-   python3 -m ohmni_calc run power-factor-harmonics input.json --out out
+   uv run fieldcraft calculate power-factor-harmonics --input "<job folder>/input.json" --format markdown --output-directory "<job folder>"
    ```
 
-   `python3 -m ohmni_calc example power-factor-harmonics` prints the correction shape. With a bank add `"bank_kvar": 60, "bank_rated_volts": 480`. For harmonics: `{"tool": "harmonics", "nonlinear_share": "yes", "phase_amps": 100, "neutral_ampacity_amps": 115, "thd_measured_percent": 37.7, "meter_highest_order": 50, "harmonics": [{"order": 3, "percent": 30}, {"order": 5, "percent": 20}, {"order": 7, "percent": 10}, {"order": 9, "percent": 5}, {"order": 11, "percent": 0}, {"order": 13, "percent": 0}, {"order": 15, "percent": 0}]}`. No notes or comments go in the file; the calculator refuses them.
+   `uv run fieldcraft tools power-factor-harmonics` includes a correction input in `example`. With a bank add `"bank_kvar": 60, "bank_rated_volts": 480`. For harmonics: `{"tool": "harmonics", "nonlinear_share": "yes", "phase_amps": 100, "neutral_ampacity_amps": 115, "thd_measured_percent": 37.7, "meter_highest_order": 50, "harmonics": [{"order": 3, "percent": 30}, {"order": 5, "percent": 20}, {"order": 7, "percent": 10}, {"order": 9, "percent": 5}, {"order": 11, "percent": 0}, {"order": 13, "percent": 0}, {"order": 15, "percent": 0}]}`. No notes or comments go in the file; the calculator refuses them.
 5. Give the answer first, in one line. Any FAILED or MARGINAL line goes first, and a MARGINAL leads with the reading that clears it. Then: "55.3 kVAR to reach 0.95. Feeder drops from 160 amps to 127 at the target." With a bank, say what their bank does: "Your 20 kVAR bank gets you to 0.826 and 146 amps. The target needs 55.3." Or: "THD 37.7 percent, K of 3.07, neutral 85 amps on a 100 amp phase." Say what the capacitor wire was sized to, and the "not checked" line.
-6. Show the picture (`out/power-factor-harmonics.svg`).
+6. Show the picture (`sheet.svg` in the new result folder).
 7. Walk the worksheet only as far as they want.
 8. **Say where the tables come from.** The capacitor wire percent is an NEC value checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017), and the worksheet gives the date. The K ratings (makers' catalogs) and the capacitor voltage limit (IEEE 18) are not checked against a printed code. The worksheet lists those under "TABLE VALUES NOT YET CHECKED." Name them plainly, and tell them to check them in their own book or catalog. Never call a value checked that the worksheet does not list as checked.
 9. Say every warning the calculator returned. Do not drop one. Capacitors and harmonics together can resonate; say so.
@@ -47,7 +49,7 @@ Explain it the way a journeyman explains it to a first-year. Motors need current
 
 Harmonics are current at multiples of 60 hertz, from drives, computers, and LED drivers. On a wye, the 3rd, 9th, and 15th do not cancel in the neutral. They add. Three phases of 3rd harmonic stack up, so the neutral can carry more than a phase wire. K-factor tells the transformer how much extra heat those harmonics make.
 
-Then show them the code: open `ohmni_calc/calc_power_factor_harmonics.py`.
+Then show them the code: open `src/ohmni_calc/calc_power_factor_harmonics.py`.
 
 ## What it will not do
 
@@ -61,4 +63,4 @@ Then show them the code: open `ohmni_calc/calc_power_factor_harmonics.py`.
 
 ## Tables it uses
 
-The capacitor wire percent and the one-third motor floor (believed to match 460.8(A)), the 110 percent capacitor voltage limit (believed to match IEEE 18), and the common K ratings from makers' catalogs, added by the calculator to `ohmni_calc/tables.py` at import. Everything else is trigonometry and the sums above. The capacitor wire percent was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the K ratings and the IEEE 18 limit were not checked against a printed source. Say which is which out loud. Chicago's amendments are not applied.
+The capacitor wire percent and the one-third motor floor (believed to match 460.8(A)), the 110 percent capacitor voltage limit (believed to match IEEE 18), and the common K ratings from makers' catalogs, added by the calculator to `src/ohmni_calc/tables.py` at import. Everything else is trigonometry and the sums above. The capacitor wire percent was checked against the printed 2023 NEC (and the printed 2017 NEC, used in a city still on 2017); the K ratings and the IEEE 18 limit were not checked against a printed source. Say which is which out loud. Chicago's amendments are not applied.

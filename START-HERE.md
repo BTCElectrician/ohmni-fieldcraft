@@ -6,11 +6,26 @@
 [sort a batch from the PM](#sort-the-new-files) or
 [check a purchase against a submittal](#did-the-submittal-change-our-order).
 You can also [find a field skill](skills/README.md), [pick a calculator](tools/README.md)
-or [start on a phone](#from-your-phone-or-ipad).
+or [try one practice PDF](#try-one-practice-pdf).
 
 **Try two separate checks.** [Read a practice print](#set-up-once-on-your-computer)
 to check file access. [Run the 40 kW example](#check-the-math) to check the math
 tools. You can do the first without setting up the second.
+
+## Try one practice PDF
+
+**Did we buy that twice?** We ordered disconnects for two roof fans.
+Then the fan submittal came back.
+
+[Download the practice PDF](https://raw.githubusercontent.com/BTCElectrician/ohmni-fieldcraft/main/examples/print-review/fan-order.pdf) · 3 pages · Fictional job
+
+Attach the PDF in ChatGPT or another app that reads PDFs and ask:
+
+> Which disconnect might we be buying twice? Show me both fan models,
+> the order line and the pages.
+
+[Check your answer](#did-the-submittal-change-our-order).
+Already have the ZIP? The [same PDF is in your folder](examples/print-review/fan-order.pdf).
 
 ## Set up once on your computer
 
@@ -33,12 +48,6 @@ also jump straight to [your own question](#walk-me-through-the-service).
 
 [Download Fieldcraft free](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip).
 You can use the folder without a GitHub account. [Get help with your app](#setup-help-by-app).
-
-**Only see an attachment button?** In ChatGPT or another app that reads PDFs,
-attach just the [practice fan order](examples/print-review/fan-order.pdf).
-Ask “Which disconnect might we be buying twice? Show me both fan models,
-the order line and the pages.” [Check the answer](#did-the-submittal-change-our-order).
-Reading that PDF checks file access. The calculators have a [separate check](#check-the-math).
 
 ## Walk me through the service
 

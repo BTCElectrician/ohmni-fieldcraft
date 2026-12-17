@@ -2,6 +2,8 @@
 
 [Download ZIP](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip) · [Get started](START-HERE.md) · No GitHub account needed.
 
+**On your phone?** [Try one practice PDF](START-HERE.md#try-one-practice-pdf).
+
 [Try the service study](examples/calculations/northline/README.md) · [Worksheets](examples/calculations/northline/Worksheets.pdf)
 
 I'm Collin Velarde. I've been in the IBEW for 20 years. I ran commercial

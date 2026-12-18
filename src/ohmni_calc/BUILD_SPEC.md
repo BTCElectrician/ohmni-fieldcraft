@@ -1,6 +1,16 @@
 # Build Spec: Ohmni Calc Pack
 
-Read this whole file, then `ohmni_calc/core.py`, `ohmni_calc/tables.py`, `ohmni_calc/svg.py`, and the finished example: `ohmni_calc/calc_conduit_fill.py`, `tests/test_conduit_fill.py`, `skills/conduit-fill/SKILL.md`. Match the example's shape exactly.
+Read this whole file, then `src/ohmni_calc/core.py`, `src/ohmni_calc/tables.py`, `src/ohmni_calc/svg.py`, and the finished example: `src/ohmni_calc/calc_conduit_fill.py`, `tests/calc_pack/test_conduit_fill.py`, `src/ohmni_calc/skills/conduit-fill/SKILL.md`. Match the example's shape exactly.
+
+## Checklist for a new calculator
+
+1. `src/ohmni_calc/calc_<name_with_underscores>.py`, registered with `@register(...)`. Fieldcraft's tool list (`src/ohmni_fieldcraft/services/tools.py`) and CLI pick it up by name; do not register it there.
+2. Any keyed table it reads, with its status (rule 3). Signed values are hash-checked against `verified.json` and `verified_2023.json`.
+3. `tests/calc_pack/test_<name>.py` (the test rules below).
+4. `src/ohmni_calc/skills/<name>/SKILL.md` (the skill rules below).
+5. A card or line for it in `tools/README.md`, the list electricians read.
+6. Its source section in the matching `docs/*-sources.md` (circuit, installation, study or calculator); `tests/calc_pack/test_source_coverage.py` fails without it.
+7. `uv run python ops/check.py` passes.
 
 ## What this is
 
@@ -8,9 +18,9 @@ A pack of electrical calculators an electrician runs by talking to an AI. The AI
 
 ## Rules for every calculator
 
-1. One module per calculator: `ohmni_calc/calc_<name_with_underscores>.py`. It registers itself with `@register("<name-with-dashes>", summary, EXAMPLE, TALK)`. `EXAMPLE` must run as is. `TALK` is the list of plain questions to ask the electrician.
+1. One module per calculator: `src/ohmni_calc/calc_<name_with_underscores>.py`. It registers itself with `@register("<name-with-dashes>", summary, EXAMPLE, TALK)`. `EXAMPLE` must run as is. `TALK` is the list of plain questions to ask the electrician.
 2. Standard library only. Python 3.9 compatible. Start each file with `from __future__ import annotations`.
-3. Do NOT edit `core.py`, `tables.py`, or `svg.py`. If you need a keyed value that is not in `tables.py`, add it from your own module at import time with `tables.TABLES["your_table"] = {"basis": "rule" | "product", "believed_to_match": "...", "values": {...}}` so it shows up in the check sheet and carries the unverified status. If you find a bug in a shared file, work around it in your module and report it.
+3. Do NOT edit `core.py` or `svg.py`, and do not change a value already in `tables.py`. If you need a keyed value that is not in `tables.py`, add it from your own module at import time with `tables.TABLES["your_table"] = {"basis": "rule" | "product", "believed_to_match": "...", "values": {...}}` so it shows up in the check sheet and carries the unverified status. If you find a bug in a shared file, work around it in your module and report it.
 4. Use `need(inputs, key, kind)` for must-have inputs. A missing must-have raises `ValueError` telling the AI to ask. Never guess, never default a must-have. Optional inputs may default, and the default is listed in the worksheet as a step or a warning.
 5. Every arithmetic step goes on the worksheet with `r.step(label, formula, substitution, result)`. The formula is in plain words and symbols. The substitution shows the electrician's own numbers.
 6. Every comparison a person would care about is an `r.check(name, passed, detail)`.
@@ -53,7 +63,7 @@ A pack of electrical calculators an electrician runs by talking to an AI. The AI
 
 ## Rules for every test file
 
-`tests/test_<name>.py`, standard `unittest`. At least five tests:
+`tests/calc_pack/test_<name>.py`, standard `unittest`. At least five tests:
 
 1. A case you worked by hand, with the hand calculation written in a comment, digits and all.
 2. A second hand case that lands on the other side of a limit (a failure).
@@ -61,11 +71,11 @@ A pack of electrical calculators an electrician runs by talking to an AI. The AI
 4. The picture starts with `<svg` and contains the headline number.
 5. An edge case specific to this calculator.
 
-Run from the `pack` folder: `python3 -m unittest discover -s tests`. Every test in the folder must pass, including the ones you did not write.
+Run from the repository root: `uv run pytest tests/calc_pack`, then `uv run python ops/check.py`. Every test must pass, including the ones you did not write.
 
 ## Rules for every skill file
 
-`skills/<name>/SKILL.md`, same sections as the conduit-fill example: frontmatter with `name: ohmni-<name>` and a `description` that says when to use it; What it answers; Work it out with them (talk first, ask only what's missing, read the inputs back and get a yes, run the command, answer first, show the picture, walk the worksheet, say every warning, offer what-ifs); If they want to know why (a journeyman explaining to a first-year, then point at the code file); What it will not do; Tables it uses.
+`src/ohmni_calc/skills/<name>/SKILL.md`, same sections as the conduit-fill example: frontmatter with `name: ohmni-<name>` and a `description` that says when to use it; What it answers; Work it out with them (talk first, ask only what's missing, read the inputs back and get a yes, run the command, answer first, show the picture, walk the worksheet, say every warning, offer what-ifs); If they want to know why (a journeyman explaining to a first-year, then point at the code file); What it will not do; Tables it uses.
 
 Voice: a 20-year Chicago general foreman talking to a sharp apprentice. Short plain sentences. No em-dashes or en-dashes anywhere, in code comments, strings, or markdown. Never write "it's not X, it's Y." No filler, no hedging, no "consult a professional."
 

@@ -52,6 +52,13 @@ def _limit_percent(n: int, nipple: bool) -> float:
     return t["over 2 conductors"]
 
 
+def _limit_rule() -> str:
+    """The fill rule as the worksheet prints it, read from the same table _limit_percent uses."""
+    t = tables.TABLES["conduit_fill_limit"]["values"]
+    return (f"1 wire {t['1 conductor']}%, 2 wires {t['2 conductors']}%, more than 2 wires {t['over 2 conductors']}%, "
+            f"nipple {t['nipple 24 in or less']}%")
+
+
 def _words(text: str) -> list:
     """Split what the user said into words, keeping THWN-2 and XHHW-2 whole and splitting THHN-THWN-2 into two."""
     s = str(text).upper()
@@ -338,7 +345,7 @@ def conduit_fill(inputs: dict) -> Result:
     if not nipple_given:
         r.step("Nipple", "not given", "taken as no, a full run (the lower limit)", "no")
     limit = _limit_percent(n, nipple)
-    r.step("Fill limit for this many wires", "1 wire 53%, 2 wires 31%, more than 2 wires 40%, nipple 60%",
+    r.step("Fill limit for this many wires", _limit_rule(),
            f"{n} wires, grounds counted" + (", nipple" if nipple else ""), f"{limit:.0f}%")
     doubt = any(row["d_thin"] != row["d_fat"] for row in rows)
 

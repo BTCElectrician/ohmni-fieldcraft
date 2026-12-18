@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Transformer sizing">
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  01</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Transformer sizing</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">What size transformer does this load need?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: transformer-capacity</text>
+<text x="70" y="214" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="start">480 V, 3-PHASE</text>
+<line x1="70" y1="262" x2="258" y2="262" stroke="#172d3b" stroke-width="3"/>
+<line x1="145" y1="271" x2="155" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="154" y1="271" x2="164" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="163" y1="271" x2="173" y2="253" stroke="#172d3b" stroke-width="2"/>
+<circle cx="292" cy="262" r="34" fill="#f8f7f3" stroke="#172d3b" stroke-width="3"/>
+<circle cx="344" cy="262" r="34" fill="none" stroke="#172d3b" stroke-width="3"/>
+<text x="286" y="270" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#12608a" font-weight="700" text-anchor="middle">Δ</text>
+<text x="351" y="270" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#12608a" font-weight="700" text-anchor="middle">Y</text>
+<text x="318" y="322" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">TRANSFORMER</text>
+<line x1="378" y1="262" x2="548" y2="262" stroke="#172d3b" stroke-width="3"/>
+<line x1="445" y1="271" x2="455" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="454" y1="271" x2="464" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="463" y1="271" x2="473" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="472" y1="271" x2="482" y2="253" stroke="#172d3b" stroke-width="2"/>
+<text x="420" y="214" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="start">208Y/120 V</text>
+<rect x="548" y="214" width="76" height="96" fill="white" stroke="#172d3b" stroke-width="3"/>
+<line x1="562" y1="232" x2="610" y2="232" stroke="#b9c5c9" stroke-width="3"/>
+<line x1="562" y1="247" x2="610" y2="247" stroke="#b9c5c9" stroke-width="3"/>
+<line x1="562" y1="262" x2="610" y2="262" stroke="#b9c5c9" stroke-width="3"/>
+<line x1="562" y1="277" x2="610" y2="277" stroke="#b9c5c9" stroke-width="3"/>
+<line x1="562" y1="292" x2="610" y2="292" stroke="#b9c5c9" stroke-width="3"/>
+<text x="586" y="334" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">175 A LOAD</text>
+<text x="660" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="660" y="248" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">kVA = 1.732 × V × A ÷ 1000</text>
+<text x="660" y="278" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">    = 1.732 × 208 × 175 ÷ 1000</text>
+<text x="660" y="316" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">    = 63.05 kVA</text>
+<rect x="70" y="410" width="820" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70" y="410" width="689.3" height="22" fill="#12608a"/>
+<line x1="759.3" y1="396" x2="759.3" y2="432" stroke="#172d3b" stroke-width="2"/>
+<text x="751.3100333908778" y="390" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="end">load 63.05 kVA</text>
+<text x="890" y="390" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="end">75 kVA</text>
+<text x="890" y="458" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#2f7d4f" font-weight="700" text-anchor="end">75 kVA is the next size up  ·  84% loaded</text>
+<text x="70" y="458" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Big motor starts, lots of electronics, lopsided phases?</text>
+<text x="70" y="476" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Hold the size and ask.</text>
+</svg>

@@ -1,15 +1,69 @@
+<img src="../docs/assets/spellbook/banner.svg" width="100%" alt="Ohmni Fieldcraft — The Spell Book">
+
 # Calculators and checks
 
-[Find a field skill](../skills/README.md) · [Try practice jobs](../examples/calculations/README.md)
+[Find a field skill](../skills/README.md) · [Try practice jobs](../examples/calculations/README.md) · [Formulas and source checks](../docs/calculator-sources.md)
 
-Here’s a quick test. Ask your agent to run the [40 kW practice load](../START-HERE.md#check-the-math) and show the worksheet. With 240 V single phase and 0.8 power factor, the sample gives **208.33 A**. Check the inputs and units beside the answer.
+Every card works two ways. **Ask your agent** and it runs the checked
+calculator and shows its work. Or **learn it yourself**: the method, a
+worked example and practice problems, no AI needed. All numbers on the
+cards are practice values. Check your own job, and get qualified review
+before you order or build.
 
-Your agent needs Python 3.12 or newer and uv to run the tools. [Get help with the first run](../START-HERE.md#running-a-calculator-for-the-first-time). You can read a drawing before setting this up.
+## Start with these five
 
-A calculation can finish and still tell you to hold the work. [See why a motor start can leave the transformer size open](../examples/calculations/README.md). Use these tools for practice and review. Qualified technical review is pending. [See the formulas, source checks and remaining assumptions](../docs/calculator-sources.md).
+### 01 · Transformer sizing
 
-Open a group to pick a task. The link shows the instructions your agent uses.
-The short name beside it identifies the exact tool on your receipt.
+[<img src="../docs/assets/spellbook/transformer-sizing.svg" width="100%" alt="One-line diagram: 480 V feeds a transformer, 208Y/120 V feeds a 175 A load. 1.732 × 208 × 175 ÷ 1000 = 63.05 kVA, so the 75 kVA transformer is next size up at 84% loaded.">](../knowledge/calculations/transformer-capacity.md)
+
+Turn a load in amps or kW into kVA and find the next size up.
+
+**Ask your agent:** “Size a transformer for a 175 A load at 208 V three-phase, fed from 480.”<br>
+[Learn it yourself](../knowledge/calculations/transformer-capacity.md) · [Worked example](../knowledge/calculations/transformer-capacity.md#worked-example) · `transformer-capacity`
+
+### 02 · Conduit fill
+
+[<img src="../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Cross-section of a 1.00 inch raceway holding five wires. Wire area 0.086 square inches over pipe area 0.785 is 11 percent, under the 40 percent limit for three or more wires.">](../knowledge/calculations/conduit-fill-study.md)
+
+Add up the wire areas, divide by the pipe, compare with the limit for that count.
+
+**Ask your agent:** “Will four 1/0 THHN and a #6 ground fit in 2-inch EMT?”<br>
+[Learn it yourself](../knowledge/calculations/conduit-fill-study.md) · [See it drawn](../examples/visuals/building-wire.md) · `conduit-fill`
+
+### 03 · Commercial service load
+
+[<img src="../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart: the bid needs 117 A on phase A and passes the 125 A main; the addendum with 30 kW of heat needs 165 A and fails both the 125 A main and the 150 A 1/0 copper.">](../examples/calculations/northline/README.md)
+
+Mechanical changed the heat after bid. Find out if the service you priced still works.
+
+**Ask your agent:** “Mechanical went from 18 to 30 kW of heat. Does our 125 A service still work?”<br>
+[Learn it yourself](../knowledge/calculations/commercial-service.md) · [Worked example](../examples/calculations/northline/README.md) · `commercial-service-study`
+
+### 04 · Adding a rooftop unit
+
+[<img src="../docs/assets/spellbook/rooftop-unit.svg" width="100%" alt="Three motors on a feeder, 20 A, 10 A and a new 30 A rooftop unit. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">](../workflows/commercial-addition.md)
+
+Add a motor to a feeder that already has motors. The biggest one sets the extra 25%.
+
+**Ask your agent:** “We’re adding a 30 A rooftop unit to this feeder. Does it still work?”<br>
+[Learn it yourself](../knowledge/calculations/commercial-addition.md) · [How the agent runs it](../workflows/commercial-addition.md) · `commercial-addition`
+
+### 05 · Motor start voltage dip
+
+[<img src="../docs/assets/spellbook/motor-start.svg" width="100%" alt="Voltage at the transformer drops 12 percent when the motor starts, then recovers. 600 A starting current over 250 A transformer current times 5 percent impedance is 12 percent.">](../knowledge/calculations/motor-start.md)
+
+Estimate how far the voltage sags at the transformer when a big motor starts.
+
+**Ask your agent:** “The new chiller pulls 600 A starting on a 250 A, 5% transformer. How bad is the dip?”<br>
+[Learn it yourself](../knowledge/calculations/motor-start.md) · [How the agent runs it](../workflows/motor-start.md) · `motor-start`
+
+## All calculators and checks
+
+Your agent needs Python 3.12 or newer and uv to run the tools. [Get help with the first run](../START-HERE.md#running-a-calculator-for-the-first-time).
+A calculation can finish and still tell you to hold the work. Open a group to
+pick a task. Each link opens the instructions your agent follows, written
+for the agent, not a lesson. To learn one yourself, start with the cards
+above. The short name beside it identifies the exact tool on your receipt.
 
 <details>
 <summary>Drawings, panels and takeoffs</summary>

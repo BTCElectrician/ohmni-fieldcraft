@@ -112,11 +112,20 @@ should tell you where the trail ends and which sheet would pick it back up.
 | [A returned submittal](START-HERE.md#did-the-submittal-change-our-order) | Did they answer the whole question? Show me what changes for our crew. |
 | [Turnover](START-HERE.md#check-the-work-across-trades) | Which data drops still need matching test reports? |
 | [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
-| [Gear](workflows/print-checks.md#before-the-gear-quote) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
-| [An upcoming pour](workflows/before-commitment.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
+| [Gear and feeders](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
+| [An upcoming pour or rough-in](examples/print-review/README.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
 | [A takeoff](START-HERE.md#check-a-count) | Did all 24 of these fixtures make it into the estimate? What would the difference cost us? |
 | [A revised set](workflows/drawing-revisions.md) | Which of yesterday's questions did this issue settle? What do I still need to ask? |
 | [Someone else's answer](START-HERE.md#check-an-answer) | Work it out from the prints first. Then check their answer against yours. |
+| [A new drawing issue](workflows/review-print-set.md) | Compare the new drawing issue with the last one. |
+| [A service study](examples/calculations/bullhead-city-service/) | Walk me through the service study. Which inputs did you have to assume? |
+| [A transformer that starts a motor](examples/calculations/README.md#try-a-transformer-calculation) | What changes if this transformer has to start a motor? |
+| [A walk with a punch list](examples/warehouse/punch-list.csv) | Keep a punch list while I walk the job. |
+| [Today's work](examples/warehouse/daily-report.md) | Here's what we got done today. Draft my report. |
+
+Already have a report form or a way of filing prints? Show Ohmni one
+example. It can follow that on the spot. If you want to save preferences
+for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## The calculators
 
@@ -131,20 +140,6 @@ ask it to show you the numbers it used.
 
 Use the results for practice and review. Qualified technical review is pending.
 The arc flash tool gathers inputs only. It cannot give incident energy or select PPE.
-
-## More ways to put it to work
-
-| Ask Ohmni | See an example |
-| --- | --- |
-| “Walk me through the service study. Which inputs did you have to assume?” | [Bullhead City service, panel and neutral studies](examples/calculations/bullhead-city-service/) |
-| “What changes if this transformer has to start a motor?” | [Transformer examples](examples/calculations/) |
-| “Compare the new drawing issue with the last one.” | [Revision review](workflows/review-print-set.md) |
-| “Keep a punch list while I walk the job.” | [Punch list](examples/warehouse/punch-list.csv) |
-| “Here's what we got done today. Draft my report.” | [Daily report](examples/warehouse/daily-report.md) |
-
-Already have a report form or a way of filing prints? Show Ohmni one
-example. It can follow that on the spot. If you want to save preferences
-for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## Did we buy that twice?
 
@@ -168,10 +163,10 @@ status and what the crew needs before anyone changes the order.
 
 </details>
 
-[Try a real drawing](#which-sweeps-do-we-order-for-h3) ·
+[Try a real drawing](#the-site-plan-says-2-inch-the-one-line-says-3-inch) ·
 [Check a 40 kW load](START-HERE.md#check-the-math)
 
-## Which sweeps do we order for H3?
+## The site plan says 2-inch. The one-line says 3-inch.
 
 The [original one-line, page 244](https://ftp.txdot.gov/plans/Facilities/2023/08%20August/SLBC%2014-380421317-REBID%20New%20Lockhart%20MNT%20Facility/14-21317r-plans.pdf#page=244)
 shows a 400 A panel at the equipment shed in Lockhart, Texas.

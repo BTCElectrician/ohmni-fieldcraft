@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" style="max-width:100%;height:auto" role="img" aria-label="Ohmni Fieldcraft spell book">
+<rect width="1200" height="300" fill="#172d3b"/>
+<line x1="0" y1="0" x2="0" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="40" y1="0" x2="40" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="80" y1="0" x2="80" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="120" y1="0" x2="120" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="160" y1="0" x2="160" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="200" y1="0" x2="200" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="240" y1="0" x2="240" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="280" y1="0" x2="280" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="320" y1="0" x2="320" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="360" y1="0" x2="360" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="400" y1="0" x2="400" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="440" y1="0" x2="440" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="480" y1="0" x2="480" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="520" y1="0" x2="520" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="560" y1="0" x2="560" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="600" y1="0" x2="600" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="640" y1="0" x2="640" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="680" y1="0" x2="680" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="720" y1="0" x2="720" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="760" y1="0" x2="760" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="800" y1="0" x2="800" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="840" y1="0" x2="840" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="880" y1="0" x2="880" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="920" y1="0" x2="920" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="960" y1="0" x2="960" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="1000" y1="0" x2="1000" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="1040" y1="0" x2="1040" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="1080" y1="0" x2="1080" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="1120" y1="0" x2="1120" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="1160" y1="0" x2="1160" y2="300" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="0" x2="1200" y2="0" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="40" x2="1200" y2="40" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="80" x2="1200" y2="80" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="120" x2="1200" y2="120" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="160" x2="1200" y2="160" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="200" x2="1200" y2="200" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="240" x2="1200" y2="240" stroke="#ffffff" stroke-opacity="0.04"/>
+<line x1="0" y1="280" x2="1200" y2="280" stroke="#ffffff" stroke-opacity="0.04"/>
+<rect x="60" y="56" width="4" height="188" fill="#c98a1b"/>
+<text x="88" y="86" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#c98a1b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="86" y="166" font-family="Georgia, 'Times New Roman', serif" font-size="72" fill="#f8f7f3" font-weight="400" text-anchor="start">The Spell Book</text>
+<text x="88" y="210" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#b9c5c9" font-weight="400" text-anchor="start">Calculators and checks for commercial electricians.</text>
+<text x="88" y="240" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#b9c5c9" font-weight="400" text-anchor="start">Ask your agent, or work it out yourself.</text>
+<line x1="820" y1="150" x2="880" y2="150" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<circle cx="902" cy="150" r="22" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<circle cx="936" cy="150" r="22" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<line x1="958" y1="150" x2="1020" y2="150" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<rect x="1020" y="116" width="44" height="68" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<line x1="1042" y1="184" x2="1042" y2="220" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<circle cx="1042" cy="242" r="22" stroke="#c98a1b" stroke-width="3" fill="none"/>
+<text x="1042" y="250" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#c98a1b" font-weight="700" text-anchor="middle">M</text>
+</svg>

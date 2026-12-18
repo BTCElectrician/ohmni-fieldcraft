@@ -1,4 +1,93 @@
-# Commercial motor and drive load additions
+# Adding a rooftop unit
+
+<img src="../../docs/assets/spellbook/rooftop-unit.svg" width="100%" alt="Three motors on a feeder, 20 A, 10 A and a new 30 A rooftop unit. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">
+
+[Back to the spell book](../../tools/README.md) · [Method record](#method-record)
+
+## Learn it yourself
+
+A feeder with several motors carries the biggest motor at 125% and the rest
+at 100%. When you add a motor, figure the group before and after. The
+difference is what the new motor really adds. If the new one is now the
+biggest, the extra 25% moves to it, so it adds more than its own amps.
+
+### The math
+
+| Step | How |
+| --- | --- |
+| Motor group | biggest motor × 1.25 + all the others |
+| Amps added | group after − group before |
+| kVA added, three phase | 1.732 × volts × amps added ÷ 1000 |
+| New demand | demand before + kVA added |
+
+Compare the new demand with the most the feeder is allowed to carry. That
+ceiling comes from the engineer's load calculation, not from the breaker
+size.
+
+Motor amps come from the full-load current tables for the horsepower and
+voltage (430.6), not from the nameplate.
+
+### Worked example
+
+A feeder has two motors, **20 A** and **10 A**. A new **30 A** rooftop unit
+goes on it. Existing demand is **60.0 kVA**, the ceiling is **80 kVA**, and
+the feeder is 400 V. That's a practice voltage that keeps the numbers round;
+real jobs are 208 or 480.
+
+1. Before: 20 × 1.25 + 10 = **35 A**
+2. After: the 30 A unit is now the biggest. 30 × 1.25 + 20 + 10 = **67.5 A**
+3. Amps added: 67.5 − 35 = 32.5 A
+4. kVA added: 1.732 × 400 × 32.5 ÷ 1000 = **22.5 kVA**
+5. New demand: 60.0 + 22.5 = **82.5 kVA**. The ceiling is 80 kVA, so it's
+   **over by 2.5 kVA**. Hold and ask the engineer.
+
+The common mistake is leaving the 25% on the old 20 A motor:
+20 × 1.25 + 10 + 30 = 65 A. That's 2.5 A low. When the biggest motor
+changes, refigure the whole group.
+
+### Try these
+
+1. A feeder has two 15 A motors. You add a 10 A motor. How many amps does
+   the group go up?
+2. A 480 V feeder has 12 A and 8 A motors. You add a 24 A motor. Existing
+   demand is 100 kVA and the ceiling is 125 kVA. Does it fit?
+
+<details>
+<summary>Answers</summary>
+
+1. Before: 15 × 1.25 + 15 = 33.75 A. After: 15 × 1.25 + 15 + 10 = 43.75 A.
+   It goes up 10 A. The biggest motor didn't change, so the new one adds
+   just its own amps.
+2. Before: 12 × 1.25 + 8 = 23 A. After: 24 × 1.25 + 12 + 8 = 50 A. Added:
+   27 A. kVA: 1.732 × 480 × 27 ÷ 1000 = 22.4 kVA. New demand: 122.4 kVA,
+   under 125 kVA. It fits, with 2.6 kVA to spare.
+
+</details>
+
+### When to stop and ask
+
+- **It's a packaged rooftop unit.** Its nameplate shows MCA (minimum circuit
+  ampacity) and MOCP (maximum overcurrent protection). Size the branch wire
+  from the MCA and keep the breaker at or below the MOCP. The MCA already
+  carries the 25% for the unit's own biggest motor, so don't add another
+  25% on top. Ask the engineer how the unit counts on the feeder.
+- **It's on a drive.** Use the drive's rated input current, not the motor's.
+- **The feeder's existing demand isn't known.** Without it, the answer is
+  only how much the load goes up, not whether it fits.
+- **The phases aren't balanced** or the new load is single phase. Check
+  each phase on its own.
+
+Fault current, the neutral and the breaker are separate checks.
+
+### Have your agent check you
+
+> Run commercial-addition. Motors on the feeder are 20 A and 10 A, and
+> we're adding a 30 A rooftop unit. The feeder is 400 V, demand is 60 kVA
+> and the ceiling is 80 kVA. Show me the worksheet.
+
+## Method record
+
+The record below is what the calculator follows and what a reviewer checks.
 
 Keep each source alternative visible. A panel VA entry, a motor output current,
 a drive rated input and a packaged unit's minimum circuit ampacity answer
@@ -55,7 +144,7 @@ established comparison.
 A confirmed three-wire addition gives zero direct neutral-connected load delta;
 it does not prove existing neutral adequacy or absence of harmonic effects.
 
-## Source record
+### Source record
 
 - NFPA, *NFPA70, National Electrical Code*,2023 edition:220.50(A), printed70-95/
   PDF98;430.24–26,70-345/PDF348;430.122(A)–(D),70-359/PDF362. Relevant original

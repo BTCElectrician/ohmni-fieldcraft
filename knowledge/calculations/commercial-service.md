@@ -1,4 +1,115 @@
-# Study whole-office service load and supplied capacity
+# Commercial service load
+
+<img src="../../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart: the bid needs 117 A on phase A and passes the 125 A main; the addendum with 30 kW of heat needs 165 A and fails both the 125 A main and the 150 A 1/0 copper.">
+
+[Back to the spell book](../../tools/README.md) · [Method record](#method-record)
+
+## Learn it yourself
+
+A service has to carry its load on its worst phase. Add up the amps on each
+phase. Anything that runs three hours or more counts at 125%; that's a
+**continuous** load. The rest counts at 100%. Then hold that number up
+against three things: the main, the wire at its terminals, and the wire
+after derating.
+
+### The math
+
+| Step | How |
+| --- | --- |
+| 120 V load on one phase | VA ÷ 120 |
+| 208 V load across two phases | VA ÷ 208, on **both** phases it touches |
+| Minimum for the main and the terminals | continuous × 1.25 + noncontinuous |
+| Load for the derated wire | continuous + noncontinuous, no 1.25 |
+
+Three checks, and all three have to pass:
+
+1. **The main** is at least the minimum.
+2. **The wire at its terminals** (the 75°C column) is at least the minimum.
+3. **The wire after derating** (90°C column × the derating factor) is at
+   least the plain load.
+
+The main also has to protect the wire. It can't be bigger than what the
+wire can carry.
+
+### Worked example
+
+This is the [Northline practice job](../../examples/calculations/northline/README.md),
+208Y/120 V, 1/0 copper, a 125 A main. Phase A carries 1,200 VA of lighting and
+1,200 VA of air handling (both continuous) and 2,400 VA of plug load
+(noncontinuous), all at 120 V. The electric heat is split into three equal
+banks, A-B, B-C and C-A, so phase A carries two of them.
+
+**At bid, 18 kW of heat,** 6,000 VA a bank:
+
+1. Lighting and air handling: 1,200 ÷ 120 + 1,200 ÷ 120 = 20 A
+2. Two heat banks: 2 × 6,000 ÷ 208 = 57.7 A
+3. Continuous: 20 + 57.7 = 77.7 A. Noncontinuous: 2,400 ÷ 120 = 20 A
+4. Minimum: 77.7 × 1.25 + 20 = **117 A**
+5. Main 125 A, pass. 1/0 at terminals 150 A, pass. 1/0 after derating
+   (four current-carrying wires): 170 × 0.80 = 136 A against 97.7 A, pass.
+
+**After the addendum, 30 kW of heat,** 10,000 VA a bank:
+
+1. Two heat banks: 2 × 10,000 ÷ 208 = 96.2 A
+2. Continuous: 20 + 96.2 = 116.2 A. Noncontinuous: still 20 A
+3. Minimum: 116.2 × 1.25 + 20 = **165 A**
+4. Main 125 A, **fail**. 1/0 at terminals 150 A, **fail**. After derating,
+   136 A against 136.2 A, **fail** by a hair.
+
+**Why a bigger main alone falls short.** The 1/0 is only good for 150 A at
+the terminals and 136 A after derating, so a 175 A main would sit on a wire
+it doesn't protect. The practice job tries the fixes in turn:
+
+- 150 A main on 2/0 (175 A terminals, 156 A derated): the wire passes, but
+  150 A is under 165 A.
+- 175 A main on 2/0: the main covers 165 A, but it's bigger than the 156 A
+  the wire can carry after derating.
+- 175 A main on 3/0 (200 A terminals, 180 A derated): everything passes.
+
+The fix is a bigger main **and** bigger wire. That's a change order, not a
+breaker swap.
+
+### Try these
+
+1. Phase A has 60 A continuous and 30 A noncontinuous. The wire is good for
+   115 A at its terminals. The main is 100 A. What passes?
+2. A 12,000 VA heater is connected A-B at 208 V. Phase A also has 20 A of
+   continuous lighting. Does a 100 A main cover phase A?
+
+<details>
+<summary>Answers</summary>
+
+1. 60 × 1.25 + 30 = 105 A. The wire passes (115 A). The main fails
+   (100 A). They're separate checks.
+2. Heater: 12,000 ÷ 208 = 57.7 A. Continuous: 57.7 + 20 = 77.7 A. Minimum:
+   77.7 × 1.25 = 97.1 A. A 100 A main covers it, barely. Check the other
+   phases and the derated wire before you call it good.
+
+</details>
+
+### When to stop and ask
+
+- **The phases aren't the same.** Run every phase. The worst one decides.
+- **The load list came from someone else's demand figures.** This check uses
+  the loads it's given. The engineer owns the demand calculation.
+- **It passes by a hair or fails by a hair.** Get the engineer's answer
+  in writing before you price around it.
+- **You want the next size up.** This check doesn't take any next-size-up
+  allowance for the main. Ask before you rely on one.
+- **The neutral, grounding, fault current or utility are in question.**
+  Each of those is its own check.
+
+Ampacities and sizes come from the job's drawings and the code tables, not
+from this page.
+
+### Have your agent check you
+
+> Run commercial-service-study on the Northline Bid and Addendum inputs.
+> Show me phase A, and show me why changing the main alone falls short.
+
+## Method record
+
+The record below is what the calculator follows and what a reviewer checks.
 
 Supply a conductor-count adjustment as a decimal at or below 1, for example
 0.80 for 80%. The bound does not verify the selected factor. Temperature
@@ -22,7 +133,7 @@ No source table data, protected prose, PDF or page images are shipped. Publishin
 The shared service load gate requires the established input's `load_basis_confirmed` and `article220_calculated_loads_confirmed` to be true, `special_load_rule` to be false, and no requested exceptional reliance. False/unknown required load assertions withhold the complete service result; they cannot be bypassed by adequate service ratings. The separate feeder's conductor ampacity, same-conductor or adjustment confirmation is not a service-load prerequisite. Unknown unused exception eligibility removes no ordinary requirement.
 
 
-## Balanced three-phase service capacity
+### Balanced three-phase service capacity
 
 The [invented balanced service example](../../examples/calculations/commercial-service-three-phase.json) preserves the original service inputs plus an explicitly balanced load inventory and separate `balanced_three_phase_service_inventory_and_equipment_scope_confirmed` assertion. Clear the legacy single-phase service assertion. Whole-service scope, service conductor/equipment sources and supplied minimum remain independent of feeder adequacy.
 

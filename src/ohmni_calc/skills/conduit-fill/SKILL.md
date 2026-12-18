@@ -46,7 +46,7 @@ A percent is not the whole test. Two wires side by side need the two diameters a
 
 All wires the same size get one break (believed to match Chapter 9 Table 1 Note 7): when the count that fits comes out 6.8 or 6.9, it rounds up to 7.
 
-Then show them the code: open `src/ohmni_calc/calc_conduit_fill.py`. It is short. Their numbers go in at the top.
+Then show them the code: open `src/ohmni_calc/calc_conduit_fill.py`. Their numbers go in at `conduit_fill`, and the fill limit comes from the table in `_limit_percent`.
 
 ## What it will not do
 

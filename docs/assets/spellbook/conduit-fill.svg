@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Conduit fill">
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  02</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Conduit fill</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">How much of the pipe do the wires take up?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: conduit-fill</text>
+<circle cx="250" cy="344" r="133" fill="#dfe5e7" stroke="#172d3b" stroke-width="2"/>
+<circle cx="250" cy="344" r="120" fill="white" stroke="#172d3b" stroke-width="2"/>
+<circle cx="224.3" cy="432.3" r="24.0" fill="#1d1d1d"/>
+<circle cx="224.3" cy="432.3" r="13.9" fill="#c07a3a"/>
+<circle cx="273.1" cy="434.0" r="24.0" fill="#b23a2e"/>
+<circle cx="273.1" cy="434.0" r="13.9" fill="#c07a3a"/>
+<circle cx="184.9" cy="419.4" r="12.0" fill="#12608a"/>
+<circle cx="184.9" cy="419.4" r="7.0" fill="#c07a3a"/>
+<circle cx="311.7" cy="415.1" r="12.0" fill="#2f7d4f"/>
+<circle cx="311.7" cy="415.1" r="7.0" fill="#c07a3a"/>
+<circle cx="249.1" cy="393.7" r="12.0" fill="#2f7d4f"/>
+<circle cx="249.1" cy="393.7" r="7.0" fill="#c07a3a"/>
+<line x1="130" y1="202" x2="370" y2="202" stroke="#52636c"/>
+<line x1="130" y1="195" x2="130" y2="209" stroke="#52636c"/>
+<line x1="370" y1="195" x2="370" y2="209" stroke="#52636c"/>
+<text x="250" y="194" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="middle">1.00 in inside</text>
+<text x="480" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="480" y="248" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="400" text-anchor="start">area of a circle = 0.7854 × d²</text>
+<text x="480" y="284" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">pipe inside     0.785 in²</text>
+<text x="480" y="312" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">5 wires total   0.086 in²</text>
+<text x="480" y="350" font-family="'Courier New', Courier, monospace" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">fill = 0.0864 ÷ 0.785 = 11.0%</text>
+<rect x="480" y="402" width="420" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="480" y="402" width="46.2" height="22" fill="#12608a"/>
+<line x1="648.0" y1="392" x2="648.0" y2="434" stroke="#b23a2e" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="656.0" y="392" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#b23a2e" font-weight="700" text-anchor="start">40% limit, 3 or more wires</text>
+<text x="480" y="452" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Count every wire: 3 conductors, the ground and the bond.</text>
+</svg>

@@ -1,4 +1,100 @@
-# 2023 ordinary conduit count-category and area study
+# Conduit fill
+
+<img src="../../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Cross-section of a 1.00 inch raceway holding five wires. Wire area 0.086 square inches over pipe area 0.785 is 11 percent, under the 40 percent limit for three or more wires.">
+
+[Back to the spell book](../../tools/README.md) · [Method record](#method-record)
+
+## Learn it yourself
+
+Conduit fill asks one thing: how much of the inside of the pipe do the wires
+take up? Add up the area of every wire, divide by the inside area of the
+pipe, and compare the percent with the limit for that many wires. The limit
+leaves room to pull the wire in without wrecking the insulation, and room
+for heat to get out.
+
+### The math
+
+| Step | How |
+| --- | --- |
+| Area of a circle | 0.7854 × diameter × diameter |
+| Pipe area | use the **inside** diameter of the pipe |
+| Wire area | use the **outside** diameter of each wire, insulation and all |
+| Fill | total wire area ÷ pipe area × 100 |
+
+0.7854 is π ÷ 4. The limit depends on how many wires are in the pipe:
+
+| Wires in the pipe | Limit |
+| --- | --- |
+| 1 | 53% |
+| 2 | 31% |
+| 3 or more | 40% |
+
+Count every wire that's pulled in: hots, neutrals, spares, the equipment
+ground and any bonding jumper. A bare ground still counts, but its area
+comes from a different table.
+
+### Worked example
+
+A pipe with a **1.00 in** inside diameter holds five wires: two at
+**0.20 in** across, plus three at **0.10 in** across. Those three are one
+conductor, the ground and the bond.
+
+1. Pipe: 0.7854 × 1.00 × 1.00 = **0.785 in²**
+2. Two big wires: 2 × 0.7854 × 0.20 × 0.20 = 0.0628 in²
+3. Three small wires: 3 × 0.7854 × 0.10 × 0.10 = 0.0236 in²
+4. All wires: 0.0628 + 0.0236 = **0.0864 in²**
+5. Fill: 0.0864 ÷ 0.785 = **11.0%**
+6. Five wires is "3 or more," so the limit is **40%**. 11% is well under it.
+
+These are practice sizes so the arithmetic stays clean. On a real job, read
+the pipe's inside area for its trade size from Chapter 9, Table 4, and each
+wire's area for its type and size from Table 5. Those tables already did the
+circle math, so add their areas instead of measuring.
+
+### Try these
+
+1. One wire, 0.60 in across, in a pipe 1.00 in inside. Does it fit?
+2. Four wires, 0.25 in across, in a pipe 0.80 in inside. What's the fill?
+   Now add a 0.15 in ground. Still OK?
+
+<details>
+<summary>Answers</summary>
+
+1. Wire: 0.7854 × 0.60 × 0.60 = 0.283 in². Pipe: 0.785 in². Fill:
+   0.283 ÷ 0.785 = 36%. One wire is allowed 53%, so it's fine.
+2. Pipe: 0.7854 × 0.80 × 0.80 = 0.503 in². Wires: 4 × 0.7854 × 0.25 × 0.25
+   = 0.196 in². Fill: 0.196 ÷ 0.503 = 39.1%, just under 40%. The ground adds
+   0.7854 × 0.15 × 0.15 = 0.018 in², so the total is 0.214 in² and the fill is
+   0.214 ÷ 0.503 = 42.6%. That's over 40%. Forgetting the ground is how a pipe
+   that "fits" on paper fails.
+
+</details>
+
+### When to stop and ask
+
+- **It's a short nipple.** A run of 24 in or less between boxes is allowed
+  60%. Ask before you count on that.
+- **It's a cable,** such as MC or a multiconductor tray cable, or the wires
+  are bundled. A cable counts as one wire, and an oval cable is figured
+  from its widest side.
+- **It's close to the limit.** Fill says the area is allowed. It doesn't
+  say the pull will go. Bends, length and jam ratio still matter.
+- **You're counting how many wires fit.** The code tables for same-size
+  wires have their own rounding rule, so a count can differ a little from
+  this area check.
+
+Wire heat is a separate check. More than three current-carrying wires in a
+pipe lowers what each one can carry.
+
+### Have your agent check you
+
+> Run the conduit fill study for a 1.00 in inside-diameter pipe with two
+> 0.20 in wires and three 0.10 in wires. One of the small ones is the ground
+> and one is the bond. Show me the worksheet.
+
+## Method record
+
+The record below is what the calculator follows and what a reviewer checks.
 
 This slice selects the numeric count category and evaluates the supplied actual
 conductor area using the existing conduit geometry. It does not determine
@@ -7,7 +103,7 @@ No NFPA percentage or dimension table is embedded. A private host lookup and
 confirmation supply the applicable selected percentage when a comparison is
 requested; category/geometry mode needs no percentage at all.
 
-## Original source and boundaries
+### Original source and boundaries
 
 The original 2023 NEC Chapter 9 Table 1 and Notes (1)–(10), printed 70-715 /
 PDF 718, were visually inspected. The source identity, checksum, notes and rights
@@ -51,7 +147,7 @@ comparison outside a supplied percentage does not establish a code violation;
 maximum permitted count and compliance remain undetermined. Unknown eligibility
 for an unused rounding rule does not silently invoke it.
 
-## Shared calculation and input precision
+### Shared calculation and input precision
 
 `C01.conduit-fill-study.nec-2023.v2` calls
 `calculations.visual.conduit_values` unchanged; no geometry equation or numeric
@@ -76,7 +172,7 @@ selection, all ground/bonding entries, source-category changes, every unsupporte
 or unknown screen, Note 7 exclusion, numeric boundaries, canonical geometry
 reuse, context isolation, source safety and paired CLI replay.
 
-## What remains separate
+### What remains separate
 
 Source/value applicability, adopted edition/amendments,
 physical packing, jamming, cable pulling, bend radius, ampacity/adjustments,
@@ -85,7 +181,7 @@ study. One-conductor diameter fit is not proof that the complete bundle can be
 installed. No conductor/raceway choice or maximum capacity is recommended.
 
 
-## Mixed-diameter extension
+### Mixed-diameter extension
 
 Existing inputs retain `common_diameter` geometry by default. Optional `grouped_diameters` requires a nonempty sourced group list and no common OD. Each group has disjoint ordinary/neutral/spare, equipment-grounding and bonding counts, a known applicable round insulated OD, its own source and positive dimension-applicability confirmation. Confirm all groups are individual round insulated conductors; a group is a data grouping, never a cable or tied assembly. Group IDs are unique and each group has physical entries. Aggregate ordinary, ground and bonding counts must each reconcile independently; a same-total swap between roles does not bypass this check. Every mismatch or unknown group/source confirmation withholds all geometry and percentage output.
 

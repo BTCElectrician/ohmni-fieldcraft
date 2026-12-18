@@ -1,4 +1,4 @@
-"""Portable shared check: links, workflow routes, instructions, dependency direction, lint, tests."""
+"""Portable shared check: links, workflow routes, instructions, tool listing, dependency direction, lint, tests."""
 
 import ast
 import re
@@ -63,6 +63,14 @@ def validate_instruction_files() -> None:
     if not (ROOT / "AGENTS.md").is_file() or (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() != "@AGENTS.md": fail("shared contributor instructions invalid")
 
 
+def validate_tool_listing() -> None:
+    """Every registered calculator, engine ones included, is named in backticks in tools/README.md."""
+    from ohmni_fieldcraft.services.tools import TOOLS
+    listed = set(re.findall(r"`([a-z][a-z0-9-]+)`", (ROOT / "tools" / "README.md").read_text(encoding="utf-8")))
+    missing = sorted(set(TOOLS) - listed)
+    if missing: fail(f"calculators missing from tools/README.md: {missing}")
+
+
 def _module_name(package: Path, path: Path) -> str: return ".".join(path.relative_to(package.parent).with_suffix("").parts)
 
 
@@ -112,7 +120,7 @@ def run(command: list[str]) -> None: subprocess.run(command, cwd=ROOT, check=Tru
 
 def main() -> None:
     validate_skill_discovery()
-    validate_relative_links(); validate_workflow_routes(); validate_instruction_files(); validate_architecture()
+    validate_relative_links(); validate_workflow_routes(); validate_instruction_files(); validate_architecture(); validate_tool_listing()
     run([sys.executable, "-m", "ruff", "check", "."]); run([sys.executable, "-m", "pytest"]); run(["git", "diff", "--check"]); print("Fieldcraft checks passed")
 
 

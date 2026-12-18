@@ -146,8 +146,10 @@ show what comes with the equipment. It can't tell you what you bought.
 | Residential | Did the owner's appliance change make it into the plan and our order for this unit? |
 | Turnover | Compare the closeout list with what's in the folder. Which reports are missing, and which still need acceptance? |
 
-[Try a fictional rough-in and controls check](examples/print-review/coordination.md).
-On your job, ask “Put those findings in an unsent draft for my PM. Keep the
+To see a worked answer, open the [Lockhart H3 comparison](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3):
+the site plan and the one-line disagree on pipe size. For practice on your
+own, try the [fictional rough-in and controls check](examples/print-review/coordination.md).
+That one has no answer key. On your job, ask “Put those findings in an unsent draft for my PM. Keep the
 links beside each item and say what came from me.”
 
 ## Check a count
@@ -271,6 +273,7 @@ If you edited the kit or see a conflict, stop and ask for help keeping your chan
 
 - [Claude Code setup notes](docs/setup/claude-code.md)
 - [Codex setup notes](docs/setup/codex.md)
+- **Setting this up at a company?** Hand your IT department [this one-page summary](docs/setup/for-your-it-department.md). It covers what gets installed, where job data goes and which AI accounts to buy.
 - **Antigravity.** Add the Fieldcraft folder to your Antigravity project.
   Antigravity documents the workspace instructions and skill locations
   Fieldcraft uses. A first-time walkthrough passed in Antigravity's

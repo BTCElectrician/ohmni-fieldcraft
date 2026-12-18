@@ -1,6 +1,6 @@
 ---
 name: fieldcraft-visuals
-description: Work through and practice conduit fill (raceway area, for raceways and cables the calc engine does not list) and rolling offsets with checked Fieldcraft Python and printable sheets. Create fictional practice problems and explain the schematic limits.
+description: Draw a conduit area picture from supplied raceway and cable dimensions, for raceways and cables the calc engine does not list (it does not decide fill; use the engine's conduit-fill for that), and work rolling-offset geometry, with checked Fieldcraft Python and printable sheets. Create fictional practice problems and explain the schematic limits.
 ---
 
 Read [the canonical Fieldcraft skill](../../../skills/fieldcraft-visuals/SKILL.md)

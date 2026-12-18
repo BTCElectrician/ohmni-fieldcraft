@@ -143,6 +143,7 @@ Select the task's instructions yourself:
 | "Work the office service demand from the schedules." | [Commercial office service study](workflows/commercial-service.md) |
 | "Check this office load and feeder." | [Commercial office feeder study](workflows/commercial-feeder.md) |
 | "Check this feeder under the 2023 code." | [2023 feeder ampacity comparison](workflows/feeder-ampacity.md) |
+| "Do these wires fit in this pipe?" / "What size conduit do I need?" | [calculations: the engine](workflows/engine-calculations.md), `conduit-fill` |
 | "Check this 2023 conduit fill with supplied diameters." | [2023 conduit fill study](workflows/conduit-fill-study.md) |
 | "Help me organize these electrical loads." | [load schedule](workflows/load-schedule.md) |
 | "Study the 2023 minimum lighting load for an office." | [2023 office lighting study](workflows/lighting-load.md) |

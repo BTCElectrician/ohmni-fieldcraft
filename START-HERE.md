@@ -146,7 +146,7 @@ show what comes with the equipment. It can't tell you what you bought.
 | Residential | Did the owner's appliance change make it into the plan and our order for this unit? |
 | Turnover | Compare the closeout list with what's in the folder. Which reports are missing, and which still need acceptance? |
 
-To see a worked answer, open the [Lockhart H3 comparison](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3):
+To see a worked drawing conflict, open the [Lockhart H3 comparison](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3):
 the site plan and the one-line disagree on pipe size. For practice on your
 own, try the [fictional rough-in and controls check](examples/print-review/coordination.md).
 That one has no answer key. On your job, ask “Put those findings in an unsent draft for my PM. Keep the

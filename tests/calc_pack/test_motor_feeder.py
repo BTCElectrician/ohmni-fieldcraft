@@ -1,4 +1,4 @@
-"""Motor feeder against contracts/motor-feeder.md. Run: python3 -m unittest discover -s tests
+"""Motor feeder against contracts/motor-feeder.md. Run: uv run pytest tests/calc_pack
 
 Every hand case in the contract is a test here, numbered the same. The arithmetic is in the comments, worked apart
 from the calculator. Table 430.250 at 460 V: 2 hp 3.4 A, 5 hp 7.6, 20 hp 27, 25 hp 34, 30 hp 40, 50 hp 65,

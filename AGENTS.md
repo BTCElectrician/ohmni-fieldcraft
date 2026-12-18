@@ -37,11 +37,14 @@ maintainer notes in `.maintainer/`; disposable notes go in the ignored
 behavior. New calculators go in the calc engine as
 `src/ohmni_calc/calc_<name>.py` and register themselves with `@register`;
 `src/ohmni_fieldcraft/services/tools.py` and the CLI pick them up by name.
-Keyed code values live in `src/ohmni_calc/tables.py`, signed in
-`verified*.json`. Each calculator also needs a test in `tests/calc_pack/`, an
-agent page at `src/ohmni_calc/skills/<name>/SKILL.md`, a listing in
-`tools/README.md` and a source entry in `docs/*-sources.md`; follow the
-checklist in `src/ohmni_calc/BUILD_SPEC.md`. The older tools in
+Keyed code values are entries in `tables.TABLES`: shared ones in
+`src/ohmni_calc/tables.py`, new ones added by the calculator's own module;
+checked ones are signed in `verified*.json`. Each calculator also needs a
+test in `tests/calc_pack/`, an agent page at
+`src/ohmni_calc/skills/<name>/SKILL.md`, a listing in `tools/README.md`, a
+source entry in the calculator, circuit, installation or study sources page
+under `docs/`, and an update to `ops/wheel_smoke.py`; follow the checklist in
+`src/ohmni_calc/BUILD_SPEC.md`. The older tools in
 `src/ohmni_fieldcraft/calculations/` (pure math, each with a contract and a
 service, registered by hand in `tools.py`) are maintained there; do not start
 new calculators there. Never duplicate formulas in docs, skills or
@@ -51,8 +54,8 @@ facts, electrical applicability or approvals; preserve unknowns, revisions,
 original inputs and user-edited files.
 
 **Checks.** Run `uv run python ops/check.py` (links, dependency direction,
-ruff, pytest, whitespace). For packaging changes also run `uv build` and
-`uv run python ops/wheel_smoke.py`. Keep commands portable across macOS,
+ruff, pytest, whitespace). For packaging changes and new calculators also run
+`uv build` and `uv run python ops/wheel_smoke.py`. Keep commands portable across macOS,
 Windows and Linux. Report any check you could not run.
 
 ## Authority

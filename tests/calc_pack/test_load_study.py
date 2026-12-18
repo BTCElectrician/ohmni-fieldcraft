@@ -1,6 +1,6 @@
 """The load study against contracts/load-study.md: the 26 hand cases, the rules, and the picture.
 
-Run from the pack folder: python3 -m unittest discover -s tests
+Run: uv run pytest tests/calc_pack/test_load_study.py
 """
 import copy
 import csv

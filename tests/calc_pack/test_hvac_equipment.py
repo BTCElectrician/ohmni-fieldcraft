@@ -1,4 +1,4 @@
-"""Air conditioning and refrigeration circuit against contracts/hvac-equipment.md. Run: python3 -m unittest discover -s tests
+"""Air conditioning and refrigeration circuit against contracts/hvac-equipment.md. Run: uv run pytest tests/calc_pack
 
 Every hand case in the contract is a test here, numbered the same. The arithmetic is in the comments, worked apart
 from the calculator. Table values used: Table 310.15(B)(16) copper #14 15/20/20, #12 20/25/30, #10 30/35/40,

@@ -1,8 +1,10 @@
 # Practice calculations
 
-[Browse all calculators and checks](../../tools/README.md). Each example
-below has a page you can read on your own. The small *input* links open the
-file the calculator reads. Hand one to your agent if you'd rather it run the
+[Browse all calculators and checks](../../tools/README.md). For learning
+on your own, start with the five lessons in the
+[spell book](../../tools/README.md#start-with-these-five). Most other
+notes below are method notes written for a reviewer, so they read denser.
+The small *input* links open the file the calculator reads. Hand one to your agent if you'd rather it run the
 numbers and show you the saved worksheet. Use these for practice only.
 
 - **Size a commercial service.** [Northline Studio](northline/README.md) follows a heater change from the mechanical schedule to the electrical estimate.
@@ -46,7 +48,7 @@ from that real manufacturer's data.
 
 | Read it yourself | Or ask your agent | What you can learn |
 | --- | --- | --- |
-| [Power to current](../../START-HERE.md#check-the-math) | “Show me the power example.” ([input](electrical-power.json)) | Convert 40 kW at 0.8 power factor to 50 kVA, then find line current at 240 V single phase. |
+| [Power to current](../../knowledge/calculations/transformer-capacity.md#the-math) | “Show me the power example.” ([input](electrical-power.json)) | Convert 40 kW at 0.8 power factor to 50 kVA, then find line current at 240 V single phase. |
 | [Size from a load](../../knowledge/calculations/transformer-capacity.md#worked-example) | “Walk me through the transformer load.” ([input](transformer-capacity.json)) | A 175 A load at 208 V three phase works out to about 63.05 kVA. Compare it with a supplied 75 kVA rating. |
 | [Rated currents](../../modules/transformers/EXN75T3H.md) | “Help me check the rated currents.” ([input](transformer-nameplate.json)) | At 75 kVA, calculate about 90.21 A at 480 V and 208.18 A at 208 V. |
 | [When to stop and ask](../../knowledge/calculations/transformer-capacity.md#when-to-stop-and-ask) | “Why won't it choose a size in the motor-starting example?” ([input](transformer-withheld.json)) | See why load kVA alone does not settle a transformer choice when motor starting matters. |

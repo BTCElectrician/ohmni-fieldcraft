@@ -2,7 +2,7 @@
 
 The Nov 30 review: the voltage drop worksheet showed 3.00% next to a FAIL when the drop was just over 3 percent.
 The comparison was right; the printed figure hid why. These cases sit just over a line and check that every place
-the worksheet prints the figure shows it on its true side. Run: python3 -m unittest discover -s tests"""
+the worksheet prints the figure shows it on its true side. Run: uv run pytest tests/calc_pack"""
 import re
 import unittest
 

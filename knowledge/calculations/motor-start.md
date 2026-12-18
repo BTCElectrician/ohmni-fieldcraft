@@ -12,9 +12,11 @@ some voltage inside itself when it carries current. Big rush, big loss. The
 lights blink, and contactors and drives on the same transformer can drop out.
 
 The **impedance** on the nameplate, like 5%, tells you how much voltage the
-transformer loses at its full rated current. At rated current it loses about
-5%. At twice rated current, about 10%. So the dip is roughly how many times
-rated current the motor pulls, times the impedance.
+transformer loses inside itself at its full rated current. A starting motor
+draws current at a low power factor, so nearly all of that loss shows up as
+a voltage dip: about 5% at rated current, about 10% at twice rated current.
+So the dip is roughly how many times rated current the motor pulls, times
+the impedance.
 
 ### The math
 
@@ -32,7 +34,7 @@ drive changes it, so use the number for how this motor will actually start.
 ### Worked example
 
 A new chiller motor pulls **600 A** locked-rotor. The transformer feeding it
-is rated **250 A** on the secondary, with **5%** impedance.
+is rated **250 A** on its 208 V secondary, with **5%** impedance.
 
 1. Times rated current: 600 ÷ 250 = 2.4
 2. Dip: 2.4 × 5% = **12%**
@@ -76,6 +78,9 @@ Stop and ask when:
   add up.
 - **Sensitive equipment shares the transformer,** such as drives, controls
   or IT gear.
+- **The motor can start on a standby generator,** like a fire pump or a
+  chiller on emergency power. A generator dips far more than a utility
+  transformer. That's a generator sizing question for the engineer.
 
 Starting torque, the starter and the motor's protection are separate
 questions.

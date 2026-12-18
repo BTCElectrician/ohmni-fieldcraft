@@ -1,6 +1,6 @@
 """The one-line study contract (contracts/one-line-study.md): its 18 hand cases, its refusals, and the checks that
 carried over from the earlier builds. Every figure is the page's or worked in an independent script (ol_ref2.py, with
-fault figures from fc_ref2.py). Run: python3 -m unittest discover -s tests"""
+fault figures from fc_ref2.py). Run: uv run pytest tests/calc_pack"""
 import copy
 import pathlib
 import unittest

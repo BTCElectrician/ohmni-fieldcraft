@@ -1,7 +1,7 @@
 """The fault-current contract (contracts/fault-current.md): its 32 hand cases, its refusals, and the picture.
 
 Every number here is the contract's, worked in an independent script that does not import the calculator.
-Run: python3 -m unittest discover -s tests
+Run: uv run pytest tests/calc_pack
 """
 import copy
 import html

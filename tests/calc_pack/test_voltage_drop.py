@@ -1,4 +1,4 @@
-"""Hand-checked cases for voltage drop. Run: python3 -m unittest discover -s tests"""
+"""Hand-checked cases for voltage drop. Run: uv run pytest tests/calc_pack"""
 import unittest
 
 import ohmni_calc

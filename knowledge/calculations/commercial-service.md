@@ -28,8 +28,9 @@ Three checks, and all three have to pass:
 3. **The wire after derating** (90°C column × the derating factor) is at
    least the plain load.
 
-The main also has to protect the wire. It can't be bigger than what the
-wire can carry.
+The main also has to protect the wire. This check holds the main at or
+below what the wire carries after derating. The code's next-size-up rule
+can allow one size more; this check doesn't use it (see below).
 
 ### Worked example
 
@@ -37,16 +38,21 @@ This is the [Northline practice job](../../examples/calculations/northline/READM
 208Y/120 V, 1/0 copper, a 125 A main. Phase A carries 1,200 VA of lighting and
 1,200 VA of air handling (both continuous) and 2,400 VA of plug load
 (noncontinuous), all at 120 V. The electric heat is split into three equal
-banks, A-B, B-C and C-A, so phase A carries two of them.
+banks, A-B, B-C and C-A, so phase A carries two of them. The heat counts as
+continuous.
 
 **At bid, 18 kW of heat,** 6,000 VA a bank:
 
 1. Lighting and air handling: 1,200 ÷ 120 + 1,200 ÷ 120 = 20 A
-2. Two heat banks: 2 × 6,000 ÷ 208 = 57.7 A
+2. Two heat banks: 2 × 6,000 ÷ 208 = 57.7 A. Adding the two banks straight
+   is a safe upper bound. They're out of step, so the real current is lower
+   (the saved worksheet shows about 90 A on phase A in all), but the check
+   uses the bound.
 3. Continuous: 20 + 57.7 = 77.7 A. Noncontinuous: 2,400 ÷ 120 = 20 A
 4. Minimum: 77.7 × 1.25 + 20 = **117 A**
 5. Main 125 A, pass. 1/0 at terminals 150 A, pass. 1/0 after derating
-   (four current-carrying wires): 170 × 0.80 = 136 A against 97.7 A, pass.
+   (the practice job counts four current-carrying wires, neutral included):
+   170 × 0.80 = 136 A against 97.7 A, pass.
 
 **After the addendum, 30 kW of heat,** 10,000 VA a bank:
 
@@ -56,25 +62,32 @@ banks, A-B, B-C and C-A, so phase A carries two of them.
 4. Main 125 A, **fail**. 1/0 at terminals 150 A, **fail**. After derating,
    136 A against 136.2 A, **fail** by a hair.
 
+All three fails use the safe upper bound. At the worksheet's real phase A
+current, about 123 A, the 1/0 would pass, barely, and only the main would
+fail. A close call like that goes to the engineer before anyone prices the
+fix.
+
 **Why a bigger main alone falls short.** The 1/0 is only good for 150 A at
-the terminals and 136 A after derating, so a 175 A main would sit on a wire
-it doesn't protect. The practice job tries the fixes in turn:
+the terminals and 136 A after derating, so in this check a 175 A main
+would sit on a wire it doesn't protect. The practice job tries the fixes in
+turn:
 
 - 150 A main on 2/0 (175 A terminals, 156 A derated): the wire passes, but
   150 A is under 165 A.
 - 175 A main on 2/0: the main covers 165 A, but it's bigger than the 156 A
-  the wire can carry after derating.
+  the wire can carry after derating. The next-size-up rule might allow it;
+  that's the engineer's call, not this check's.
 - 175 A main on 3/0 (200 A terminals, 180 A derated): everything passes.
 
-The fix is a bigger main **and** bigger wire. That's a change order, not a
-breaker swap.
+Under this check, the fix is a bigger main **and** bigger wire. That's a
+change order, not a breaker swap.
 
 ### Try these
 
 1. Phase A has 60 A continuous and 30 A noncontinuous. The wire is good for
    115 A at its terminals. The main is 100 A. What passes?
-2. A 12,000 VA heater is connected A-B at 208 V. Phase A also has 20 A of
-   continuous lighting. Does a 100 A main cover phase A?
+2. A 12,000 VA heater, a continuous load, is connected A-B at 208 V. Phase A
+   also has 20 A of continuous lighting. Does a 100 A main cover phase A?
 
 <details>
 <summary>Answers</summary>
@@ -109,7 +122,12 @@ from this page.
 
 ## Method record
 
-The record below is what the calculator follows and what a reviewer checks.
+The lesson above uses `commercial-service-study`, which checks a wye
+service phase by phase. Its method is on its
+[agent page](../../src/ohmni_calc/skills/commercial-service-study/SKILL.md)
+and in the [Northline worksheets](../../examples/calculations/northline/README.md).
+The record below is for `commercial-service-2023`, the older check for a
+single-phase or balanced service, and is what a reviewer checks for that tool.
 
 Supply a conductor-count adjustment as a decimal at or below 1, for example
 0.80 for 80%. The bound does not verify the selected factor. Temperature

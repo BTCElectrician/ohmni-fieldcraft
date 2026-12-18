@@ -31,6 +31,7 @@ artifacts = ["src/ohmni_fieldcraft/resources/**"]
 "docs/assets/ahu-2-route.jpg" = "ohmni_fieldcraft/resources/toolkit/docs/assets/ahu-2-route.jpg"
 "docs/assets/fieldcraft.png" = "ohmni_fieldcraft/resources/toolkit/docs/assets/fieldcraft.png"
 "docs/assets/blue-hour-guide.jpg" = "ohmni_fieldcraft/resources/toolkit/docs/assets/blue-hour-guide.jpg"
+"docs/assets/spellbook" = "ohmni_fieldcraft/resources/toolkit/docs/assets/spellbook"
 "README.md" = "ohmni_fieldcraft/resources/README.md"
 "AGENT_GUIDE.md" = "ohmni_fieldcraft/resources/toolkit/AGENT_GUIDE.md"
 "SOUL.md" = "ohmni_fieldcraft/resources/toolkit/SOUL.md"

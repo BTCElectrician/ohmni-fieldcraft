@@ -28,7 +28,8 @@ amps = kVA × 1000 ÷ (1.732 × volts).
 A panel on the secondary carries **175 A** at **208Y/120 V, three phase**.
 It's fed from 480 V.
 
-1. kVA = 1.732 × 208 × 175 ÷ 1000 = **63.05 kVA**
+1. kVA = √3 × 208 × 175 ÷ 1000 = **63.05 kVA**. With 1.732 on a
+   calculator you get 63.04; the last digit doesn't change the size.
 2. Common three-phase sizes run 45, 75, 112.5 and 150 kVA. The first one at
    or above 63.05 is **75 kVA**.
 3. Loading: 63.05 ÷ 75 = **84%**.

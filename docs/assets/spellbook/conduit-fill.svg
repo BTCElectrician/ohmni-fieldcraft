@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Conduit fill">
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Conduit fill">
+<style>text{white-space:pre}</style>
 <rect width="960" height="540" fill="#f8f7f3"/>
 <rect x="40" y="30" width="3" height="480" fill="#12608a"/>
 <text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
@@ -8,14 +9,14 @@
 <text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">How much of the pipe do the wires take up?</text>
 <line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
 <text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
-<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: conduit-fill</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tools: conduit-fill, conduit-fill-2023</text>
 <circle cx="250" cy="344" r="133" fill="#dfe5e7" stroke="#172d3b" stroke-width="2"/>
 <circle cx="250" cy="344" r="120" fill="white" stroke="#172d3b" stroke-width="2"/>
 <circle cx="224.3" cy="432.3" r="24.0" fill="#1d1d1d"/>
 <circle cx="224.3" cy="432.3" r="13.9" fill="#c07a3a"/>
 <circle cx="273.1" cy="434.0" r="24.0" fill="#b23a2e"/>
 <circle cx="273.1" cy="434.0" r="13.9" fill="#c07a3a"/>
-<circle cx="184.9" cy="419.4" r="12.0" fill="#12608a"/>
+<circle cx="184.9" cy="419.4" r="12.0" fill="#8a969c"/>
 <circle cx="184.9" cy="419.4" r="7.0" fill="#c07a3a"/>
 <circle cx="311.7" cy="415.1" r="12.0" fill="#2f7d4f"/>
 <circle cx="311.7" cy="415.1" r="7.0" fill="#c07a3a"/>
@@ -28,7 +29,7 @@
 <text x="480" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
 <text x="480" y="248" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="400" text-anchor="start">area of a circle = 0.7854 × d²</text>
 <text x="480" y="284" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">pipe inside     0.785 in²</text>
-<text x="480" y="312" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">5 wires total   0.086 in²</text>
+<text x="480" y="312" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">5 wires total   0.0864 in²</text>
 <text x="480" y="350" font-family="'Courier New', Courier, monospace" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">fill = 0.0864 ÷ 0.785 = 11.0%</text>
 <rect x="480" y="402" width="420" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
 <rect x="480" y="402" width="46.2" height="22" fill="#12608a"/>

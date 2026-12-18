@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Transformer sizing">
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Transformer sizing">
+<style>text{white-space:pre}</style>
 <rect width="960" height="540" fill="#f8f7f3"/>
 <rect x="40" y="30" width="3" height="480" fill="#12608a"/>
 <text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
@@ -33,9 +34,9 @@
 <line x1="562" y1="292" x2="610" y2="292" stroke="#b9c5c9" stroke-width="3"/>
 <text x="586" y="334" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">175 A LOAD</text>
 <text x="660" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
-<text x="660" y="248" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">kVA = 1.732 × V × A ÷ 1000</text>
-<text x="660" y="278" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">    = 1.732 × 208 × 175 ÷ 1000</text>
-<text x="660" y="316" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">    = 63.05 kVA</text>
+<text x="660" y="248" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">kVA = √3 × V × A ÷ 1000</text>
+<text x="660" y="278" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">    = √3 × 208 × 175 ÷ 1000</text>
+<text x="660" y="316" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">   = 63.05 kVA</text>
 <rect x="70" y="410" width="820" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
 <rect x="70" y="410" width="689.3" height="22" fill="#12608a"/>
 <line x1="759.3" y1="396" x2="759.3" y2="432" stroke="#172d3b" stroke-width="2"/>

@@ -5,12 +5,13 @@ Read this whole file, then `src/ohmni_calc/core.py`, `src/ohmni_calc/tables.py`,
 ## Checklist for a new calculator
 
 1. `src/ohmni_calc/calc_<name_with_underscores>.py`, registered with `@register(...)`. Fieldcraft's tool list (`src/ohmni_fieldcraft/services/tools.py`) and CLI pick it up by name; do not register it there.
-2. Any keyed table it reads, with its status (rule 3). Signed values are hash-checked against `verified.json` and `verified_2023.json`.
+2. Any keyed table it reads, with its status (rule 3). Signed values are hash-checked against `verified.json` and `verified_2023.json`. A new table that isn't a national or local code table also goes in `_VERIFICATION_GROUPS` in `src/ohmni_calc/worksheet_sources.py`; `tests/calc_pack/test_source_coverage.py` fails without it.
 3. `tests/calc_pack/test_<name>.py` (the test rules below).
 4. `src/ohmni_calc/skills/<name>/SKILL.md` (the skill rules below).
 5. A card or line for it in `tools/README.md`, the list electricians read.
 6. Its source section in the matching `docs/*-sources.md` (circuit, installation, study or calculator); `tests/calc_pack/test_source_coverage.py` fails without it.
-7. `uv run python ops/check.py` passes.
+7. Add the tool to `ENGINE_TOOLS` in `ops/wheel_smoke.py`, and update its table and signed-table counts if you added tables.
+8. `uv run python ops/check.py`, `uv build` and `uv run python ops/wheel_smoke.py` pass. CI runs all three.
 
 ## What this is
 

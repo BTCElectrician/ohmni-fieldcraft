@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Commercial service load">
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Commercial service load">
+<style>text{white-space:pre}</style>
 <rect width="960" height="540" fill="#f8f7f3"/>
 <rect x="40" y="30" width="3" height="480" fill="#12608a"/>
 <text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
@@ -19,13 +20,13 @@
 <text x="110" y="271.5" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">150</text>
 <line x1="120" y1="214.0" x2="500" y2="214.0" stroke="#e4e8e9" stroke-width="1"/>
 <text x="110" y="219.0" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">200</text>
-<text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">AMPS, PHASE A</text>
+<text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">MINIMUM RATING, PHASE A (AMPS)</text>
 <rect x="160" y="301.0" width="110" height="123.0" fill="#12608a"/>
 <text x="215" y="351.024" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">117 A</text>
 <text x="215" y="446" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">BID</text>
 <text x="215" y="463" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">18 kW heat</text>
 <rect x="330" y="250.6" width="110" height="173.4" fill="#b23a2e"/>
-<text x="385" y="300.5505" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">165 A</text>
+<text x="385" y="360" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">165 A</text>
 <text x="385" y="446" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">ADDENDUM</text>
 <text x="385" y="463" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">30 kW heat</text>
 <line x1="120" y1="292.8" x2="500" y2="292.8" stroke="#172d3b" stroke-width="2" stroke-dasharray="6 4"/>

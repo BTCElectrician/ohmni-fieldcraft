@@ -1,6 +1,6 @@
-# Adding a rooftop unit
+# Adding a motor
 
-<img src="../../docs/assets/spellbook/rooftop-unit.svg" width="100%" alt="Three motors on a feeder, 20 A, 10 A and a new 30 A rooftop unit. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">
+<img src="../../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 400 V feeder, 20 A, 10 A and a new 30 A fan motor. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -29,10 +29,10 @@ voltage (430.6), not from the nameplate.
 
 ### Worked example
 
-A feeder has two motors, **20 A** and **10 A**. A new **30 A** rooftop unit
-goes on it. Existing demand is **60.0 kVA**, the ceiling is **80 kVA**, and
+A feeder has two motors, **20 A** and **10 A**. A new exhaust fan with a
+**30 A** motor goes on it. Existing demand is **60.0 kVA**, the ceiling is **80 kVA**, and
 the feeder is 400 V. That's a practice voltage that keeps the numbers round;
-real jobs are 208 or 480.
+real jobs are usually 208 or 480.
 
 1. Before: 20 × 1.25 + 10 = **35 A**
 2. After: the 30 A unit is now the biggest. 30 × 1.25 + 20 + 10 = **67.5 A**
@@ -66,7 +66,8 @@ changes, refigure the whole group.
 
 ### When to stop and ask
 
-- **It's a packaged rooftop unit.** Its nameplate shows MCA (minimum circuit
+- **It's a packaged rooftop unit** or other HVAC equipment with a compressor.
+  This motor method doesn't apply. Its nameplate shows MCA (minimum circuit
   ampacity) and MOCP (maximum overcurrent protection). Size the branch wire
   from the MCA and keep the breaker at or below the MOCP. The MCA already
   carries the 25% for the unit's own biggest motor, so don't add another
@@ -82,7 +83,7 @@ Fault current, the neutral and the breaker are separate checks.
 ### Have your agent check you
 
 > Run commercial-addition. Motors on the feeder are 20 A and 10 A, and
-> we're adding a 30 A rooftop unit. The feeder is 400 V, demand is 60 kVA
+> we're adding a 30 A exhaust fan motor. The feeder is 400 V, demand is 60 kVA
 > and the ceiling is 80 kVA. Show me the worksheet.
 
 ## Method record

@@ -83,7 +83,8 @@ r=files('ohmni_fieldcraft.resources')
 assert r.joinpath('references/electrical-v1.json').is_file()
 base=r.joinpath('toolkit')
 for path in base.rglob('*.md'):
- for target in re.findall(r'\[[^]]+\]\(([^)]+)\)',path.read_text(encoding='utf-8')):
+ text=path.read_text(encoding='utf-8')
+ for target in re.findall(r'\[[^]]+\]\(([^)]+)\)',text)+re.findall(r'<img[^>]*\bsrc="([^"]+)"',text):
   if not target.startswith(('https://','http://')):
    assert (path.parent/target.split('#')[0]).exists(),(path,target)
 assert base.joinpath('skills/fieldcraft-transformer/SKILL.md').is_file()

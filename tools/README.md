@@ -14,7 +14,7 @@ before you order or build.
 
 ### 01 · Transformer sizing
 
-[<img src="../docs/assets/spellbook/transformer-sizing.svg" width="100%" alt="One-line diagram: 480 V feeds a transformer, 208Y/120 V feeds a 175 A load. 1.732 × 208 × 175 ÷ 1000 = 63.05 kVA, so the 75 kVA transformer is next size up at 84% loaded.">](../knowledge/calculations/transformer-capacity.md)
+[<img src="../docs/assets/spellbook/transformer-sizing.svg" width="100%" alt="One-line diagram: 480 V feeds a transformer, 208Y/120 V feeds a 175 A load. √3 × 208 × 175 ÷ 1000 = 63.05 kVA, so the 75 kVA transformer is next size up at 84% loaded.">](../knowledge/calculations/transformer-capacity.md)
 
 Turn a load in amps or kW into kVA and find the next size up.
 
@@ -39,13 +39,13 @@ Mechanical changed the heat after bid. Find out if the service you priced still 
 **Ask your agent:** “Mechanical went from 18 to 30 kW of heat. Does our 125 A service still work?”<br>
 [Learn it yourself](../knowledge/calculations/commercial-service.md) · [Worked example](../examples/calculations/northline/README.md) · `commercial-service-study`
 
-### 04 · Adding a rooftop unit
+### 04 · Adding a motor
 
-[<img src="../docs/assets/spellbook/rooftop-unit.svg" width="100%" alt="Three motors on a feeder, 20 A, 10 A and a new 30 A rooftop unit. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">](../workflows/commercial-addition.md)
+[<img src="../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 400 V feeder, 20 A, 10 A and a new 30 A fan motor. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">](../knowledge/calculations/commercial-addition.md)
 
 Add a motor to a feeder that already has motors. The biggest one sets the extra 25%.
 
-**Ask your agent:** “We’re adding a 30 A rooftop unit to this feeder. Does it still work?”<br>
+**Ask your agent:** “We’re adding a 30 A exhaust fan motor to this feeder. Does it still work?”<br>
 [Learn it yourself](../knowledge/calculations/commercial-addition.md) · [How the agent runs it](../workflows/commercial-addition.md) · `commercial-addition`
 
 ### 05 · Motor start voltage dip

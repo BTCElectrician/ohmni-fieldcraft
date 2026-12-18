@@ -112,12 +112,11 @@ should tell you where the trail ends and which sheet would pick it back up.
 | [A returned submittal](START-HERE.md#did-the-submittal-change-our-order) | Did they answer the whole question? Show me what changes for our crew. |
 | [Turnover](START-HERE.md#check-the-work-across-trades) | Which data drops still need matching test reports? |
 | [Mechanical equipment](workflows/job-questions.md#count-equipment-and-open-its-documents) | How many air handlers do we have? Which ones are new? Pull up the spec sheet for the first one. |
-| [Gear and feeders](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3) | Before I get a quote, which feeders disagree with the panel schedules? Put the two readings next to each other. |
-| [An upcoming pour or rough-in](examples/print-review/README.md) | What changes where my stub-ups go? Check the other trades and show me what we still need. |
+| [Gear and feeders](examples/print-review/public-bids.md#which-sweeps-do-we-order-for-h3) | Before I get a quote, which feeders don't match between the site plan and the one-line? Put the two readings next to each other. |
+| [A ceiling about to close](examples/print-review/coordination.md) | Do the electrical and mechanical records line up for this unit? What changed since the old power plan? |
 | [A takeoff](START-HERE.md#check-a-count) | Did all 24 of these fixtures make it into the estimate? What would the difference cost us? |
 | [A revised set](workflows/drawing-revisions.md) | Which of yesterday's questions did this issue settle? What do I still need to ask? |
 | [Someone else's answer](START-HERE.md#check-an-answer) | Work it out from the prints first. Then check their answer against yours. |
-| [A new drawing issue](workflows/review-print-set.md) | Compare the new drawing issue with the last one. |
 | [A service study](examples/calculations/bullhead-city-service/) | Walk me through the service study. Which inputs did you have to assume? |
 | [A transformer that starts a motor](examples/calculations/README.md#try-a-transformer-calculation) | What changes if this transformer has to start a motor? |
 | [A walk with a punch list](examples/warehouse/punch-list.csv) | Keep a punch list while I walk the job. |
@@ -131,7 +130,8 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 [Browse calculators and checks by task](tools/README.md). Ask about a
 panel, a pull, a motor, a bend or a load. Tell the agent what you know and
-ask it to show you the numbers it used.
+ask it to show you the numbers it used. Want to learn the math yourself?
+Start with the [spell book's five lessons](tools/README.md#start-with-these-five).
 
 - **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
   gives **208.33 A** at 240 V single phase with a power factor of 0.8.

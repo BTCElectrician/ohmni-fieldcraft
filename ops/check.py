@@ -15,10 +15,12 @@ def fail(message: str) -> None: raise SystemExit(f"check failed: {message}")
 
 def validate_relative_links() -> None:
     link = re.compile(r"\[[^]]+\]\(([^)]+)\)")
+    image = re.compile(r'<img[^>]*\bsrc="([^"]+)"')
     for path in ROOT.rglob("*.md"):
         parts = path.relative_to(ROOT).parts
         if parts[:2] == (".maintainer", "local") or any(part.startswith(".") and part != ".maintainer" for part in parts): continue
-        for target in link.findall(path.read_text(encoding="utf-8")):
+        text = path.read_text(encoding="utf-8")
+        for target in link.findall(text) + image.findall(text):
             destination = target.split("#", 1)[0]
             if destination and not destination.startswith(("https://", "http://", "mailto:")) and not (path.parent / destination).exists(): fail(f"dead relative link: {path.relative_to(ROOT)} -> {target}")
 

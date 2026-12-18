@@ -1,4 +1,4 @@
-"""Hand-checked cases for wire derating. Run: python3 -m unittest discover -s tests"""
+"""Hand-checked cases for wire derating. Run: uv run pytest tests/calc_pack"""
 import unittest
 
 import ohmni_calc

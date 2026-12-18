@@ -1,4 +1,4 @@
-"""Motor circuit against contracts/motor-circuit.md. Run: python3 -m unittest discover -s tests
+"""Motor circuit against contracts/motor-circuit.md. Run: uv run pytest tests/calc_pack
 
 Every hand case in the contract is a test here, numbered the same. The arithmetic is in the comments the way the
 contract gives it. Table currents at 460 V: 1/2 hp 1.1 A, 7-1/2 hp 11 A, 10 hp 14 A, 25 hp 34 A, 50 hp 65 A,

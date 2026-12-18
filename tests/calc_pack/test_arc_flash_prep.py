@@ -1,4 +1,4 @@
-"""Cases for arc flash prep. It calculates no incident energy. Run: python3 -m unittest discover -s tests"""
+"""Cases for arc flash prep. It calculates no incident energy. Run: uv run pytest tests/calc_pack"""
 import unittest
 
 import ohmni_calc

@@ -1,4 +1,4 @@
-"""Hand-checked cases for conduit fill. Run: python3 -m unittest discover -s tests"""
+"""Hand-checked cases for conduit fill. Run: uv run pytest tests/calc_pack/test_conduit_fill.py"""
 import math
 import unittest
 

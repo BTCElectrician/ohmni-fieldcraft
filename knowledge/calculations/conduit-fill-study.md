@@ -36,8 +36,9 @@ comes from a different table.
 ### Worked example
 
 A pipe with a **1.00 in** inside diameter holds five wires: two at
-**0.20 in** across, plus three at **0.10 in** across. Those three are one
-conductor, the ground and the bond.
+**0.20 in** across, plus three at **0.10 in** across. Of the small ones, one
+is a circuit conductor, one is the equipment ground and one is a bonding
+jumper.
 
 1. Pipe: 0.7854 × 1.00 × 1.00 = **0.785 in²**
 2. Two big wires: 2 × 0.7854 × 0.20 × 0.20 = 0.0628 in²
@@ -62,10 +63,10 @@ circle math, so add their areas instead of measuring.
 
 1. Wire: 0.7854 × 0.60 × 0.60 = 0.283 in². Pipe: 0.785 in². Fill:
    0.283 ÷ 0.785 = 36%. One wire is allowed 53%, so it's fine.
-2. Pipe: 0.7854 × 0.80 × 0.80 = 0.503 in². Wires: 4 × 0.7854 × 0.25 × 0.25
-   = 0.196 in². Fill: 0.196 ÷ 0.503 = 39.1%, just under 40%. The ground adds
-   0.7854 × 0.15 × 0.15 = 0.018 in², so the total is 0.214 in² and the fill is
-   0.214 ÷ 0.503 = 42.6%. That's over 40%. Forgetting the ground is how a pipe
+2. Pipe: 0.7854 × 0.80 × 0.80 = 0.5027 in². Wires: 4 × 0.7854 × 0.25 × 0.25
+   = 0.1963 in². Fill: 0.1963 ÷ 0.5027 = 39.1%, just under 40%. The ground
+   adds 0.7854 × 0.15 × 0.15 = 0.0177 in², so the total is 0.2140 in² and the
+   fill is 0.2140 ÷ 0.5027 = 42.6%. That's over 40%. Forgetting the ground is how a pipe
    that "fits" on paper fails.
 
 </details>
@@ -74,9 +75,9 @@ circle math, so add their areas instead of measuring.
 
 - **It's a short nipple.** A run of 24 in or less between boxes is allowed
   60%. Ask before you count on that.
-- **It's a cable,** such as MC or a multiconductor tray cable, or the wires
-  are bundled. A cable counts as one wire, and an oval cable is figured
-  from its widest side.
+- **It's a cable,** such as MC or a multiconductor tray cable. A cable
+  counts as one wire, and an oval cable is figured from its widest side.
+  Single wires taped or tied together still count one by one.
 - **It's close to the limit.** Fill says the area is allowed. It doesn't
   say the pull will go. Bends, length and jam ratio still matter.
 - **You're counting how many wires fit.** The code tables for same-size
@@ -88,13 +89,18 @@ pipe lowers what each one can carry.
 
 ### Have your agent check you
 
-> Run the conduit fill study for a 1.00 in inside-diameter pipe with two
+> Run conduit-fill-2023 for a 1.00 in inside-diameter pipe with two
 > 0.20 in wires and three 0.10 in wires. One of the small ones is the ground
 > and one is the bond. Show me the worksheet.
 
 ## Method record
 
-The record below is what the calculator follows and what a reviewer checks.
+Two tools do this check. `conduit-fill`, the everyday one on the card,
+takes trade sizes and wire types and reads the areas and limits from its
+checked tables; see its [agent page](../../src/ohmni_calc/skills/conduit-fill/SKILL.md).
+The record below is for `conduit-fill-2023`, which takes diameters you
+supply, as in the worked example above. It carries no built-in limit
+percentages, so you supply the limit when you want the comparison.
 
 This slice selects the numeric count category and evaluates the supplied actual
 conductor area using the existing conduit geometry. It does not determine

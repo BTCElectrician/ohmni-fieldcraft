@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Motor start voltage dip">
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Motor start voltage dip">
+<style>text{white-space:pre}</style>
 <rect width="960" height="540" fill="#f8f7f3"/>
 <rect x="40" y="30" width="3" height="480" fill="#12608a"/>
 <text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
@@ -30,7 +31,7 @@
 <text x="620" y="248" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="400" text-anchor="start">dip ≈ starting A</text>
 <text x="620" y="272" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="400" text-anchor="start">    ÷ transformer A × %Z</text>
 <text x="620" y="310" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">    = 600 ÷ 250 × 5%</text>
-<text x="620" y="346" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">    = 12%</text>
+<text x="620" y="346" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">   = 12%</text>
 <text x="620" y="392" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Transformer only. The utility,</text>
 <text x="620" y="412" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">the wire and other loads add more.</text>
 <text x="620" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">Your project sets the limit.</text>

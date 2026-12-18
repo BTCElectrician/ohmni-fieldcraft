@@ -1,6 +1,6 @@
 """Trapeze weight, built to contracts/trapeze-weight.md. Every hand case on that page is a test here.
 
-Run: python3 -m unittest discover -s tests
+Run: uv run pytest tests/calc_pack
 """
 import copy
 import gzip

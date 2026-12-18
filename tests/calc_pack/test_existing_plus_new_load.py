@@ -1,4 +1,4 @@
-"""Hand-checked cases for existing-plus-new-load. Run: python3 -m unittest discover -s tests
+"""Hand-checked cases for existing-plus-new-load. Run: uv run pytest tests/calc_pack
 
 Every case is fictional. 480 V three-phase: 1.7320508 x 480 = 831.3844 volts in the amps divisor.
 """

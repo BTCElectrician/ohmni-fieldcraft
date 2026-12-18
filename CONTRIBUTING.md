@@ -17,8 +17,9 @@ unknown applicability. A maintainer will review it before it becomes guidance.
   `.agents/skills` and `.claude/skills` point back to them.
 - [The agent guide](AGENT_GUIDE.md) routes requests to workflows. Include a
   [practice example](examples/calculations/README.md) when it makes a change easier to verify.
-- Register a calculator once in [the tool registry](https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main/src/ohmni_fieldcraft/services/tools.py)
-  and add its task to the [directory](tools/README.md). Keep the math in Python.
+- Build a new calculator in the calc engine (`src/ohmni_calc/`), where it
+  registers itself; follow the checklist in `src/ohmni_calc/BUILD_SPEC.md`.
+  Add its task to the [directory](tools/README.md). Keep the math in Python.
 
 For code changes, read [AGENTS.md](AGENTS.md). Before adding anything, name the
 electrician-facing workflow, one natural thing they would say, one result they

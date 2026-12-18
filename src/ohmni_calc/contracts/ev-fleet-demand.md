@@ -1,0 +1,65 @@
+# Input Contract: ev-fleet-demand
+
+This is the whole agreement for the EV fleet demand calculator: every input it takes, what each one has to agree with, and the hand cases it has to hit. An input that is not on this page is refused.
+
+## What it covers, and what it does not
+
+A feeder and transformer for a site of chargers, several groups of Level 2 and DC fast, with no management and with an energy management system holding the site to its setpoint. It checks an existing transformer if given, and the setpoint against the energy the fleet needs each night if given.
+
+No demand factor is taken without an energy management system. With one, its setpoint is the EV load, and that is the only diversity. Every EV code value is unverified. NEC 2017 and 2023 are keyed; a 2020 or 2026 job is worked on both, the stricter shown, and held.
+
+It does not do: branch circuits (`ev-branch-circuit`), voltage drop, derating, fault current, harmonics, a K-rated transformer, the transformer margin, the utility's rules.
+
+## The inputs
+
+| Input | What it is | Must-have | How it is read | What it has to agree with |
+| --- | --- | --- | --- | --- |
+| `phase`, `volts` | The feeder or transformer secondary | Yes | `phase_of`, `line_to_line` | 100 to 600 V |
+| `charger_groups` | One entry per kind | Yes, at least one | list | Each: `name` (optional), `count` 1 to 2,000, and a charger's plate as in `ev-branch-circuit`, with optional `behind_transformer`. A charger at one of the system's voltages (within 6 percent) is connected straight to it. One a little under (0.80 to 0.94 of the line-to-line or line-to-neutral voltage, such as 208 on 240) is refused until `behind_transformer` says which: a dual 208/240 plate typed at the wrong voltage would undercount. One at another level (208 on 480) is taken as behind a transformer, said in "Where it sits" with a warning that the transformer is not checked |
+| `other_load_amps` | Anything else on the feeder, amps on its heaviest line | Yes, zero allowed | number | Never assumed zero |
+| `other_load_continuous` | Whether it runs 3 hours or more | Yes when other load is over zero | yes/no | |
+| `management` | Energy management setpoint | Optional | one of `setpoint_amps`, `setpoint_kva`, `setpoint_kw` with `setpoint_power_factor` | A setpoint at or over every charger in full limits nothing: a warning, and the managed case equals the unmanaged one |
+| `material` | cu or al | Yes | `tables.mat` | |
+| `terminals_75c` | Gear marked 75 C | Optional | yes/no | |
+| `transformer_kva` | A transformer already there | Optional | number | |
+| `energy_needed_kwh`, `charging_window_hours` | The night's energy into the vehicles and the hours on the chargers | Optional, together | numbers | One without the other is refused |
+
+## How it works the numbers
+
+1. Each group as in `ev-service-capacity`: input VA (7,200 VA floor in 2023, locked setting in 2020 and 2023), single-phase chargers spread over the lines, phasor sum, highest line.
+2. Managed: the setpoint in amps, from kVA x 1000 / (1.732 x V), or kW / pf the same way.
+3. Feeder, each case: least device and wire = 1.25 x (EV + other continuous) + other noncontinuous (215.2(A)(1)(a), 215.3). Next standard device. Smallest wire at the terminal column the device protects, parallel 1/0 and up over the largest single wire.
+4. Transformer, each case: 1.732 x V x (EV + other) / 1000, three-phase, or V x I / 1000; then the first size in `transformer_kva_standard` at or over it.
+5. Energy: kWh / hours, against the EV load in kVA. At or over 1.10 x the kW (`ev_fleet_energy`) passes; between 1.0 and 1.10 is MARGINAL until the charger maker's efficiency and power factor settle it; under 1.0 fails.
+
+## The checks
+
+An existing transformer under the load of the case that runs (managed if there is management) fails. Energy as above.
+
+## What every answer says
+
+Both cases side by side, the feeder device and wire for each, the transformer load and size for each, the chargers counted, the EV load, that no demand factor was taken, and what was not checked. A feeder device of 1000 A or more on 480Y/277 V brings a ground-fault protection warning (believed 215.10), and 1200 A or more an arc energy reduction warning (believed 240.87); both go on the not-checked line (`ev_large_device_rules`).
+
+The energy check is on the safe side both ways. Without management the chargers can take their VA added in full, not 1.732 x volts x the highest line, which overstates an unbalanced site. With management they get the full VA cut back by (setpoint - other load) / the EV load in full: the setpoint is taken as watching the whole feeder. The feeder and transformer take it the other way, the other load on top of the setpoint, and a warning says both. When there is no other load, `other_load_continuous` is shown on a step and changes nothing.
+
+## Hand cases the calculator has to hit
+
+| # | Job | Answer |
+| --- | --- | --- |
+| 1 | 480 V three-phase. 4 DC fast at 165 kVA in, 150 kW out; 24 Level 2 at 40 A, 208 V. 30 A other, continuous. Copper, 75 C. Setpoint 600 A. 3,600 kWh over 10 hours | DC fast 660,000 / (1.732 x 480) = 793.9 A; Level 2 8 on each pair, 240.2 A a line; EV 1,034.0 A. Feeder 1.25 x 1,064.0 = 1,330.0 A: 1600 A, 3 sets of 1000 kcmil copper. Transformer 884.6 kVA: 1,000 kVA. Managed 1.25 x 630 = 787.5 A: 800 A, 2 sets of 600 kcmil; 523.8 kVA: 750 kVA. Energy: 859.7 kVA in full x (600 - 30) / 1,034.0 = 473.9 kVA against 360 kW, over 396: passes. GFPE and arc energy reduction warnings on the 1600 A feeder |
+| 2 | Case 1, no management, no energy check | 1600 A feeder, 884.6 kVA only |
+| 3 | Case 1 with a 500 kVA transformer | FAIL: 523.8 kVA managed is over 500 |
+| 4 | Case 1, setpoint 300 kVA | 360.8 A managed: 500 A feeder, 800 kcmil copper; 324.9 kVA. Energy FAIL: 859.7 x (360.8 - 30) / 1,034.0 = 275.1 kVA against 360 kW, short by 84.9 kW |
+| 5 | Case 1 in aluminum, no other load | 1,292.5 A: 1600 A, 4 sets of 900 kcmil aluminum; 859.7 kVA. Managed 750.0 A: 800 A, 2 sets of 700 kcmil aluminum; 498.8 kVA, the next size 500 kVA |
+| 6 | 240 V single-phase, 10 Level 2 at 32 A, no other load | 320 A; 1.25 x 320 = 400 A: 400 A, 600 kcmil copper; 240 x 320 / 1000 = 76.8 kVA: 100 kVA |
+| 7 | 208 V three-phase, 12 Level 2 at 40 A, setpoint 200 A | 277.1 A in full: 346.4 A, 350 A feeder, 99.8 kVA, 112.5 kVA. Managed 250 A, 72.1 kVA, 75 kVA |
+| 8 | DC fast with 150 kW out and 140 kVA in | Refused: the output is over the input |
+| 9 | `other_load_amps` missing | Refused: asks for it, zero if nothing |
+| 10 | kWh without hours | Refused: give them together |
+| 11 | 240 V single-phase, 10 Level 2 at 40 A typed at 208 V | Refused: asks dual plate or transformer. At 240 V: 400.0 A in full. At 208 V with `behind_transformer` yes: 346.7 A, 450 A feeder, 83.2 kVA, with the transformer warning |
+| 12 | Case 1 with no other load, `other_load_continuous` yes and no | Same answer both ways; an "Other load" step shows 0 A |
+| 13 | Case 1, no management | Energy: 660,000 + 24 x 8,320 = 859.7 kVA, the VA added, not 1.732 x 480 x the highest line |
+
+## Review record
+
+Built December 18, 2026. Cases 1 to 13 were run through the calculator and match. The EV code values have not been checked against a printed code.

@@ -1428,6 +1428,12 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         raise ValueError(f"Input 'service_or_feeder' should be 'service' or 'feeder', got "
                          f"{inputs.get('service_or_feeder')!r}. Ask which one the data is from.")
     r = Result("load-study", "Load study from meter data", inputs, {})
+    about_new_steps = []    # the steps that carry the new load; a calculator building on this one leaves them out
+
+    def new_step(*args):
+        r.step(*args)
+        about_new_steps.append(r.steps[-1])
+
     r.use_table("load_study_rule")
     if way_in == "monthly_demands":
         if source != "utility":
@@ -1841,7 +1847,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         for k in ("new_load_power_factor", "new_load_phase", "new_load_volts"):
             if _given(inputs, k):
                 aside.append(f"{k} {inputs.get(k)}")
-        r.step("New load", "as given, the amps it adds to the highest phase", "", f"{_a(new_in)} A")
+        new_step("New load", "as given, the amps it adds to the highest phase", "", f"{_a(new_in)} A")
     else:
         if forms[0] == "new_load_kva":
             size = _num(inputs, "new_load_kva", 0, 5000, "The new load is in kVA, over 0 and up to 5,000.",
@@ -1880,7 +1886,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                     raise ValueError(f"The new load sits on {fmt(nv)} V but the system is {fmt(volts)} V. A load "
                                      "cannot sit on more than the system voltage. Ask which is right.")
             new_in = size * 1000.0 / (nv * (npf or 1.0))
-            r.step("New load in amps", f"single-phase at {fmt(nv)} V, all of it on the highest phase: {word} x 1000 / "
+            new_step("New load in amps", f"single-phase at {fmt(nv)} V, all of it on the highest phase: {word} x 1000 / "
                    "(V" + (" x power factor)" if npf else ")"),
                    f"{fmt(size, 2)} x 1000 / ({fmt(nv)}" + (f" x {npf:.2f})" if npf else ")"), f"{_a(new_in)} A")
         else:
@@ -1891,18 +1897,18 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                                      f"new_load_volts says {fmt(nv)} V. Ask which is right.")
                 aside.append(f"new_load_volts {fmt(nv)}")
             new_in = size * 1000.0 / (SQRT3 * volts * (npf or 1.0))
-            r.step("New load in amps", f"three-phase: {word} x 1000 / (1.732 x V" + (" x power factor)" if npf else ")"),
+            new_step("New load in amps", f"three-phase: {word} x 1000 / (1.732 x V" + (" x power factor)" if npf else ")"),
                    f"{fmt(size, 2)} x 1000 / (1.732 x {fmt(volts)}" + (f" x {npf:.2f})" if npf else ")"),
                    f"{_a(new_in)} A")
     if aside:
-        r.step("Given but not needed", "read and set aside: not needed for a new load given this way",
+        new_step("Given but not needed", "read and set aside: not needed for a new load given this way",
                ", ".join(aside), "not used")
     continuous = _yes_no(inputs, "new_load_continuous",
                          "Ask whether the new load's maximum current is expected to continue for three hours or more.")
     r.use_table("load_study_continuous_new_load")
     cmult = CONT if continuous else 1.0
     new_a = new_in * cmult
-    r.step("New load counted", (f"continuous, so x {fmt(CONT)}, this pack's reading of the feeder and service rules"
+    new_step("New load counted", (f"continuous, so x {fmt(CONT)}, this pack's reading of the feeder and service rules"
                                 if continuous else "not continuous, so as it is"),
            f"{_a(new_in)} x {fmt(cmult)}", f"{_a(new_a)} A")
 
@@ -1911,9 +1917,9 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     total = existing + new_a
     r.step("Existing load", f"(highest phase + what the meter did not see) x {fmt(MULT)}", f"{_a(plus)} x {fmt(MULT)}",
            f"{_a(existing)} A")
-    r.step("Total", "existing + new load as counted", f"{_a(existing)} + {_a(new_a)}", f"{_a(total)} A")
+    new_step("Total", "existing + new load as counted", f"{_a(existing)} + {_a(new_a)}", f"{_a(total)} A")
     pct_l = total / limit * 100.0
-    r.step("Against the limit", "total / limit x 100", f"{_a(total)} / {fmt(limit)} x 100", f"{edge_pct(pct_l)}%")
+    new_step("Against the limit", "total / limit x 100", f"{_a(total)} / {fmt(limit)} x 100", f"{edge_pct(pct_l)}%")
     room = limit - existing
     unplaced_peak = ""
     if d.get("unplaced"):
@@ -1963,21 +1969,21 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     alts = []
     if "allow" in loose:
         t0 = total_with(*figures({"allow": "light"}))
-        r.step("Total without the allowance nobody measured", f"(peak {basis} + not running) x {fmt(MULT)} + new load",
+        new_step("Total without the allowance nobody measured", f"(peak {basis} + not running) x {fmt(MULT)} + new load",
                f"({_a(base)} + {_a(lnr or 0.0)}) x {fmt(MULT)} + {_a(new_a)}", f"{_a(t0)} A")
         alts.append((("allow",), t0))
     if "raise" in loose:
         t1 = total_with(*figures({"raise": "light"}))
-        r.step("Total without the raise for coarse data", "the same, on the peak as recorded", "", f"{_a(t1)} A")
+        new_step("Total without the raise for coarse data", "the same, on the peak as recorded", "", f"{_a(t1)} A")
         alts.append((("raise",), t1))
     if "cap" in loose:
         tc = total_with(*figures({"cap": "light"}))
-        r.step("Total at the power factor given", f"the same, worked at {pf_in:.2f} as given, not the {PF_CAP:.2f} cap",
+        new_step("Total at the power factor given", f"the same, worked at {pf_in:.2f} as given, not the {PF_CAP:.2f} cap",
                "", f"{_a(tc)} A")
         alts.append((("cap",), tc))
     if "pf" in loose:
         tf = total_with(*figures({"pf": "light"}))
-        r.step(f"Total at power factor {PF_LIGHT:.2f}", f"the same, kW worked at {PF_LIGHT:.2f}, the light end of a "
+        new_step(f"Total at power factor {PF_LIGHT:.2f}", f"the same, kW worked at {PF_LIGHT:.2f}, the light end of a "
                "power factor nobody gave", "", f"{_a(tf)} A")
         alts.append((("pf",), tf))
     light_keys = [k for k in ("allow", "raise", "cap", "pf") if k in loose]
@@ -1987,10 +1993,10 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
             tp = total_with(*figures({k: "light" for k in pair}))
             if pair == ("allow", "raise"):
                 t2 = tp
-                r.step("Total without both", f"(peak {basis} as recorded + not running) x {fmt(MULT)} + new load",
+                new_step("Total without both", f"(peak {basis} as recorded + not running) x {fmt(MULT)} + new load",
                        f"({_a(base0)} + {_a(lnr or 0.0)}) x {fmt(MULT)} + {_a(new_a)}", f"{_a(tp)} A")
             else:
-                r.step("Total without " + " and ".join({"allow": "the allowance", "raise": "the raise",
+                new_step("Total without " + " and ".join({"allow": "the allowance", "raise": "the raise",
                                                         "cap": "the cap", "pf": f"the {PF_DEFAULT:.2f}"}[k]
                                                        for k in pair), "", "", f"{_a(tp)} A")
             alts.append((pair, tp))
@@ -2010,7 +2016,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         r.use_table("load_study_heavy_ends")
         ah, rh, fh = figures({k: "heavy" for k in heavy_keys})
         total_h = total_with(ah, rh, fh)
-        r.step("Total at the heavy end", "unmeasured inputs at the study's higher-demand assumptions: "
+        new_step("Total at the heavy end", "unmeasured inputs at the study's higher-demand assumptions: "
                + ", ".join(f"the highest phase {fmt(1 + ah / 100.0)} times the average" if k == "allow" else
                            f"the 15 minute peak {fmt(1 + rh / 100.0)} times the demand" if k == "raise" else
                            f"power factor {fh:.2f}" for k in heavy_keys), "", f"{_a(total_h)} A")
@@ -2020,6 +2026,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
 
     # ---- the doubts: (the reason with how to clear it, a short line for the picture)
     doubts = []
+    about_new_load = []     # doubts that read the total with the new load in it, not the meter data alone
     if unplaced_peak:
         doubts.append((unplaced_peak, f"reading {row} could change the peak. Recover its timestamp"))
     preview = d["way"] == "preview"
@@ -2089,6 +2096,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
             nums = f"{_a(t_of[one_way[0]])} A without " + " and ".join(what_of[k] for k in one_way[0])
         doubts.append(("fits only one way. " + ". ".join(actions(ks)) + f". It is {_a(total)} A as worked, and "
                        f"{nums}", "fits only one way: " + "; ".join(actions(ks))))
+        about_new_load.append(doubts[-1])
     if scale["state"] == "none":
         doubts.append(("the recorder's scale was never checked. Clamp every phase while it records, note the time, "
                        "and give phase_amps and clamp_time", "scale never checked: clamp the phases while it records"))
@@ -2101,7 +2109,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         meas = amps(peak_raw * (1.0 + raise_pct / 100.0)) * (1.0 + allow_pct / 100.0)
         gen_a = amps(gen_raw) * (1.0 + allow_pct / 100.0)
         t_gap = (meas * ratio + gen_a + (lnr or 0.0)) * MULT + new_a
-        r.step("Total at the clamps' scale", f"the recording reads {scale['off']:.1f} percent under the clamps at the "
+        new_step("Total at the clamps' scale", f"the recording reads {scale['off']:.1f} percent under the clamps at the "
                "clamp time: measured demand raised by clamps / recording, generation added back and load "
                "not running as they were", f"({_a(meas)} x {ratio:.3f} + {_a(gen_a)} + {_a(lnr or 0.0)}) x "
                f"{fmt(MULT)} + {_a(new_a)}", f"{_a(t_gap)} A")
@@ -2227,16 +2235,18 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                        f"higher-demand assumptions for {', '.join(what_of[k] for k in in_play)} it is "
                        f"{_a(total_h)} A, over the {fmt(limit)} A limit",
                        "; ".join(actions(in_play)) + f": {_a(total_h)} A in that scenario"))
+        about_new_load.append(doubts[-1])
     elif fits and "pf" in loose:
         doubts.append((f"{actions(['pf'])[0]}. The {_a(total)} A total is provisional because power factor "
                        f"is unknown. Actual power factor can be below {PF_HEAVY:.2f} and imply more current",
                        "provisional until power factor is confirmed"))
+        about_new_load.append(doubts[-1])
     state = "fail" if (not fits and not one_way) else ("marginal" if doubts else "pass")
 
     # Keep the worksheet's working estimate separate from a claimed maximum.
     withhold_room = withhold_room or bool(heavy_keys)
     if not withhold_room:
-        r.step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
+        new_step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
                f"{_a(max(room, 0.0))} A")
 
     # ---- the checks
@@ -2253,6 +2263,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                                                                                                     doubts) + ".")
     else:
         add(f"Total against the limit: {head}", "fail", f"Over by {_a(total - limit)} A. {edge_pct(pct_l)} percent.")
+    total_check = r.checks[-1]
     if d["monthly"]:
         rec_ok = d["way"] == "monthly"
         add(f"Recording: {d['months']} months of billing demand", "pass" if rec_ok else "marginal",
@@ -2461,6 +2472,18 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
              f"readings every {fmt(d['interval'], 2)} min")
     r.figure_svg = _figure(hp_series, d, highest, plus if lnr else None, existing, total, rating, cond, limit, governs,
                            state, [x[1] for x in doubts], pct_l, every)
+    # The existing side as values, for a calculator that builds on this one (ev-service-capacity) so it reads numbers
+    # and objects, never worksheet text. An attribute, not a field: it is not in the answer or a saved result.
+    r.existing_side = {
+        "existing_amps": existing,                  # (highest phase + what the meter did not see) x MULT
+        "limit_amps": limit,
+        "limit_is": governs,                        # "service rating", "feeder breaker rating" or "conductor ampacity"
+        "room_withheld": withhold_room,             # the largest new load is withheld on this data
+        "to_settle": actions(heavy_keys),           # what settles each figure nobody measured, each once
+        "data_doubts": [x[1] for x in doubts if x not in about_new_load],   # short reasons, meter data only
+        "total_check": total_check,                 # this run's own total with its new load, to leave out
+        "new_load_steps": about_new_steps,          # steps that carry the new load, to leave out
+    }
     return r
 
 

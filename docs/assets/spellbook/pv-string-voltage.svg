@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="PV string voltage">
+<style>text{white-space:pre}</style>
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56.0" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920.0" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  SOLAR 1</text>
+<line x1="56.0" y1="72" x2="920.0" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56.0" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">PV string voltage</text>
+<text x="57.0" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">How many modules fit on one string?</text>
+<line x1="56.0" y1="486" x2="920.0" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56.0" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920.0" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: pv-string-voltage</text>
+<text x="70.0" y="190" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="start">10 MODULES  ·  Voc 49.5 V  ·  -0.27 %/C</text>
+<rect x="70.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="93.0" y1="204" x2="93.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="70.0" y1="229" x2="116.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="122.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="145.0" y1="204" x2="145.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="122.0" y1="229" x2="168.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="174.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="197.0" y1="204" x2="197.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="174.0" y1="229" x2="220.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="226.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="249.0" y1="204" x2="249.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="226.0" y1="229" x2="272.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="278.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="301.0" y1="204" x2="301.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="278.0" y1="229" x2="324.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="330.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="353.0" y1="204" x2="353.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="330.0" y1="229" x2="376.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="382.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="405.0" y1="204" x2="405.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="382.0" y1="229" x2="428.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="434.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="457.0" y1="204" x2="457.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="434.0" y1="229" x2="480.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="486.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="509.0" y1="204" x2="509.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="486.0" y1="229" x2="532.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<rect x="538.0" y="204" width="46.0" height="50" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="561.0" y1="204" x2="561.0" y2="254" stroke="#b9c5c9" stroke-width="1"/>
+<line x1="538.0" y1="229" x2="584.0" y2="229" stroke="#b9c5c9" stroke-width="1"/>
+<text x="70.0" y="280" font-family="'Courier New', Courier, monospace" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">COLDEST MORNING  -23 C</text>
+<text x="70.0" y="300" font-family="'Courier New', Courier, monospace" font-size="13" fill="#c07a3a" font-weight="700" text-anchor="start">HOTTEST AFTERNOON  35 C AIR, 70 C CELLS</text>
+<text x="620.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="620.0" y="226" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">Voc × (1 + (25 - T) × α)</text>
+<text x="620.0" y="252" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">= 49.5 × (1 + 48 × 0.0027)</text>
+<text x="620.0" y="278" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">= 55.92 V per module</text>
+<text x="620.0" y="314" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">× 10 = 559.2 V</text>
+<rect x="70.0" y="400" width="820.0" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70.0" y="400" width="655.1" height="22" fill="#12608a" stroke="none" stroke-width="0"/>
+<line x1="772.9" y1="380" x2="772.9" y2="422" stroke="#172d3b" stroke-width="3"/>
+<text x="780.9" y="388" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">600 V limit</text>
+<text x="717.1" y="388" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#12608a" font-weight="700" text-anchor="end">cold 559.2 V</text>
+<line x1="469.6" y1="396" x2="469.6" y2="426" stroke="#c07a3a" stroke-width="3"/>
+<text x="469.6" y="388" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#c07a3a" font-weight="700" text-anchor="middle">hot 341.1 V</text>
+<line x1="362.9" y1="400" x2="362.9" y2="432" stroke="#2f7d4f" stroke-width="2"/>
+<text x="362.9" y="444" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#52636c" font-weight="400" text-anchor="middle">MPPT low end 250 V</text>
+<text x="70.0" y="460" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">No coefficient on the sheet? Table 690.7(A): 49.5 × 1.20.</text>
+<text x="70.0" y="477" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Look up your own site's cold. Never assume it.</text>
+<text x="890.0" y="460" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#2f7d4f" font-weight="700" text-anchor="end">10 fits  ·  8 to 10 modules work</text>
+</svg>

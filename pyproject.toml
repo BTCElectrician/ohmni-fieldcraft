@@ -14,6 +14,10 @@ dependencies = [
     "pydantic>=2.9,<3",
 ]
 
+[project.optional-dependencies]
+# Optional: writes the matching-bend plan as a DXF for CAD. The engine and the base install never need it.
+drawings = ["ezdxf>=1.1"]
+
 [project.scripts]
 fieldcraft = "ohmni_fieldcraft.cli.main:main"
 
@@ -67,10 +71,13 @@ artifacts = ["src/ohmni_fieldcraft/resources/**"]
 "examples/warehouse/daily-report.md" = "ohmni_fieldcraft/resources/toolkit/examples/warehouse/daily-report.md"
 "docs/calculator-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/calculator-sources.md"
 "docs/circuit-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/circuit-sources.md"
+"docs/ev-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/ev-sources.md"
 "docs/installation-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/installation-sources.md"
 "docs/local-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/local-sources.md"
 "docs/reference-checks.md" = "ohmni_fieldcraft/resources/toolkit/docs/reference-checks.md"
 "docs/study-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/study-sources.md"
+"docs/storage-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/storage-sources.md"
+"docs/solar-sources.md" = "ohmni_fieldcraft/resources/toolkit/docs/solar-sources.md"
 "src/ohmni_fieldcraft/resources/references" = "ohmni_fieldcraft/resources/toolkit/src/ohmni_fieldcraft/resources/references"
 "docs/setup" = "ohmni_fieldcraft/resources/toolkit/docs/setup"
 "AGENTS.md" = "ohmni_fieldcraft/resources/toolkit/AGENTS.md"
@@ -80,6 +87,8 @@ artifacts = ["src/ohmni_fieldcraft/resources/**"]
 # The engine ships as its own package; this copy of its skills lets toolkit links resolve in an installed wheel.
 "src/ohmni_calc/skills" = "ohmni_fieldcraft/resources/toolkit/src/ohmni_calc/skills"
 "knowledge/calculations" = "ohmni_fieldcraft/resources/toolkit/knowledge/calculations"
+# EV, solar and battery reference (check-local-rules-new-tech workflow links it).
+"knowledge/new-technology" = "ohmni_fieldcraft/resources/toolkit/knowledge/new-technology"
 "examples/calculations" = "ohmni_fieldcraft/resources/toolkit/examples/calculations"
 "examples/visuals" = "ohmni_fieldcraft/resources/toolkit/examples/visuals"
 "modules/transformers" = "ohmni_fieldcraft/resources/toolkit/modules/transformers"

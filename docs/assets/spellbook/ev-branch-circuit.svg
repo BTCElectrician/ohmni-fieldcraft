@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="EV charger branch circuit">
+<style>text{white-space:pre}</style>
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  EV 02</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">One charger's circuit</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">A 48 A Level 2 charger on 208 V, hardwired. What breaker and wire?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: ev-branch-circuit</text>
+<rect x="80" y="210" width="120" height="200" fill="white" stroke="#172d3b" stroke-width="2"/>
+<text x="140" y="234" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">PANEL</text>
+<rect x="110" y="290" width="60" height="30" fill="#12608a"/>
+<text x="140" y="310" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="white" font-weight="700" text-anchor="middle">60 A</text>
+<line x1="170" y1="305" x2="420" y2="305" stroke="#c07a3a" stroke-width="5"/>
+<text x="295" y="290" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="middle">#6 Cu + #10 Cu ground</text>
+<text x="295" y="330" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">75 C terminals</text>
+<rect x="420" y="240" width="130" height="150" fill="white" stroke="#172d3b" stroke-width="2"/>
+<text x="485" y="264" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">CHARGER</text>
+<text x="485" y="300" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="400" text-anchor="middle">Level 2</text>
+<text x="485" y="322" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="400" text-anchor="middle">48 A input</text>
+<text x="485" y="344" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="400" text-anchor="middle">208 V, 1 phase</text>
+<text x="80" y="452" font-family="'Courier New', Courier, monospace" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">48 A x 1.25 = 60 A, a continuous load</text>
+<text x="660" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE ANSWER</text>
+<text x="660" y="250" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">60 A breaker</text>
+<text x="660" y="278" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">#6 copper at 75 C</text>
+<text x="660" y="304" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">#10 copper ground</text>
+<text x="660" y="346" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">GFCI: not called for,</text>
+<text x="660" y="366" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">hardwired, built in</text>
+<text x="660" y="404" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">Disconnect: not needed,</text>
+<text x="660" y="424" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">48 A, 150 V or less to ground</text>
+</svg>

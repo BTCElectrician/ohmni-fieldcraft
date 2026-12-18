@@ -17,8 +17,11 @@ DOCS = Path(__file__).resolve().parents[2] / "docs"
 
 def test_every_public_tool_has_a_source_or_method_entry():
     names = set()
-    for page in ("calculator", "study", "circuit", "installation"):
-        text = (DOCS / f"{page}-sources.md").read_text(encoding="utf-8")
+    # Every tool sources page; local-sources.md is the town adoption record, not a tool page.
+    for path in sorted(DOCS.glob("*-sources.md")):
+        if path.name == "local-sources.md":
+            continue
+        text = path.read_text(encoding="utf-8")
         rows = re.findall(r"^(?:#{2,3} |\| )`?([a-z][a-z0-9-]+)`?(?:$| \|)", text, re.M)
         names.update(rows)
     assert set(TOOLS) == names

@@ -121,6 +121,8 @@ Select the task's instructions yourself:
 | "Go through my email for this job." | [prepare from email](workflows/prepare-from-email.md) |
 | "Set up a new job." | [start a job](workflows/start-a-job.md) |
 | "Help me work out which code applies here." | [choose the edition for the job](workflows/engine-calculations.md#choose-the-edition-for-the-job) |
+| "What rules apply to this EV charger, solar or battery job in my town?" / "Does the utility want an outside disconnect?" / "What does the fire code say about this battery?" | [Check local rules for EV, solar and battery work](workflows/check-local-rules-new-tech.md). Save the record only with their OK. |
+| "What changed for EV charging, solar or batteries between code editions?" / "Where did 705.12(A) go?" | [What changed by edition](knowledge/new-technology/code-changes-by-edition.md). Every row is unverified; point them to the section in their own book. |
 | "Make a panel schedule." | [panel schedule](workflows/create-panel-schedule.md) |
 | "What's my voltage drop?" / "Will this fit in the pipe?" / "Is this box big enough?" / "What's my fault current?" / "Size this ground, feeder or breaker." / "Can this service take more load?" / "Plan this pull." / "Derate this wire." | [calculations: the engine](workflows/engine-calculations.md) first, then the tool below if the engine lacks a value |
 | "Help me plan this cable pull." (a cable the engine does not list) | [cable-pull section planning](workflows/cable-pull.md) |
@@ -135,6 +137,9 @@ Select the task's instructions yourself:
 | "Check the commercial service as drawn, then add this equipment." | [Commercial service skill](skills/fieldcraft-commercial-service/SKILL.md) |
 | "Wire this rooftop unit / condenser." | [calculations: the engine](workflows/engine-calculations.md), `hvac-equipment` |
 | "Size the feeder to these motors." | [calculations: the engine](workflows/engine-calculations.md), `motor-feeder` |
+| "Can the battery go on the same panel as the solar?" / "Does the 120 percent rule work with a battery?" | [calculations: the engine](workflows/engine-calculations.md), `ess-interconnection` |
+| "How long will the battery run these loads?" / "Can the battery start the walk-in?" | [calculations: the engine](workflows/engine-calculations.md), `ess-backup` |
+| "Where can the battery go?" / "What will the fire marshal want for this battery?" | [battery installation checklist](workflows/ess-installation-checklist.md) |
 | "Compare a motor or air-handler addition against a calculated service baseline." | [Commercial load addition](workflows/commercial-addition.md) |
 | "Check this commercial service protection." | [Service protection study](workflows/service-protection.md) |
 | "Check unbalanced commercial loads and the neutral." | [Unbalanced commercial study](workflows/commercial-unbalanced.md) |
@@ -152,6 +157,8 @@ Select the task's instructions yourself:
 | "Draw this fill from supplied dimensions." / "Show the geometry of this rolling offset." | [Visuals skill](skills/fieldcraft-visuals/SKILL.md) for [visual sheets](workflows/visual-toolkit.md). |
 | "Where do I mark this offset or saddle?" | Use `offset-bend` for marks and fit checks in [the engine](workflows/engine-calculations.md). |
 | "Help me set up Fieldcraft for my shop." / "Interview me about the work I do." / "We work differently now." | [set up my shop](workflows/set-up-my-shop.md) |
+| "How many modules on this string?" / "What wire for this string or the inverter output?" / "Will the solar fit on this panel?" | [calculations: the engine](workflows/engine-calculations.md), `pv-string-voltage`, `pv-circuit`, `pv-interconnection`; the [solar chapter](tools/new-technology.md#solar) has the lessons |
+| "Get me ready for the rapid shutdown inspection." | [rapid shutdown checklist](workflows/pv-rapid-shutdown.md) |
 
 The print-review workflow is also available as the
 [print-review skill](skills/fieldcraft-print-review/SKILL.md). If native skill

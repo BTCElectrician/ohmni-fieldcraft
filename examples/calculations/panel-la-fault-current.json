@@ -1,0 +1,27 @@
+{
+  "phase": 3,
+  "three_phase_source": "single_grounded_wye",
+  "transformer_kva": 300,
+  "secondary_volts": 208,
+  "percent_impedance": 3.5,
+  "main_amps": 1000,
+  "terminals_name": "MSB",
+  "terminals_rating": 42000,
+  "terminals_device_type": "molded case",
+  "segments": [
+    {
+      "name": "Panel LA",
+      "length_ft": 40,
+      "material": "copper",
+      "size": "3/0",
+      "conduit": "EMT",
+      "sets": 1,
+      "interrupting_rating": 10000,
+      "device_type": "molded case"
+    }
+  ],
+  "motors_hp": [
+    10,
+    7.5
+  ]
+}

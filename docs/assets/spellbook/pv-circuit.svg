@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="PV circuit: the 156 percent">
+<style>text{white-space:pre}</style>
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56.0" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920.0" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  SOLAR 2</text>
+<line x1="56.0" y1="72" x2="920.0" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56.0" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">PV circuit: the 156 percent</text>
+<text x="57.0" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">What wire and fuse does this string need?</text>
+<line x1="56.0" y1="486" x2="920.0" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56.0" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920.0" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: pv-circuit</text>
+<text x="70.0" y="196" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="start">ONE STRING  ·  Isc 10.4 A</text>
+<rect x="70.0" y="208" width="34.0" height="40" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="110.0" y="208" width="34.0" height="40" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="150.0" y="208" width="34.0" height="40" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="190.0" y="208" width="34.0" height="40" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="230.0" y="208" width="34.0" height="40" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="270.0" y1="228" x2="330.0" y2="228" stroke="#172d3b" stroke-width="3"/>
+<rect x="330.0" y="214" width="54.0" height="28" fill="white" stroke="#172d3b" stroke-width="2"/>
+<line x1="342.0" y1="228" x2="372.0" y2="228" stroke="#c07a3a" stroke-width="3"/>
+<text x="357.0" y="262" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">FUSE</text>
+<line x1="384.0" y1="228" x2="440.0" y2="228" stroke="#172d3b" stroke-width="3"/>
+<text x="70.0" y="290" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="start">#10 CU PV WIRE, 1/2 IN ABOVE THE ROOF</text>
+<text x="70.0" y="310" font-family="'Courier New', Courier, monospace" font-size="13" fill="#c07a3a" font-weight="700" text-anchor="start">35 C AIR + 33 C ROOF SUN = 68 C  ·  4 WIRES</text>
+<text x="560.0" y="196" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="560.0" y="226" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">max = Isc × 1.25</text>
+<text x="560.0" y="252" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">    = 10.4 × 1.25 = 13.0 A</text>
+<text x="560.0" y="278" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">wire = 13.0 × 1.25 = 16.25 A</text>
+<text x="560.0" y="314" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">fuse 20 A</text>
+<text x="70.0" y="346" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">At the 60 C lugs: #10 carries 30 A, needs 16.25 A</text>
+<rect x="70.0" y="354" width="820.0" height="18" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70.0" y="354" width="702.9" height="18" fill="#12608a" stroke="none" stroke-width="0"/>
+<line x1="450.7" y1="348" x2="450.7" y2="378" stroke="#172d3b" stroke-width="3"/>
+<text x="780.9" y="368" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">30 A</text>
+<text x="70.0" y="402" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">After heat and bundling: 40 × 0.606 × 0.80 = 19.38 A, needs 13.0 A</text>
+<rect x="70.0" y="410" width="820.0" height="18" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70.0" y="410" width="454.0" height="18" fill="#12608a" stroke="none" stroke-width="0"/>
+<line x1="374.6" y1="404" x2="374.6" y2="434" stroke="#172d3b" stroke-width="3"/>
+<text x="532.0" y="424" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">19.38 A</text>
+<text x="70.0" y="460" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Roof adder: under 3/4 in on NEC 2023, 7/8 in on 2017.</text>
+<text x="70.0" y="477" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Lift the pipe off the roof and the 33 C goes away.</text>
+<text x="890.0" y="460" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#2f7d4f" font-weight="700" text-anchor="end">#10 Cu PV wire</text>
+<text x="890.0" y="477" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#2f7d4f" font-weight="700" text-anchor="end">20 A fuse if the string needs one</text>
+</svg>

@@ -1,0 +1,32 @@
+{
+  "data_source": "utility",
+  "monthly_demands": [
+    252,
+    248,
+    266,
+    291,
+    334,
+    362,
+    380,
+    376,
+    341,
+    297,
+    262,
+    255
+  ],
+  "demand_interval_minutes": 15,
+  "units": "kW",
+  "power_factor": 0.92,
+  "phase": 3,
+  "volts": 480,
+  "service_or_feeder": "service",
+  "rating_amps": 800,
+  "phase_amps": [
+    470,
+    455,
+    440
+  ],
+  "onsite_generation_or_peak_shaving": "no",
+  "new_load_amps": 100,
+  "new_load_continuous": "yes"
+}

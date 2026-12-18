@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Battery backup runtime">
+<style>text{white-space:pre}</style>
+<rect x="0" y="0" width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  NEW TECH</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Battery backup runtime</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">How long will the battery run the critical loads?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: ess-backup</text>
+<rect x="70" y="196" width="130" height="72" fill="white" stroke="#172d3b" stroke-width="3"/>
+<rect x="200" y="220" width="10" height="24" fill="#172d3b"/>
+<rect x="76" y="202" width="118" height="60" fill="#12608a"/>
+<text x="135" y="240" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">120 kWh</text>
+<text x="70" y="292" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">USABLE, FULL AT THE OUTAGE</text>
+<text x="70" y="318" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">x 90% to AC = 108 kWh</text>
+<text x="430" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="430" y="246" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">AC energy = 120 × 90% = 108 kWh</text>
+<text x="430" y="274" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">loads a day = 218 kWh, 9.08 kW avg</text>
+<text x="430" y="302" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">runtime = 108 ÷ 9.08</text>
+<text x="430" y="336" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">   = 11.9 h</text>
+<text x="430" y="364" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">everything on: 108 ÷ 16.99 = 6.4 h</text>
+<text x="70" y="394" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">Running load  18.3 kVA</text>
+<text x="523.3" y="394" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">30 kVA continuous</text>
+<rect x="70" y="400" width="820" height="16" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70" y="400" width="272.4" height="16" fill="#12608a"/>
+<line x1="517.3" y1="392" x2="517.3" y2="416" stroke="#172d3b" stroke-width="2"/>
+<text x="70" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">Walk-in cooler starting, others on  46 kVA</text>
+<text x="809.5" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="end">50 kVA surge</text>
+<rect x="70" y="446" width="820" height="16" fill="white" stroke="#172d3b" stroke-width="2"/>
+<rect x="70" y="446" width="685.8" height="16" fill="#c07a3a"/>
+<line x1="815.5" y1="438" x2="815.5" y2="462" stroke="#172d3b" stroke-width="2"/>
+<text x="890" y="478" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#2f7d4f" font-weight="700" text-anchor="end">Runs and starts every load  ·  about 11.9 h</text>
+<text x="70" y="478" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#52636c" font-weight="400" text-anchor="start">No solar counted. Cold and age cut it.</text>
+</svg>

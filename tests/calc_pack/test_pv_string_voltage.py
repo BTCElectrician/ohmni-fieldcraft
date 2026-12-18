@@ -1,0 +1,129 @@
+"""Hand-checked cases for PV string voltage (contracts/pv-string-voltage.md). Run: uv run pytest tests/calc_pack"""
+import copy
+import unittest
+
+import ohmni_calc
+
+NAME = "pv-string-voltage"
+
+
+def job(drop=(), **changes):
+    d = copy.deepcopy(ohmni_calc.REGISTRY[NAME]["example"])
+    for k in drop:
+        d.pop(k, None)
+    d.update(changes)
+    return ohmni_calc.run(NAME, d)
+
+
+def state(r, start):
+    hits = [c.state for c in r.checks if c.name.startswith(start)]
+    assert len(hits) == 1, (start, [c.name for c in r.checks])
+    return hits[0]
+
+
+class PvStringVoltage(unittest.TestCase):
+    def test_hand_case_ten_modules_on_a_house(self):
+        # 49.5 x (1 + (25 - (-23)) x 0.27 / 100) = 49.5 x 1.1296 = 55.9152 V; x 10 = 559.15 V, under 600 V.
+        # 600 / 55.9152 = 10.73, so 10 at most. Hot: 35 + 35 = 70 C cell, 45 C over 25.
+        # Light 41.6 x (1 - 45 x 0.0034) = 35.2352; heavy 41.6 x (1 - 45 x 0.0040) = 34.112. 250 / 34.112 = 7.33 -> 8.
+        r = job()
+        self.assertEqual(r.answer["highest string voltage"], "559.2 V (10 x 55.92 V on a -23 C morning)")
+        self.assertEqual(r.answer["modules per string"], "8 to 10 work; you have 10")
+        self.assertEqual(r.answer["lowest working voltage"], "341.1 to 352.4 V on a 35 C afternoon")
+        self.assertTrue(all(c.passed for c in r.checks))
+        self.assertNotIn("FAILED", r.answer)
+        self.assertIn("pv_voltage_temperature_factors", r.tables_used)
+
+    def test_eleven_modules_go_over_600_volts(self):
+        # 11 x 55.9152 = 615.07 V: over the inverter and the dwelling limit
+        r = job(modules_in_series=11)
+        self.assertEqual(state(r, "Highest string voltage"), "fail")
+        self.assertEqual(state(r, "Code voltage limit"), "fail")
+        self.assertIn("615.1 V", r.answer["FAILED"])
+
+    def test_table_method_without_a_coefficient(self):
+        # -23 C sits in the -21 to -25 row: 1.20. 49.5 x 1.20 = 59.4 V; x 10 = 594 V
+        r = job(drop=("voc_coeff_pct_per_c",), module_type="mono")
+        self.assertEqual(r.answer["highest string voltage"], "594.0 V (10 x 59.40 V on a -23 C morning)")
+        self.assertIn("table", r.answer["method"])
+
+    def test_table_method_refuses_thin_film(self):
+        with self.assertRaisesRegex(ValueError, "thin-film"):
+            job(drop=("voc_coeff_pct_per_c",), module_type="CdTe")
+
+    def test_missing_coefficient_and_module_type_is_asked(self):
+        with self.assertRaisesRegex(ValueError, "voc_coeff_pct_per_c"):
+            job(drop=("voc_coeff_pct_per_c",))
+
+    def test_volts_per_c_given_in_millivolts_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "millivolts"):
+            job(drop=("voc_coeff_pct_per_c",), voc_coeff_v_per_c=134)
+        r = job(drop=("voc_coeff_pct_per_c",), voc_coeff_v_per_c=0.134)
+        # 49.5 + 48 x 0.134 = 55.932 V; x 10 = 559.32 V
+        self.assertTrue(r.answer["highest string voltage"].startswith("559.3 V"))
+
+    def test_fahrenheit_cold_day(self):
+        # -10 F = -23.333 C. 49.5 x (1 + 48.333 x 0.0027) = 55.9598 V; x 10 = 559.6 V
+        r = job(coldest={"ambient_f": -10})
+        self.assertTrue(r.answer["highest string voltage"].startswith("559.6 V"))
+
+    def test_power_coefficient_leaves_a_marginal_mppt_low_end(self):
+        # MPPT low end 345 V sits between 341.1 V (heavy) and 352.4 V (light)
+        r = job(mppt_min_volts=345)
+        self.assertEqual(state(r, "Lowest working voltage"), "marginal")
+        self.assertIn("Vmp coefficient", r.answer["MARGINAL"])
+        # with the Vmp coefficient 0.36: 41.6 x (1 - 45 x 0.0036) = 34.8608; x 10 = 348.6 V, clean
+        r = job(mppt_min_volts=345, vmp_coeff_pct_per_c=0.36)
+        self.assertEqual(state(r, "Lowest working voltage"), "pass")
+        self.assertEqual(r.answer["modules per string"], "10 to 10 work; you have 10")
+
+    def test_power_coefficient_leaves_a_short_string_marginal_too(self):
+        # 8 in series, MPPT low end 275 V. Heavy end 8 x 34.108 = 272.9 V, light end 8 x 35.24 = 281.9 V:
+        # the working voltage is MARGINAL, so the length is MARGINAL for the same reason, not FAILED
+        r = job(modules_in_series=8, mppt_min_volts=275)
+        self.assertEqual(state(r, "Lowest working voltage"), "marginal")
+        self.assertEqual(state(r, "String length"), "marginal")
+        self.assertNotIn("FAILED", r.answer)
+        self.assertIn("Vmp coefficient", r.answer["MARGINAL"])
+        self.assertIn("8 works at the light end only", r.answer["modules per string"])
+
+    def test_no_string_length_works(self):
+        r = job(mppt_min_volts=360)
+        self.assertEqual(state(r, "Lowest working voltage"), "fail")
+        self.assertIn("no length works", r.answer["modules per string"])
+
+    def test_ground_mount_1500_volts_and_2017(self):
+        common = dict(coldest={"ambient_c": -10}, inverter_max_dc_volts=1500, mounted_on="ground",
+                      modules_in_series=27, mppt_min_volts=700, mppt_max_volts=1300, module_max_system_volts=1500)
+        # -10 C: 49.5 x (1 + 35 x 0.0027) = 54.17775 V; x 27 = 1462.8 V
+        r = job(**common)
+        self.assertTrue(r.answer["highest string voltage"].startswith("1462.8 V"))
+        self.assertTrue(all(c.passed for c in r.checks))
+        # NEC 2017 sets no separate limit off a dwelling and sends over 1000 V to Part IX: held, not failed
+        r = job(nec_edition=2017, **common)
+        self.assertIn("Part IX", r.answer["MARGINAL"])
+        self.assertNotIn("FAILED", r.answer)
+        self.assertEqual(state(r, "String length"), "hold")   # an explicit edition holds every passing check
+        self.assertEqual(r.answer["has to stay under"], "1500 V, the inverter's maximum input")
+        # the same job on a building in 2017 under 1000 V: no Part IX, no hold
+        r = job(nec_edition=2017, **dict(common, mounted_on="commercial roof", modules_in_series=18, mppt_min_volts=500))
+        self.assertNotIn("MARGINAL", r.answer)
+        self.assertNotIn("FAILED", r.answer)
+
+    def test_optimizers_and_microinverters_are_refused(self):
+        for word, why in (("optimizers", "optimizer"), ("microinverters", "no DC string")):
+            with self.assertRaisesRegex(ValueError, why):
+                job(string_electronics=word)
+
+    def test_negative_coefficients_are_refused_by_the_guard(self):
+        with self.assertRaises(ValueError):
+            job(voc_coeff_pct_per_c=-0.27)
+
+    def test_picture_carries_the_headline(self):
+        svg = job().figure_svg
+        self.assertIn("559.2 V cold", svg)
+        self.assertIn("inverter max and code limit 600 V", svg)
+
+
+if __name__ == "__main__":
+    unittest.main()

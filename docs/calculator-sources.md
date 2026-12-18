@@ -12,7 +12,10 @@ open. Review the job conditions before using a result.
 | [14 circuit and load calculators](circuit-sources.md) | Load records, conductor and protection rules, equipment, power and harmonics |
 | [9 installation calculators](installation-sources.md) | Pulling, fill, bends, supports, lighting and arc-flash study preparation |
 | [33 study and comparison tools](study-sources.md) | Supplied inputs, code components, product examples, takeoffs and drawing checks |
+| [3 EV charging calculators](ev-sources.md) | Chargers on an existing service, one charger's circuit, and a fleet site's feeder and transformer. Their EV code values are unverified |
+| [3 solar calculators](solar-sources.md) | String voltage, PV circuit current and wire, and where the solar ties in |
 | [Fault current and one-line study](#fault-current-and-one-line-study) | How the source, conductors, motors and device ratings affect the answer |
+| [2 battery storage calculators](storage-sources.md) | Solar and battery on one bus, battery backup runtime and motor starting. Code values not yet checked |
 | [Local rules](local-sources.md) | Which Chicago and DuPage-area provisions were reread, which are earlier readings and what remains open |
 
 The [calculator list](../tools/README.md) gives examples of what to ask.
@@ -26,6 +29,8 @@ The [December 16 source checks](reference-checks.md) cover 56 National
 Electrical Code (NEC) entries in both 2017 and 2023, 57 other technical
 references and 17 companion records. The [local guide](local-sources.md)
 covers the remaining 37 entries in the 150-entry calculator registry.
+The [solar guide](solar-sources.md) lists 6 more entries added with the
+solar calculators. None of them has been checked against the printed book yet.
 The review used the original editions to check the rules and compared
 1,133 numeric positions in 17 of the 2023 tables. The records identify
 which checks were visual and which also included numeric comparisons.

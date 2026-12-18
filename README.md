@@ -131,7 +131,7 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 [Browse calculators and checks by task](tools/README.md). Ask about a
 panel, a pull, a motor, a bend or a load. Tell the agent what you know and
 ask it to show you the numbers it used. Want to learn the math yourself?
-Start with the [spell book's five lessons](tools/README.md#start-with-these-five).
+Start with the [spell book's lessons](tools/README.md#the-spell-book), and for EV chargers, solar and batteries, the [new technology chapter](tools/new-technology.md).
 
 - **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
   gives **208.33 A** at 240 V single phase with a power factor of 0.8.

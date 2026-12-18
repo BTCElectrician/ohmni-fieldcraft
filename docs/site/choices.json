@@ -1,0 +1,170 @@
+{
+ "_about": [
+  "menus: engine inputs that take a fixed set of words. Every word is one the engine reads; tests/test_site.py runs each one through its tool.",
+  "alternatives: checks that are options for the same answer. When only an option fails and another option passes, the page says the answer stands and names the failed option. tests/test_site.py keeps each pattern matched to a real check."
+ ],
+ "menus": {
+  "commercial-service-study": {
+   "connection": [
+    "A-N",
+    "B-N",
+    "C-N",
+    "A-B",
+    "B-C",
+    "C-A"
+   ],
+   "classification": [
+    "continuous",
+    "noncontinuous"
+   ],
+   "reactive_direction": [
+    "unity",
+    "lagging",
+    "leading"
+   ]
+  },
+  "matching-bend": {
+   "side": [
+    "inside",
+    "outside"
+   ]
+  },
+  "motor-circuit": {
+   "design_letter": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "material": [
+    "cu",
+    "al"
+   ]
+  },
+  "wire-derating": {
+   "material": [
+    "cu",
+    "al"
+   ]
+  },
+  "fault-current": {
+   "three_phase_source": [
+    "single_grounded_wye"
+   ],
+   "material": [
+    "copper",
+    "aluminum"
+   ]
+  },
+  "load-study": {
+   "data_source": [
+    "utility",
+    "recorder"
+   ],
+   "units": [
+    "kW",
+    "kVA",
+    "kWh",
+    "kVAh",
+    "amps"
+   ],
+   "readings_cover": [
+    "total",
+    "one phase"
+   ],
+   "service_or_feeder": [
+    "service",
+    "feeder"
+   ]
+  },
+  "ev-service-capacity": {
+   "data_source": [
+    "utility",
+    "recorder"
+   ],
+   "units": [
+    "kW",
+    "kVA",
+    "kWh",
+    "kVAh",
+    "amps"
+   ],
+   "readings_cover": [
+    "total",
+    "one phase"
+   ],
+   "service_or_feeder": [
+    "service",
+    "feeder"
+   ],
+   "kind": [
+    "level 1",
+    "level 2",
+    "dc fast"
+   ]
+  },
+  "ev-branch-circuit": {
+   "kind": [
+    "level 1",
+    "level 2",
+    "dc fast"
+   ],
+   "connection": [
+    "hardwired",
+    "receptacle"
+   ],
+   "material": [
+    "cu",
+    "al"
+   ]
+  },
+  "ev-fleet-demand": {
+   "kind": [
+    "level 1",
+    "level 2",
+    "dc fast"
+   ],
+   "material": [
+    "cu",
+    "al"
+   ]
+  },
+  "pv-string-voltage": {
+   "mounted_on": [
+    "one- or two-family dwelling",
+    "other building",
+    "ground"
+   ]
+  },
+  "pv-circuit": {
+   "circuit": [
+    "source",
+    "output",
+    "inverter output"
+   ],
+   "material": [
+    "cu",
+    "al"
+   ]
+  },
+  "ess-interconnection": {
+   "kind": [
+    "solar",
+    "battery",
+    "hybrid"
+   ]
+  },
+  "ess-backup": {
+   "kwh_basis": [
+    "usable",
+    "total"
+   ]
+  }
+ },
+ "alternatives": {
+  "ev-service-capacity": [
+   "chargers, no management, against the limit$",
+   "chargers managed at .+ against the limit$"
+  ]
+ }
+}

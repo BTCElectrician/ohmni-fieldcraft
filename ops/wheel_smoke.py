@@ -12,10 +12,12 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_TOOLS = {"commercial-service-study", "arc-flash-prep", "box-fill", "conduit-fill", "continuous-load", "existing-plus-new-load", "fault-current", "grounding", "hvac-equipment",
-                "lighting-layout", "load-study", "motor-circuit", "motor-feeder", "offset-bend", "one-line-study", "panel-schedule-loads", "parallel-rack",
+ENGINE_TOOLS = {"commercial-service-study", "arc-flash-prep", "box-fill", "conduit-fill", "continuous-load", "ev-branch-circuit", "ev-fleet-demand", "ev-service-capacity", "existing-plus-new-load", "fault-current", "grounding", "hvac-equipment",
+                "lighting-layout", "load-study", "matching-bend", "motor-circuit", "motor-feeder", "offset-bend", "one-line-study", "panel-schedule-loads", "parallel-rack",
                 "power", "power-factor-harmonics", "pull-box", "pulling-tension", "transformer", "trapeze-weight",
-                "voltage-drop", "wire-derating"}
+                "voltage-drop", "wire-derating",
+                "ess-backup", "ess-interconnection"}
+ENGINE_TOOLS |= {"pv-string-voltage", "pv-circuit", "pv-interconnection"}  # solar
 
 
 def command(args: list[str], cwd: Path, expected: int = 0) -> subprocess.CompletedProcess[str]:
@@ -161,7 +163,7 @@ def engine_smoke(cli: Path, python: Path, root: Path) -> None:
     for edition in ("2023", "2017"):
         lines = command([str(python), "-m", "ohmni_calc", "tables", edition], root).stdout.splitlines()
         signed = [line for line in lines if f"checked against the printed {edition} NEC on 2026-" in line]
-        if (len(lines) != 150 or len(signed) != 56
+        if (len(lines) != 169 or len(signed) != 56
                 or any("unverified" not in line for line in lines if line not in signed)):
             raise SystemExit(f"wheel engine {edition} table status mismatch")
     for name in sorted(ENGINE_TOOLS):

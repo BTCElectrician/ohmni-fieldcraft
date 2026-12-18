@@ -1,8 +1,8 @@
 # Practice calculations
 
 [Browse all calculators and checks](../../tools/README.md). For learning
-on your own, start with the five lessons in the
-[spell book](../../tools/README.md#start-with-these-five). Most other
+on your own, start with the lessons in the
+[spell book](../../tools/README.md#the-spell-book). Most other
 notes below are method notes written for a reviewer, so they read denser.
 The small *input* links open the file the calculator reads. Hand one to your agent if you'd rather it run the
 numbers and show you the saved worksheet. Use these for practice only.
@@ -27,6 +27,12 @@ numbers and show you the saved worksheet. Use these for practice only.
   and [feeder](../../knowledge/calculations/commercial-feeder.md) notes.
   Inputs: [service](commercial-service.json), [feeder](commercial-feeder.json),
   [unbalanced neutral](commercial-unbalanced.json).
+- **More spell book lessons.** [Motor branch circuit](../../knowledge/calculations/motor-circuit.md),
+  [wire derating](../../knowledge/calculations/wire-derating.md),
+  [available fault current](../../knowledge/calculations/fault-current.md) and
+  [load study from meter data](../../knowledge/calculations/load-study.md).
+  Inputs: [motor](exhaust-fan-motor-circuit.json), [derating](mechanical-room-derating.json),
+  [fault current](panel-la-fault-current.json), [monthly bills](office-load-study-bills.json).
 - **Check a load.** Read the [lighting](../../knowledge/calculations/lighting-load.md) and
   [receptacle demand](../../knowledge/calculations/receptacle-demand.md) notes.
   Inputs: [lighting](lighting-load.json),

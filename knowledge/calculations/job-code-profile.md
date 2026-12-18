@@ -73,3 +73,44 @@ If the issuer differs, the date event or effective period is unresolved, or
 the field record is for a different segment, leave the affected finding on
 HOLD. Use the authority's record for the actual job. A mailbox in Commerce
 City can serve a site under a different permit office. [Commerce City permit portal FAQ](https://www.c3gov.com/Business-Development/eTRAKiT-Portal/eTRAKiT-FAQs)
+
+## Utility and fire code for EV, solar and battery work
+
+EV charging, solar and battery jobs depend on more than the NEC edition.
+The serving utility and the fire code decide much of the work. Follow
+[the local rules check](../../workflows/check-local-rules-new-tech.md) to
+find these facts. With the electrician's OK, record them in the same
+reusable reference record as the adoption fields above, so the next job in
+that area starts from them.
+
+Keep these fields **out of the calculation's `job_code` input**. The engine
+reads only the fields in the table above and refuses unknown ones. These are
+reference facts for the agent and the electrician. No calculator checks them.
+
+Give every field four parts: what the source says in your own words, the
+HTTPS link, the date you read it, and a status of `confirmed`, `unconfirmed`
+or `conflicting`. Leave a field blank and `unconfirmed` rather than fill it
+from memory, from a neighboring town or from another utility.
+
+| Field | What to record |
+| --- | --- |
+| `new_tech.local_amendments` | Local changes to the EV, solar, battery and interconnection articles (625, 690, 705, 706, 480), with the ordinance and section, or a note that none were found in the named source. |
+| `new_tech.other_local_rules` | EV-ready parking or solar-ready rules in the local building or energy code, and any instant or online solar permit path, each only if the authority names it. |
+| `utility.name` | The utility that actually serves the site, and how that was confirmed: the utility's service area lookup, a current bill, or the utility itself. |
+| `utility.interconnection_document` | The title of the utility's interconnection rules or handbook for solar and batteries. |
+| `utility.interconnection_version` | The version number or date printed on that document. |
+| `utility.interconnection_link` | The HTTPS link to that document or its official page. |
+| `utility.size_tiers` | The size tiers and review levels as the document states them, with its units (for example, kW ac of inverter nameplate). |
+| `utility.export_rules` | Net metering, net billing, non-export or export limits, whether battery energy may be exported, and whether the utility accepts a power control system to limit export. |
+| `utility.external_disconnect` | Whether the utility requires an outside disconnect, and its stated location, visible-break, lockable and labeling rules. Record "not required" only when a source says so. |
+| `utility.permission_to_operate` | What the utility requires before the system may operate, and who receives the approval. |
+| `utility.service_upgrade` | The utility's process for new or larger service for EV charging: the request page, what they ask for (load letter, one-line, charger specs), and whether they accept load management instead of an upgrade. |
+| `utility.programs` | Make-ready, EV rate or incentive program pages, link and date only. No amounts. |
+| `fire.code_and_edition` | The fire code and edition the authority enforces (for example, a state fire code or an International Fire Code edition), and the residential code edition for homes. |
+| `fire.nfpa_855` | Whether NFPA 855 is adopted or referenced, and its edition. |
+| `fire.battery_rules` | The section numbers for battery location, size limits, separation, detection and vehicle impact protection. Record section numbers and your own summary only. |
+| `fire.marshal_contact_page` | The fire marshal or fire prevention office page for battery and solar review, and whether a separate fire permit is required. |
+| `reviewed_on` | The date this utility and fire record was last checked. Recheck it when a new edition or utility document is announced, or before relying on a record more than a year old. |
+
+Keep job-specific facts, such as the utility's application number,
+approval letter or load letter, with the job, not in the reusable record.

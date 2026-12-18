@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Available fault current">
+<style>text{white-space:pre}</style>
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  09</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Available fault current</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">Can this panel take a dead short where it sits?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: fault-current</text>
+<text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">300 kVA  ·  208Y/120 V  ·  3.5% Z</text>
+<line x1="70" y1="262" x2="92" y2="262" stroke="#172d3b" stroke-width="3"/>
+<circle cx="118" cy="262" r="26" fill="#f8f7f3" stroke="#172d3b" stroke-width="3"/>
+<circle cx="156" cy="262" r="26" fill="none" stroke="#172d3b" stroke-width="3"/>
+<line x1="182" y1="262" x2="226" y2="262" stroke="#172d3b" stroke-width="3"/>
+<rect x="226" y="228" width="58" height="68" fill="white" stroke="#172d3b" stroke-width="3"/>
+<text x="255" y="267" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">MSB</text>
+<line x1="284" y1="262" x2="452" y2="262" stroke="#172d3b" stroke-width="3"/>
+<line x1="355" y1="271" x2="365" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="364" y1="271" x2="374" y2="253" stroke="#172d3b" stroke-width="2"/>
+<line x1="373" y1="271" x2="383" y2="253" stroke="#172d3b" stroke-width="2"/>
+<text x="368" y="238" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">40 FT  3/0 Cu</text>
+<rect x="452" y="228" width="58" height="68" fill="white" stroke="#b23a2e" stroke-width="3"/>
+<text x="481" y="267" font-family="'Courier New', Courier, monospace" font-size="13" fill="#b23a2e" font-weight="700" text-anchor="middle">LA</text>
+<text x="255" y="326" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">RATED 42 kA</text>
+<text x="255" y="350" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#2f7d4f" font-weight="700" text-anchor="middle">28,047 A</text>
+<text x="255" y="370" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#2f7d4f" font-weight="700" text-anchor="middle">67% · OK</text>
+<text x="481" y="326" font-family="'Courier New', Courier, monospace" font-size="12" fill="#b23a2e" font-weight="700" text-anchor="middle">RATED 10 kA</text>
+<text x="70" y="424" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#b23a2e" font-weight="700" text-anchor="start">16,726 A at a panel rated 10,000 A</text>
+<text x="70" y="452" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">167% of its rating. That panel can't be counted on</text>
+<text x="70" y="471" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">to clear a fault where it sits. Stop and call the engineer.</text>
+<text x="610" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="610" y="240" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">Most at nameplate impedance:</text>
+<text x="610" y="266" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">FLA ÷ Z = 832.7 ÷ 0.035</text>
+<text x="610" y="296" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="700" text-anchor="start">        = 23,792 A</text>
+<text x="610" y="330" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">40 ft of wire knocks it down:</text>
+<text x="610" y="356" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">at LA      14,574 A</text>
+<text x="610" y="390" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="700" text-anchor="start">The check leans high on purpose</text>
+<text x="610" y="410" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">(impedance 10% low, cold wire,</text>
+<text x="610" y="430" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">motors feeding in, phase to ground):</text>
+<text x="610" y="456" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="700" text-anchor="start">checked    16,726 A</text>
+</svg>

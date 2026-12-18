@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="960" height="540" viewBox="0 0 960 540" style="max-width:100%;height:auto" role="img" aria-label="Wire derating">
+<style>text{white-space:pre}</style>
+<rect width="960" height="540" fill="#f8f7f3"/>
+<rect x="40" y="30" width="3" height="480" fill="#12608a"/>
+<text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  08</text>
+<line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
+<text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Wire derating</text>
+<text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">What does this wire really carry in a hot, full pipe?</text>
+<line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
+<text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: wire-derating</text>
+<text x="70" y="192" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">WHAT THE WIRE CARRIES, AMPS</text>
+<rect x="70" y="206" width="460.0" height="36" fill="#172d3b"/>
+<text x="80" y="229" font-family="'Courier New', Courier, monospace" font-size="12" fill="white" font-weight="700" text-anchor="start">90°C COLUMN  ·  #3 Cu THHN</text>
+<text x="538.0" y="230" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#172d3b" font-weight="700" text-anchor="start">115 A</text>
+<rect x="70" y="258" width="420.0" height="36" fill="#12608a"/>
+<text x="80" y="281" font-family="'Courier New', Courier, monospace" font-size="12" fill="white" font-weight="700" text-anchor="start">× 0.913  HOT ROOM, 40°C</text>
+<text x="498.0" y="282" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#172d3b" font-weight="700" text-anchor="start">105.0 A</text>
+<rect x="70" y="310" width="336.0" height="36" fill="#12608a"/>
+<text x="80" y="333" font-family="'Courier New', Courier, monospace" font-size="12" fill="white" font-weight="700" text-anchor="start">× 0.80  SIX WIRES IN THE PIPE</text>
+<text x="396.0" y="335" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="end">84.0 A</text>
+<line x1="470.0" y1="186" x2="470.0" y2="362" stroke="#172d3b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="470.0" y="380" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">75°C lugs: 100 A</text>
+<text x="70" y="424" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#2f7d4f" font-weight="700" text-anchor="start">84.0 A usable. It carries the 80 A load.</text>
+<text x="70" y="452" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Derate from the 90°C column, then hold it to the lugs.</text>
+<text x="70" y="471" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">The smaller number wins.</text>
+<text x="640" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="640" y="248" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">115 × 0.913 × 0.80</text>
+<text x="640" y="284" font-family="'Courier New', Courier, monospace" font-size="22" fill="#172d3b" font-weight="700" text-anchor="start">  = 84.0 A</text>
+<text x="640" y="318" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">lugs at 75°C: 100 A</text>
+<text x="640" y="342" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">use the smaller: 84.0 A</text>
+<text x="640" y="392" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c98a1b" font-weight="700" text-anchor="start">Start at 75°C by mistake:</text>
+<text x="640" y="412" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="400" text-anchor="start">100 × 0.882 × 0.80 = 70.6 A,</text>
+<text x="640" y="432" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#172d3b" font-weight="400" text-anchor="start">and you buy #2 for nothing.</text>
+</svg>

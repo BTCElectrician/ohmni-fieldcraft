@@ -2,3 +2,5 @@
 src/ohmni_fieldcraft/resources/references/*.json text eol=lf
 # PDF cross-reference offsets depend on the exact byte stream.
 *.pdf binary
+# The spell book website's built engine bundle; ops/build_site.py writes it, tests compare its contents.
+docs/site/py/fieldcraft.zip binary

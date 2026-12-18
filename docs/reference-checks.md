@@ -144,6 +144,7 @@ lookup represents an open-ended band.
 | `box_yokes_max` | Partial | RACO’s 778H and 818HAMR product information supports two-gang rings for 4 in and 4-11/16 in squares, respectively, including the manufacturer’s specified box and depth restrictions. The one-device and zero-octagon rows are tool screening assumptions about the selected box and cover. | [hubbellcdn.com](https://hubbellcdn.com/specsheet/RACO-818HAMR-SPEC-EN.pdf#page=1) |
 | `circle_packing_ratio` | Corrected | Checked all 37 values. The published N=36 ratio of 6.7467537934 rounds to 6.7468. Fieldcraft previously used 6.7467. The other 36 matched at four decimal places. | [packomania.com](https://www.packomania.com/cci/cci.html) |
 | `conduit_od_in` | Checked | All 22 numeric entries match Wheatland’s 10-ft standard galvanized EMT and rigid-steel tables on PDF pp. 4 and 6. Both blank EMT cells are consistent with the brochure’s 1/2–4 in EMT range. | [wheatland.com](https://www.wheatland.com/wp-content/uploads/2018/03/EMT-and-Conduit-Brochure.pdf#page=4) |
+| `conduit_od_imc_pvc_in` | Open | Added December 18, 2026 for matching-bend and not yet compared page by page. The IMC diameters are believed to match ANSI C80.6 and the Atkore/Allied average outside diameters; the PVC diameters are believed to match NEMA TC 2, which keeps the iron pipe size for schedule 40 and 80. The calculator treats both as unverified product data. Read the outside diameter off the maker's sheet. | [dam.atkore.com](https://dam.atkore.com/api/public/content/be8597330506494f8004955d7cdbe6e2?v=2ef5fbe7#page=57) |
 | `conduit_weight_lb_per_100ft` | Checked | All 20 weight entries match Wheatland’s pounds-per-100-ft columns for the stated 10-ft standard galvanized EMT and rigid-steel products (PDF pp. 4 and 6). Proprietary coupled products have different catalog weights. | [wheatland.com](https://www.wheatland.com/wp-content/uploads/2018/03/EMT-and-Conduit-Brochure.pdf#page=4) |
 | `emt_bender_takeup_in` | Partial | Klein Conduit Bending Basics PDF p. 2 confirms the four 5, 6, 8 and 11 in stub deducts. The four gain estimates (2.625, 3.25, 4 and 5.625 in) are not furnished by that guide. | [data.kleintools.com](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf#page=2) |
 | `hanger_end_of_run_factor` | Checked | Independent equal-span constant-EI continuous-beam calculation verifies maximum 1.25 wL at the middle of two uniformly loaded spans. The factor is bounded to that idealization and does not cover unequal span, loosened hanger or concentrated load. | [shitaoshi.web.illinois.edu](https://www.shitaoshi.web.illinois.edu/resources/tools/06-continuous-beams.html) |
@@ -168,6 +169,51 @@ lookup represents an open-ended band.
 | `pvc_conduit_weight_lb_per_100ft` | Corrected | All 20 cells match JM Eagle ElectricalConduit_web PDF p. 10. The September 2026 catalog pp. 14–15 differs for its solid-wall products and gives 1.670 lb/ft for 4 in cellular-core Schedule 40, below the former 1.989 lb/ft balancing estimate. The outboard model now omits that unverified favorable weight. | [serv2.jmeagle.com](https://serv2.jmeagle.com/sites/default/files/brochure/2026-09/Electrical%20Brochure%20V4.2%20-%2009%2010%2026.pdf#page=15) |
 | `strut_weight_lb_per_ft` | Checked | Both entries agree at displayed precision with Atkore Unistrut OPM-0295-13 p. 4c.1 (PDF p. 81): 1.89 and 3.78 lb/ft for solid P1000 and P1001, versus 1.9 and 3.8. Pierced parts have different weights. | [dam.atkore.com](https://dam.atkore.com/api/public/content/unistrut-opm-0295-13?v=9095c345#page=81) |
 | `threaded_rod_load_lb` | Checked | All five entries match AAA Technology Fig. 400’s SA-36 650°F maximum recommended load column (1/4 through 3/4 in). This does not establish the capacity of any other rod, anchor or substrate. | [aaatech.com](https://aaatech.com/products/fig-400-all-thread-rod) |
+
+## Battery storage references, not yet compared
+
+These tables arrived after the December 16 comparison. Nothing below
+has been opened against its source yet. Each worksheet that uses one says
+so, and a run that names an edition holds its code conclusions.
+
+| Reference | Result | What still has to be compared | Source |
+| --- | --- | --- | --- |
+| `interconnection_busbar_factors` | Open | The 125 percent of each source's output current and the 120 percent bus allowance with the source breakers at the far end, in the load-side bus rules. Shared by the solar and battery connection checks. | Article 705, NEC 2017 and 2023 |
+| `interconnection_code_sections` | Open | Every section number the solar and storage connection worksheets print for 2017, 2020 and 2023: the busbar methods (renumbered in 2020 and again in 2023), feeders and taps, supply side, output current, the solar breaker, power control system, battery disconnect, backfed breaker and stand-alone output; and whether 2017 had the center-fed dwelling allowance. | Articles 230, 408, 690, 705, 706 and 710 |
+| `ess_code_letter_kva_per_hp` | Open | All nineteen locked-rotor code letter ranges, in both editions. | Table 430.7(B) |
+| `ess_backup_defaults` | Internal | Fieldcraft's own usable share, efficiency, power factor, start time, drive start and too-small battery figures. A data sheet replaces each. | Internal rule |
+| `ess_common_bus_ratings` | Internal | A catalog list of common panelboard and switchboard bus ratings, used only to name the next bigger bus. | Internal rule |
+
+## EV charging references
+
+Added on December 18, 2026 with the three [EV charging calculators](ev-sources.md).
+None of these has been compared with a printed code yet. Each was written
+from memory and stays unverified on every worksheet until it is checked.
+
+| Reference | Result | What the comparison established | Source |
+| --- | --- | --- | --- |
+| `ev_adjustable_setting` | Open | Not yet compared. Believed: a charger's amp setting that only qualified people can change sets its load from NEC 2020 (625.42) and 2023 (625.42(B)); 2017 counts the nameplate. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_branch_rules` | Open | Not yet compared. Believed: one outlet per EV branch circuit (625.40), GFCI for personnel on EV receptacles (625.54), a lockable disconnect over 60 A or over 150 V to ground (625.43), and receptacle limits in 625.44. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_continuous_load` | Open | Not yet compared. Believed: EV charging is continuous load (625.41 and 625.42 with 210.19, 210.20 and 215.2). The 1.25 itself comes from the checked `continuous_load_factor`. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_evse_load_minimum_va` | Open | Not yet compared. Believed: in NEC 2023 each charger counts at the larger of 7,200 VA or its nameplate in a feeder or service (220.57); not in 2017 or 2020. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_fleet_energy` | Internal | Fieldcraft's heavy end of 1.10 kVA from the line per kW into the vehicles, for charger losses and power factor. Between 1.0 and 1.10 the energy check is MARGINAL until the charger maker's data settles it. | [ev-sources.md](ev-sources.md) |
+| `ev_large_device_rules` | Open | Not yet compared. Believed: ground-fault protection of equipment for a 1000 A or larger service or feeder disconnect on a solidly grounded wye over 150 V to ground and not over 600 V (230.95, 215.10), and arc energy reduction at a 1200 A or higher breaker trip setting (240.87). The EV tools warn; they do not size it. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_load_management` | Open | Not yet compared. Believed: an energy management system's setpoint sets the EV load on a feeder or service (625.42 in 2017 and 2020; 625.42(A), 750.30 and 220.70 in 2023), counted as continuous load. | [link.nfpa.org](https://link.nfpa.org/free-access/publications/70/2023) |
+| `ev_nameplate_ranges` | Internal | Fieldcraft's plausibility screen for charger plates (Level 1, Level 2 and DC fast voltage and current ranges, and a 6 A least charger current). Typo guards, not code values. | [ev-sources.md](ev-sources.md) |
+
+## Solar entries not yet compared
+
+These entries came with the [solar calculators](solar-sources.md) after the December 16 review. They are believed
+to match the code or the data sheets and have not been compared with a source yet. Every worksheet that uses one
+lists it under "What to confirm on this job".
+
+| Reference | Result | What the comparison established | Source |
+| --- | --- | --- | --- |
+| `pv_circuit_current_rules` | Open | Not yet compared. Believed to match 690.8(A)(1), 690.8(B) and 690.9(B); inverter output 690.8(A)(3) in 2017 and 705.28 and 705.30 in 2020 and 2023. | NEC 2017 and 2023 readers |
+| `pv_design_figures` | Internal | Fieldcraft's own figures: 35 C cell rise, 0.06 %/C for the current's part of a power coefficient, 1.10 for inverter current over kW / volts. Not code values. | Module and inverter data sheets |
+| `pv_max_system_voltage` | Open | Not yet compared. Believed to match 690.7: 600 V dwellings, 1000 V other buildings, 1000 V (2017) or 1500 V (2020, 2023) off buildings. | NEC 2017 and 2023 readers |
+| `pv_source_fuse_rule` | Open | Not yet compared. Believed to match 690.9(A): the 2017 exception and the 2020 and 2023 list item. | NEC 2017 and 2023 readers |
+| `pv_voltage_temperature_factors` | Open | Not yet compared. Believed to match Table 690.7(A), 13 rows from 1.02 to 1.25. | NEC 2017 and 2023 readers |
 
 ## Companion calculation records
 

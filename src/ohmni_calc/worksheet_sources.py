@@ -56,6 +56,12 @@ _VERIFICATION_GROUPS = (
         "pipe_coupling_weight_lb pipe_strap_weight_lb strut_weight_lb_per_ft",
     ),
     (
+        "IMC and PVC conduit product data",
+        "The IMC outside diameters are believed to match ANSI C80.6 and the PVC ones NEMA TC 2. "
+        "Read the outside diameter off the maker's sheet for the pipe on the job.",
+        "conduit_od_imc_pvc_in",
+    ),
+    (
         "Hanger hardware and layout",
         "Confirm the hardware allowance, actual spans and pipe end locations. "
         "Have the load distribution checked for that layout.",
@@ -148,10 +154,63 @@ _VERIFICATION_GROUPS = (
         "Have the engineer confirm whether the equipment and system fall within the model's scope.",
         "arc_flash_model_range",
     ),
+    # EV charging (ev-branch-circuit, ev-service-capacity, ev-fleet-demand). Code values from memory, unverified.
+    (
+        "EV charging articles of the job's NEC",
+        "Check each value in the edition the job is on: 625.40, 625.41, 625.42, 625.43, 625.44, 625.54, 625.22, "
+        "and in NEC 2023 also 220.57, 220.70 and 750.30. Ask the city or state for amendments and the utility for "
+        "its rules on added load.",
+        "ev_continuous_load ev_evse_load_minimum_va ev_adjustable_setting ev_load_management ev_branch_rules",
+    ),
+    (
+        "Large service and feeder disconnects",
+        "Check 230.95 and 215.10 (ground-fault protection of equipment) and 240.87 (arc energy reduction) in the "
+        "edition the job is on, where a service or feeder device reaches 1000 A or 1200 A.",
+        "ev_large_device_rules",
+    ),
+    (
+        "Charger and fleet data",
+        "Read the input line off the charger's plate or spec sheet, and the charger maker's efficiency and power "
+        "factor for a fleet's energy check.",
+        "ev_nameplate_ranges ev_fleet_energy",
+    ),
+    (
+        "Solar and battery connection code values, not yet checked",
+        "Believed to match the load-side bus rules and the sections of Articles 705, 706 and 710 named on the "
+        "worksheet, NEC 2017 and 2023. 705.12 was renumbered in 2020 and again in 2023. Read each in the job's "
+        "printed edition before relying on it.",
+        "interconnection_busbar_factors interconnection_code_sections",
+    ),
+    (
+        "Battery storage code values, not yet checked",
+        "Believed to match Table 430.7(B) in NEC 2017 and 2023. Read it in the job's printed edition before relying "
+        "on it.",
+        "ess_code_letter_kva_per_hp",
+    ),
+    (
+        "Battery, inverter and gear data sheets",
+        "Fieldcraft's own figures stand in for the battery's usable share, efficiency, power factor, motor start "
+        "and drive start when the job does not give them, and name common bus ratings. The battery, inverter and "
+        "gear makers' data govern.",
+        "ess_backup_defaults ess_common_bus_ratings",
+    ),
     (
         "IEEE 18 and capacitor data sheet",
         "Check the voltage limit for the selected capacitor against its rating and the applicable standard.",
         "capacitor_overvoltage",
+    ),
+    # solar (pv_common.py): code values not yet checked against the printed book, and the pack's own design figures
+    (
+        "NEC Articles 690 and 705, solar (not yet checked against the printed book)",
+        "These solar values are believed to match the code and are not yet signed. Compare each one with Article "
+        "690 or 705 in the edition the job uses, and check your city's amendments and the utility's rules.",
+        "pv_voltage_temperature_factors pv_max_system_voltage pv_circuit_current_rules pv_source_fuse_rule",
+    ),
+    (
+        "Module and inverter data sheets",
+        "Not a code value. Check cell temperature, the module's coefficients and the inverter's maximum continuous "
+        "output current on the actual data sheets.",
+        "pv_design_figures",
     ),
 )
 _VERIFICATION_BY_TABLE = {

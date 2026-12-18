@@ -1,14 +1,27 @@
 name: check
+# This file runs in two repositories. The public ohmni-fieldcraft copy runs
+# Linux, Windows and macOS on every publish, at no charge. The private
+# ohmni-fieldcraft-dev repository pays per minute (macOS at about ten times
+# Linux), so it runs Linux only unless started by hand with all_systems.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      all_systems:
+        description: "Also run Windows and macOS (billed in the private repository)"
+        type: boolean
+        default: false
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON((github.event.repository.private && !inputs.all_systems) && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

@@ -10,7 +10,7 @@ worked example and practice problems, no AI needed. All numbers on the
 cards are practice values. Check your own job, and get qualified review
 before you order or build.
 
-## Start with these five
+## The spell book
 
 ### 01 · Transformer sizing
 
@@ -57,6 +57,59 @@ Estimate how far the voltage sags at the transformer when a big motor starts.
 **Ask your agent:** “The new chiller pulls 600 A starting on a 250 A, 5% transformer. How bad is the dip?”<br>
 [Learn it yourself](../knowledge/calculations/motor-start.md) · [How the agent runs it](../workflows/motor-start.md) · `motor-start`
 
+### 06 · Matching bends
+
+[<img src="../docs/assets/spellbook/matching-bends.svg" width="100%" alt="Plan view: a new 1-1/4 inch EMT runs inside an existing 3 inch EMT through a 90 on a 15 inch radius, 1 inch apart. Spacing 3.505, new radius 11.495, ten shots of 9 degrees 1-13/16 apart.">](../knowledge/calculations/matching-bends.md)
+
+Run a smaller pipe beside a bigger one and keep the gap through the bend: same center, smaller or bigger radius, segment shots.
+
+**Ask your agent:** “New 1-1/4 EMT on the inside of the existing 3-inch 90, 15-inch radius, an inch apart. Where are my shots?”<br>
+[Learn it yourself](../knowledge/calculations/matching-bends.md) · [Worked example](../knowledge/calculations/matching-bends.md#worked-example) · `matching-bend`
+
+### 07 · Motor branch circuit
+
+[<img src="../docs/assets/spellbook/motor-circuit.svg" width="100%" alt="One-line of a breaker, #8 copper wire, an overload and a 10 hp motor at 208 V. The table current, 30.8 A, sets the wire and the breaker: #8 Cu and 80 A at most. The 28 A nameplate sets only the overload, at or under 35.0 A. Sizing the wire from the nameplate gives #10, one size small.">](../knowledge/calculations/motor-circuit.md)
+
+Size the wire and breaker from the motor table, and only the overload from the nameplate.
+
+**Ask your agent:** “What wire, breaker and overload for a 10 hp motor at 208 V, nameplate 28 A?”<br>
+[Learn it yourself](../knowledge/calculations/motor-circuit.md) · [Worked example](../knowledge/calculations/motor-circuit.md#worked-example) · `motor-circuit`
+
+### 08 · Wire derating
+
+[<img src="../docs/assets/spellbook/wire-derating.svg" width="100%" alt="#3 copper THHN: 115 A in the 90°C column, 105.0 A in a 40°C room, 84.0 A with six current-carrying wires. The 75°C lugs allow 100 A, so 84.0 A is usable and carries the 80 A load.">](../knowledge/calculations/wire-derating.md)
+
+Derate from the 90°C column for heat and a full pipe, then hold it to the lugs.
+
+**Ask your agent:** “Six #3 THHN in one pipe through a 40°C room, 75°C lugs. What do they carry?”<br>
+[Learn it yourself](../knowledge/calculations/wire-derating.md) · [Worked example](../knowledge/calculations/wire-derating.md#worked-example) · `wire-derating`
+
+### 09 · Available fault current
+
+[<img src="../docs/assets/spellbook/fault-current.svg" width="100%" alt="A 300 kVA, 3.5 percent transformer feeds MSB, then 40 feet of 3/0 copper to Panel LA. The high figure at LA is 16,726 A, 167 percent of its 10,000 A rating. MSB checks at 28,047 A, 67 percent of 42 kA.">](../knowledge/calculations/fault-current.md)
+
+Work out how much fault current reaches a board and check it against the rating on the label.
+
+**Ask your agent:** “Panel LA is rated 10 kA, 40 feet of 3/0 from a 300 kVA, 3.5% transformer. Is that enough?”<br>
+[Learn it yourself](../knowledge/calculations/fault-current.md) · [Worked example](../knowledge/calculations/fault-current.md#worked-example) · `fault-current`
+
+### 10 · Load study from meter data
+
+[<img src="../docs/assets/spellbook/load-study.svg" width="100%" alt="Twelve monthly bills peak at 380 kW. That is 513.2 A on the heaviest phase, 641.5 A at 1.25, plus 125 A of new continuous load: 766.5 A of an 800 A service. It fits at 96 percent.">](../knowledge/calculations/load-study.md)
+
+Use a year of real demand, times 1.25, plus the new load, to see if the service has room.
+
+**Ask your agent:** “Here are twelve months of bills. Can our 800 A service take a 100 A continuous load?”<br>
+[Learn it yourself](../knowledge/calculations/load-study.md) · [Worked example](../knowledge/calculations/load-study.md#worked-example) · `load-study`
+
+## New technology: EV charging, solar and batteries
+
+[<img src="../docs/assets/spellbook/pv-interconnection.svg" width="100%" alt="An 800 A board with an 800 A main at the top and four 69.4 A inverters at the far end. 800 + 1.25 × 277.6 = 1,147 A, over 960 A. It does not fit; this bus takes 128 A, about 46 kW.">](new-technology.md)
+
+Eight more cards for the work the code changed most: how many EV chargers fit on the service you have, one charger's circuit, a fleet depot's feeder, solar string voltage on the coldest morning, solar wire and fuses, whether the solar fits on the bus, and batteries on the same bus and how long they run. Each one says which code edition it follows and how to check the rules where you work.
+
+[Open the new technology chapter](new-technology.md) · [Check the rules where you work](../workflows/check-local-rules-new-tech.md)
+
 ## All calculators and checks
 
 Your agent needs Python 3.12 or newer and uv to run the tools. [Get help with the first run](../START-HERE.md#running-a-calculator-for-the-first-time).
@@ -94,6 +147,15 @@ above. The short name beside it identifies the exact tool on your receipt.
 - [Compare service protection and equipment ratings](../workflows/service-protection.md) · `service-protection-2023`
 - [Check the office lighting load using supplied values](../workflows/lighting-load.md) · `lighting-load-2023`
 - [Study nonresidential receptacle demand](../workflows/receptacle-demand.md) · `receptacle-demand-2023`
+
+</details>
+
+<details>
+<summary>EV charging</summary>
+
+- [How many chargers fit on the service we already have?](../src/ohmni_calc/skills/ev-service-capacity/SKILL.md) · `ev-service-capacity`
+- [Size the circuit for one charger](../src/ohmni_calc/skills/ev-branch-circuit/SKILL.md) · `ev-branch-circuit`
+- [Size the feeder and transformer for a fleet or fast charging site](../src/ohmni_calc/skills/ev-fleet-demand/SKILL.md) · `ev-fleet-demand`
 
 </details>
 
@@ -153,15 +215,35 @@ above. The short name beside it identifies the exact tool on your receipt.
 </details>
 
 <details>
+<summary>New technology: battery storage</summary>
+
+- [Fit solar and battery inverters on one panel or switchboard](../src/ohmni_calc/skills/ess-interconnection/SKILL.md) · `ess-interconnection`
+- [How long a battery runs the critical loads, and whether it starts the motors](../src/ohmni_calc/skills/ess-backup/SKILL.md) · `ess-backup`
+
+</details>
+
+<details>
 <summary>Layout and field quantities</summary>
 
 - [Check marks for an offset, saddle or 90](../src/ohmni_calc/skills/offset-bend/SKILL.md) · `offset-bend`
 - [See the geometry of a rolling offset](../workflows/visual-toolkit.md) · `rolling-offset`
 - [Compare bends across a rack](../src/ohmni_calc/skills/parallel-rack/SKILL.md) · `parallel-rack`
+- [Match a new pipe to an existing bend of another size](../src/ohmni_calc/skills/matching-bend/SKILL.md) · `matching-bend`
 - [Estimate one tier and the load on each rod](../src/ohmni_calc/skills/trapeze-weight/SKILL.md) · `trapeze-weight`
 - [Study a fixture grid and lighting level](../src/ohmni_calc/skills/lighting-layout/SKILL.md) · `lighting-layout`
 - [Compare net concrete with the allowance](concrete-volume.md) · `concrete-volume`
 - [Convert units without changing the quantity](unit-conversion.md) · `unit-convert`
+
+</details>
+
+<details>
+<summary>Solar</summary>
+
+- [Find the string voltage on the coldest and hottest days](../src/ohmni_calc/skills/pv-string-voltage/SKILL.md) · `pv-string-voltage`
+- [Size the wire and fuse for a string, a combiner run or the inverter output](../src/ohmni_calc/skills/pv-circuit/SKILL.md) · `pv-circuit`
+- [See whether the solar fits on this board, and the ways out](../src/ohmni_calc/skills/pv-interconnection/SKILL.md) · `pv-interconnection`
+
+For the cards, lessons and the rapid shutdown inspection checklist, open the [new technology chapter](new-technology.md#solar).
 
 </details>
 

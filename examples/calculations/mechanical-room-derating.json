@@ -1,0 +1,13 @@
+{
+  "material": "cu",
+  "size": "3",
+  "insulation": "THHN",
+  "ambient_c": 40,
+  "ccc": 6,
+  "nipple": "no",
+  "rooftop_in_sun": "no",
+  "wet_location": "no",
+  "terminals_marked_75c": "yes",
+  "continuous_amps": 0,
+  "noncontinuous_amps": 80
+}

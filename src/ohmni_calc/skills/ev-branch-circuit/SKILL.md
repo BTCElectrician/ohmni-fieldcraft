@@ -9,7 +9,7 @@ description: Size the branch circuit for one EV charger with an electrician (bre
 
 The breaker, wire and equipment ground for one charger on its own circuit, and whether it needs GFCI protection or a disconnect. If they give a breaker or wire they already have, it checks those too.
 
-The charger counts as continuous load: its input times 1.25 (believed to match 625.40 and 625.41, with 210.19 and 210.20). The breaker is the next standard size at or over that. The wire carries the same at the terminal column and is protected by the breaker. A receptacle for EV charging gets GFCI protection for personnel (believed to match 625.54). A charger over 60 A, or over 150 V to ground, gets a disconnect that locks open (believed to match 625.43). Every one of those values is from memory and unverified.
+The charger counts as continuous load: its input times 1.25 (believed to match 625.41 and 625.42, with 210.19 and 210.20). The breaker is the next standard size at or over that. The wire carries the same at the terminal column and is protected by the breaker. A receptacle for EV charging gets GFCI protection for personnel (believed to match 625.54). A charger over 60 A, or over 150 V to ground, gets a disconnect that locks open (believed to match 625.43). Every one of those values is from memory and unverified.
 
 ## Work it out with them
 
@@ -44,7 +44,7 @@ Then show them the code: open `src/ohmni_calc/calc_ev_branch_circuit.py` and `sr
 
 ## What it will not do
 
-- It will not size two chargers on one circuit. Power sharing between chargers on one circuit is outside it.
+- It will not size two chargers on one circuit. Power sharing between chargers on one circuit is outside it, even where NEC 2023 allows it under an energy management system or locked settings (believed 625.40 exception).
 - It does not use the 7,200 VA floor: that is a feeder and service rule.
 - It does not derate for ambient or bundling (`wire-derating`) or check voltage drop (`voltage-drop`).
 - It will not pick a breaker the charger's instructions forbid. Read the manual.

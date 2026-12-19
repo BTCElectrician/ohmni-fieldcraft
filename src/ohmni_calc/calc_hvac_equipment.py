@@ -614,6 +614,8 @@ def hvac_equipment(inputs: dict) -> Result:
                f"under {_roof_line()} in above the roof, XHHW-2 exempt) and for bundling, then held to the terminal column "
                "(believed to match 310.15(B)(2)(a), 310.15(B)(3)(a) and 310.15(B)(3)(c))",
                f"{ins_col} column; {fmt(amb)} C" + (f" + {fmt(sun_adder)} C sun" if sun_adder else "")
+               + (" (worked at 10 C, the correction table's coldest row)"
+                  if amb + sun_adder < tables.AMBIENT_COLDEST_C else "")
                + f": x {fa:.3f}; " + (f"{ccc} wires: x {fb:.2f}" if fb != 1 else "3 or fewer wires: x 1.00"),
                f"x {fa * fb:.3f}")
 

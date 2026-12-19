@@ -28,7 +28,7 @@ does:
    heat correction and the bundling factor.
 
 On a roof, the pipe in the sun gets a temperature adder. If the bottom of
-the pipe sits under 3/4 inch above the roof (7/8 inch on a 2017 job), add
+the pipe sits under 3/4 inch above the roof (7/8 inch on a 2017 or 2020 job), add
 33 C to the air. Lift it off the roof and the adder goes away. XHHW-2 is
 exempt.
 
@@ -49,7 +49,7 @@ inverter's continuous output current off the data sheet. Then the same
 | Largest device | what the wire allows |
 
 The heat correction formula is the one the correction table is built from.
-For 90 C wire at 68 C it gives √(22 ÷ 60) = 0.606.
+For 90 C wire at 68 C it gives √(22 ÷ 60) = 0.6055.
 
 ### Worked example
 
@@ -61,16 +61,16 @@ the pipe, lugs not marked 75 C.
 2. At the terminals: 13.0 × 1.25 = **16.25 A**. #10 copper in the 60 C
    column carries 30 A. Good.
 3. Heat: 1/2 inch is under 3/4 inch, so 35 + 33 = 68 C. PV wire is 90 C:
-   √((90 − 68) ÷ 60) = 0.606.
+   √((90 − 68) ÷ 60) = 0.6055.
 4. Bundling: four wires, 0.80.
-5. Where it runs: 40 A (90 C column) × 0.606 × 0.80 = **19.38 A**, over the
+5. Where it runs: 40 A (90 C column) × 0.6055 × 0.80 = **19.38 A**, over the
    13.0 A it has to carry. Good.
 6. Device: 16.25 A, next standard size **20 A**. #10 copper allows up to
    20 A after the derating and the small-wire limit. Good.
 
 **#10 copper PV wire, and a 20 A fuse if the string needs one.** The
 next section says when it does. Try #12 with eight wires in the
-pipe and it fails: 30 × 0.606 × 0.70 = 12.72 A, under 13.0.
+pipe and it fails: 30 × 0.6055 × 0.70 = 12.72 A, under 13.0.
 
 ### Does the string need a fuse at all?
 
@@ -98,15 +98,15 @@ can't do both. Change the layout: give each string its own fused input.
 | | NEC 2017 | NEC 2020 | NEC 2023 |
 | --- | --- | --- | --- |
 | DC maximum current | 690.8(A)(1) | 690.8(A)(1), first of two methods | Same as 2020 |
-| Inverter output maximum current | 690.8(A)(3) | 705.28(A) | 705.28(A) |
+| Inverter output maximum current | 690.8(A)(3) | 690.8(A)(1)(e) and 705.28(A) | 705.28(A) |
 | Wire and device at 125 percent | 690.8(B), 690.9(B) | 690.8(B), 690.9(B); 705.28(B) and 705.30 for the inverter output | Same as 2020 |
 | String fuse not needed | 690.9(A) Exception | 690.9(A), a list item | Same as 2020 |
-| Roof sun adder | 33 C under 7/8 in | Not settled here: 7/8 in or 3/4 in, so a 2020 job is worked both ways | 33 C under 3/4 in |
+| Roof sun adder | 33 C under 7/8 in | 33 C under 7/8 in, now 310.15(B)(2) (a 2020 job is worked on both keyed editions; the 2017 run matches) | 33 C under 3/4 in |
 
 The solar section numbers are believed to match and not yet checked against
 the printed book. The roof adder is the pack's checked entry for 2017 and
-2023; whether 2020 used 7/8 in or 3/4 in is not settled here. Check your
-book.
+2023; public sources put 2020 at 7/8 in, with 3/4 in new in 2023. Check
+your book.
 
 Your city or state may amend Articles 690 and 310, and your utility has its
 own rules. Here's how to check both: the
@@ -123,8 +123,9 @@ own rules. Here's how to check both: the
 <summary>Answers</summary>
 
 1. 4 × 11.2 × 1.25 = 56.0 A. × 1.25 = 70 A at the terminals, a 70 A
-   device. 60 C column: #4 copper carries 70 A. Where it runs: 95 × 0.913 =
-   86.72 A, over 56. **#4 copper, 70 A.**
+   device. 60 C column: #4 copper carries 70 A. Where it runs, at 40 C:
+   √(50 ÷ 60) = 0.91287, and 95 × 0.91287 = 86.72 A, over 56.
+   **#4 copper, 70 A.**
 2. 32 × 1.25 = 40 A, a 40 A breaker. 75 C column: #8 copper carries 50 A.
    Where it runs: 55 A at 30 C. **#8 copper, 40 A breaker.**
 

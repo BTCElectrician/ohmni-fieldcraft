@@ -155,7 +155,7 @@ it does not prove existing neutral adequacy or absence of harmonic effects.
   The inspected local copy carries Free Access restrictions and a third-party
   watermark. No protected text, table rows or PDF are distributed here;
   publishing derived values and citations was decided on 2026-12-01.
-- [Schneider Electric0100DB2301, Load Planning](https://productinfo.se.com/0100db2301_elecdistfunddesignguide/viewer?docidentity=LoadPlanning-A48A0BDD&extension=xml&lang=en&manualidentity=DocumentTypeProductCategoryRangeNam-A482E1D1),
+- [Schneider Electric 0100DB2301, Load Planning](https://productinfo.se.com/0100db2301_elecdistfunddesignguide/viewer?docidentity=LoadPlanning-A48A0BDD&extension=xml&lang=en&manualidentity=DocumentTypeProductCategoryRangeNam-A482E1D1),
   motor feeder discussion under NEC Basic Feeder Circuit Sizing Requirements,
   read2026-11-08: corroborates the ordinary group method. This manufacturer
   guide is not governing adoption, a selected product submittal or a substitute

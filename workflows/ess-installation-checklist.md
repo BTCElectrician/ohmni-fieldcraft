@@ -13,9 +13,13 @@ from place to place: two towns next to each other can say different things.
 Ask the fire marshal early, before the battery is bought, and get the answer
 in writing.
 
-Every section number and every number on this page is **believed to match**
-the code named beside it and has **not** been checked against the printed
-book. Check each one in the edition your job is under before you rely on it.
+The fire and residential code numbers in section 3 were compared on
+December 18, 2026 with the free online text of the International Fire Code
+(2018, 2021 and 2024) and the International Residential Code (2018, 2021 and
+2024) on ICC's website. That is the model code. Your state or city may have
+changed it, and the fire marshal still decides. The NEC section numbers are
+**believed to match** and have **not** been checked against the printed book.
+Check each one in the edition your job is under before you rely on it.
 
 ## Agent instructions
 
@@ -37,7 +41,7 @@ Save the notes in the job's own folder, never in this repository.
 | Which NEC edition is the job under? | Article 706 is new in NEC 2017. Before that, batteries were mostly Article 480 and 690. Section numbers inside 706 moved in 2020. |
 | Which fire code and edition? NFPA 1, the International Fire Code (IFC), or a state code? | The kWh limits, spacing and room rules live here. |
 | Is NFPA 855 adopted, by itself or through the fire code? | NFPA 855 is the battery installation standard. Many fire codes point to it. |
-| A one- or two-family house or townhouse? Which residential code (IRC) edition? | Small residential systems have their own section (believed IRC R328, 2021 and later). |
+| A one- or two-family house or townhouse? Which residential code (IRC) edition? | Small residential systems have their own section, and its number moves: R327 in IRC 2018, R328 in IRC 2021, R330 in IRC 2024. |
 | Any local amendment, utility rule or fire department policy? | Ask the building department, the fire marshal and the utility. These change often. |
 
 What changed by NEC edition, as best this pack knows it (check your book):
@@ -45,9 +49,9 @@ What changed by NEC edition, as best this pack knows it (check your book):
 | Edition | What to know |
 | --- | --- |
 | NEC 2014 and earlier | No Article 706. Batteries under Article 480 (storage batteries) and 690 for solar. Hold anything this checklist says about 706. |
-| NEC 2017 | Article 706, energy storage systems, is new. The disconnect is believed 706.7. Article 480 stays for the batteries themselves. |
-| NEC 2020 | Article 706 reorganized. The disconnect is believed 706.15. Section 706.10 is believed to cover where the system goes and its working space. A power control system in 705.13 is new. Disconnects for one- and two-family dwellings at a readily accessible place outside (believed 230.85) are new, and some jurisdictions apply them to the battery. |
-| NEC 2023 | Believed numbered like 2020 for 706. Article 480 is believed retitled to cover stationary standby batteries. Labels and the emergency disconnect wording tightened. |
+| NEC 2017 | Article 706, energy storage systems, is new. It covers systems over 50 volts ac or 60 volts dc. The disconnect is believed 706.7, and location, ventilation and working space 706.10. Article 480 stays for the batteries themselves. |
+| NEC 2020 | Article 706 reorganized. It now covers systems over 1 kWh, at any voltage. The disconnect is believed 706.15; for a one- or two-family dwelling, the battery's disconnect or its remote control goes outside, readily accessible (believed 706.15(A)). Location, ventilation and working space are believed 706.20. A power control system in 705.13 is new. The service's own outdoor emergency disconnect for dwellings (believed 230.85) is new too; it is a separate rule from the battery's. |
+| NEC 2023 | Believed numbered like 2020 for 706. The battery disconnect is believed in the system, or within sight and within 10 feet, or lockable open where it is not in sight. For a dwelling the outside device is believed an emergency shutdown that stops the battery feeding the house wiring, not a disconnect. Article 480 is believed retitled to cover stationary standby batteries. |
 | NEC 2026 | Not keyed by this pack. The storage calculators run it on the 2023 tables, also work the 2017 tables, show the stricter where they differ, and hold the code check. Read the book. |
 
 ## 2. Is the equipment listed?
@@ -59,31 +63,31 @@ What changed by NEC edition, as best this pack knows it (check your book):
 
 ## 3. Where it can go
 
-Fire code limits, believed to match IFC 2021 Section 1207 and NFPA 855 (2020 and 2023). In IFC 2018 the battery section is believed numbered 1206. Every number here is **for you to check with the fire marshal**, not to rely on.
+Fire code limits from the International Fire Code: Section 1206 in IFC 2018, Section 1207 in IFC 2021 and 2024. Much of IFC 2024's Section 1207 is marked as taken from NFPA 855 (2023). The numbers below match the model code text; every one is still **for you to check with the fire marshal**, because your state or city may have changed it.
 
 | Question | What the codes are believed to say |
 | --- | --- |
-| How much energy is it, in kWh? | Fire code rules start at a threshold, believed 20 kWh for lithium-ion and 70 kWh for lead-acid in a commercial building (IFC Table 1207.1.1). Under it, most of section 1207 may not apply. |
-| How big is each group? | Believed 50 kWh per group in a room, with about 3 feet between groups and from walls, unless 9540A testing supports more. |
-| How much in one fire area? | Believed 600 kWh of lithium-ion in one fire area before the room needs more protection (IFC Table 1207.5). |
-| Which room? | A room with the fire separation the code calls for (believed a 1-hour or 2-hour separation, depending on the occupancy). Not in exits, corridors, or under stairs. Sprinklers, smoke detection, and for some systems explosion control or ventilation. |
-| Outdoors, on a commercial job? | Separation from lot lines, public ways, buildings, stored combustibles and other exposures: believed 5 feet in IFC 2018 (1206.11.3) and 10 feet in IFC 2021 (1207.8.3) and NFPA 855. Believed reducible to 3 feet only with a fire barrier between them or large-scale fire test data the fire marshal accepts. The fire marshal decides. |
-| A house or townhouse? | Believed IRC R328 and NFPA 855 Chapter 15. Each battery unit believed capped at 20 kWh. Totals per dwelling unit believed 40 kWh in utility closets, basements and storage or utility spaces, and 80 kWh in an attached or detached garage, on an outside wall, or outdoors. Believed 3 feet from doors and windows when outdoors or on an outside wall. Habitable rooms, sleeping rooms and closets opening into them are believed not allowed at all. Protection from vehicle impact in a garage. The fire marshal or building official decides. |
-| Parking garage, rooftop, or over 75 feet up? | Extra rules. Ask the fire marshal. |
+| How much energy is it, in kWh? | The fire code section applies above a threshold: 20 kWh for lithium-ion and 70 kWh for lead-acid (IFC 2018 Table 1206.2, 2021 Table 1207.1.1, 2024 Table 1207.1.3). In 2021 and 2024 that is the nameplate (total) energy, not the usable figure. Under it, most of the section does not apply. A house or townhouse goes to the dwelling rules below instead. |
+| How big is each group? | Groups of 50 kWh or less, 3 feet from other groups and from the room's walls (IFC 2021 and 2024 1207.5.1; IFC 2018 1206.2.8.3, which also allows a listed packaged system up to 250 kWh and leaves out lead-acid). The fire marshal can approve bigger groups or less space on large-scale fire test data (UL 9540A). |
+| How much in one fire area? | 600 kWh of lithium-ion; lead-acid has no limit (IFC 2021 and 2024 Table 1207.5, IFC 2018 Table 1206.2.9). Over it is not allowed unless the fire marshal approves it on a hazard mitigation analysis and large-scale fire testing, or the building is used only for the batteries. In IFC 2018, going over makes it a high-hazard (Group H-2) occupancy unless approved the same way. |
+| Which room? | Separated from the rest of the building by 2-hour fire barriers and floors (IFC 2021 and 2024 1207.7.4). Under IFC 2018 it went by the building code's table: 1 hour in business, factory, mercantile, storage and utility buildings, 2 hours in assembly, school, institutional and residential ones. Not in sleeping units or the living space of a dwelling unit (1207.7.3). Not on a floor more than 75 feet above fire department vehicle access, or below the lowest level of exit discharge, without the fire marshal's approval (1207.5.3). Smoke or radiant-energy detection and sprinklers (1207.5.4, 1207.5.5), and for some systems exhaust ventilation or explosion control. |
+| Outdoors, on a commercial job? | Away from lot lines, public ways, buildings, stored combustibles, hazardous materials and other exposures: 5 feet in IFC 2018 (1206.2.8.7.1), less only on large-scale fire test data the fire marshal accepts. 10 feet in IFC 2021 and 2024 (1207.8.3). That can drop to 3 feet three ways: a 1-hour freestanding fire barrier reaching 5 feet above and 5 feet past the battery; or, from a building only, a 2-hour noncombustible wall with no openings or combustible overhang; or, from a building only, a noncombustible enclosure over the battery with large-scale fire test data. Outdoors or in an open parking garage it also stays at least 10 feet from any exit path unless test data supports less (1207.5.8). Units of 20 kWh or less on an outside wall: 3 feet apart and 5 feet from doors, windows, other openings and air intakes (1207.8.4). The fire marshal decides. |
+| A house or townhouse? | IRC R328 (2021) or R330 (2024), IFC 1207.11 (2021 and 2024), NFPA 855 Chapter 15. Each unit 20 kWh at most. Totals of 40 kWh in utility closets, basements and storage or utility spaces; 80 kWh in an attached or detached garage or accessory building; 80 kWh on an outside wall; 80 kWh outdoors on the ground. Over those, the commercial fire code rules apply. Units 3 feet apart unless test data (2021) or the listing and manual (IRC 2024) allow less. Outdoors or on an outside wall, 3 feet from doors and windows into the house. Only in those places: never in a sleeping room or a closet or space opening into one. An unfinished wood-framed room needs 5/8-inch Type X drywall on its walls and ceiling. Smoke alarms where it sits, or a heat detector tied to them where smoke alarms can't go. A barrier where a vehicle could hit it; IRC 2024 spells out where and how. IRC 2018 (R327) had no kWh limits: listed, and not in the living space. Watch the exceptions: IRC 2021 lets out a UL 9540 system marked for use in dwellings, and IRC 2024 one listed for habitable spaces. The fire marshal or building official decides. |
+| Parking garage or rooftop? | Extra rules (IFC 2021 and 2024 1207.9). Ask the fire marshal. |
 | Vehicle impact? | Bollards or another barrier where a vehicle could hit it. |
 
 ## 4. The disconnect
 
 - [ ] A disconnect for the energy storage system, believed 706.7 in NEC 2017 and 706.15 in NEC 2020 and 2023. It must open all ungrounded conductors and be readily accessible, or have a remote control that is.
-- [ ] Within sight of the battery, or lockable open with a sign at the battery saying where the disconnect is.
+- [ ] Within sight of the battery (believed within 10 feet in NEC 2023), or lockable open with a sign at the battery saying where the disconnect is. Where it is not within sight of the service disconnect, a sign at the service says where it is (IFC 1207.4.1).
 - [ ] Labeled with the system's maximum voltage and, where required, the available fault current and the date it was calculated.
 - [ ] Where the battery and the inverter are separate, the DC circuit between them has its own disconnect and overcurrent protection as the listing requires.
-- [ ] One- and two-family dwellings: an emergency disconnect outside, if the job's edition and the jurisdiction require it (believed 230.85 in 2020 and later).
+- [ ] One- and two-family dwellings: the battery's own outside control. NEC 2020: its disconnect or a remote control for it, outside and readily accessible (believed 706.15(A)). NEC 2023: an emergency shutdown with its switch outside, showing on or off (believed 706.15). The service's emergency disconnect (believed 230.85, 2020 and later) is a separate rule.
 - [ ] A label at the service showing every power source on the building and where each disconnect is (believed 705.10 and 706.21 in 2020 and later).
 
 ## 5. Working space and the room
 
-- [ ] Working space in front of the battery cabinet, inverter and disconnect, believed 110.26: 3 feet deep for 0 to 150 volts to ground at most, more above that; 30 inches wide or the width of the equipment; 6.5 feet high. Battery racks with live parts on both sides need it on both sides. Check 706.10(C) (2020 and later) for any battery-specific space.
+- [ ] Working space in front of the battery cabinet, inverter and disconnect, believed 110.26: 3 feet deep for 0 to 150 volts to ground at most, more above that; 30 inches wide or the width of the equipment; 6.5 feet high. Battery racks with live parts on both sides need it on both sides. Check 706.10(C) in 2017 or 706.20(C) in 2020 and 2023 for any battery-specific space.
 - [ ] Nothing in the working space: no storage, no pipes over the cabinet.
 - [ ] Ventilation as the listing and the manufacturer say. Lead-acid gives off hydrogen; some lithium systems need explosion control or venting.
 - [ ] Spill containment and neutralization for flooded lead-acid.

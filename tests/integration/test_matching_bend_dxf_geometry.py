@@ -48,3 +48,18 @@ def test_new_pipe_is_drawn_from_its_own_end():
     assert first[3] < 0                                        # the plan's lead-in runs behind the pipe's end
     cut = _from_pipe_end(lay["new"], lay["y_n"])
     assert cut[0][3] == 0.0 and math.isclose(cut[0][2], first[2] + first[3])
+
+
+def test_radius_dimensions_move_off_shot_marks():
+    from ohmni_fieldcraft.documents.matching_bend_dxf import _between_shots
+    # Smooth bends keep the spot.
+    assert _between_shots(-67.5, 90, None) == -67.5
+    # Ten 9-degree shots on a 90: marks at -85.5, -76.5, ... The spot -67.5 is mark 3; it moves to where the third
+    # straight touches the circle, between marks 3 and 4, never between marks 1 and 2 where the spacing is dimensioned.
+    for target in (-67.5, -22.5, -89.0, -1.0):
+        got = _between_shots(target, 90, 10)
+        marks = [-90 + 9 * (k - 0.5) for k in range(1, 11)]
+        assert min(abs(got - m) for m in marks) == 4.5
+        assert got >= -90 + 9 * 2
+    # Two shots: the end of the bend.
+    assert _between_shots(-60, 30, 2) == -60.0

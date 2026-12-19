@@ -59,9 +59,9 @@ sit 10 hours. The tool ran this.
 <details>
 <summary>Answers</summary>
 
-1. 793.9 A in full. 1.25 × 793.9 = 992.3 A, a 1000 A feeder. Transformer
+1. 793.9 A in full. 1.25 × 793.86 = 992.3 A, a 1000 A feeder. Transformer
    660 kVA, so 750 kVA.
-2. No. 300 kVA is 360.8 A. The chargers get 859.7 × (360.8 − 30) ÷ 1,034.0 =
+2. No. 300 kVA is 360.84 A. The chargers get 859.7 × (360.84 − 30) ÷ 1,034.0 =
    275.1 kVA against 360 kW needed: short by 84.9 kW before any losses. Raise
    the setpoint, add hours, or add capacity.
 
@@ -96,7 +96,7 @@ Check each one in your own book.
 | --- | --- |
 | NEC 2017 | Each charger counts at its nameplate, as a continuous load. Load management can set the EV load on a service or feeder (believed 625.42). |
 | NEC 2020 | Same as 2017, plus an amp setting that only qualified people can change can set the load (believed 625.42). The tools work a 2020 job both ways and hold it. |
-| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). |
+| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). Chargers may share a circuit under energy management (believed 625.40); the tools still size one charger per circuit. |
 | NEC 2026 | Not keyed yet. Like 2020, the tools work it both ways and hold it. |
 
 The edition is only the start. Your city or state can amend it, and the

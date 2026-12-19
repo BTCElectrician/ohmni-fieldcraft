@@ -39,35 +39,46 @@ tables.TABLES["ev_evse_load_minimum_va"] = {
 }
 tables.TABLES["ev_adjustable_setting"] = {
     "basis": "rule",
-    "believed_to_match": "625.42 in NEC 2020 and 625.42(B) in NEC 2023: fixed-in-place EV supply equipment whose "
-                         "amp setting can be reached only by qualified people (restricted access) may be rated, and "
-                         "the circuit and the service sized, at the adjusted setting, with the setting marked on "
-                         "the label. This pack keys no such rule in NEC 2017, so there the nameplate stands. Check "
-                         "your book.",
+    "believed_to_match": "625.42, new in NEC 2020, and 625.42(B) in NEC 2023: EV supply equipment whose amp setting "
+                         "can be reached only by qualified people (restricted access: a cover that needs a tool, a "
+                         "locked door, or password-protected commissioning software; in 2023 by a method in "
+                         "750.30(C)) may be rated, and the service and feeder sized, at the adjusted setting, with "
+                         "the setting marked on the label. NEC 2020 allows adjustable settings on fixed-in-place "
+                         "equipment only. NEC 2017 has no such rule, so there the nameplate stands. Check your "
+                         "book.",
     "values": {"editions where a restricted-access setting sets the load": [2020, 2023]},
 }
 tables.TABLES["ev_load_management"] = {
     "basis": "rule",
     "believed_to_match": "With an automatic load management or energy management system, the EV load on a service or "
-                         "feeder is the most the system lets through: 625.42 in NEC 2017 and 2020; 625.42(A) in NEC "
-                         "2023, with the system meeting 750.30, and 220.70 (new in 2023) letting the system's "
-                         "setpoint stand as one value in the load calculation. Without such a system no demand "
-                         "factor applies to EV supply equipment. Counting the setpoint at 1.25 as continuous load is "
-                         "this pack's reading of 625.42. Check your book.",
+                         "feeder is the most the system lets through: 625.42 in NEC 2017 and 2020, worded as an "
+                         "automatic load management system with no pointer to Article 750; 625.42(A) in NEC 2023, "
+                         "with the system meeting 750.30, and 220.70 (new in 2023) letting the system's setpoint "
+                         "stand as one value in the load calculation and counting it as continuous load. Without such "
+                         "a system no demand factor applies to EV supply equipment. In 2017 and 2020, counting the "
+                         "setpoint at 1.25 as continuous load is this pack's reading of 625.42. Public summaries "
+                         "agree on these editions (see docs/reference-checks.md); check your book.",
     "values": {"pointer, NEC 2017": "625.42", "pointer, NEC 2020": "625.42",
                "pointer, NEC 2023": "625.42(A), 750.30, 220.70",
                "setpoint counted as continuous load": "yes"},
 }
 tables.TABLES["ev_branch_rules"] = {
     "basis": "rule",
-    "believed_to_match": "625.40 (each outlet for EV charging on an individual branch circuit with no other "
-                         "outlets), 625.54 (ground-fault protection for personnel on every receptacle for EV "
-                         "charging; NEC 2020 and 2023 add it to what 210.8 already asks), 625.22 (listed EV supply "
-                         "equipment carries its own personnel protection system), 625.43 (a disconnecting means "
-                         "for equipment rated over 60 A or over 150 V to ground, lockable open), and 625.44 "
-                         "(receptacle connection limited to smaller equipment, believed 125 V and 250 V single-phase; this pack takes "
-                         "the line at 50 A and 250 V, and holds a three-phase receptacle MARGINAL). "
-                         "NEC 2017, 2020 and 2023. Check your book.",
+    "believed_to_match": "625.40: in NEC 2017 and 2020 each outlet for EV charging is on an individual branch "
+                         "circuit with no other outlets; NEC 2023 asks it only of EV supply equipment over 16 A or "
+                         "120 V and adds an exception letting one circuit feed more than one charger under an energy "
+                         "management system or locked settings (625.42(A) or (B)). This pack sizes one charger on "
+                         "its own circuit in every edition. 625.54: ground-fault protection for personnel on EV "
+                         "receptacles; in NEC 2017 (added by TIA 17-2) only single-phase receptacles of 150 V or "
+                         "less to ground and 50 A or less, in NEC 2020 and 2023 every EV receptacle, in addition to "
+                         "210.8. This pack asks it of every EV receptacle in every edition, stricter than 2017. "
+                         "625.22: listed EV supply equipment carries its own personnel protection system. 625.43: "
+                         "a disconnecting means for equipment rated over 60 A or over 150 V to ground, readily "
+                         "accessible and lockable open (NEC 2023 words it for fixed-in-place equipment and lets the "
+                         "cord and plug serve on portable and fastened-in-place equipment). 625.44: receptacle "
+                         "connection for smaller equipment, fastened-in-place on 125 V or 250 V single-phase "
+                         "receptacles up to 50 A; some editions also list a 250 V three-phase receptacle up to 50 A, "
+                         "so this pack holds a three-phase receptacle MARGINAL. Check your book.",
     "values": {"outlets on an EV branch circuit, most": 1,
                "receptacles for EV charging get GFCI for personnel": "yes",
                "disconnect needed over, amps": 60,
@@ -80,13 +91,15 @@ tables.TABLES["ev_large_device_rules"] = {
     "basis": "rule",
     "believed_to_match": "230.95 (a service disconnect) and 215.10 (a feeder disconnect): ground-fault protection "
                          "of equipment for a disconnect rated 1000 A or more on a solidly grounded wye system over "
-                         "150 V to ground and not over 600 V phase to phase, such as 480Y/277 V. 240.87: arc energy "
-                         "reduction where the highest continuous current trip setting of a circuit breaker is 1200 A "
-                         "or more. NEC 2017, 2020 and 2023; later editions add a fuse rule. Not EV rules: the EV "
-                         "tools say them because they size services and feeders this large. Check your book.",
+                         "150 V to ground and not over 1000 V phase to phase, such as 480Y/277 V (the NEC 2023 "
+                         "second-draft text of 230.95 reads 1000 V; NEC 2017 is believed the same). 240.87: arc "
+                         "energy reduction where the highest continuous current trip setting of a circuit breaker is "
+                         "1200 A or more; 240.67 is the matching rule for fuses of 1200 A or more, added in NEC 2017 "
+                         "and in force from 2020. Not EV rules: the EV tools say them because they size services and "
+                         "feeders this large. Check your book.",
     "values": {"ground-fault protection of equipment from, amps": 1000,
                "ground-fault protection, volts to ground over": 150,
-               "ground-fault protection, volts phase to phase at most": 600,
+               "ground-fault protection, volts phase to phase at most": 1000,
                "arc energy reduction from, amps": 1200},
 }
 
@@ -116,14 +129,15 @@ RECEPTACLE_PHASES = int(_BR["receptacle connection, phases this pack lets throug
 # What changed between editions, said on every worksheet. Section numbers are written with their edition so the
 # 2023 citation pass (nec2023.cite) leaves them alone.
 EDITION_LINES = (
-    "NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); load management sets the EV "
-    "load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.",
+    "NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); an automatic load management "
+    "system sets the EV load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.",
     "NEC 2020: as 2017, plus a restricted-access amp setting on fixed-in-place equipment may set the load (625.42). "
     "This pack keys no 2020 tables: a 2020 job is worked on the 2017 and 2023 tables, the stricter is shown, and "
     "the code check holds.",
     "NEC 2023: 220.57 counts each charger at the larger of 7,200 VA or its nameplate in a feeder or service "
     "calculation; 625.42(A) lets an energy management system meeting 750.30 set the EV load, and 220.70 lets its "
-    "setpoint stand as one value; 625.42(B) keeps the adjustable setting.",
+    "setpoint stand as one value; 625.42(B) keeps the adjustable setting. 625.40 asks a circuit of its own only over "
+    "16 A or 120 V, with an exception for chargers sharing a circuit under management.",
     "NEC 2026: not keyed in this pack. Like 2020, a 2026 job is worked on the 2017 and 2023 tables, the stricter is "
     "shown, and the code check holds until the rule is checked in the 2026 book.",
 )
@@ -393,36 +407,75 @@ def line_amps(sys_phase: int, sys_volts: float, loads: list) -> tuple:
     (count, VA each, placement). Each single-phase charger goes, in turn, on the pair of lines (or the line) carrying
     the least so far. Currents are added as phasors at one power factor for every charger, which is the physics of
     a balanced spread: 3 chargers of I amps line to line on three pairs put 1.732 x I on each line, not 2 x I.
+
+    A single-phase charger behind a transformer ('llx') on a three-phase system is worked both ways the transformer
+    could be connected, and the higher highest line is kept (the safe side, since the transformer is not known):
+    a single-phase transformer puts the charger's VA across two lines; a delta-wye transformer (480 to 208Y/120)
+    carries a load on one secondary pair in two of its windings, which puts VA / (1.732 x V) on two primary lines
+    and twice that on the third (1:2:1). The two agree when the pairs are balanced.
     Returns (highest line amps, [line amps], words for the worksheet)."""
     if sys_phase == 3:
         vll, vln = sys_volts, sys_volts / SQRT3
-        pairs = [0.0, 0.0, 0.0]     # AB, BC, CA, VA
+        pairs = [0.0, 0.0, 0.0]     # AB, BC, CA, VA (direct and through a transformer)
+        xpairs = [0.0, 0.0, 0.0]    # the share of pairs that sits behind a transformer
         phases = [0.0, 0.0, 0.0]    # A, B, C line to neutral, VA
         three = 0.0
         for count, va, how in loads:
+            behind = how.endswith("x")
             how = how.rstrip("x")       # behind a transformer: its primary loads the system the same way
             for _ in range(int(count)):
                 if how == "3ph":
                     three += va
                 elif how == "ll":
-                    pairs[pairs.index(min(pairs))] += va
+                    k = pairs.index(min(pairs))
+                    pairs[k] += va
+                    if behind:
+                        xpairs[k] += va
                 else:
                     phases[phases.index(min(phases))] += va
         a = cmath.rect(1, 0.0)
         b = cmath.rect(1, -2 * math.pi / 3)
         c_ = cmath.rect(1, 2 * math.pi / 3)
-        i_ab = pairs[0] / vll * (a - b) / SQRT3
-        i_bc = pairs[1] / vll * (b - c_) / SQRT3
-        i_ca = pairs[2] / vll * (c_ - a) / SQRT3
-        bal = three / (SQRT3 * vll)
-        lines = [abs(i_ab - i_ca + phases[0] / vln * a + bal * a),
-                 abs(i_bc - i_ab + phases[1] / vln * b + bal * b),
-                 abs(i_ca - i_bc + phases[2] / vln * c_ + bal * c_)]
+        d_ab, d_bc, d_ca = (a - b) / SQRT3, (b - c_) / SQRT3, (c_ - a) / SQRT3     # unit, along V_AB, V_BC, V_CA
+
+        def lines_of(ll, delta):
+            """ll: VA on AB, BC, CA taken across two lines. delta: [wA, wB, wC] delta winding currents."""
+            i_ab, i_bc, i_ca = ll[0] / vll * d_ab, ll[1] / vll * d_bc, ll[2] / vll * d_ca
+            bal = three / (SQRT3 * vll)
+            wa, wb, wc = delta
+            return [abs(i_ab - i_ca + wa - wc + phases[0] / vln * a + bal * a),
+                    abs(i_bc - i_ab + wb - wa + phases[1] / vln * b + bal * b),
+                    abs(i_ca - i_bc + wc - wb + phases[2] / vln * c_ + bal * c_)]
+
+        across = lines_of(pairs, [0j, 0j, 0j])
+        lines, dy = across, None
+        if any(xpairs):
+            # Delta-wye: the secondary winding on each primary leg is in phase with that leg's delta winding (V_AB,
+            # V_BC, V_CA). A load on secondary pair XY draws +I in winding X and -I in winding Y, I along
+            # V_X - V_Y; reflected, each delta winding carries VA / (1.732 x V) of the primary.
+            dirs = (d_ab, d_bc, d_ca)
+            w = [0j, 0j, 0j]
+            for k, va in enumerate(xpairs):
+                if va:
+                    x, y = k, (k + 1) % 3
+                    u = (dirs[x] - dirs[y]) / abs(dirs[x] - dirs[y])
+                    m = va / (SQRT3 * vll)
+                    w[x] += m * u
+                    w[y] -= m * u
+            direct = [p - q for p, q in zip(pairs, xpairs)]
+            dy = lines_of(direct, w)
+            if max(dy) > max(across) + 1e-9:
+                lines = dy
         words = (f"line to line VA on AB, BC, CA: {fmt(pairs[0])}, {fmt(pairs[1])}, {fmt(pairs[2])}; "
                  + (f"line to neutral VA on A, B, C: {fmt(phases[0])}, {fmt(phases[1])}, {fmt(phases[2])}; "
                     if any(phases) else "")
-                 + (f"three-phase VA: {fmt(three)}; " if three else "")
-                 + f"lines A, B, C: {fmt(lines[0])}, {fmt(lines[1])}, {fmt(lines[2])} A")
+                 + (f"three-phase VA: {fmt(three)}; " if three else ""))
+        if dy is None:
+            words += f"lines A, B, C: {fmt(lines[0])}, {fmt(lines[1])}, {fmt(lines[2])} A"
+        else:
+            words += (f"through a single-phase transformer, lines A, B, C: {fmt(across[0])}, {fmt(across[1])}, "
+                      f"{fmt(across[2])} A; through a delta-wye transformer: {fmt(dy[0])}, {fmt(dy[1])}, {fmt(dy[2])} A; "
+                      "the higher is kept, since the transformer is not known")
         return max(lines), lines, words
     legs = [0.0, 0.0]
     across = 0.0

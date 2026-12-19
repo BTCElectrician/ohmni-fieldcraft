@@ -42,6 +42,8 @@
   }
 
   function label(key) {
+    // A plain word the engine writes in capitals for emphasis, such as FAILED, reads as a label.
+    if (/^[A-Z]{4,}$/.test(String(key)) && !WORDS[String(key).toLowerCase()]) return key.charAt(0) + key.slice(1).toLowerCase();
     let raw = String(key).replace(/(^|_)x_r(?=_|$)/, "$1xr");
     let unit = "";
     const per = raw.match(/^(.+)_pct_per_c$/); // a temperature coefficient
@@ -55,7 +57,7 @@
     if (letterName) words[words.length - 1] = last.toUpperCase(); // phase_a -> Phase A
     // A plain word or phrase starts with a capital; a unit such as kWh keeps its own case.
     if (words[0] === words[0].toLowerCase()) words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
-    const text = words.join(" ");
+    const text = words.join(" ").replace(/\b(line|phase) to (line|neutral|ground)\b/gi, "$1-to-$2");
     return unit ? `${text} (${unit})` : text;
   }
 
@@ -154,9 +156,10 @@
   function scalarControl(key, value, hint, id) {
     const choices = hint && hint.choices;
     const yesNo = typeof value === "string" && /^(yes|no)$/i.test(value);
-    if (typeof value === "boolean" || choices || yesNo) {
+    // A yes-or-no input left unanswered in the example (null) is still a Yes / No menu, not a text box.
+    if (typeof value === "boolean" || (hint && hint.yes_no) || choices || yesNo) {
       let options;
-      if (typeof value === "boolean") options = [["true", "Yes"], ["false", "No"]];
+      if (typeof value === "boolean" || (hint && hint.yes_no)) options = [["true", "Yes"], ["false", "No"]];
       else if (choices) {
         const list = choices.slice();
         if (value !== undefined && value !== null && !list.includes(value)) list.unshift(value);
@@ -164,16 +167,21 @@
       }
       else options = [["\"yes\"", "Yes"], ["\"no\"", "No"]];
       const select = el("select", { id });
-      if (hint && (hint.optional || hint.blank || value === undefined)) select.append(el("option", { value: "", text: "(not given)" }));
+      if (hint && (hint.optional || hint.blank) || value === undefined || value === null) select.append(el("option", { value: "", text: "(not given)" }));
       for (const [v, text] of options) select.append(el("option", { value: v, text }));
       const start = value === undefined || value === null ? "" : JSON.stringify(typeof value === "string" && yesNo ? value.toLowerCase() : value);
       select.value = start;
       if (select.value !== start && select.options.length) select.selectedIndex = 0;
-      return { node: select, get: () => (select.value === "" ? undefined : JSON.parse(select.value)) };
+      return { node: select, get: () => (select.value === "" ? (value === null ? null : undefined) : JSON.parse(select.value)) };
     }
-    const input = el("input", { type: "text", id, autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      inputmode: typeof value === "number" ? "decimal" : undefined,
-      value: value === null || value === undefined ? "" : String(value) });
+    // A long note, such as where a value came from, wraps in a box so all of it can be read.
+    const long = typeof value === "string" && value.length > 40;
+    const input = long
+      ? el("textarea", { id, class: "prose", rows: Math.min(5, Math.ceil(value.length / 44) + 1), spellcheck: "false" })
+      : el("input", { type: "text", id, autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+        inputmode: typeof value === "number" ? "decimal" : undefined,
+        value: value === null || value === undefined ? "" : String(value) });
+    if (long) input.value = value;
     return {
       node: input,
       get: () => {
@@ -227,7 +235,7 @@
     const node = el("div", { class: "field" },
       el("label", { for: id }, label(key), note ? el("span", { class: "hint", text: note }) : null),
       made.node);
-    return { node, get: made.get, wide: made.node.tagName === "TEXTAREA" };
+    return { node, get: made.get, wide: made.node.tagName === "TEXTAREA" && !made.node.classList.contains("prose") };
   }
 
   function rowsControl(key, rows, ctx) {
@@ -297,44 +305,219 @@
 
   // ---------- results ----------
 
-  function valueNode(value) {
-    if (value === null || value === undefined) return "—";
-    if (typeof value === "boolean") return value ? "Yes" : "No";
-    if (Array.isArray(value)) {
-      if (value.every((v) => v === null || typeof v !== "object")) return value.join(", ");
-      return el("ul", { class: "nested" }, value.map((v) => el("li", {}, valueNode(v))));
-    }
-    if (typeof value === "object") {
-      return el("ul", { class: "nested" }, Object.entries(value).map(([k, v]) => el("li", {}, `${label(k)}: `, valueNode(v))));
-    }
-    // A coded word such as over_two reads as words; numbers and sizes stay as the calculator wrote them.
-    return typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value) ? value.replace(/_/g, " ") : String(value);
+  // Long decimals, such as 22516.660498395405, shortened for reading. Display only: the calculator's own
+  // numbers are untouched and the full worksheet keeps every digit. Only a number with seven or more
+  // places after the point is touched; it keeps six significant figures and at least two places, then
+  // drops trailing zeros. Whole numbers, short decimals, sizes and codes are left as written.
+  const LONG_DECIMAL = /(?<![\w.])(-?\d+\.\d{7,})(?![\w]|\.\d)/g;
+
+  function roundNumber(raw) {
+    const x = Number(raw);
+    if (!Number.isFinite(x)) return raw;
+    if (x === 0) return "0";
+    const magnitude = Math.floor(Math.log10(Math.abs(x)));
+    const places = Math.min(20, Math.max(2, 5 - magnitude));
+    const fixed = x.toFixed(places).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+    return fixed === "-0" ? "0" : fixed;
   }
 
+  function tidy(text) {
+    return String(text).replace(LONG_DECIMAL, (m) => roundNumber(m));
+  }
+
+  function scalarText(value) {
+    if (typeof value === "boolean") return value ? "Yes" : "No";
+    if (value === null || value === undefined) return "—";
+    // A coded word such as over_two reads as words; numbers and sizes stay as the calculator wrote them.
+    if (typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value)) return value.replace(/_/g, " ");
+    const shown = tidy(value);
+    // A shortened number keeps its full value one tap or hover away.
+    return shown === String(value) ? shown : el("span", { class: "rounded", title: `Full value: ${value}` }, shown);
+  }
+
+  // A value with rows of its own takes the full width under its label. A short set of plain values, such as
+  // one per phase, stays beside its label.
+  function structured(value) {
+    if (!value || typeof value !== "object") return false;
+    const items = Array.isArray(value) ? value : Object.values(value);
+    return items.some((v) => v && typeof v === "object") || (!Array.isArray(value) && items.length > 6);
+  }
+
+  function rowClass(value) {
+    return structured(value) ? "stack" : value && typeof value === "object" && !Array.isArray(value) ? "group" : null;
+  }
+
+  // A conductor size the engine reports as a bare AWG number reads with its unit.
+  function withUnit(key, value) {
+    return /conductor.*_size$/.test(key) && typeof value === "string" && /^(\d{1,2}|[1-4]\/0)$/.test(value) ? `${value} AWG` : value;
+  }
+
+  // A nested answer is laid out as labelled rows, never as lists inside lists. An item that carries its
+  // own "label" shows it as the item's title.
+  function valueNode(value) {
+    if (Array.isArray(value)) {
+      if (!value.length) return "none";
+      if (value.every((v) => v === null || typeof v !== "object")) return value.map((v) => (v === null ? "—" : typeof v === "boolean" ? (v ? "Yes" : "No") : tidy(v))).join(", ");
+      return el("div", { class: "nested" }, value.map((v) => el("div", { class: "item" }, valueNode(v))));
+    }
+    if (value && typeof value === "object") {
+      const title = typeof value.label === "string" ? value.label : null;
+      const rows = Object.entries(value).filter(([k]) => !(title !== null && k === "label"));
+      return el("div", { class: "nested" },
+        title !== null ? el("div", { class: "item-title", text: tidy(title) }) : null,
+        rows.length ? el("dl", { class: "kv" }, rows.map(([k, v]) =>
+          el("div", { class: rowClass(v) }, el("dt", { text: label(k) }), el("dd", {}, valueNode(withUnit(k, v)))))) : null);
+    }
+    return scalarText(value);
+  }
+
+  // ---------- markdown worksheets ----------
+
+  // The toolkit calculators write their worksheet in GitHub-style markdown. This reads the parts they use:
+  // headings, paragraphs, bullet and numbered lists (nested by indent), tables, fenced code, rules, and
+  // inline bold, code and https links. It returns plain blocks so the reading can be tested without a page.
+  const LIST_ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+  const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+
+  function tableCells(line) {
+    let text = line.trim();
+    if (text.startsWith("|")) text = text.slice(1);
+    if (text.endsWith("|") && !text.endsWith("\\|")) text = text.slice(0, -1);
+    return text.split(/(?<!\\)\|/).map((c) => c.trim());
+  }
+
+  function nestList(items) {
+    const root = { type: "list", ordered: items[0].ordered, items: [] };
+    const stack = [{ indent: items[0].indent, list: root }];
+    for (const item of items) {
+      while (stack.length > 1 && item.indent < stack[stack.length - 1].indent) stack.pop();
+      let top = stack[stack.length - 1];
+      if (item.indent > top.indent && top.list.items.length) {
+        const owner = top.list.items[top.list.items.length - 1];
+        owner.children = owner.children || { type: "list", ordered: item.ordered, items: [] };
+        top = { indent: item.indent, list: owner.children };
+        stack.push(top);
+      }
+      top.list.items.push({ text: item.text, children: null });
+    }
+    return root;
+  }
+
+  function parseMarkdown(source) {
+    const lines = String(source).replace(/\r\n?/g, "\n").split("\n");
+    const blocks = [];
+    const isTable = (i) => lines[i].includes("|") && i + 1 < lines.length && lines[i + 1].includes("-") &&
+      TABLE_RULE.test(lines[i + 1]) && tableCells(lines[i]).length === tableCells(lines[i + 1]).length;
+    const startsBlock = (i) => /^\s*(```|~~~|#{1,6}\s)/.test(lines[i]) || LIST_ITEM.test(lines[i]) || isTable(i);
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      const fence = line.match(/^\s*(`{3,}|~{3,})\s*([\w+-]*)\s*$/);
+      if (fence) {
+        const body = [];
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith(fence[1])) body.push(lines[i++]);
+        i++;
+        blocks.push({ type: "code", lang: fence[2], text: body.join("\n") });
+        continue;
+      }
+      const heading = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+      if (heading) { blocks.push({ type: "heading", level: heading[1].length, text: heading[2] }); i++; continue; }
+      if (isTable(i)) {
+        const head = tableCells(line);
+        const align = tableCells(lines[i + 1]).map((c) =>
+          (c.startsWith(":") && c.endsWith(":") ? "center" : c.endsWith(":") ? "right" : c.startsWith(":") ? "left" : ""));
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+          const row = tableCells(lines[i++]);
+          while (row.length < head.length) row.push("");
+          rows.push(row.slice(0, head.length));
+        }
+        blocks.push({ type: "table", head, align, rows });
+        continue;
+      }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { blocks.push({ type: "rule" }); i++; continue; }
+      if (LIST_ITEM.test(line)) {
+        const items = [];
+        while (i < lines.length) {
+          const m = lines[i].match(LIST_ITEM);
+          if (m) {
+            const indent = m[1].replace(/\t/g, "    ").length, ordered = /\d/.test(m[2]);
+            // A bullet list followed by a numbered one at the same depth is a new list.
+            if (items.length && indent <= items[0].indent && ordered !== items[0].ordered) break;
+            items.push({ indent, ordered, text: m[3] });
+            i++;
+          } else if (lines[i].trim() && /^\s/.test(lines[i]) && !startsBlock(i)) {
+            items[items.length - 1].text += ` ${lines[i].trim()}`; // a wrapped item continues
+            i++;
+          } else break;
+        }
+        blocks.push(nestList(items));
+        continue;
+      }
+      const para = [line.trim()];
+      i++;
+      while (i < lines.length && lines[i].trim() && !startsBlock(i)) para.push(lines[i++].trim());
+      blocks.push({ type: "paragraph", text: para.join(" ") });
+    }
+    return blocks;
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Inline markdown to safe HTML: everything is escaped, then only bold, code spans and https links come back.
   function inlineMd(text) {
-    // Escape first, then allow bold and https links only.
-    const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return safe
-      .replace(/\\([\\`*_{}[\]()#+\-.!|])/g, "$1")
+    const codes = [];
+    const escaped = [];
+    const numbers = [];
+    const s = String(text)
+      .replace(/`([^`]+)`/g, (_, code) => `\u0000c${codes.push(code) - 1}\u0000`)
+      .replace(/\\([\\`*_{}[\]()#+\-.!|<>])/g, (_, ch) => `\u0000e${escaped.push(ch) - 1}\u0000`)
+      .replace(LONG_DECIMAL, (m) => `\u0000n${numbers.push(m) - 1}\u0000`);
+    const back = { c: (v) => `<code>${escapeHtml(v)}</code>`, e: escapeHtml,
+      n: (v) => `<span class="rounded" title="Full value: ${v}">${roundNumber(v)}</span>` };
+    const stash = { c: codes, e: escaped, n: numbers };
+    return escapeHtml(s)
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, '<a href="$2" rel="noopener">$1</a>')
+      .replace(/\u0000([cen])(\d+)\u0000/g, (_, kind, n) => back[kind](stash[kind][Number(n)]));
+  }
+
+  function html(tag, attrs, markup) {
+    const node = el(tag, attrs);
+    node.innerHTML = markup;
+    return node;
+  }
+
+  function listNode(list) {
+    return el(list.ordered ? "ol" : "ul", {}, list.items.map((item) =>
+      el("li", {}, html("span", {}, inlineMd(item.text)), item.children ? listNode(item.children) : null)));
   }
 
   function markdown(text) {
     const box = el("div", { class: "md" });
-    let list = null;
-    for (const line of text.split("\n")) {
-      if (/^\s*-\s+/.test(line)) {
-        if (!list) { list = el("ul"); box.append(list); }
-        const li = el("li"); li.innerHTML = inlineMd(line.replace(/^\s*-\s+/, "")); list.append(li);
-        continue;
+    for (const block of parseMarkdown(text)) {
+      if (block.type === "heading") box.append(html("h" + Math.min(6, block.level + 3), {}, inlineMd(block.text)));
+      else if (block.type === "paragraph") box.append(html("p", {}, inlineMd(block.text)));
+      else if (block.type === "list") box.append(listNode(block));
+      else if (block.type === "rule") box.append(el("hr"));
+      else if (block.type === "table") {
+        const cell = (tag, markup, i) => html(tag, block.align[i] ? { style: "text-align:" + block.align[i] } : {}, inlineMd(markup));
+        box.append(el("div", { class: "table-wrap", role: "region", tabindex: "0", "aria-label": "Table" },
+          el("table", {},
+            el("thead", {}, el("tr", {}, block.head.map((h, i) => cell("th", h, i)))),
+            el("tbody", {}, block.rows.map((row) => el("tr", {}, row.map((c, i) => cell("td", c, i))))))),
+        el("p", { class: "table-hint", hidden: true, text: "Slide the table sideways to see every column." }));
+      } else if (block.type === "code") {
+        // Code blocks are the calculator's record of its inputs: shown exactly, long ones folded away.
+        const pre = el("pre", { class: "code" }, el("code", { text: block.text }));
+        const count = block.text.split("\n").length;
+        box.append(count > 12 ? el("details", { class: "code-fold" }, el("summary", { text: "Show the " + count + " lines" }), pre) : pre);
       }
-      list = null;
-      if (!line.trim()) continue;
-      const heading = line.match(/^#{1,6}\s+(.*)$/);
-      const node = el(heading ? "h4" : "p");
-      node.innerHTML = inlineMd(heading ? heading[1] : line);
-      box.append(node);
     }
     return box;
   }
@@ -366,6 +549,8 @@
       failed.length ? el("ul", { class: "failed" }, failed.map((c) => el("li", { text: `Failed: ${c.name}` }))) : null);
   }
 
+  let pictureUrl = null;
+
   function showResult(box, result, form) {
     const out = [];
     if (!result.ok) {
@@ -384,46 +569,66 @@
     }
     out.push(verdict(result.checks, form && form.alternatives));
     out.push(el("h3", { class: "section", text: "The answer" }));
+    const shown = JSON.stringify([result.answer, result.checks, result.warnings, result.steps, result.worksheet]);
+    const shortened = tidy(shown) !== shown;
+    if (shortened) out.push(el("p", { class: "note", text: "Long decimals are shortened on this page for reading. A shortened number is underlined with dots: point at it to see every digit, or open the full worksheet at the bottom." }));
     out.push(el("dl", { class: "answer" }, Object.entries(result.answer)
       .filter(([k]) => !HIDDEN_ANSWER_KEYS.includes(k))
-      .map(([k, v]) => el("div", {}, el("dt", { text: label(k) }), el("dd", {}, valueNode(v))))));
+      .map(([k, v]) => el("div", { class: rowClass(v) }, el("dt", { text: label(k) }), el("dd", {}, valueNode(withUnit(k, v)))))));
     if (result.figure_svg) {
       out.push(el("h3", { class: "section", text: "The picture" }));
-      out.push(el("div", { class: "picture" }, el("img", {
-        src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.figure_svg),
-        alt: `Drawing produced by the calculator for ${result.title || "this job"}` })));
+      // On a phone the drawing keeps a readable size and scrolls sideways in its box; the link opens it whole.
+      if (pictureUrl) URL.revokeObjectURL(pictureUrl);
+      pictureUrl = URL.createObjectURL(new Blob([result.figure_svg], { type: "image/svg+xml" }));
+      out.push(el("div", { class: "picture" },
+        el("div", { class: "picture-scroll", role: "region", tabindex: "0", "aria-label": "Drawing, scrolls sideways on a small screen" },
+          el("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.figure_svg),
+            alt: `Drawing produced by the calculator for ${result.title || "this job"}` })),
+        el("a", { class: "zoom", href: pictureUrl, target: "_blank", rel: "noopener", text: "Open the drawing full size" })));
     }
     if (result.checks.length) {
       out.push(el("h3", { class: "section", text: "Checks" }));
       out.push(el("ul", { class: "checks" }, result.checks.map((c) => el("li", {},
         el("span", { class: `badge ${c.state}`, text: c.state.toUpperCase() }),
-        el("div", {}, el("div", { class: "name", text: c.name }), c.detail ? el("div", { class: "detail", text: c.detail }) : null)))));
+        el("div", {}, el("div", { class: "name", text: tidy(c.name) }), c.detail ? el("div", { class: "detail", text: tidy(c.detail) }) : null)))));
     }
     if (result.warnings.length) {
       out.push(el("h3", { class: "section", text: "Watch for" }));
-      out.push(el("ul", { class: "warnings" }, result.warnings.map((w) => el("li", { text: w }))));
+      out.push(el("ul", { class: "warnings" }, result.warnings.map((w) => el("li", { text: tidy(w) }))));
     }
     if (result.steps.length) {
       out.push(el("h3", { class: "section", text: "The work" }));
       out.push(el("ol", { class: "steps" }, result.steps.map((s) => el("li", {},
-        el("div", { text: s.label }),
-        s.formula ? el("span", { class: "formula", text: s.formula }) : null,
-        s.substitution ? el("span", { class: "subst", text: s.substitution }) : null,
-        s.result ? el("span", { class: "res", text: `= ${s.result}` }) : null))));
+        el("div", { text: tidy(s.label) }),
+        s.formula ? el("span", { class: "formula", text: tidy(s.formula) }) : null,
+        s.substitution ? el("span", { class: "subst", text: tidy(s.substitution) }) : null,
+        s.result ? el("span", { class: "res", text: `= ${tidy(s.result)}` }) : null))));
     }
     if (result.kind === "toolkit" && result.worksheet) {
       out.push(el("h3", { class: "section", text: "The work" }));
       out.push(markdown(result.worksheet));
-    } else if (result.worksheet) {
+    }
+    if (result.worksheet) {
       const pre = el("pre", { text: result.worksheet });
       const copy = el("button", { type: "button", class: "quiet small", onclick: async () => {
         try { await navigator.clipboard.writeText(result.worksheet); copy.textContent = "Copied"; }
         catch { copy.textContent = "Select the text to copy"; }
       } }, "Copy worksheet");
-      out.push(el("details", { class: "sheet" }, el("summary", { text: "Full worksheet, as the agent prints it" }),
+      out.push(el("details", { class: "sheet" }, el("summary", { text: shortened ? "Full worksheet with every digit, as the agent prints it" : "Full worksheet, as the agent prints it" }),
         el("div", { class: "actions" }, copy), pre));
     }
     box.replaceChildren(...out.filter(Boolean));
+    showTableHints(box);
+  }
+
+  // Name the sideways scroll only for a table that is wider than its box at this screen width.
+  function showTableHints(box) {
+    const update = () => box.querySelectorAll(".table-wrap").forEach((wrap) => {
+      const hint = wrap.nextElementSibling;
+      if (hint && hint.classList.contains("table-hint")) hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+    });
+    requestAnimationFrame(update);
+    if (!box.dataset.hints) { box.dataset.hints = "1"; window.addEventListener("resize", update); }
   }
 
   // ---------- card page ----------
@@ -550,5 +755,5 @@
     });
   }
 
-  window.Spellbook = { index, card, plain, label, namedInputs };
+  window.Spellbook = { index, card, plain, label, namedInputs, tidy, parseMarkdown, inlineMd };
 })();

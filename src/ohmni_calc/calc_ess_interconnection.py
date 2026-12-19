@@ -13,6 +13,7 @@ from __future__ import annotations
 from . import chicago, core, svg, tables
 from . import interconnection_common as ic
 from .core import Result, fmt, need, register
+from .display import never_zero
 
 tables.TABLES.setdefault("ess_common_bus_ratings", {
     "basis": "product",
@@ -140,6 +141,11 @@ def _bus_rating_up(amps: float):
 
 def _a(x: float) -> str:
     return f"{fmt(x, 1)} A"
+
+
+def _over(x: float) -> str:
+    """An overage: never printed as 0 A when it is not zero."""
+    return f"{never_zero(x, fmt(x, 1))} A"
 
 
 @register("ess-interconnection",
@@ -282,7 +288,7 @@ def calculate(inputs: dict) -> Result:
                    not in (None, "") else "center fed; dwelling_unit not given, so taken as no (the safe side)",
                    "120 percent not counted")
         elif center_fed and dwelling:
-            r.step("Center-fed board in a dwelling", f"120 percent with the sources at one end, not both "
+            r.step("Center-fed board in a dwelling", f"120 percent with the sources at {sec['center fed ends']} "
                    f"({sec['center fed']})", "", "120 percent counted")
         elif far is None:
             r.step("Where the source breakers sit", "not said, so the 120 percent option is not counted",
@@ -333,7 +339,7 @@ def calculate(inputs: dict) -> Result:
         else:
             over = main + code_heavy - (lim120 if allow120 else lim100)
             r.check(name, False, f"Does not fit. {_a(main + code_heavy)} against "
-                                 f"{fmt(lim120 if allow120 else lim100, 1)} A, over by {_a(over)}."
+                                 f"{fmt(lim120 if allow120 else lim100, 1)} A, over by {_over(over)}."
                                  + ("" if sum_breakers is not None else " The sum option was not worked: give the sum "
                                     "of every breaker but the main."))
             verdict = "Does not fit on this bus as it is."
@@ -342,12 +348,12 @@ def calculate(inputs: dict) -> Result:
                                               + (f" ({_a(heavy)} with the PCS setting at 125 percent)"
                                                  if pcs is not None else ""))
         options.append(f"100 percent: {_a(main + full)} against the {fmt(bus)} A bus"
-                       + (" fits" if ic.fits(main + full, lim100) else f", over by {_a(main + full - lim100)}"))
+                       + (" fits" if ic.fits(main + full, lim100) else f", over by {_over(main + full - lim100)}"))
         if center_fed and not dwelling:
             options.append("120 percent: not allowed on a center-fed board outside a dwelling unit")
         elif allow120 or far_would:
             options.append(f"120 percent, source breakers at the far end: {_a(main + full)} against {_a(lim120)}"
-                           + (" fits" if ic.fits(main + full, lim120) else f", over by {_a(main + full - lim120)}"))
+                           + (" fits" if ic.fits(main + full, lim120) else f", over by {_over(main + full - lim120)}"))
         else:
             options.append(f"120 percent: needs the source breakers at the far end; {_a(main + full)} against "
                            f"{_a(lim120)}")
@@ -381,7 +387,11 @@ def calculate(inputs: dict) -> Result:
                             + " if a load calculation shows the building fits under it")
                 ways.append(main_way)
             p_max = way.max_source_amps
-            if p_max >= 1:
+            if p_max + 1e-9 >= total:
+                # A setting at or over the inverters' full output limits nothing (the same reason a setting over
+                # the controlled output is refused above): the board's fix here is not a power control system.
+                pass
+            elif p_max >= 1:
                 ways.append(f"A power control system holding the inverters to {fmt(p_max, 1)} A or less at this "
                             f"bus{where} (NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it)")
             else:
@@ -444,8 +454,10 @@ def calculate(inputs: dict) -> Result:
                "installation checklist. Fire code limits on size and location come from the fire marshal, not "
                "this calculator.")
     if not supply:
-        r.warn("Every backfed breaker has to be listed for backfeed and, where it is not marked line and load, "
-               f"fastened in place ({sec['backfed breaker']}). The 120 percent option needs a permanent label at "
+        r.warn("Every backfed breaker has to be suitable for backfeed (not marked line and load). A plug-in "
+               "breaker backfed from a listed interactive inverter is believed not to need the extra fastener; "
+               f"other backfed plug-in breakers are fastened in place ({sec['backfed breaker']}; believed to match, "
+               "check your book). The 120 percent option needs a permanent label at "
                "the source breaker saying not to move it; the sum option needs a permanent label on the board.")
         r.warn("Every bus between the inverters and the utility gets this same check: the subpanel they land in, "
                "and each board it backfeeds. Run it once for each.")
@@ -525,13 +537,15 @@ def _backup(r: Result, b, sec: dict, k125: float) -> str:
             r.check(name, True, f"MARGINAL. Fits only with the solar breaker at the far end from the backup panel's "
                                 f"feed ({_a(counted)} against {_a(panel.lim120)}). Look at where it is.")
         else:
-            r.check(name, False, f"{_a(counted)} against {_a(lim)}, over by {_a(counted - lim)}. A bigger backup "
+            r.check(name, False, f"{_a(counted)} against {_a(lim)}, over by {_over(counted - lim)}. A bigger backup "
                                  "bus, a smaller breaker ahead of it, or the solar on the main panel instead.")
         words.append(f"{fmt(solar)} A of solar in it")
     r.warn("Size the backup panel's loads against the inverter's continuous and surge ratings with ess-backup: the "
            "panel may carry less than its calculated load, but it has to start and run the largest single load on "
-           f"it ({sec['stand-alone output']}). A 120 V-only backup output feeding a 120/240 V panel cannot carry "
-           "multiwire branch circuits.")
+           f"it ({sec['stand-alone output']}). Some inspectors read a grid-tied battery's backup as optional standby "
+           "instead (Article 702): with an automatic transfer it has to carry the whole load it picks up unless an "
+           "energy management system limits it. Ask the inspector which they apply. A 120 V-only backup output "
+           "feeding a 120/240 V panel cannot carry multiwire branch circuits.")
     return "; ".join(words)
 
 

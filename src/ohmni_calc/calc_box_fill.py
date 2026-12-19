@@ -6,6 +6,7 @@ import re
 from . import chicago, svg, tables
 from . import local_codes
 from .core import edge_pct, Result, fmt, need, register, yes_no
+from .display import never_zero
 
 EXAMPLE = {
     "box": "4 sq x 1-1/2",
@@ -636,14 +637,14 @@ def box_fill(inputs: dict) -> Result:
                                                                     if len(cases) > 1 else "."))
         state = "pass"
     elif all_fail:
-        r.check(check_name, False, f"Over by {fmt(light['used'] - total_vol)} cu in"
+        r.check(check_name, False, f"Over by {never_zero(light['used'] - total_vol, fmt(light['used'] - total_vol))} cu in"
                 + (", even counted the lightest way that could apply." if len(cases) > 1 else "."))
         state = "fail"
     else:
         ok_c = [c for c in cases if c["ok"]]
         bad_c = [c for c in cases if not c["ok"]]
         r.check(check_name, True, "MARGINAL. " + " ".join(questions) + f" It fits counted as {label(ok_c[0])} and is "
-                f"over by {fmt(bad_c[-1]['used'] - total_vol)} cu in counted as {label(bad_c[-1])}.")
+                f"over by {never_zero(bad_c[-1]['used'] - total_vol, fmt(bad_c[-1]['used'] - total_vol))} cu in counted as {label(bad_c[-1])}.")
         state = "marginal"
 
     answer = {"box fill": headline}
@@ -657,7 +658,7 @@ def box_fill(inputs: dict) -> Result:
                                     f", not enough for one more #{biggest}")
     elif state == "fail":
         answer["big enough"] = "no"
-        answer["room left"] = f"over by {fmt(light['used'] - total_vol)} cu in"
+        answer["room left"] = f"over by {never_zero(light['used'] - total_vol, fmt(light['used'] - total_vol))} cu in"
     else:
         answer["big enough"] = "MARGINAL. " + " ".join(questions)
         answer["room left"] = (f"{fmt(total_vol - light['used'])} cu in left counted the light way, over by "
@@ -770,8 +771,8 @@ def _figure(box_label, vol, extra, parts, used, light_used, state) -> str:
     if used > vol + 1e-9:
         color = svg.RISK if state == "fail" else svg.SECONDARY
         c.rect(x0 + vol * s, by - 4, (used - vol) * s, bh + 8, "none", color, 2.5, rx=2)
-        words = (f"over by {fmt(used - vol)} cu in" if state == "fail" else
-                 f"over by {fmt(used - vol)} cu in counted the heavy way")
+        words = (f"over by {never_zero(used - vol, fmt(used - vol))} cu in" if state == "fail" else
+                 f"over by {never_zero(used - vol, fmt(used - vol))} cu in counted the heavy way")
         c.text(x0 + used * s, by - 12, words, 12, color, "end", "600")
     else:
         c.text(x0 + vol * s, by - 12, f"room left {fmt(vol - used)} cu in", 12, svg.SECONDARY, "end", "600")

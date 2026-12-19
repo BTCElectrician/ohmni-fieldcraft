@@ -19,7 +19,7 @@ def commercial_addition(request: CommercialAdditionInput) -> CommercialAdditionO
     limitations = [
         'Alternatives remain separate; no source conflict is resolved automatically. Any recorded unscoped conflict withholds demand and capacity verdicts, while arithmetic remains conditional. Separately sourced phase, branch, neutral and fault results depend on their own affirmative scope confirmations and are not overall approval.',
         'Connected VA, established demand VA, motor FLC, drive input current, MCA and MOCP are different quantities. No conversion between their application bases is inferred.',
-        'Ordinary motor groups require complete independently established430.6 motor currents or430.122(D) rated drive INPUT currents at one balanced three-phase voltage, simultaneous ordinary-duty loads, no bypass, factory combination equipment or special duty. Existing baseline must already contain the old group treatment; only its change is added.',
+        'Ordinary motor groups require complete independently established 430.6 motor currents or 430.122(D) rated drive INPUT currents at one balanced three-phase voltage, simultaneous ordinary-duty loads, no bypass, factory combination equipment or special duty. Existing baseline must already contain the old group treatment; only its change is added.',
         'For packaged equipment, bypass or unsupported duties use an independently established demand delta and source. Drive input conductor requirements, motor-output current and package MCA are not interchangeable demand inputs.',
         'Equivalent line current describes a confirmed balanced three-phase addition only, not an unbalanced baseline phase current or conductor sizing requirement. A supplied delta needs separate balance confirmation at each boundary. Transformer losses and different-voltage handoffs need independent establishment.',
         'Capacity limit is an independently established permissible demand ceiling, never a breaker/bus amperage relabeled as demand capacity. This tool does not derive baseline demand, conductor ampacity, protection settings or service capacity.',
@@ -54,7 +54,7 @@ def commercial_addition(request: CommercialAdditionInput) -> CommercialAdditionO
         method_sources=['https://link.nfpa.org/free-access/publications/70/2023'],
         assumptions=['Only independently confirmed applicable baseline and delta treatment supports revised demand.'],
         limitations=limitations,
-        precision='80-digit Decimal HALF_EVEN; raw motor-group ampere delta is preserved directly; comparisons use unrounded values; display12places HALF_UP.')
+        precision='80-digit Decimal HALF_EVEN; raw motor-group ampere delta is preserved directly; comparisons use unrounded values; display 12 places HALF_UP.')
     rows = ['# Commercial load-addition comparison', '',
             'Separate source alternatives show what changes and what still needs resolution. This is a review study, not approval.', '',
             f'Scenario: {literal(request.scenario_id)}.', '']
@@ -103,8 +103,8 @@ def commercial_addition(request: CommercialAdditionInput) -> CommercialAdditionO
         rows += ['', '## Source conflicts remain open', ''] + [f'- {literal(conflict)}' for conflict in request.source_conflicts]
     rows += ['', '## Supplied source notes', ''] + [f'- {source_reference(source)}' for source in sources]
     rows += ['', '## Complete supplied inputs and sources', '', '```json', json.dumps(snapshot, indent=2, ensure_ascii=False), '```', '', '## Method and limits', '',
-             '- Motor-group arithmetic: sum of all motor FLC plus one25% allowance on the largest, recalculated before and after; delta is the difference. No blanket125% addition factor.',
-             '- Basis: Schneider Electric0100DB2301, Load Planning, motor feeder discussion of430.24; see knowledge/calculations/commercial-addition.md. Original2023 provisions220.50,430.24–26 and430.122 were visually inspected; no code text or tables are distributed.',
+             '- Motor-group arithmetic: sum of all motor FLC plus one 25% allowance on the largest, recalculated before and after; delta is the difference. No blanket 125% addition factor.',
+             '- Basis: Schneider Electric 0100DB2301, Load Planning, motor feeder discussion of 430.24; see knowledge/calculations/commercial-addition.md. Original 2023 provisions 220.50, 430.24–26 and 430.122 were visually inspected; no code text or tables are distributed.',
              f'- Method: {record.method_id}; input SHA-256: {digest}.', f'- {record.precision}']
     rows += [f'- {text}' for text in limitations]
     return CommercialAdditionOutput(values=values, record=record, markdown='\n'.join(rows) + '\n')

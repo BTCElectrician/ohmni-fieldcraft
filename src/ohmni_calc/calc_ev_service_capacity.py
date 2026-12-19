@@ -24,6 +24,7 @@ from . import calc_load_study  # noqa: F401  registers load-study and its tables
 from . import core, ev_common as ev
 from . import local_codes, svg, tables
 from .core import Result, fmt, need, phase_of, register
+from .display import at_most, gap, half_up, pair
 
 NAME = "ev-service-capacity"
 
@@ -69,13 +70,8 @@ LS_NEW_KEYS = ("new_load_amps", "new_load_kva", "new_load_kw", "new_load_power_f
 
 
 def _a(x: float) -> str:
-    return f"{x:,.1f}"
-
-
-def _shown(x: float) -> float:
-    """The figure as load-study's worksheet shows it, to the tenth of an amp, so the arithmetic here can be followed
-    from the numbers printed above it. The rounding is under 0.05 A."""
-    return float(_a(x).replace(",", ""))
+    """Amps to the tenth, a half rounded up, as load-study prints them."""
+    return half_up(x, 1)
 
 
 def _n(n: int) -> str:
@@ -159,7 +155,7 @@ def ev_service_capacity(inputs: dict) -> Result:
         if id(s) not in skip:
             r.step(s.label if s.label.startswith("Meter data") else f"Meter data: {s.label}", s.formula,
                    s.substitution, s.result)
-    existing = _shown(side["existing_amps"])
+    existing = float(side["existing_amps"])     # worked unrounded; printed to the tenth
     limit = float(side["limit_amps"])
     governs = side["limit_is"]
     carried = [x for x in ls.checks if x is not side["total_check"]]
@@ -175,17 +171,17 @@ def ev_service_capacity(inputs: dict) -> Result:
             "load-study withholds the room left until the meter evidence and demand inputs are confirmed")
     shaky = bool(doubts) or withheld or bool(open_items)
     room = limit - existing
-    r.step("Room left for chargers", "limit - existing, as load-study shows it", f"{fmt(limit)} - {_a(existing)}",
-           f"{_a(room)} A")
+    r.step("Room left for chargers", "limit - existing, as load-study worked it", f"{fmt(limit)} - {half_up(existing, 2)}",
+           f"{half_up(room, 2)} A")
 
     # ---- without management
     cont = ev.CONT
     total_u = existing + cont * ev_wanted
     fit_u = _most(room, lambda n: cont * line(n, va))
     r.step("Chargers that fit, no management", "the most n with existing + 1.25 x (highest line of n chargers) at or "
-           "under the limit", f"{_a(existing)} + 1.25 x line(n) <= {fmt(limit)}", f"{fit_u}")
+           "under the limit", f"{half_up(existing, 2)} + 1.25 x line(n) <= {fmt(limit)}", f"{fit_u}")
     r.step(f"Total with {wanted}, no management", "existing + 1.25 x the chargers' highest line",
-           f"{_a(existing)} + {fmt(cont)} x {_a(ev_wanted)}", f"{_a(total_u)} A")
+           f"{half_up(existing, 2)} + {fmt(cont)} x {half_up(ev_wanted, 2)}", f"{_a(total_u)} A")
     try:
         svc = tables.next_standard_ocpd(total_u)
         svc_words = f"{_a(total_u)} A, so the next standard service rating, {svc} A"
@@ -199,13 +195,18 @@ def ev_service_capacity(inputs: dict) -> Result:
            "conductors to match", f"{_a(total_u)} A", svc_words)
 
     def state_of(total: float) -> tuple:
-        said = f"{_a(total)} A against the {fmt(limit)} A {governs}."
+        shown = _a(total)
+        if total != limit and float(shown.replace(",", "")) == limit:
+            shown, shown_limit = pair(total, limit, 1)
+        else:
+            shown_limit = fmt(limit)
+        said = f"{shown} A against the {shown_limit} A {governs}."
         if total > limit + 1e-9:
-            return "fail", f"{said} Over by {_a(total - limit)} A."
+            return "fail", f"{said} Over by {gap(total - limit)} A."
         if shaky:
-            return "marginal", (f"MARGINAL. {said} Fits by {_a(limit - total)} A on the meter data as worked; "
+            return "marginal", (f"MARGINAL. {said} Fits by {gap(limit - total)} A on the meter data as worked; "
                                 f"{data_reason}")
-        return "pass", f"{said} {_a(limit - total)} A under."
+        return "pass", f"{said} {gap(limit - total)} A under."
 
     st, detail = state_of(total_u)
     r.check(f"{wanted} chargers, no management, against the limit", st != "fail", detail, state=st)
@@ -220,9 +221,10 @@ def ev_service_capacity(inputs: dict) -> Result:
     one_amp = line(wanted, c["div"])     # highest line current per amp each charger draws, all charging at once
     each_at_set = setpoint / one_amp if one_amp else 0.0
     r.step("Largest energy management setpoint", f"room / 1.25: the EV load the system lets through counts as "
-           f"continuous load ({pointer}, NEC {ed})", f"{_a(max(room, 0.0))} / {fmt(cont)}", f"{_a(setpoint)} A")
+           f"continuous load ({pointer}, NEC {ed})", f"{half_up(max(room, 0.0), 2)} / {fmt(cont)}",
+           f"{at_most(setpoint)} A at most")
     r.step(f"Each of {wanted} chargers at that setpoint", "setpoint / the highest line current per amp of charging",
-           f"{_a(setpoint)} / {fmt(one_amp, 3)}", f"{_a(min(each_at_set, load))} A each"
+           f"{at_most(setpoint, 2)} / {fmt(one_amp, 3)}", f"{at_most(min(each_at_set, load))} A each"
            + (" (all of the charger's own input: management not needed)" if each_at_set >= load else ""))
     if min_amps is not None:
         if min_amps > load + 1e-9:
@@ -233,8 +235,8 @@ def ev_service_capacity(inputs: dict) -> Result:
         total_m = existing + cont * ev_min
         fit_m = _most(room, lambda n: cont * line(n, va_min))
         r.step(f"{wanted} chargers managed at {fmt(min_amps)} A each", "the least the system must let through: "
-               "the highest line with every charger at the minimum, x 1.25", f"{_a(existing)} + {fmt(cont)} x "
-               f"{_a(ev_min)}", f"{_a(total_m)} A")
+               "the highest line with every charger at the minimum, x 1.25", f"{half_up(existing, 2)} + {fmt(cont)} x "
+               f"{half_up(ev_min, 2)}", f"{_a(total_m)} A")
         r.step(f"Chargers that fit, managed at {fmt(min_amps)} A", "the most n with existing + 1.25 x (highest line "
                "of n chargers at the minimum) at or under the limit", "", f"{fit_m}")
         st_m, detail_m = state_of(total_m)
@@ -271,8 +273,8 @@ def ev_service_capacity(inputs: dict) -> Result:
     else:
         r.answer["fit with management"] = ("not worked: give min_amps_per_charger, the least each charger keeps while "
                                            "all charge")
-    r.answer["energy management setpoint"] = (f"{_a(setpoint)} A at most on the service lines, about "
-                                              f"{_a(min(each_at_set, load))} A each with all {wanted} charging")
+    r.answer["energy management setpoint"] = (f"{at_most(setpoint)} A at most on the service lines, about "
+                                              f"{at_most(min(each_at_set, load))} A each with all {wanted} charging")
     if each_at_set < ev.LEAST_AMPS:
         r.answer["energy management setpoint"] += (f", under the {fmt(ev.LEAST_AMPS)} A a charger needs to charge at "
                                                    f"all: not all {wanted} can charge at once")

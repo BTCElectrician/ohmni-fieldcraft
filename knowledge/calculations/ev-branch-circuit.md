@@ -25,7 +25,8 @@ Terminals at 100 A and under are taken at 60 C unless the breaker and the
 charger are both marked 75 C. A receptacle for a charger gets GFCI
 protection for personnel (believed 625.54). A charger over 60 A, or over
 150 V to ground, needs a disconnect that locks open (believed 625.43). Each
-charger gets its own circuit (believed 625.40).
+charger gets its own circuit (believed 625.40). NEC 2023 lets chargers share
+a circuit under an energy management system; this tool does not size that.
 
 ### Worked example
 
@@ -79,7 +80,7 @@ Check each one in your own book.
 | --- | --- |
 | NEC 2017 | Each charger counts at its nameplate, as a continuous load. Load management can set the EV load on a service or feeder (believed 625.42). |
 | NEC 2020 | Same as 2017, plus an amp setting that only qualified people can change can set the load (believed 625.42). The tools work a 2020 job both ways and hold it. |
-| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). |
+| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). Chargers may share a circuit under energy management (believed 625.40); the tools still size one charger per circuit. |
 | NEC 2026 | Not keyed yet. Like 2020, the tools work it both ways and hold it. |
 
 The edition is only the start. Your city or state can amend it, and the

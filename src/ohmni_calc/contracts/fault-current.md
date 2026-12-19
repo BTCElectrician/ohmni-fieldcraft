@@ -172,7 +172,7 @@ Full-load 1,804.2 A. Infinite bus 31,378 A lower and 34,864 A high. Typical X/R 
 
 | # | Job | Answer |
 | --- | --- | --- |
-| 1 | The example | Terminals: three-phase 31,378 lower, 36,464 high; line to ground high 38,299; duty 38,299 x 1.133 = 43,384 A, 67 percent of 65,000, passes. MDP: 20,151 and 23,274; line to ground 23,964, 37 percent, passes. PP-1: 16,559 and 19,419; line to ground 19,871, 90 percent of 22,000, MARGINAL. LP-1: 11,180 and 13,912; line to ground 14,101, 141 percent of 10,000, FAIL. Four of four points checked |
+| 1 | The example | Terminals: three-phase 31,378 lower, 36,464 high; line to ground high 38,299; duty 38,299 x 1.13276 (shown 1.133) = 43,384 A, 67 percent of 65,000, passes. MDP: 20,151 and 23,274; line to ground 23,964, 37 percent, passes. PP-1: 16,559 and 19,419; line to ground 19,871, 90 percent of 22,000, MARGINAL. LP-1: 11,180 and 13,912; line to ground 14,101, 141 percent of 10,000, FAIL. Four of four points checked |
 | 2 | The example with no motor input, down to MDP | Motors 4 x 1,804.2 = 7,217 A, and a step says the whole transformer was counted. Terminals line to ground high 43,916, duty 49,746, 77 percent. MDP 29,581. The answer shows the no-motor duty beside it: 41,571 |
 | 3 | The example with `motor_load_amps` 0, down to MDP | Terminals line to ground high 36,699, duty 41,571. MDP 22,364 |
 | 4 | The example with `utility_fault_mva` 150, down to MDP | 100 times the kVA, so no utility doubt. Terminals: three-phase 26,732 lower, 30,822 high; line to ground high 33,920, X/R 9.45, duty 38,748, 60 percent. MDP line to ground 22,277 |

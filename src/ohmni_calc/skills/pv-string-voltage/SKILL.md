@@ -11,7 +11,7 @@ A module's voltage goes up when it is cold and down when it is hot. On the colde
 
 It works both ends and gives the string lengths that work: the most modules the cold end allows, the fewest the hot end needs.
 
-The cold end uses the module maker's Voc coefficient (believed to match 690.7(A)(1)). With no coefficient on the sheet it uses the code's table for crystalline silicon (Table 690.7(A), believed to match), and refuses thin film there. The code limit is 600 V on a one- or two-family dwelling in every edition. In 2020 and 2023 it is 1000 V on other buildings and 1500 V off buildings. In 2017 there is no separate limit off a dwelling, but over 1000 V takes Part IX, which it holds by name (MARGINAL, not failed).
+The cold end uses the module maker's Voc coefficient (believed to match 690.7(A)(1)). With no coefficient on the sheet it uses the code's table for crystalline silicon (Table 690.7(A), believed to match), and refuses thin film there. The code limit is 600 V on a one- or two-family dwelling, 1000 V on other buildings and 1500 V off buildings, the same in 2017, 2020 and 2023. In 2017 a ground system over 1000 V also takes Part IX, which it holds by name (MARGINAL, not failed).
 
 The hot end is a design check, not a code limit. With the Vmp coefficient it is one number. With only the power (Pmax) coefficient it works a light end and a heavy end (the pack adds 0.06 %/C for the current's share) and passes clean only at the heavy end; in between it is MARGINAL and asks for the Vmp coefficient.
 
@@ -64,7 +64,7 @@ The code is in `src/ohmni_calc/calc_pv_string_voltage.py` and its contract in `s
 - Optimizers, microinverters or AC modules. The maker's tool governs.
 - Thin film on the code's table. It needs the maker's coefficient.
 - The stamped engineering method at 100 kW or greater (690.7(A)(3)).
-- Over 1000 V in NEC 2017 (Part IX); it holds that by name as MARGINAL.
+- Over 1000 V off a building in NEC 2017 (Part IX); it holds that by name as MARGINAL.
 - Current, wire, fuses or the tie-in: those are pv-circuit and pv-interconnection.
 - Pick a design temperature. The site's ASHRAE data is the job's.
 

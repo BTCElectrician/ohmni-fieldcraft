@@ -72,14 +72,14 @@ with less room. The maker's coefficient governs when the sheet has one.
 
 ### Which code applies to you
 
-The method has not changed since 2017. The voltage limits have.
+The method and the three voltage limits read the same in 2017, 2020 and 2023.
 
 | | NEC 2017 | NEC 2020 | NEC 2023 |
 | --- | --- | --- | --- |
 | Voltage correction | 690.7(A)(1) maker's coefficient; 690.7(A)(2) Table 690.7(A) for crystalline silicon; 690.7(A)(3) engineering method at 100 kW or greater | Same | Same |
 | One- and two-family dwelling | 600 V | 600 V | 600 V |
-| Other buildings | No separate limit; over 1000 V takes Part IX of 690 | 1000 V | 1000 V |
-| Not on or in a building | No separate limit; over 1000 V takes Part IX of 690 | 1500 V | 1500 V |
+| Other buildings | 1000 V | 1000 V | 1000 V |
+| Not on or in a building | 1500 V, listed equipment; over 1000 V also takes Part IX of 690 | 1500 V | 1500 V |
 
 Every value in this table is believed to match the code and is not yet
 checked against the printed book. Check your book.
@@ -102,8 +102,9 @@ Fieldcraft's calculator holds a 2020 job and works it both ways, and holds
 
 1. 49.5 × (1 + 55 × 0.0027) = 56.85 V. Ten is 568.5 V, under 600. It fits,
    8 to 10 work.
-2. −32 C is in the −31 to −35 row, 1.23. 49.5 × 1.23 = 60.88 V. Ten is
-   608.9 V, over 600. It does not fit. 600 ÷ 60.88 = 9.85, so **9** at most.
+2. −32 C is in the −31 to −35 row, 1.23. 49.5 × 1.23 = 60.885 V. Ten is
+   608.85 V, about 608.9, over 600. It does not fit. 600 ÷ 60.885 = 9.85, so
+   **9** at most.
    The coefficient would likely give a lower number: ask for it.
 
 </details>
@@ -119,7 +120,7 @@ Fieldcraft's calculator holds a 2020 job and works it both ways, and holds
 - **Thin film, or a sheet with no coefficient and no clear module type.**
 - **The answer is MARGINAL.** The hot end straddles the MPPT low end. Get
   the Vmp coefficient, or the maker's cell temperature data for this mount.
-- **Over 1000 V on a 2017 job** (Part IX), **or 100 kW or greater** where
+- **Over 1000 V off a building on a 2017 job** (Part IX), **or 100 kW or greater** where
   the engineer may use the engineering method.
 
 ### Have your agent check you

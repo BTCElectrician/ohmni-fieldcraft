@@ -34,8 +34,9 @@ tables.TABLES.setdefault("bend_shoe_heavy_end_factor", {
 })
 SHOE_KEY = "hand or one-shot shoe, times the code minimum"
 
-# IMC has no diameter in this pack. It runs a little under rigid of the same trade size. Rigid's diameter is the
-# heavy end; the light end is this pack's own figure, 4 percent under rigid, so that no real IMC is smaller.
+# This check does not read the IMC diameters that matching-bend keys. IMC runs a little under rigid of the same
+# trade size (about 0.970 to 0.994 times rigid in the catalogs). Rigid's diameter is the heavy end; the light end
+# is this pack's own figure, 4 percent under rigid, so that no real IMC is smaller.
 IMC_LIGHT = 0.96
 # Words that mean a coated pipe. A coating makes the pipe fatter than the bare pipe under it.
 # With no figure off the maker's sheet, a coated pipe is worked as bare pipe plus this much on the diameter: the

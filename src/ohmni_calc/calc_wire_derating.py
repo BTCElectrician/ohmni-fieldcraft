@@ -7,6 +7,7 @@ from . import insulation as ins_reader
 from .calc_continuous_load import (TERMINAL_RULE, UF_USES, chicago_uf_use, factor,  # registers its tables
                                    term_col, terminal_marking)
 from .core import Result, fmt, need, register, yes_no
+from .display import half_up, places_apart
 
 EXAMPLE = {
     "material": "cu",
@@ -43,6 +44,26 @@ TALK = [
     "Already have a breaker size picked, in amps? I'll check the wire against it.",
     "Is it a multi-outlet receptacle circuit for cord-and-plug loads? Those don't get the next breaker size up.",
 ]
+
+
+
+def _vs(a: float, b: float, a_text: str, b_text: str) -> tuple:
+    """A load and a limit as printed side by side. When the usual rounding would print two different figures as
+    the same number (84 A against 84.0 A for a derated 83.984 A), the figures get the decimals that tell them apart:
+    84 A against 83.98 A. A figure already printed exactly keeps its text."""
+    if a == b or float(a_text.replace(",", "")) != float(b_text.replace(",", "")):
+        return a_text, b_text
+    p = places_apart(a, b, 1)
+    return (a_text if float(a_text.replace(",", "")) == a else half_up(a, p),
+            b_text if float(b_text.replace(",", "")) == b else half_up(b, p))
+
+
+def _amps_beside(x: float, load) -> str:
+    """An ampacity to the tenth, or to the decimals that keep it apart from the load it is checked against."""
+    shown = f"{x:.1f}"
+    if load is None:
+        return shown
+    return _vs(load, x, fmt(load), shown)[1]
 
 
 def _inch_words(x: float) -> str:
@@ -627,9 +648,13 @@ def wire_derating(inputs: dict) -> Result:
                "no adjustment" if short else "adjustment applies")
     r.step("Start from the insulation column", f"table ampacity, {ins} column, 30 C, 3 or fewer wires",
            f"{_sz(size)} {mat}", f"{fmt(base)} A")
+    worked_c = max(amb_c, tables.AMBIENT_COLDEST_C)
     r.step("Ambient correction", "square root of ((insulation C - ambient C) / (insulation C - 30)), the "
-           "equation the code allows in place of its table (believed to match 310.15(B)(2))",
-           f"sqrt(({ins[:2]} - {amb_c:.1f}) / ({ins[:2]} - 30))", f"{fa:.3f}")
+           "equation the code allows in place of its table (believed to match 310.15(B)(2))"
+           + (f". The air is {amb_c:.1f} C, colder than the table's coldest row, 10 C or less (believed to match "
+              "Table 310.15(B)(1)(1)), so it is worked at 10 C: the equation would keep raising the ampacity past "
+              "where the table stops" if amb_c < worked_c else ""),
+           f"sqrt(({ins[:2]} - {worked_c:.1f}) / ({ins[:2]} - 30))", f"{fa:.3f}")
     if fa > 1 + 1e-9:
         r.warn(f"The run is colder than 30 C: {amb_c:.1f} C, which is {amb_c * 9 / 5 + 32:.1f} F. So the ambient "
                f"correction of {fa:.3f} raised the ampacity. That only holds if every foot of the run stays that cold "
@@ -642,7 +667,8 @@ def wire_derating(inputs: dict) -> Result:
               "percent, and no more than nine in a raceway other than a nipple)" if chicago.on() and ccc > 3 else
               "(believed to match Table 310.15(B)(3)(a))"),
            f"{ccc} wires" + (", together only in 24 in or less" if ccc_adj != ccc else ""), f"{fb:.2f}")
-    r.step("Derated ampacity", "table x ambient x bundling", f"{fmt(base)} x {fa:.3f} x {fb:.2f}", f"{derated:.1f} A")
+    r.step("Derated ampacity", "table x ambient x bundling", f"{fmt(base)} x {fa:.3f} x {fb:.2f}",
+           f"{_amps_beside(derated, actual)} A")
     if have_load:
         r.step("Load sized for the device", f"{k:g} x continuous + non-continuous "
                "(believed to match 210.19(A)(1) and 215.2(A)(1))", f"{k:g} x {fmt(cont)} + {fmt(nonc)}",
@@ -659,8 +685,8 @@ def wire_derating(inputs: dict) -> Result:
            + (", and the cable's own column" if cable else ""),
            f"lower of {ins} and {term}" + (f" and the {cable} cable column" if cable else ""), f"{col} column")
     r.step("Terminal limit", f"the same wire in the {col} column", f"{_sz(size)} {mat} at {col}", f"{fmt(cap)} A")
-    r.step("Usable ampacity", "the smaller of derated and terminal limit", f"min({derated:.1f}, {fmt(cap)})",
-           f"{usable:.1f} A")
+    r.step("Usable ampacity", "the smaller of derated and terminal limit", f"min({_amps_beside(derated, actual)}, {fmt(cap)})",
+           f"{_amps_beside(usable, actual)} A")
 
     # largest device the wire supports
     r.step("Largest standard device at or under the usable ampacity", "round down, fuse-only ratings counted "
@@ -727,10 +753,11 @@ def wire_derating(inputs: dict) -> Result:
         dev = device_amps or s["term_dev"]
         c1, c2, protected = _passes(s, sized, actual, dev)
         add("c1", f"Condition 1: {k:g} x continuous + non-continuous against the {col} limit", c1,
-            f"{sized:.1f} A against {fmt(cap)} A, before derating. " + ("Good." if c1 else "Too small at the lug "
-                                                                       "or for the insulation."))
+            "{} A against {} A, before derating. ".format(*_vs(sized, cap, f"{sized:.1f}", fmt(cap)))
+            + ("Good." if c1 else "Too small at the lug or for the insulation."))
         add("c2", "Condition 2: the actual load against the derated ampacity", c2,
-            f"{fmt(actual)} A against {derated:.1f} A. " + ("Good." if c2 else "Too small after derating."))
+            "{} A against {} A. ".format(*_vs(actual, derated, fmt(actual), f"{derated:.1f}"))
+            + ("Good." if c2 else "Too small after derating."))
         if device_amps:
             fits = device_amps >= sized - 1e-9
             add(None, f"The load fits the {fmt(device_amps)} A device", fits,
@@ -758,12 +785,14 @@ def wire_derating(inputs: dict) -> Result:
     # what failed as worked (the numbers shown), and what failed for certain (that check's own state is FAIL)
     worked_failures = []
     if have_load and not c1:
-        worked_failures.append(("terminals", f"{sized:.1f} A sized load is over the {fmt(cap)} A {col} limit at the "
+        ls_, lc = _vs(sized, cap, f"{sized:.1f}", fmt(cap))
+        worked_failures.append(("terminals", f"{ls_} A sized load is over the {lc} A {col} limit at the "
                                              "terminals or the insulation",
-                                f"{sized:.1f} A sized load over the {fmt(cap)} A {col} limit", "c1"))
+                                f"{ls_} A sized load over the {lc} A {col} limit", "c1"))
     if have_load and not c2:
-        worked_failures.append(("load", f"the {fmt(actual)} A load is over the {derated:.1f} A derated ampacity",
-                                f"{fmt(actual)} A load over the {derated:.1f} A derated", "c2"))
+        la, ld = _vs(actual, derated, fmt(actual), f"{derated:.1f}")
+        worked_failures.append(("load", f"the {la} A load is over the {ld} A derated ampacity",
+                                f"{la} A load over the {ld} A derated", "c2"))
     if have_load and not fits:
         worked_failures.append(("device", f"the {fmt(device_amps)} A device is under the {sized:.1f} A the load "
                                           "sizes to", f"{fmt(device_amps)} A device under the {sized:.1f} A sized "
@@ -978,9 +1007,9 @@ def wire_derating(inputs: dict) -> Result:
                       if receptacle is None and device and rec_most != device
                       and (at_or_below != device or device < 15 - 1e-9) else ""))
     r.answer.update({
-        "usable ampacity": f"{usable:.1f} A",
+        "usable ampacity": f"{_amps_beside(usable, actual)} A",
         "largest device": largest,
-        "derated": f"{fmt(base)} x {fa:.3f} x {fb:.2f} = {derated:.1f} A",
+        "derated": f"{fmt(base)} x {fa:.3f} x {fb:.2f} = {_amps_beside(derated, actual)} A",
         "terminal limit": f"{fmt(cap)} A at {col}",
     })
     if nm_damp and dev is None:
@@ -1070,14 +1099,16 @@ def _figure(size, mat, ins, term, amb, ccc, base, fa, fb, derated, cap, usable, 
         ly = y + 2 + i * 26
         anchor = "end" if dx > x0 + w - 120 else "middle"
         c.text(dx + (6 if anchor == "end" else 0), ly, label, 12.5, colr, anchor, "600")
-    c.tag(x_lab, 436, f"Usable {usable:.1f} A   Largest device " + (_dname(allowed) if allowed else "none standard"),
+    c.tag(x_lab, 436, f"Usable {_amps_beside(usable, load)} A   Largest device " + (_dname(allowed) if allowed else "none standard"),
           anchor="start", size=15)
     if verdict is not None and verdict[0] == "marginal":
         c.tag(x_lab, 476, "MARGINAL  " + verdict[1], svg.BG, svg.SECONDARY, svg.INK, 14, anchor="start")
     elif verdict is not None:
         c.verdict(x_lab, 476, verdict[0] == "pass", verdict[1])
     if load is not None:
-        c.text(x_lab, 508, f"Sized for the device: {sized:.1f} A against {fmt(cap)} A at the {term} lug. "
-               f"Actual {fmt(load)} A against {derated:.1f} A derated.", 13, svg.SECONDARY)
+        s1, s2 = _vs(sized, cap, f"{sized:.1f}", fmt(cap))
+        a1, a2 = _vs(load, derated, fmt(load), f"{derated:.1f}")
+        c.text(x_lab, 508, f"Sized for the device: {s1} A against {s2} A at the {term} lug. "
+               f"Actual {a1} A against {a2} A derated.", 13, svg.SECONDARY)
     c.caption("Each bar is the ampacity after one more step. The shortest one governs.")
     return c.render()

@@ -1,6 +1,6 @@
 # Battery backup runtime
 
-<img src="../../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, 9.08 kW on average, so it runs about 11.9 hours, or 6.4 hours with everything on. Running load 18.3 of 30 kVA; the walk-in cooler starting with the others on is 46 of a 50 kVA surge.">
+<img src="../../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, 9.08 kW on average, so it runs about 11.9 hours, or 6.4 hours with everything on. Running load 18.27 of 30 kVA; the walk-in cooler starting with the others on is 46 of a 50 kVA surge.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -61,7 +61,7 @@ seconds**, at 208 V three-phase.
 1. AC energy: 120 × 90 percent = **108 kWh**. The 90 is the tool's default,
    said on the worksheet.
 2. Running kVA: 8 ÷ 0.95 = 8.42; 1.732 × 208 × 14 ÷ 1000 = 5.04;
-   2 ÷ 0.95 = 2.11; 1.732 × 208 × 7.5 ÷ 1000 = 2.70. Total **18.3 kVA** of 30.
+   2 ÷ 0.95 = 2.11; 1.732 × 208 × 7.5 ÷ 1000 = 2.70. Total **18.27 kVA** of 30.
 3. Cooler start: 1.732 × 208 × 91 ÷ 1000 = 32.8 kVA, plus the others'
    13.2 kVA = **46 kVA**, against the 50 kVA surge. It starts.
 4. Pump start: 2 × 8.99 = 18.0 kVA plus 15.6 kVA = 33.6 kVA. It starts.
@@ -79,7 +79,7 @@ the battery.
 | Edition | What to know (believed; check your book) |
 | --- | --- |
 | NEC 2017 | Article 706 for the energy storage system is new; its disconnect is believed 706.7. Optional standby is Article 702. |
-| NEC 2020 | Article 706 reorganized; the disconnect is believed 706.15. A backup panel fed by a hybrid inverter is a stand-alone output, believed 710.15: it may carry less than the calculated load but must start and run the largest single load. |
+| NEC 2020 | Article 706 reorganized; the disconnect is believed 706.15. A backup panel fed by a hybrid inverter is a stand-alone output, believed 710.15: it may carry less than the calculated load but must start and run the largest single load. Some inspectors treat a grid-tied battery's backup as optional standby (702) instead: an automatic transfer then has to carry the whole load it picks up unless load management limits it. Ask which they apply. |
 | NEC 2023 | Believed numbered like 2020. The motor code letter table, 430.7(B), is believed unchanged. |
 | Emergency or legally required | Articles 700 and 701 set a minimum runtime at full load (believed 1.5 hours) and much more. This lesson does not cover them. |
 
@@ -110,8 +110,8 @@ For where the battery can go, use the
    percent: 22.8 kWh. 22.8 ÷ 3 = **about 7.6 hours**.
 2. 46 kVA against 40 kVA. **No.** Start it with fewer loads on, put it on a
    soft starter, or get more inverter.
-3. 218 − 120 = 98 kWh a day, 4.08 kW average. 108 ÷ 4.08 = **about 26.4
-   hours**.
+3. 218 − 120 = 98 kWh a day, 4.0833 kW average. 108 ÷ 4.0833 = **about
+   26.4 hours**.
 4. **No.** A single-phase load uses one or two lines, so check a line. Each
    line can give 45,000 ÷ (1.732 × 208) = 124.9 A of surge. The compressor
    pulls 150 A on two lines while it starts, over that even with the
@@ -152,7 +152,7 @@ For where the battery can go, use the
 
 The calculator is `ess-backup` in the calc engine,
 `src/ohmni_calc/calc_ess_backup.py`. Its contract, with every input,
-refusal and ten hand-worked cases, is
+refusal and twelve hand-worked cases, is
 `src/ohmni_calc/contracts/ess-backup.md` in the development copy,
 and its agent page is
 [skills/ess-backup](../../src/ohmni_calc/skills/ess-backup/SKILL.md).

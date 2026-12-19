@@ -221,20 +221,12 @@ def pv_string_voltage(inputs: dict) -> Result:
            f"{voc_cold:.2f} x {n}", f"{string_max:.1f} V")
 
     limits = pv_common.rule("pv_max_system_voltage", str(ed))
-    part_ix = ed == 2017 and where != "dwelling"
-    governing = [("the inverter's maximum input", inv_max)]
-    if part_ix:
-        # NEC 2017 sets no separate limit off a dwelling: over 1000 V the system is worked under Part IX of 690
-        code_limit = None
-        boundary = float(limits["Part IX above"])
-        r.step("Code limit for where the array sits", f"NEC 2017 on {pv_common.LOCATION_WORDS[where]}: no separate "
-               f"limit, but over {boundary:g} V Part IX of Article 690 applies (believed to match 690.7)", "",
-               "no code figure under Part IX")
-    else:
-        code_limit = float(limits[where])
-        r.step("Code limit for where the array sits", f"maximum PV system voltage on {pv_common.LOCATION_WORDS[where]}",
-               f"NEC {ed} (believed to match 690.7)", f"{code_limit:g} V")
-        governing.append(("the code limit", code_limit))
+    code_limit = float(limits[where])
+    r.step("Code limit for where the array sits", f"maximum PV system voltage on {pv_common.LOCATION_WORDS[where]}",
+           f"NEC {ed} (believed to match 690.7)", f"{code_limit:g} V")
+    governing = [("the inverter's maximum input", inv_max), ("the code limit", code_limit)]
+    # NEC 2017 still had Part IX of Article 690 for systems over 1000 V, which this calculator does not work
+    part_ix = ed == 2017 and string_max > 1000 + 1e-9
     if mod_max is not None:
         governing.append(("the module's maximum system voltage", mod_max))
     limit_name, limit = min(governing, key=lambda g: g[1])
@@ -249,15 +241,12 @@ def pv_string_voltage(inputs: dict) -> Result:
             f"{n} modules x {voc_cold:.2f} V on a {cold_said} morning. Over the inverter's maximum input, the "
             "inverter can be damaged and its listing no longer covers it." if string_max > inv_max + 1e-9 else
             f"{n} modules x {voc_cold:.2f} V on a {cold_said} morning.")
-    if part_ix and string_max > boundary + 1e-9:
-        # held, not failed: NEC 2017 allows it under Part IX, which this calculator does not work
-        r.check(f"Code voltage limit: {string_max:.1f} V on {pv_common.LOCATION_WORDS[where]}", True,
-                "MARGINAL. Over 1000 V in NEC 2017 takes Part IX of Article 690 (believed to match 690.7), which this "
-                "calculator does not work. Have the engineer of record confirm the over-1000 V design.")
-    elif part_ix:
-        r.check(f"Code voltage limit: {string_max:.1f} V on {pv_common.LOCATION_WORDS[where]}", True,
-                f"Under {boundary:g} V, so Part IX does not apply (believed to match 690.7 in NEC 2017); check your "
-                "book.")
+    if part_ix and string_max <= code_limit + 1e-9:
+        # held, not failed: NEC 2017 allows it off a building, under Part IX, which this calculator does not work
+        r.check(f"Code voltage limit: {string_max:.1f} V of {code_limit:g} V on {pv_common.LOCATION_WORDS[where]}",
+                True, "MARGINAL. Over 1000 V in NEC 2017 also takes Part IX of Article 690 (believed to match 690.7 "
+                "and Part IX), which this calculator does not work. Have the engineer of record confirm the over-1000 V "
+                "design.")
     else:
         r.check(f"Code voltage limit: {string_max:.1f} V of {code_limit:g} V on {pv_common.LOCATION_WORDS[where]}",
                 string_max <= code_limit + 1e-9,
@@ -399,8 +388,8 @@ def pv_string_voltage(inputs: dict) -> Result:
     r.warn("Which code applies: " + " ".join(pv_common.edition_lines([
         ("Voltage correction methods", "690.7(A)(1) the maker's coefficient, 690.7(A)(2) Table 690.7(A) for "
          "crystalline silicon, 690.7(A)(3) engineering at 100 kW or greater", "the same numbers", "the same numbers"),
-        ("Voltage limits", "600 V on one- and two-family dwellings; no separate limit elsewhere, but over 1000 V "
-         "takes Part IX",
+        ("Voltage limits", "600 V dwellings, 1000 V other buildings, 1500 V off buildings; over 1000 V also takes "
+         "Part IX",
          "600 V dwellings, 1000 V other buildings, 1500 V off buildings",
          "600 V dwellings, 1000 V other buildings, 1500 V off buildings"),
     ])) + " " + pv_common.EDITION_NOTE + " Your city or state may amend it; check your local rules.")

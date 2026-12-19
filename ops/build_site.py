@@ -80,6 +80,11 @@ def _scalar(prop: dict) -> bool:
     return all(option.get("type") in {"string", "number", "integer", "boolean", "null"} for option in options)
 
 
+def _yes_no(prop: dict) -> bool:
+    types = {option.get("type") for option in (prop.get("anyOf") or [prop])}
+    return "boolean" in types and types <= {"boolean", "null"}
+
+
 def _toolkit_fields(schema: dict, example: dict) -> dict:
     """Plain hints from a toolkit tool's own input schema: choices and optional top-level fields."""
     required = set(schema.get("required", []))
@@ -88,6 +93,8 @@ def _toolkit_fields(schema: dict, example: dict) -> dict:
         hint = {}
         if _choices(prop):
             hint["choices"] = _choices(prop)
+        if _yes_no(prop):
+            hint["yes_no"] = True
         if key not in required:
             hint["optional"] = True
         if key not in example and key not in required and _scalar(prop):

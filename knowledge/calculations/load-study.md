@@ -94,8 +94,12 @@ year left room for this load and a little more.
 
 The arithmetic is easy. These are what make it wrong:
 
-- **Solar, a battery, or a generator in parallel** ran during the year. The
-  meter saw less than the building used. Its rating gets added back.
+- **Solar, wind, a battery, peak shaving or a generator in parallel** is on
+  the service. The meter saw the building net of it, less than the building
+  used. Its rating gets added back, but the 2020 and later code may not
+  allow a recorded demand at all there, even a full year (believed 220.87;
+  check your book). The calculator never calls that a pass: it says
+  MARGINAL and points you to a full load calculation of the building.
 - **The bills aren't 15-minute demand.** Half-hour or hourly demand hides
   a short peak. Get 15-minute interval data from the utility.
 - **The bill shows on-peak demand only.** You need the highest demand at
@@ -107,8 +111,8 @@ The arithmetic is easy. These are what make it wrong:
   like the heat in summer or the cooling in winter. A recorder's scale
   has to be checked against your clamps. With solar or other on-site
   generation, or a battery or other peak shaving, the 30-day way can't be
-  used at all: you need a year of utility data (believed to match 220.87;
-  check your book). The calculator refuses it.
+  used at all (believed to match 220.87; check your book). The calculator
+  refuses it.
 - **Space was empty, or big equipment was down,** during the year. Add it
   back.
 - **Some of the load doesn't pass through that meter.**

@@ -1,8 +1,8 @@
 """EV service capacity, built to contracts/ev-service-capacity.md. The hand cases on that page are tests here.
 
 The existing side is the load-study calculator, run unchanged. Its example (30 days of 15 minute kW, 480 V,
-clamps 430/445/460 A at the peak, 760 A conductors under an 800 A service) counts 460.0 x 1.25 = 575.1 A existing,
-so 760 - 575.1 = 184.9 A of room.
+clamps 430/445/460 A at the peak, 760 A conductors under an 800 A service) counts 460.04 x 1.25 = 575.05 A existing
+(shown 575.1), carried unrounded, so 760 - 575.05 = 184.95 A of room.
 
 Run: uv run pytest tests/calc_pack
 """
@@ -29,6 +29,10 @@ def run(**changes):
     return ohmni_calc.run(NAME, job(**changes))
 
 
+def step(r, label):
+    return next(st for st in r.steps if st.label == label)
+
+
 def states(r):
     return {c.name: c.state for c in r.checks}
 
@@ -36,17 +40,22 @@ def states(r):
 def test_hand_case_thirty_level_2_chargers():
     # Each: 40 A x 208 V = 8,320 VA (over the 7,200 VA floor). A 208 V charger on a 480 V service sits behind a
     # transformer, so its VA rides a pair of 480 V lines: 17.33 A. Ten on each pair is 173.3 A a pair, and balanced
-    # that is 173.3 x 1.732 = 300.2 A a line. 575.1 + 1.25 x 300.2 = 950.4 A, over 760.
-    # 13 chargers sit 5, 4, 4 on the pairs: the highest line is 17.33 x sqrt(25 + 16 + 20) = 135.4 A, x 1.25 = 169.2,
-    # under the 184.9 A of room. 14 sit 5, 5, 4: 17.33 x sqrt(75) = 150.1 A, x 1.25 = 187.6, over. So 13 fit.
-    # Managed at 16 A: 30 x 16 x 208 = 99,840 VA, 120.1 A a line; 575.1 + 1.25 x 120.1 = 725.2 A, under.
+    # that is 173.3 x 1.732 = 300.22 A a line. The existing load is carried unrounded, 460.0422 x 1.25 = 575.053 A
+    # (shown 575.1): 575.053 + 1.25 x 300.222 = 950.330 A, shown 950.3, over 760.
+    # 13 chargers sit 5, 4, 4 on the pairs: across two lines the highest line is 17.33 x sqrt(25 + 16 + 20) = 135.4 A;
+    # through a delta-wye transformer it is 14 x 10.01 = 140.1 A, the higher, x 1.25 = 175.1, under the 184.947 A of
+    # room. 14 sit 5, 5, 4: 150.1 A either way, x 1.25 = 187.6, over. So 13 fit.
+    # Managed at 16 A: 30 x 16 x 208 = 99,840 VA, 120.09 A a line; 575.053 + 1.25 x 120.089 = 725.164 A, under.
     r = run()
     assert r.answer["answer"].startswith("13 of the 30 chargers fit with no management; all 30 fit managed at 16 A")
-    assert r.answer["service 30 chargers need, no management"] == "950.4 A, so the next standard service rating, 1000 A"
+    assert r.answer["service 30 chargers need, no management"] == "950.3 A, so the next standard service rating, 1000 A"
     assert states(r)["30 chargers, no management, against the limit"] == "fail"
     assert states(r)["30 chargers managed at 16 A each, against the limit"] == "pass"
-    # Setpoint: 184.9 / 1.25 = 147.9 A on the lines.
+    # Setpoint: 184.947 / 1.25 = 147.958 A on the lines. A ceiling is cut down, never rounded up: 147.9.
     assert r.answer["energy management setpoint"].startswith("147.9 A at most")
+    assert step(r, "Room left for chargers").substitution == "760 - 575.05"
+    assert step(r, "Room left for chargers").result == "184.95 A"
+    assert step(r, "Largest energy management setpoint").result == "147.9 A at most"
 
 
 def test_hand_case_load_study_is_called_not_copied():
@@ -128,3 +137,30 @@ def test_a_1000_amp_service_at_480_warns_ground_fault_protection():
                for w in r.warnings)
     assert "(230.95)" in r.answer["not checked"]
     assert not any("arc energy reduction" in w for w in r.warnings)
+
+
+def test_one_charger_behind_a_delta_wye_transformer_loads_one_primary_line_double():
+    # One 40 A, 208 V charger (8,320 VA) behind a 480 to 208Y/120 delta-wye transformer. The load on secondary pair
+    # ab draws +I in winding a and -I in winding b; reflected, delta windings A and B each carry
+    # 8,320 / (1.732 x 480) = 10.01 A, and the primary lines are the differences of winding currents: 10.01, 20.01,
+    # 10.01 A (1:2:1). Taken across two 480 V lines it would be 8,320 / 480 = 17.33 A on two lines. The higher,
+    # 20.01 A, is kept.
+    from ohmni_calc import ev_common as ev
+    top, lines, words = ev.line_amps(3, 480, [(1, 8320, "llx")])
+    assert top == pytest.approx(2 * 8320 / (3 ** 0.5 * 480), abs=1e-6)
+    assert sorted(round(x, 2) for x in lines) == [10.01, 10.01, 20.01]
+    assert "delta-wye" in words
+    # Connected straight across two lines (no transformer) it stays 17.33 A on two lines.
+    assert ev.line_amps(3, 480, [(1, 8320, "ll")])[0] == pytest.approx(8320 / 480, abs=1e-6)
+    # Balanced pairs come out the same either way: 30 chargers, 300.2 A.
+    assert ev.line_amps(3, 480, [(30, 8320, "llx")])[0] == pytest.approx(ev.line_amps(3, 480, [(30, 8320, "ll")])[0])
+
+
+def test_hand_case_600_amp_service_fits_none_unmanaged():
+    # Room 600 - 575.1 = 24.9 A. One charger through the delta-wye transformer puts 20.01 A on a line,
+    # x 1.25 = 25.0 A, over 24.9: none fit. Managed at 16 A (3,328 VA): three sit 1, 1, 1, balanced, 3 x 3,328 /
+    # (1.732 x 480) = 12.0 A, x 1.25 = 15.0, under; four sit 2, 1, 1: 18.3 A across two lines, 20.0 A through the
+    # delta-wye transformer, x 1.25 = 25.0, over.
+    r = run(existing={"rating_amps": 600, "conductor_ampacity_amps": None})
+    assert r.answer["fit with no management"] == "0 chargers"
+    assert r.answer["fit with management"] == "3 chargers at 16 A each"

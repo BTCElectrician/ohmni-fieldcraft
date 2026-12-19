@@ -38,6 +38,9 @@ class HandCases(unittest.TestCase):
         # 8 / 0.95 + 360.27 x 14 / 1000 + 2 / 0.95 + 360.27 x 7.5 / 1000 = 8.421 + 5.044 + 2.105 + 2.702 = 18.27.
         self.assertEqual(step(r, "Running load on the inverter").result, "18.27 kVA of 30 kVA")
         self.assertEqual(state(r, "Inverter carries the running load"), "pass")
+        # The answer line and the picture say the same 18.27 the check does.
+        self.assertEqual(r.answer["running load"], "18.27 kVA of 30 kVA continuous")
+        self.assertIn("18.27 of 30 kVA", r.figure_svg)
         # Cooler: 360.27 x 91 / 1000 = 32.785, + 8.421 + 2.105 + 2.702 = 46.01 against 50.
         self.assertEqual(state(r, "Start Walk-in cooler with the others running"), "pass")
         self.assertEqual(r.answer["hardest start"], "Walk-in cooler: 46 kVA with the others running, against 50 kVA")
@@ -86,6 +89,10 @@ class HandCases(unittest.TestCase):
                "loads": [{"name": "Shop", "running_kw": 9}]}
         r = run(job)
         self.assertEqual(state(r, "Inverter carries the running load"), "marginal")
+        # The answer line shows the check's 11.25, not 11.2.
+        self.assertEqual(r.answer["running load"], "11.25 kVA of 10 kVA continuous")
+        self.assertIn("11.25 kVA at the heavy end", next(c.detail for c in r.checks
+                                                         if c.name == "Inverter carries the running load"))
 
     def test_07_no_surge_rating_is_marginal(self):
         # 240 x 10 / 1000 = 2.4 kVA; 240 x 60 / 1000 = 14.4 kVA; + 3 = 17.4 over 10.

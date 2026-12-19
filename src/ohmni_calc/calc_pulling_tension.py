@@ -12,6 +12,7 @@ from . import chicago, svg, methods, tables
 from . import local_codes
 from . import insulation as ins_reader
 from .core import edge_pct, Result, fmt, need, register
+from .display import never_zero
 
 # ---------------------------------------------------------------- what it takes
 TOP_KEYS = ("conductors", "conduit_type", "trade_size", "attachment", "puller_limit_lb", "friction",
@@ -1492,7 +1493,7 @@ def pulling_tension(inputs: dict) -> Result:
         r.check(f"Bends total {tb_s} deg against {bm_s} deg between pull points", b_ok,
                 (f"At or under {fmt(bend_max)} (believed to match the 360 degree limit in the raceway articles; check "
                  "your book)." if b_ok else
-                 f"Over by {fmt(total_b - bend_max, 1)} deg (believed to match the 360 degree limit in the raceway "
+                 f"Over by {never_zero(total_b - bend_max, fmt(total_b - bend_max, 1))} deg (believed to match the 360 degree limit in the raceway "
                  "articles; check your book). Add a pull point, so no stretch between pull points has more than "
                  f"{fmt(bend_max)} degrees, and run each stretch on its own."))
         if not b_ok:

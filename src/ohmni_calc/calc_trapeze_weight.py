@@ -16,6 +16,7 @@ from . import chicago, svg, methods, tables
 from . import local_codes
 from . import insulation as ins_reader
 from .core import edge_pct, Result, fmt, inches, need, register
+from .display import never_zero
 
 SPACING_FT = (0.25, 20.0)        # longest gap between hangers, feet
 ROD_SPACING_IN = (4.0, 120.0)    # rods center to center, inches
@@ -433,7 +434,7 @@ def _split_check(r, name, case, cap, rod, strut_given, past, rests_on, b2b_lb, s
         return "fail", (f"{name.lower()} lifted {fmt(-fav1, 1)} lb{note}. The rack rocks. Move the pipes or "
                         "the rods"), case["strut_worst"]
     if worst_lo1 > cap:
-        r.check(title, False, f"Over by {fmt(worst_lo1 - cap, 1)} lb at the light end of the weights.")
+        r.check(title, False, f"Over by {never_zero(worst_lo1 - cap, fmt(worst_lo1 - cap, 1))} lb at the light end of the weights.")
         return "fail", (f"{name.lower()} {fmt(worst_lo1, 1)} lb even at the light end of the weights, over the "
                         f"{fmt(cap, 0)} lb rod table for {rod} in rod by {fmt(worst_lo1 - cap, 1)} lb"), None
     if least1 < 0:
@@ -517,7 +518,7 @@ def _bound_check(r, up, half_light, least, cap, rod):
     share, L_least, H_least, ends_only = least
     if half1 > cap:
         r.check(f"The heavier rod: at least {fmt(half1, 1)} lb against {fmt(cap, 0)} lb for {rod} in rod", False,
-                f"Over by {fmt(half1 - cap, 1)} lb. One rod carries at least half the hanger wherever the pipes sit, "
+                f"Over by {never_zero(half1 - cap, fmt(half1 - cap, 1))} lb. One rod carries at least half the hanger wherever the pipes sit, "
                 "even at the light end of the weights.")
         return "fail", (f"the heavier rod at least {fmt(half1, 1)} lb, half the hanger, over the {fmt(cap, 0)} lb rod "
                         f"table for {rod} in rod by {fmt(half1 - cap, 1)} lb")
@@ -900,7 +901,7 @@ def trapeze_weight(inputs: dict) -> Result:
         L1, Llo = round(H, 1), round(H_lo, 1)
         title = f"The rod: {fmt(L1, 1)} lb against {fmt(cap, 0)} lb for {rod} in rod"
         if Llo > cap:
-            r.check(title, False, f"Over by {fmt(Llo - cap, 1)} lb at the light end of the weights.")
+            r.check(title, False, f"Over by {never_zero(Llo - cap, fmt(Llo - cap, 1))} lb at the light end of the weights.")
             results.append(("fail", f"the rod {fmt(Llo, 1)} lb even at the light end of the weights, over the "
                                     f"{fmt(cap, 0)} lb rod table for {rod} in rod by {fmt(Llo - cap, 1)} lb"))
         elif L1 > cap:

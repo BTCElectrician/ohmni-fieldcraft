@@ -5,7 +5,8 @@ cross-check), or a restricted-access setting where the edition keys one. EV char
 breaker is at least 1.25 x that, next standard size up, and the wire carries 1.25 x that at the terminal column
 and is protected by the breaker (believed to match 625.41, 210.19(A)(1)(a), 210.20(A), 240.4; check your book).
 A receptacle for EV charging gets GFCI for personnel (625.54); hardwired, listed equipment carries its own
-personnel protection (625.22). Each charger on a circuit of its own (625.40). Over 60 A, or over 150 V to ground,
+personnel protection (625.22). Each charger on a circuit of its own (625.40; NEC 2023 lets managed chargers share
+one, which this calculator does not size). Over 60 A, or over 150 V to ground,
 a lockable disconnect (625.43).
 
 What it does not do: the 220.57 7,200 VA floor (a feeder and service rule), voltage drop, ambient and bundling
@@ -73,10 +74,12 @@ def ev_branch_circuit(inputs: dict) -> Result:
         raise ValueError("Missing input: only_outlet_on_circuit. Ask whether this charger is the only outlet on the "
                          "circuit, yes or no.")
     if not yes_no(inputs.get("only_outlet_on_circuit"), "only_outlet_on_circuit"):
-        raise ValueError("Each outlet for EV charging gets a circuit of its own with no other outlets (believed to "
-                         "match 625.40; check your book). This calculator sizes one charger on its own circuit. Two "
-                         "chargers sharing a circuit under their own power sharing is outside it: check 625.40 in "
-                         "your edition and the chargers' listing, or give each charger its own circuit.")
+        raise ValueError("This calculator sizes one charger on a circuit of its own. In NEC 2017 and 2020 each outlet "
+                         "for EV charging gets an individual circuit with no other outlets (believed to match 625.40; "
+                         "check your book). NEC 2023 lets one circuit feed more than one charger when an energy "
+                         "management system or locked settings hold the load (believed 625.40 exception, with "
+                         "625.42(A) or (B)). Two chargers sharing a circuit is outside this calculator: check 625.40 "
+                         "in your edition and the chargers' listing, or give each charger its own circuit.")
     marked = False
     if ev._given(inputs, "terminals_75c"):
         marked = yes_no(inputs.get("terminals_75c"), "terminals_75c")
@@ -177,7 +180,8 @@ def ev_branch_circuit(inputs: dict) -> Result:
         gfci = yes_no(inputs.get("gfci_provided"), "gfci_provided")
     if conn == "receptacle":
         if gfci is None:
-            r.step("GFCI", "every receptacle for EV charging gets GFCI for personnel (625.54)", "receptacle",
+            r.step("GFCI", "every receptacle for EV charging gets GFCI for personnel (625.54; NEC 2017 asks it of "
+                   "single-phase receptacles up to 150 V to ground and 50 A, and this pack asks it of all)", "receptacle",
                    "required: a GFCI breaker or GFCI protection ahead of the receptacle")
         else:
             r.check("GFCI for personnel on the EV receptacle (625.54)", gfci,
@@ -190,8 +194,9 @@ def ev_branch_circuit(inputs: dict) -> Result:
                     "Check 625.44 in your book and the charger's instructions, or hardwire it.")
         if c["volts"] > ev.RECEPTACLE_VOLTS + 1e-9 or c["phase"] > ev.RECEPTACLE_PHASES:
             r.check(f"Receptacle at {fmt(c['volts'])} V {'three' if c['phase'] == 3 else 'single'}-phase", True,
-                    f"MARGINAL. Receptacle connection is believed to be limited to 125 V and 250 V single-phase "
-                    f"chargers (625.44; this pack takes the line at {fmt(ev.RECEPTACLE_VOLTS)} V, single-phase). A "
+                    f"MARGINAL. Receptacle connection is believed to be for 125 V and 250 V receptacles, "
+                    f"single-phase (some editions also list a 250 V three-phase one), up to 50 A (625.44; this pack "
+                    f"takes the line at {fmt(ev.RECEPTACLE_VOLTS)} V, single-phase). A "
                     f"{fmt(c['volts'])} V {'three' if c['phase'] == 3 else 'single'}-phase receptacle means "
                     "hardwiring it. Check 625.44 in your book and the charger's listing, or hardwire it.")
     else:
@@ -244,8 +249,8 @@ def ev_branch_circuit(inputs: dict) -> Result:
         r.warn("If this circuit comes off a 240 V delta with a high leg, one line is over 150 V to ground and 625.43 "
                "wants the disconnect. Check which lines it lands on.")
     if c["setting"] is not None:
-        r.warn("A turned-down setting counts only on fixed-in-place equipment, with the new rating marked on the "
-               "label, and only if qualified people alone can change it.")
+        r.warn("A turned-down setting counts only with the new rating marked on the label, and only if qualified "
+               "people alone can change it. NEC 2020 also limits it to fixed-in-place equipment.")
     r.warn("Every code value here is from memory and unverified: section numbers and the 1.25 are believed to match "
            "your book. Check them.")
     r.figure_svg = _figure(c, load, minimum, device, breaker, wire_text, col, conn, need_disc, failed, marginal)

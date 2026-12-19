@@ -316,10 +316,38 @@ class HandCases(unittest.TestCase):
         r = run(ex(onsite_generation_kw=100, **year))
         self.assertTrue(r.answer["highest phase"].startswith("645.2 A"))
         self.assertEqual(r.answer["total against the limit"], "931.5 A against the 800 A service rating (116%)")
-        self.assertEqual(r.answer["answer"], "does not fit")
+        self.assertTrue(r.answer["answer"].startswith("does not fit. Also in doubt: solar, wind, a battery or peak "
+                                                      "shaving is on this service"))
         r = run(ex(**year))
         self.assertTrue(r.answer["answer"].startswith("MARGINAL: on-site generation or peak shaving ran, so the meter "
                                                       "saw less than the load"))
+        self.assertIn("believed 220.87, 2020 and later", r.answer["answer"])
+
+    def test_case_12b_onsite_generation_on_a_year_is_never_a_pass(self):
+        # The 2020 text may rule out the recorded demand wherever solar, wind, a battery or peak shaving runs, not
+        # only the 30 day way. A year of data with 10 kW of solar added back and a small new load fits on the
+        # numbers: 314.5 + 10 = 324.5 kW = 459.21 A x 1.10 = 505.13; x 1.25 = 631.41; + 12.5 = 643.9 A of 800 A.
+        # It is MARGINAL, never a pass, with the warning and the way out: a full load calculation.
+        vals, ts = year_data(365)
+        r = run(ex(readings=vals, timestamps=ts, load_not_running_amps=None, conductor_ampacity_amps=None,
+                   onsite_generation_or_peak_shaving="yes", onsite_generation_kw=10, new_load_amps=10, **UTIL))
+        self.assertTrue(r.answer["answer"].startswith("MARGINAL: "), r.answer["answer"])
+        self.assertIn("solar, wind, a battery or peak shaving is on this service", r.answer["answer"])
+        self.assertIn("full load calculation", r.answer["answer"])
+        self.assertNotIn("pass", {c.state for c in r.checks if c.name.startswith(("Total", "On-site"))})
+        self.assertEqual(check(r, "On-site generation").state, "marginal")
+        warn = [w for w in r.warnings if "net of it" in w]
+        self.assertEqual(len(warn), 1)
+        self.assertIn("believed 220.87, 2020 and later; check your book", warn[0])
+        self.assertIn("full load calculation", warn[0])
+        # Without on-site generation the same year carries no such doubt, and the on-site line passes.
+        r = run(ex(readings=vals, timestamps=ts, load_not_running_amps=None, conductor_ampacity_amps=None,
+                   new_load_amps=10, **UTIL))
+        self.assertNotIn("220.87, 2020", r.answer["answer"])
+        self.assertEqual(check(r, "On-site generation").state, "pass")
+        self.assertFalse([w for w in r.warnings if "net of it" in w])
+        # The 30 day way with it stays refused.
+        refused(self, ex(onsite_generation_or_peak_shaving="yes"), "30 day way with on-site generation")
 
     def test_case_13_load_not_running(self):
         # 460.04 + 40 = 500.04 A; x 1.25 = 625.05; + 125 = 750.05 A, 98.7 percent.
@@ -567,7 +595,7 @@ class HandCases(unittest.TestCase):
                    onsite_generation_or_peak_shaving="yes", onsite_generation_kw=100, **UTIL))
         self.assertTrue(r.answer["recording"].startswith("a year, 365 days, 100.0 percent covered"))
         self.assertEqual(r.answer["total against the limit"], "931.5 A against the 800 A service rating (116%)")
-        self.assertEqual(r.answer["answer"], "does not fit")
+        self.assertTrue(r.answer["answer"].startswith("does not fit"))
         # The example itself, a recorder on a service, with every night from 01:00 to 04:00 at zero. The busy hours
         # are found first with those zeros as readings, and the nights fall outside them: readings, 30 days, the 30
         # day way, and the example's 700.1 A.
@@ -855,7 +883,7 @@ class SecondRead(unittest.TestCase):
                 self.assertIn("838.5 A", unresolved.answer["total against the limit"])
                 # Control with aligned, synthetic clamps. The peak still overloads the service at 801.2 A.
                 full = dict(full, phase_amps=[314, 325, 335])
-            self.assertEqual(run(full).answer["answer"], "does not fit")
+            self.assertTrue(run(full).answer["answer"].startswith("does not fit"))
         # A recorder's 55 minutes at zero at the peak (U4): a hole, and the 31 days break at it.
         r = run(saved("p4_recorder_zero_55min_on_at_peak"))
         self.assertEqual(r.answer["holes"], "2026-07-16 14:00 to 2026-07-16 14:55 (55 min)")
@@ -1164,7 +1192,7 @@ class OutsideReviewAstra(unittest.TestCase):
                                                       "readings."))
         # The clamps settle it: 170, 100, 90 at 120 A average are 41.7 percent over, and the job does not fit.
         r = run(astra_bills(120 * Q, "kVA", 200, 15, phase_amps=[170, 100, 90]))
-        self.assertEqual(r.answer["total against the limit"], "231.2 A against the 200 A service rating (116%)")
+        self.assertEqual(r.answer["total against the limit"], "231.3 A against the 200 A service rating (116%)")
         self.assertEqual(r.answer["answer"], "does not fit")
 
     def test_l3_hourly_demand(self):
@@ -1179,7 +1207,7 @@ class OutsideReviewAstra(unittest.TestCase):
         # 80 x 0.8314 kW at 0.80 = 100 A; x 1.10 x 1.25 + 18.75 = 156.25 A fits 175 A. Worst case: at 0.50, 160 A x 3
         # x 1.25 + 18.75 = 618.75 A. Given 0.80 off the bill, the power factor is out of play, the phases are not.
         r = run(astra_bills(80 * Q, "kW", 175, 15))
-        self.assertEqual(r.answer["total against the limit"], "156.2 A against the 175 A service rating (89%)")
+        self.assertEqual(r.answer["total against the limit"], "156.3 A against the 175 A service rating (89%)")
         fits_at_figures(self, r, "618.8 A")
         self.assertIn("Give the power factor off the bill, or readings in kVA or amps", r.answer["answer"])
         r = run(astra_bills(80 * Q, "kW", 175, 15, power_factor=0.8))
@@ -1218,11 +1246,15 @@ class OutsideReviewAstra(unittest.TestCase):
     def test_l6_generation_is_not_scaled_to_the_clamps(self):
         # 100 A recorded in kVA, clamps 111.1 A. 10 kW of generation at 0.80 = 12.5 kVA = 15.04 A, not scaled.
         # (100 + 15.04) x 1.25 + 18.75 = 162.55 A on the recording; (111.11 + 15.04) x 1.25 + 18.75 = 176.43 A at the
-        # clamps' scale, under 178 A: fits. It printed MARGINAL at 178.5 A.
+        # clamps' scale, under 178 A: fits on the numbers. It printed MARGINAL at 178.5 A. Since the on-site rule
+        # (case 12b) it is MARGINAL again, but only for the generation itself: the recorded demand may be ruled out
+        # where generation runs, so the way out is a full load calculation.
         r = run(astra_recorder(100 * Q, "kVA", 178, 35040, onsite_generation_or_peak_shaving="yes",
                                onsite_generation_kw=10))
         self.assertEqual(step(r, "Total at the clamps' scale").result, "176.4 A")
-        self.assertEqual(r.answer["answer"], "fits")
+        self.assertTrue(r.answer["answer"].startswith("MARGINAL: solar, wind, a battery or peak shaving is on this "
+                                                      "service"), r.answer["answer"])
+        self.assertEqual(r.answer["answer"].count("; "), 1)     # the one doubt (its own text holds one semicolon)
 
     def test_l7_a_season_off_on_the_bills(self):
         # Off January to April and October to December, one run wrapping the year end, 5 live months. Peak 30 kVA =
@@ -1262,10 +1294,10 @@ class AstraConfirmingRead(unittest.TestCase):
         # 90 x 0.8314 kVA = 90 A average. x 1.10 x 1.25 + 18.75 = 142.5 A fits at the figure. Every amp on one phase:
         # 90 x 3 x 1.25 + 18.75 = 356.25 A, over 200 A: MARGINAL, clamp the phases. It printed a clean fit.
         r = run(astra_bills(90 * Q, "kVA", 200, 15))
-        fits_at_figures(self, r, "356.2 A")
+        fits_at_figures(self, r, "356.3 A")
         # Phases 150, 60, 60 average 90: 150 / 90 = 1.667; 90 x 1.667 x 1.25 + 18.75 = 206.25 A: does not fit.
         r = run(astra_bills(90 * Q, "kVA", 200, 15, phase_amps=[150, 60, 60]))
-        self.assertEqual(r.answer["total against the limit"], "206.2 A against the 200 A service rating (103%)")
+        self.assertEqual(r.answer["total against the limit"], "206.3 A against the 200 A service rating (103%)")
         self.assertEqual(r.answer["answer"], "does not fit")
 
     def test_r2_coarse_data_goes_to_four_times_and_clamps_do_not_clear_it(self):
@@ -1291,10 +1323,10 @@ class AstraConfirmingRead(unittest.TestCase):
         # 125 A x 1.25 + 20 = 176.25 A, over; at 1.00, 100 x 1.25 + 20 = 145 A: MARGINAL, not "does not fit".
         d = astra_bills(100 * Q, "kW", 150, 15, phase_amps=[100] * 3, new_load_amps=20, new_load_continuous="no")
         r = run(d)
-        self.assertEqual(r.answer["total against the limit"], "176.2 A against the 150 A service rating (117%)")
+        self.assertEqual(r.answer["total against the limit"], "176.3 A against the 150 A service rating (117%)")
         self.assertEqual(step(r, "Total at power factor 1.00").result, "145.0 A")
         self.assertEqual(r.answer["answer"], "MARGINAL: fits only one way. Give the power factor off the bill, or "
-                                             "readings in kVA or amps. It is 176.2 A as worked, and 145.0 A at power "
+                                             "readings in kVA or amps. It is 176.3 A as worked, and 145.0 A at power "
                                              "factor 1.00")
         # A failure only when it is over at 1.00: a new load of 40 A, 125 + 40 = 165 A.
         r = run(dict(d, new_load_amps=40))
@@ -1780,6 +1812,47 @@ class Picture(unittest.TestCase):
             self.assertTrue(any(word in n for n in notes), (word, notes))
         notes = re.findall(r">(MARGINAL: [^<]*)<", html.unescape(self.results["case 9"].figure_svg))
         self.assertTrue(any("one value for 26 days" in n for n in notes), notes)
+
+
+class ShownFiguresAndUnitSlips(unittest.TestCase):
+    """Case 31: a figure never prints as if it said the opposite of its check, and watts typed as kW are refused."""
+
+    def test_readings_in_watts_are_refused(self):
+        # The example's peak is 314.5 kW at 480 V, 0.85: 314.5 x 1000 / (1.732 x 480 x 0.85) = 445.04 A. In watts it is
+        # a thousand times that, 445,041 A, over 20 x 800 = 16,000 A: refused, and the refusal names the slip.
+        refused(self, ex(readings=[x * 1000 for x in EX["readings"]]), "445,041 A", "over 20 times the 800 A rating",
+                "look like watts, not kW")
+        # In kVA it names VA.
+        refused(self, ex(readings=[x * 1000 for x in EX["readings"]], units="kVA", power_factor=None),
+                "look like VA, not kVA")
+        # Twenty times the readings is 8,900 A, 11 times the rating: worked, and it does not fit.
+        r = run(ex(readings=[x * 20 for x in EX["readings"]]))
+        self.assertTrue(r.answer["answer"].startswith("does not fit"))
+
+    def test_a_hair_over_the_limit_shows_which_side_it_is_on(self):
+        # 575.0528 existing + 1.25 x 147.958 = 760.0003 A against 760 A: over. The tenth would print 760.0 against
+        # 760; the decimals go on until the two differ.
+        r = run(ex(new_load_amps=147.958))
+        self.assertEqual(r.answer["answer"], "does not fit")
+        self.assertTrue(r.answer["total against the limit"].startswith(
+            "760.0003 A against the 760.0000 A conductor ampacity"), r.answer["total against the limit"])
+        c = check(r, "Total against the limit")
+        self.assertEqual(c.state, "fail")
+        self.assertTrue(c.detail.startswith("Over by 0.0003 A."), c.detail)
+        # A hair under: 759.999 A, 0.001 A under, a fit.
+        r = run(ex(new_load_amps=147.957))
+        self.assertTrue(r.answer["total against the limit"].startswith(
+            "759.999 A against the 760.000 A conductor ampacity"), r.answer["total against the limit"])
+        self.assertTrue(check(r, "Total against the limit").detail.startswith("0.001 A under."))
+        # Away from the line the figures print to the tenth as before.
+        self.assertTrue(run(EX).answer["total against the limit"].startswith(
+            "700.1 A against the 760 A conductor ampacity"))
+
+    def test_a_half_rounds_up(self):
+        self.assertEqual(ls._a(356.25), "356.3")
+        self.assertEqual(ls._a(468.75), "468.8")
+        self.assertEqual(ls._a(125 * 1.25 + 20.0000000000001 - 1e-13), "176.3")
+        self.assertEqual(ls._a(1234.55), "1,234.6")
 
 
 if __name__ == "__main__":

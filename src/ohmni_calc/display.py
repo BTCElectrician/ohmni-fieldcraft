@@ -1,0 +1,66 @@
+"""How a figure is printed for people. One place, so every calculator rounds the same way.
+
+Electricians round a half up: 356.25 A is 356.3 A. Python's own formatting rounds the stored binary value to even,
+which prints 356.2, so figures go through `half_up` instead.
+
+A comparison is printed so it never looks like it says the opposite of its verdict: 84 A against a derated
+83.984 A prints as 84 A against 83.98 A, not 84 A against 84.0 A, and a gap of 0.04 A prints as 0.04, not 0.0.
+"""
+from __future__ import annotations
+
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
+
+MAX_PLACES = 9          # as far as figures are settled (SETTLE_PLACES)
+
+
+# Binary arithmetic leaves a worked half a hair under or over (125 x 1.25 + 20 can come out 176.24999999999997).
+# A figure is first settled to this many decimals, so a half that the arithmetic meant is rounded as a half.
+SETTLE_PLACES = 9
+
+
+def _settled(x: float) -> Decimal:
+    return Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-SETTLE_PLACES))
+
+
+def half_up(x: float, places: int = 1, commas: bool = True) -> str:
+    """x to `places` decimals, a half rounded up (away from zero), with thousands commas."""
+    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    if d == 0:
+        d = abs(d)          # never print -0.0
+    return f"{d:,}" if commas else f"{d}"
+
+
+def places_apart(a: float, b: float, places: int = 1) -> int:
+    """The fewest decimals, from `places` up to MAX_PLACES, at which two different figures print differently."""
+    p = places
+    while a != b and half_up(a, p) == half_up(b, p) and p < MAX_PLACES:
+        p += 1
+    return p
+
+
+def pair(a: float, b: float, places: int = 1) -> tuple:
+    """Both figures of a comparison, at the same decimals, enough that unequal figures never print equal."""
+    p = places_apart(a, b, places)
+    return half_up(a, p), half_up(b, p)
+
+
+def gap(x: float, places: int = 1) -> str:
+    """A difference such as 'over by' or 'under by': a figure that is not zero never prints as zero."""
+    return half_up(x, places_apart(x, 0.0, places))
+
+
+def at_most(x: float, places: int = 1, commas: bool = True) -> str:
+    """A ceiling, such as the largest setting allowed, cut down to `places` decimals: rounding a maximum up would
+    print a setting over the maximum. 147.958 A at most prints as 147.9 A."""
+    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN)
+    if d == 0:
+        d = abs(d)
+    return f"{d:,}" if commas else f"{d}"
+
+
+def never_zero(x: float, text: str) -> str:
+    """A difference already formatted the calculator's own way (`text`), unless that reads as zero for a figure
+    that is not: then the decimals that show it. Over by 0.04, not over by 0."""
+    if x != 0 and float(text.replace(",", "")) == 0:
+        return gap(abs(x)) if x > 0 else gap(x)
+    return text

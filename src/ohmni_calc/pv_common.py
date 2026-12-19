@@ -26,11 +26,11 @@ tables.TABLES.setdefault("pv_voltage_temperature_factors", {
 })
 tables.TABLES.setdefault("pv_max_system_voltage", {
     "basis": "rule",
-    "believed_to_match": "690.7, the opening paragraph. 2017: one- and two-family dwellings up to 600 V; no separate "
-                         "limit for other buildings or the ground, but over 1000 V goes to Part IX of Article 690. "
-                         "2020 and 2023: one- and two-family dwellings up to 600 V; other buildings up to 1000 V; not "
-                         "on or in a building, listed dc PV equipment up to 1500 V. Believed to match; check your book",
-    "values": {"2017": {"dwelling": 600, "Part IX above": 1000},
+    "believed_to_match": "690.7, the opening paragraph, in 2017, 2020 and 2023: one- and two-family dwellings up "
+                         "to 600 V; other buildings up to 1000 V; not on or in a building, listed dc PV equipment up "
+                         "to 1500 V. In 2017 a system over 1000 V also takes Part IX of Article 690. Believed to "
+                         "match; check your book",
+    "values": {"2017": {"dwelling": 600, "building": 1000, "ground": 1500},
                "2020": {"dwelling": 600, "building": 1000, "ground": 1500},
                "2023": {"dwelling": 600, "building": 1000, "ground": 1500}},
 })
@@ -42,7 +42,7 @@ tables.TABLES.setdefault("pv_circuit_current_rules", {
                          "carries 125 percent of that maximum before correction and adjustment, and the maximum itself "
                          "after them. 690.9(B): a device at least 125 percent of the maximum. The inverter output "
                          "circuit's maximum is the inverter's continuous output current rating: 690.8(A)(3) in 2017, "
-                         "705.28(A) in 2020 and 2023; its wire 125 percent (705.28(B)) and its device 125 percent "
+                         "690.8(A)(1)(e) and 705.28(A) in 2020, 705.28(A) in 2023; its wire 125 percent (705.28(B)) and its device 125 percent "
                          "(705.30) in 2020 and 2023. Believed to match; check your book",
     "values": {"short-circuit multiplier": 1.25, "wire before conditions of use": 1.25, "device minimum": 1.25,
                "inverter output wire and device": 1.25},

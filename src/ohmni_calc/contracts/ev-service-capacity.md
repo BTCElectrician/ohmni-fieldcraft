@@ -22,14 +22,14 @@ It does not do:
 | Input | What it is | Must-have | How it is read | What it has to agree with |
 | --- | --- | --- | --- | --- |
 | `existing` | The meter data, in load-study's own names | Yes | passed to load-study as it is | Every load-study rule. `new_load_*` inside it is refused: the chargers are the new load. `phase` and `volts` are read here too, for the chargers |
-| `charger` | One charger's plate | Yes | `ev_common.read_charger`, as in `ev-branch-circuit` | Charger volts no more than 1.06 x the service volts. Optional charger `behind_transformer`, yes or no. A charger at one of the system's voltages (within 6 percent) is connected straight to it. One a little under (0.80 to 0.94 of the line-to-line or line-to-neutral voltage, such as 208 on 240) is refused until `behind_transformer` says which: a dual 208/240 plate typed at the wrong voltage would undercount. One at another level (208 on 480) is taken as behind a transformer, said in "Where it sits" with a warning that the transformer is not checked. Through a transformer, a single-phase charger is carried across two service lines |
+| `charger` | One charger's plate | Yes | `ev_common.read_charger`, as in `ev-branch-circuit` | Charger volts no more than 1.06 x the service volts. Optional charger `behind_transformer`, yes or no. A charger at one of the system's voltages (within 6 percent) is connected straight to it. One a little under (0.80 to 0.94 of the line-to-line or line-to-neutral voltage, such as 208 on 240) is refused until `behind_transformer` says which: a dual 208/240 plate typed at the wrong voltage would undercount. One at another level (208 on 480) is taken as behind a transformer, said in "Where it sits" with a warning that the transformer is not checked. Through a transformer, a single-phase charger is worked across two service lines and through a delta-wye transformer (1:2:1 on the primary lines), and the higher highest line is kept |
 | `chargers_wanted` | How many the owner wants | Yes | whole number, 1 to 2,000 | |
 | `min_amps_per_charger` | The least each charger keeps under management | Optional | number, 6 or more | Not over the charger's own input. Left out, the managed count is not worked and the answer says what to give |
 
 ## How it works the numbers
 
 1. Each charger: its input in amps (or the locked setting, 2020 and 2023), as VA. In NEC 2023 the larger of 7,200 VA and that (`ev_evse_load_minimum_va`).
-2. Spread: three-phase chargers balanced; single-phase ones placed one at a time on the pair of lines (or the phase) carrying least. The line currents are added as phasors at one power factor, and the highest line is taken.
+2. Spread: three-phase chargers balanced; single-phase ones placed one at a time on the pair of lines (or the phase) carrying least. The line currents are added as phasors at one power factor, and the highest line is taken. A single-phase charger behind a transformer is worked both ways the transformer could be connected: across two lines (a single-phase transformer), and through a delta-wye transformer, where a load on one secondary pair puts VA / (1.732 x V) on two primary lines and twice that on the third. The higher highest line is kept; the two agree when the pairs are balanced.
 3. The existing load and the limit from load-study. Room = limit - existing.
 4. No management: the most n with existing + 1.25 x highest line of n at or under the limit. The total with the count wanted, and the next standard rating at or over it.
 5. Management: setpoint = room / 1.25 (`ev_load_management`). Each charger's share with all charging = setpoint / the highest line current per amp of charging. With a minimum: the total with every charger at the minimum, and the most that fit at it.
@@ -44,18 +44,18 @@ The count that fits without management, the count that fits managed, the setpoin
 
 ## Hand cases the calculator has to hit
 
-Cases 1 to 7 use load-study's own example for `existing`: 30 days of 15 minute kW at 480 V three-phase, power factor 0.85, an 800 A service on 760 A conductors, clamps 430, 445 and 460 A at the peak. Load-study counts 460.0 x 1.25 = 575.1 A existing, so 184.9 A of room.
+Cases 1 to 7 use load-study's own example for `existing`: 30 days of 15 minute kW at 480 V three-phase, power factor 0.85, an 800 A service on 760 A conductors, clamps 430, 445 and 460 A at the peak. Load-study counts 460.04 x 1.25 = 575.05 A existing, shown as 575.1 A; this calculator carries the unrounded figure (575.053) and shows each result to the tenth, so 184.95 A of room. A setpoint is a ceiling: it is cut down to the tenth, never rounded up.
 
 | # | Job | Answer |
 | --- | --- | --- |
-| 1 | 30 Level 2, 40 A at 208 V, minimum 16 A, NEC 2023 tables | Each 8,320 VA, 17.33 A across two 480 V lines. 30 put 300.2 A on each line: 575.1 + 1.25 x 300.2 = 950.4 A, over 760: FAIL. 13 fit with no management. Managed at 16 A: 120.1 A a line, 575.1 + 150.1 = 725.2 A, all 30 fit (36 would). Setpoint 184.9 / 1.25 = 147.9 A, about 19.7 A each. Next standard service 1000 A |
-| 2 | Case 1, 10 wanted | All 10 fit with no management (13 would): 706.9 A |
-| 3 | 20 chargers at 32 A, NEC 2023 | 6,656 VA raised to 7,200 VA. 16 fit with no management; 20 total 802.4 A, FAIL; all 20 managed at 16 A, 680.2 A |
-| 4 | Case 3 under NEC 2017 | 6,656 VA stands. 18 fit; 20 total 785.3 A, FAIL. Held |
-| 5 | 4 DC fast, 62.5 kVA input, 50 kW out, 480 V three-phase, minimum 30 A | 75.2 A each. 1 fits with no management; 4 total 951.0 A, FAIL; all 4 managed at 30 A, 725.1 A |
-| 6 | Case 1 on a 600 A service, no conductor limit given | Room 24.9 A. 1 fits, 4 managed at 16 A. Setpoint 19.9 A, about 2.7 A each, under the 6 A a charger needs: not all 30 can charge at once |
+| 1 | 30 Level 2, 40 A at 208 V, minimum 16 A, NEC 2023 tables | Each 8,320 VA, 17.33 A across two 480 V lines. 30 put 300.22 A on each line: 575.05 + 1.25 x 300.22 = 950.3 A, over 760: FAIL. 13 fit with no management. Managed at 16 A: 120.09 A a line, 575.05 + 150.11 = 725.2 A, all 30 fit (36 would). Setpoint 184.95 / 1.25 = 147.96, 147.9 A at most, about 19.7 A each. Next standard service 1000 A |
+| 2 | Case 1, 10 wanted | All 10 fit with no management (13 would): 4, 3, 3 on the pairs, worst line 110.08 A through a delta-wye transformer, 575.05 + 1.25 x 110.08 = 712.7 A |
+| 3 | 20 chargers at 32 A, NEC 2023 | 6,656 VA raised to 7,200 VA. 16 fit with no management; 20 total 802.4 A, FAIL; all 20 managed at 16 A, 680.1 A |
+| 4 | Case 3 under NEC 2017 | 6,656 VA stands. 18 fit; 20 total 785.2 A, FAIL. Held |
+| 5 | 4 DC fast, 62.5 kVA input, 50 kW out, 480 V three-phase, minimum 30 A | 75.2 A each. 1 fits with no management; 4 total 950.9 A, FAIL; all 4 managed at 30 A, 725.1 A |
+| 6 | Case 1 on a 600 A service, no conductor limit given | Room 24.95 A. None fit: one charger puts 20.01 A on a line through a delta-wye transformer, 1.25 x 20.01 = 25.0 A, over 24.95. 3 managed at 16 A. Setpoint 19.9 A, about 2.6 A each, under the 6 A a charger needs: not all 30 can charge at once |
 | 7 | Case 1 on a 500 A service | No chargers fit: 575.1 A already uses the 500 A rating. Both checks FAIL |
-| 8 | Twelve monthly bills on a 60 minute demand, highest 314.5 kW, no clamps, 2 wanted | Load-study raises for the coarse interval and the unmeasured phase split: existing 703.7 A, room 56.3 A. 3 fit, 10 managed. 2 fit, MARGINAL: clamp the three phases at a busy hour, get 15 minute data |
+| 8 | Twelve monthly bills on a 60 minute demand, highest 314.5 kW, no clamps, 2 wanted | Load-study raises for the coarse interval and the unmeasured phase split: existing 703.7 A, room 56.28 A. 3 fit, 10 managed. 2 fit, MARGINAL: clamp the three phases at a busy hour, get 15 minute data |
 | 9 | Case 1, minimum 50 A | Refused: over the charger's own 40 A |
 | 10 | `existing.new_load_amps` given | Refused by name |
 | 11 | A 7.2 kW plate, no power factor | Refused: asks for the input power factor or the amps |

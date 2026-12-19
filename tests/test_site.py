@@ -5,8 +5,12 @@ import importlib.util
 import io
 import json
 import re
+import shutil
+import subprocess
 import zipfile
 from pathlib import Path
+
+import pytest
 
 from ops import build_site
 
@@ -165,3 +169,114 @@ def test_compiled_code_cache_helpers(tmp_path):
     assert bridge.bytecode_count(str(tmp_path)) == 1
     with zipfile.ZipFile(io.BytesIO(bridge.bytecode_zip(str(tmp_path)))) as archive:
         assert archive.namelist() == ["demo/__pycache__/mod.cpython-314.pyc"]
+
+
+# The page's own display helpers in site.js, run under Node so the test reads exactly what the page shows.
+_SITE_JS = """
+const fs = require("fs"), vm = require("vm");
+globalThis.window = globalThis;
+vm.runInThisContext(fs.readFileSync(process.argv[1], "utf8"));
+const S = window.Spellbook;
+const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+function shown(block) {
+  if (block.type === "list") return block.items.map((i) => text(S.inlineMd(i.text)) + "\\n" + (i.children ? shown(i.children) : "")).join("\\n");
+  if (block.type === "table") return [block.head, ...block.rows].map((r) => r.map((c) => text(S.inlineMd(c))).join(" | ")).join("\\n");
+  if (block.type === "code") return block.text;
+  return block.text === undefined ? "" : text(S.inlineMd(block.text));
+}
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const out = {};
+for (const [key, job] of Object.entries(input)) {
+  if (job.op === "tidy") out[key] = S.tidy(job.text);
+  else if (job.op === "parse") out[key] = S.parseMarkdown(job.text);
+  else if (job.op === "inline") out[key] = S.inlineMd(job.text);
+  else if (job.op === "page") out[key] = S.parseMarkdown(job.text).map(shown).join("\\n");
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _site_js(jobs):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the page's display helpers are checked where it is.")
+    done = subprocess.run([node, "-e", _SITE_JS, str(SITE / "site.js")], input=json.dumps(jobs),
+                          capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
+    return json.loads(done.stdout)
+
+
+def test_page_rounds_long_decimals_for_display_only():
+    cases = {
+        "22516.660498395405": "22516.66",
+        "Demand: 82516.660498395405 VA.": "Demand: 82516.66 VA.",
+        "63.046649395507 kVA": "63.0466 kVA",
+        "165.192307692308 A": "165.192 A",
+        "-2.123456789": "-2.12346",
+        "0.000123456789": "0.000123457",
+        "175.00000000001 A": "175 A",
+        # Left as written: short decimals, whole numbers, sizes, hashes, versions, codes.
+        "11.000000%": "11.000000%",
+        "0.000937 ohm": "0.000937 ohm",
+        "175 A, 1-13/16 in, 3/0 copper": "175 A, 1-13/16 in, 3/0 copper",
+        "SHA-256: 03e31a58187c89b3cb5b6c74c8f15970b569dff9": "SHA-256: 03e31a58187c89b3cb5b6c74c8f15970b569dff9",
+        "v1.12345678 and 1.2.34567890": "v1.12345678 and 1.2.34567890",
+        "430.122(D)": "430.122(D)",
+    }
+    got = _site_js({raw: {"op": "tidy", "text": raw} for raw in cases})
+    assert got == cases
+
+
+def test_page_reads_markdown_tables_lists_and_code():
+    lines = [
+        "## Heading", "", "First line", "joins the second.", "",
+        "| Quantity | Before | After |", "| --- | ---: | :---: |", "| Load | 50000 VA | 62000 VA |", "| Short |", "",
+        "- One", "  - One a", "    - One a i", "- Two", "1. First", "",
+        "```json", "{\"a\": 1}", "```",
+    ]
+    sample = "\n".join(lines)
+    blocks = _site_js({"md": {"op": "parse", "text": sample}})["md"]
+    assert [b["type"] for b in blocks] == ["heading", "paragraph", "table", "list", "list", "code"]
+    assert blocks[0] == {"type": "heading", "level": 2, "text": "Heading"}
+    assert blocks[1]["text"] == "First line joins the second."
+    assert blocks[2]["head"] == ["Quantity", "Before", "After"] and blocks[2]["align"] == ["", "right", "center"]
+    assert blocks[2]["rows"] == [["Load", "50000 VA", "62000 VA"], ["Short", "", ""]]
+    one = blocks[3]["items"][0]
+    assert one["text"] == "One" and one["children"]["items"][0]["text"] == "One a"
+    assert one["children"]["items"][0]["children"]["items"][0]["text"] == "One a i"
+    assert blocks[3]["items"][1]["text"] == "Two" and blocks[4]["ordered"]
+    assert blocks[5] == {"type": "code", "lang": "json", "text": '{"a": 1}'}
+
+
+def test_page_inline_markdown_is_escaped():
+    got = _site_js({
+        "unsafe": {"op": "inline", "text": "<script>x</script> **bold** `a **b**` \\-x [doc](https://e.com/a?b=1&c=2) [no](javascript:x)"},
+        "number": {"op": "inline", "text": "**63.046649395507 kVA**"},
+    })
+    assert got["unsafe"] == ('&lt;script&gt;x&lt;/script&gt; <strong>bold</strong> <code>a **b**</code> -x '
+                             '<a href="https://e.com/a?b=1&amp;c=2" rel="noopener">doc</a> [no](javascript:x)')
+    assert got["number"] == '<strong><span class="rounded" title="Full value: 63.046649395507">63.0466</span> kVA</strong>'
+
+
+def test_every_card_page_still_shows_the_numbers_on_its_picture():
+    """What the page displays, after shortening long decimals, still carries every number on the card."""
+    jobs, results = {}, {}
+    for card in _cards():
+        outcome = _card_run(card)
+        results[card["number"]] = outcome
+        number = card["number"]
+        jobs[f"{number}|answer"] = {"op": "tidy", "text": json.dumps(outcome["answer"], ensure_ascii=False)}
+        jobs[f"{number}|rest"] = {"op": "tidy", "text": json.dumps(
+            [outcome["checks"], outcome["steps"], outcome["warnings"]], ensure_ascii=False)}
+        markdown_page = outcome["kind"] == "toolkit"
+        jobs[f"{number}|work"] = {"op": "page" if markdown_page else "tidy", "text": outcome["worksheet"]}
+    got = _site_js(jobs)
+    for card in _cards():
+        number = card["number"]
+        page = got[f"{number}|answer"] + got[f"{number}|rest"] + got[f"{number}|work"]
+        missing = [text for text in card["check"] if text not in page]
+        assert not missing, f"card {number}: the page does not show {missing}"
+        if results[number]["kind"] == "toolkit":
+            work = got[f"{number}|work"]
+            assert "| ---" not in work and "```" not in work.replace(results[number]["worksheet"], ""), number
+            assert not re.search(r"\d+\.\d{7,}", work.split("{")[0]), f"card {number}: an unrounded decimal shows"

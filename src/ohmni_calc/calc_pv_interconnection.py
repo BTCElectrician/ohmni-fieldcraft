@@ -140,7 +140,7 @@ def pv_interconnection(inputs: dict) -> Result:
         twenty = board.fit120
         twenty_light = board_light.fit120
         r.step("120 percent rule", "main + 125% of solar <= 1.2 x bus, " + (
-               f"solar breaker at either end, not both, of a center-fed dwelling board (believed to match "
+               f"solar breaker at {sec['center fed ends']} of a center-fed dwelling board (believed to match "
                f"{sec['center fed']}; check your book)" if center_dwelling else
                "solar breaker at the far end from the main"),
                f"{fmt(main)} + {fmt(s125)} = {fmt(total)} A against {fmt(bus)} x {bus_mult:g} = {fmt(limit120)} A",
@@ -212,8 +212,8 @@ def pv_interconnection(inputs: dict) -> Result:
         r.warn("The sum-of-breakers method takes a label on the panel saying it has more than one source and that "
                "the breakers may not total more than the bus rating (believed to match 705.12).")
     if center_dwelling:
-        r.warn("Center-fed board in a dwelling: the solar may connect at either end of the bus, not both, and the "
-               f"120 percent rule is worked on that end (believed to match {sec['center fed']}; check your book).")
+        r.warn(f"Center-fed board in a dwelling: the solar may connect at {sec['center fed ends']} of the bus, "
+               f"and the 120 percent rule is worked on that end (believed to match {sec['center fed']}; check your book).")
 
     # ---- the ways out, each with what the job must check. The answer lines carry no edition's numbers, so a held
     # job compares like for like; each edition's working is a step.
@@ -256,7 +256,8 @@ def pv_interconnection(inputs: dict) -> Result:
                              "probably fits; read the service conductor size" if svc_sol <= main + 1e-9 else
                              "does not fit")
                 r.step("Supply side, NEC 2020 and 2023", "the continuous output current of every power source on the "
-                       "service, other than one held by a power control system, <= the service conductors' ampacity "
+                       "service <= the service conductors' ampacity; a source held by a power control system is left "
+                       "out in 2020 and counted at its setting in 2023, and this counts the setting, the safe side "
                        f"(believed to match {s23['supply side']})", f"{fmt(svc_sol)} A of this solar against {how_known}; add any "
                        "source already on the service", state)
             ways.append(("Supply-side connection at " + where_svc,
@@ -267,11 +268,18 @@ def pv_interconnection(inputs: dict) -> Result:
         else:
             ways.append(("Supply-side connection at the service", "this board is not the service. Work the service "
                          "itself, with its conductor rating."))
-        ways.append(("Power control system", f"a listed power control system holding the solar to "
-                     f"{fmt(room)} A or less at this board{kw_note} makes it fit by the 100 or 120 percent rule. "
-                     "Needs: a system listed for the job (UL 1741 power control, believed), its setting locked and "
-                     "labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 job ask "
-                     "the inspector first. It does not shrink the solar breaker."))
+        if room + 1e-9 >= heavy:
+            # a setting at or over the inverters' full output limits nothing (the battery tool drops it the same way)
+            pass
+        elif room >= 1:
+            ways.append(("Power control system", f"a listed power control system holding the solar to "
+                         f"{fmt(room)} A or less at this board{kw_note} makes it fit by the 100 or 120 percent rule. "
+                         "Needs: a system listed for the job (UL 1741 power control, believed), its setting locked "
+                         "and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 "
+                         "job ask the inspector first. It does not shrink the solar breaker."))
+        else:
+            ways.append(("Power control system", "no power control setting fits: the main alone fills "
+                         f"{'120' if rule120_ok else '100'} percent of the bus."))
         ways.append(("Another tie-in point", f"this board takes {fmt(room)} A{kw_note}. Tie the rest in at a board "
                      "or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar "
                      "on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split "

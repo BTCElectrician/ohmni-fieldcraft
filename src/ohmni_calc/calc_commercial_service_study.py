@@ -143,6 +143,28 @@ def show(value, upward=False):
     return format(value.quantize(D("0.000000000001"), rounding=rounding).normalize(), "f")
 
 
+def _exact(value) -> Fraction:
+    return value if isinstance(value, Fraction) else Fraction(value if isinstance(value, float) else D(value))
+
+
+def said(value, places=2):
+    """A current for people to read, to the hundredth of an amp with a half rounded up, as the worked examples print
+    it (99.11 A, 171.28 A). The answer fields keep `show`'s twelve places."""
+    n = (_exact(value) * 10**places + Fraction(1, 2)).__floor__()
+    return format(D(n).scaleb(-places).normalize(), "f")
+
+
+def said_pair(have, need):
+    """Both sides of a 'have at least need' check, at the fewest decimals (from the hundredth) whose printed figures
+    agree with the verdict: never 136 A against 136 A for a check that fails by a hair."""
+    ok = _exact(have) >= _exact(need)
+    for places in range(2, 13):
+        a, b = said(have, places), said(need, places)
+        if (D(a) >= D(b)) == ok:
+            return a, b
+    return show(have), show(need, upward=True)
+
+
 def demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system):
     """What the load schedule still needs before the study can use it, or None."""
     if type(load_basis_edition) is not int or load_basis_edition not in SUPPORTED_EDITIONS:
@@ -207,7 +229,7 @@ def fault_checks(result, available, interrupting, sccr, source, confirmed):
         missing.append("fault.complete_terminal_basis_confirmed, after confirming the maximum applies at these terminals "
                        "and the ratings apply to this device and equipment")
     if missing:
-        given = [f"{show(value)} A {label}" for value, label, _ in stated if value is not None and value > 0]
+        given = [f"{said(value)} A {label}" for value, label, _ in stated if value is not None and value > 0]
         detail = ("Supply the complete maximum fault current at the studied terminals, the applicable actual-voltage "
                   "ratings, and their source. Set fault.complete_terminal_basis_confirmed when those facts have been "
                   "confirmed. Still needed: " + "; ".join(missing) + ".")
@@ -215,8 +237,9 @@ def fault_checks(result, available, interrupting, sccr, source, confirmed):
             detail += " Stated so far, not compared: " + ", ".join(given) + "."
         result.check("Available fault current and equipment ratings", False, detail, state="hold")
         return
-    result.check("Device interrupting rating", interrupting >= available, f"{show(interrupting)} A versus {show(available)} A")
-    result.check("Equipment SCCR threshold", sccr >= available, f"{show(sccr)} A versus {show(available)} A")
+    result.check("Device interrupting rating", interrupting >= available,
+                 "{} A versus {} A".format(*said_pair(interrupting, available)))
+    result.check("Equipment SCCR threshold", sccr >= available, "{} A versus {} A".format(*said_pair(sccr, available)))
 
 
 def read_fault(inputs):
@@ -275,10 +298,12 @@ def conductor_checks(
                    "Three phase conductors and the neutral counted for adjustment.")
     result.step("Apply the confirmed conductor count", count_basis, f"{count} current-carrying conductors")
     result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
-    result.check("Phase conductor at terminals", phase_base >= pre, f"{show(phase_base)} A compared with {show(pre, upward=True)} A")
-    result.check("Phase conductor after adjustment", phase_adjusted >= post, f"{show(phase_adjusted)} A compared with {show(post, upward=True)} A")
+    result.check("Phase conductor at terminals", phase_base >= pre,
+                 "{} A compared with {} A".format(*said_pair(phase_base, pre)))
+    result.check("Phase conductor after adjustment", phase_adjusted >= post,
+                 "{} A compared with {} A".format(*said_pair(phase_adjusted, post)))
     result.check("Neutral conductor at terminals and after adjustment", min(neutral_base, neutral_adjusted) >= neutral_required,
-                 f"{show(min(neutral_base, neutral_adjusted))} A compared with {show(neutral_required, upward=True)} A")
+                 "{} A compared with {} A".format(*said_pair(min(neutral_base, neutral_adjusted), neutral_required)))
     if reviewed_table(result, edition, "supply_side_bonding_jumper"):
         check_grounded_conductor(result, size, neutral_size)
     return min(phase_base, phase_adjusted)
@@ -383,8 +408,8 @@ def calculate(inputs, *, edition):
             neutral = max(neutral_minimum, neutral_upper)
             result.step("Conservative neutral sizing bound",
                         "Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum",
-                        f"{show(neutral_upper, upward=True)} A versus {show(neutral_minimum)} A",
-                        f"{show(neutral, upward=True)} A")
+                        f"{said(neutral_upper)} A versus {said(neutral_minimum)} A",
+                        f"{said(neutral)} A")
             result.step("Conservative phase sizing bounds",
                         "Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.")
             result.answer.update({
@@ -409,7 +434,7 @@ def calculate(inputs, *, edition):
                     lower = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
                     fits, ceiling = direct_service_current_comparison(device, lower, upper, equipment_limit)
                     result.check("Direct service protection", fits,
-                                 f"{show(device)} A candidate, {show(lower, upward=True)} A conservative study lower bound, "
-                                 f"{show(ceiling)} A conductor/equipment ceiling")
+                                 "{} A candidate, {} A conservative study lower bound, ".format(*said_pair(device, lower))
+                                 + f"{said(ceiling)} A conductor/equipment ceiling")
         fault_checks(result, available, interrupting, sccr, fault_source, fault_confirmed)
     return result

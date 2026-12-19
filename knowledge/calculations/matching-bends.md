@@ -89,10 +89,12 @@ gap holds at 1".
    pipe on the inside of the first bend marks **first**, so the new marks
    come 15/16 sooner. At the second bend the sides swap, so the same move
    holds on the second mark.
-4. Spacing = 1.0985 + 1 + 0.755 = 2.853, so the radius would be
-   9.5 − 2.853 = **6.646**. That's under 7-1/4, the tightest the code table
-   lets 1-1/4" bend. Close the gap to 3/8 or less, or run it on the
-   outside at about 12-3/8.
+4. Spacing = 1.0985 + 1 + 0.755 = 2.8535, so the radius would be
+   9.5 − 2.8535 = **6.6465**, about 6-5/8. That's under 7-1/4, the tightest
+   the code table lets 1-1/4" bend. Closing the gap to 3/8 or less brings
+   it up to about 7-1/4, but only a one-shot shoe of that radius makes it:
+   segment shots need at least 8" for 1-1/4". The sure way is the outside,
+   at 9.5 + 2.8535 = about 12-3/8.
 
 </details>
 
@@ -171,5 +173,8 @@ the existing bend really is the radius given.
 ### Verification and unresolved work
 
 The owner's example was worked by hand and checked against the calculator.
-No qualified human technical review has been done. The IMC and PVC
-diameters need checking against a printed standard or maker's sheet.
+No qualified human technical review has been done. On December 18, 2026
+the IMC diameters were compared with the Wheatland and Allied tables and
+the PVC diameters with the Atkore and JM Eagle tables, and every value
+matched. The ANSI and NEMA standards themselves were not read, so the
+pack still treats these as unverified product data.

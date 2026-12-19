@@ -3,7 +3,7 @@
 <rect x="0" y="0" width="960" height="540" fill="#f8f7f3"/>
 <rect x="40" y="30" width="3" height="480" fill="#12608a"/>
 <text x="56" y="56" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">OHMNI  /  FIELDCRAFT</text>
-<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  NEW TECH</text>
+<text x="920" y="56" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">SPELL BOOK  ·  BATTERY 1</text>
 <line x1="56" y1="72" x2="920" y2="72" stroke="#172d3b" stroke-width="2"/>
 <text x="56" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#172d3b" font-weight="400" text-anchor="start">Solar and battery on one bus</text>
 <text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">Can the battery go on the same switchboard as the solar?</text>

@@ -33,29 +33,35 @@ tables.TABLES.setdefault(FACTORS, {
 tables.TABLES.setdefault(SECTIONS, {
     "basis": "rule",
     "believed_to_match": "Section pointers by NEC edition for solar and storage connections, Articles 230, 408, 705, "
-                         "706 and 710. 705.12 was renumbered twice: 2017 (B)(2)(3)(a) to (d), 2020 (B)(3)(1) to (6), "
+                         "706 and 710. 705.12 was renumbered twice: 2017 (B)(2)(3)(a) to (e), 2020 (B)(3)(1) to (6), "
                          "2023 (B)(1) to (6) with feeders and taps at (A). The center-fed dwelling panelboard rule (the "
-                         "120 percent rule with the source at either end, not both) is believed to be in all three: "
-                         "2017 (B)(2)(3)(d), 2020 (B)(3)(4), 2023 (B)(4). The power control "
-                         "system rule, 705.13, is new in 2020. Pointers only, never the code's words. Check your book",
+                         "120 percent rule with the source at either end) is believed to be in all three: 2017 "
+                         "(B)(2)(3)(d), which adds not both ends; 2020 (B)(3)(4) and 2023 (B)(4), which drop that. "
+                         "The power control system rule, 705.13, is new in 2020 (2023 names it energy management "
+                         "systems, a power control system being one kind). Backfed breakers: suitable for backfeed "
+                         "and the fastener exemption at 705.12(D) and (E) in 2020, 705.30(D) and (E) in 2023. "
+                         "Pointers only, never the code's words. Check your book",
     "values": {
         "2017": {"load side": "705.12(B)(2)(3)", "100 percent": "705.12(B)(2)(3)(a)",
                  "120 percent": "705.12(B)(2)(3)(b)", "sum": "705.12(B)(2)(3)(c)",
-                 "center fed": "705.12(B)(2)(3)(d)", "feeders and taps": "705.12(B)(2)(1) and (2)",
+                 "center fed": "705.12(B)(2)(3)(d)", "center fed ends": "either end, not both",
+                 "feeders and taps": "705.12(B)(2)(1) and (2)",
                  "supply side": "705.12(A)", "output current": "705.60(B)", "source breaker": "690.9(B)",
                  "power control": "none (power control systems first appear in NEC 2020, 705.13)",
                  "ess disconnect": "706.7", "backfed breaker": "705.12(B)(5) and 408.36(D)",
                  "stand-alone output": "710.15",
                  "load-side rules": "705.12(B): feeders (B)(2)(1), taps (B)(2)(2), busbars (B)(2)(3)(a) to (c), "
-                                    "the center-fed dwelling rule at (B)(2)(3)(d)",
+                                    "the center-fed dwelling rule at (B)(2)(3)(d), engineering supervision at "
+                                    "(B)(2)(3)(e)",
                  "supply-side rule": "705.12(A): the source devices no more than the service rating; 230.82(6)",
                  "power control rule": "not in this edition"},
         "2020": {"load side": "705.12(B)(3)", "100 percent": "705.12(B)(3)(1)",
                  "120 percent": "705.12(B)(3)(2)", "sum": "705.12(B)(3)(3)",
-                 "center fed": "705.12(B)(3)(4)", "feeders and taps": "705.12(B)(1) and (2)",
+                 "center fed": "705.12(B)(3)(4)", "center fed ends": "either end",
+                 "feeders and taps": "705.12(B)(1) and (2)",
                  "supply side": "705.11", "output current": "705.28", "source breaker": "705.30",
-                 "power control": "705.13", "ess disconnect": "706.15", "backfed breaker": "408.36(D)",
-                 "stand-alone output": "710.15",
+                 "power control": "705.13", "ess disconnect": "706.15",
+                 "backfed breaker": "705.12(D) and (E), 408.36(D)", "stand-alone output": "710.15",
                  "load-side rules": "705.12(B): feeders (B)(1), taps (B)(2), six busbar methods (B)(3)(1) to (6), "
                                     "the 120 percent rule at (B)(3)(2), the center-fed dwelling rule at (B)(3)(4)",
                  "supply-side rule": "705.11: the sources' continuous current no more than the service conductors; "
@@ -63,10 +69,10 @@ tables.TABLES.setdefault(SECTIONS, {
                  "power control rule": "705.13"},
         "2023": {"load side": "705.12(B)", "100 percent": "705.12(B)(1)",
                  "120 percent": "705.12(B)(2)", "sum": "705.12(B)(3)",
-                 "center fed": "705.12(B)(4)", "feeders and taps": "705.12(A)",
+                 "center fed": "705.12(B)(4)", "center fed ends": "either end", "feeders and taps": "705.12(A)",
                  "supply side": "705.11", "output current": "705.28", "source breaker": "705.30",
-                 "power control": "705.13", "ess disconnect": "706.15", "backfed breaker": "408.36(D)",
-                 "stand-alone output": "710.15",
+                 "power control": "705.13", "ess disconnect": "706.15",
+                 "backfed breaker": "705.30(D) and (E), 408.36(D)", "stand-alone output": "710.15",
                  "load-side rules": "705.12: feeders and taps (A), six busbar methods (B)(1) to (6), the 120 percent "
                                     "rule at (B)(2), the center-fed dwelling rule at (B)(4)",
                  "supply-side rule": "705.11, as in 2020; 230.82(6)",
@@ -103,8 +109,8 @@ def fits(amps: float, limit: float) -> bool:
 
 def allows_120(at_far_end, center_fed, dwelling) -> bool:
     """Whether the 120 percent rule is open. A center-fed board: only in a dwelling, and there with the source at
-    either end, not both (believed 705.12(B)(2)(3)(d) in 2017, (B)(3)(4) in 2020, (B)(4) in 2023; the pointer is in
-    interconnection_code_sections). Any other board: with the source breakers at the far end from the main."""
+    either end (not both in 2017) (believed 705.12(B)(2)(3)(d) in 2017, (B)(3)(4) in 2020, (B)(4) in 2023; the
+    pointer is in interconnection_code_sections). Any other board: with the source breakers at the far end from the main."""
     if center_fed:
         return bool(dwelling)
     return bool(at_far_end)

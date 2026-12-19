@@ -30,9 +30,14 @@ TALK = [
 MAX_WIRES = 1000
 
 # The pack's own figure, not a code value: compact stranding and solid wire run about 5 to 11 percent under the
-# table's stranded diameter in the examples that motivated this approximation. It is a screening
-# input, and the actual product's diameter controls.
-THIN_FACTOR = 0.85
+# table's stranded diameter in the examples that motivated this approximation (Table 8's Note 3 puts compact bare
+# stranding about 9 percent smaller). The screen takes the thin end of that range, 11 percent: a fill that fails
+# even then is a FAIL, not a question about the jacket. It is a screening input, and the actual product's diameter
+# controls.
+THIN_FACTOR = 0.89
+# A typed diameter under this share of the bare stranded metal is a slip (radius, millimeters), not a wire. Looser
+# than THIN_FACTOR on purpose: it only refuses figures no real compact or solid wire reaches.
+OD_FLOOR_FACTOR = 0.85
 COMPACT_FROM = "8"            # compact stranding is made in 8 AWG and larger
 
 _KINDS = {"THHN": "THHN", "THWN": "THWN", "THWN2": "THWN-2", "XHHW": "XHHW", "XHHW2": "XHHW-2", "BARE": "bare"}
@@ -263,7 +268,7 @@ def conduit_fill(inputs: dict) -> Result:
         od = None
         if has_od:
             od = need(c, "od_in", float, minimum=0.05, maximum=3.0)
-            floor = THIN_FACTOR * tables.bare_diameter_in(size)
+            floor = OD_FLOOR_FACTOR * tables.bare_diameter_in(size)
             if od < floor:
                 raise ValueError(f"od_in on row {i + 1} is {od} in, thinner than the metal of a {size} wire (about "
                                  f"{floor:.3f} in even compacted). Read it back: inches, the whole diameter, not the "

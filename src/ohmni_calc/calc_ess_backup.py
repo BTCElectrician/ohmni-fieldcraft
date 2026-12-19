@@ -669,7 +669,7 @@ def calculate(inputs: dict) -> Result:
     r.answer = {"runtime": head + ". No solar recharge counted." if not solar_words else head + "; " + solar_words + "."}
     r.answer["energy"] = (f"{fmt(ac, 1)} kWh delivered as AC from {fmt(kwh, 1)} kWh "
                           f"({basis}), {fmt(charge)} percent charged")
-    r.answer["running load"] = f"{fmt(run_kva, 1)} kVA{per_line} of {fmt(inv)} kVA continuous"
+    r.answer["running load"] = f"{fmt(run_kva, 2)} kVA{per_line} of {fmt(inv)} kVA continuous"
     if worst is not None:
         r.answer["hardest start"] = (f"{worst[1]['name']}: {fmt(worst[2], 1)} kVA{per_line} with the others running, against "
                                      f"{fmt(worst[3], 1)} kVA")
@@ -700,7 +700,7 @@ def _figure(r, ac, t_all, t_duty, target, run_kva, inv, worst) -> str:
     c.text(40, y2 - 12, "Inverter", 15, svg.INK, "start", "700")
     c.text(40, y2 + 18, "running load", 12.5, svg.SECONDARY)
     scale = max(1.25, run_kva / inv * 1.1)
-    c.bar(x, y2, w, 24, run_kva / inv / scale, svg.ACCENT, 1 / scale, f"{fmt(run_kva, 1)} of {fmt(inv)} kVA")
+    c.bar(x, y2, w, 24, run_kva / inv / scale, svg.ACCENT, 1 / scale, f"{fmt(run_kva, 2)} of {fmt(inv)} kVA")
     if worst is not None:
         margin, m, heavy, cap = worst
         s2 = max(1.25, heavy / cap * 1.1)

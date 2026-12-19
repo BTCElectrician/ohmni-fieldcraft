@@ -11,7 +11,7 @@ A PV circuit's maximum current is the module short-circuit current (Isc) times t
 
 The wire has to meet two conditions. One: 125 percent of the maximum current at the terminal column, no heat or bundling. Two: the maximum current after the heat correction, the roof sun adder and bundling. Then the device has to be at least 125 percent of the maximum current and no bigger than the wire allows. It gives the smallest wire that does all of it, or checks the size they have.
 
-The inverter output circuit starts from the inverter's maximum continuous output current off the data sheet (690.8(A)(3) in 2017, 705.28 in 2020 and 2023), then the same 125 percent for the wire and breaker. Given kW only, it works both ends: kW over volts, and 10 percent more for inverters that hold power at low line voltage.
+The inverter output circuit starts from the inverter's maximum continuous output current off the data sheet (690.8(A)(3) in 2017, 690.8(A)(1)(e) and 705.28 in 2020, 705.28 in 2023), then the same 125 percent for the wire and breaker. Given kW only, it works both ends: kW over volts, and 10 percent more for inverters that hold power at low line voltage.
 
 A string's fuse is not always needed. With the number of strings on the combiner and the module's maximum series fuse rating, it works the current that can flow back into a faulted string from every other string on the input, a partner joined to it at the modules included, and says whether a fuse is needed, and whether a standard fuse fits between 156 percent of Isc and the module's maximum (690.9(A)).
 
@@ -24,7 +24,7 @@ A string's fuse is not always needed. With the number of strings on the combiner
    - Copper or aluminum (`material`), the size if they have one (`size`), and what's printed on the wire (`insulation`): PV wire, USE-2, THWN-2, XHHW-2. PV wire is read as 90 C wet and dry.
    - Wet location (`wet_location`): on a roof or outdoors in a pipe it is wet. A dry-only wire there stops the run.
    - How hot it gets where the wire runs (`ambient_c` or `ambient_f`): the ASHRAE 2 percent design dry bulb for the site.
-   - In sun on or above a roof (`rooftop_in_sun`), and if yes how high the bottom of the pipe sits (`height_above_roof_in`). Under 3/4 inch adds 33 C in 2023 (7/8 inch in 2017). XHHW-2 is exempt.
+   - In sun on or above a roof (`rooftop_in_sun`), and if yes how high the bottom of the pipe sits (`height_above_roof_in`). Under 3/4 inch adds 33 C in 2023 (7/8 inch in 2017 and 2020). XHHW-2 is exempt.
    - Current-carrying wires in the pipe (`ccc`): each string is two.
    - Lugs marked 75 C (`terminals_marked_75c`)? On 100 A and under it uses 60 C unless they are.
    - For a source circuit: strings on the same combiner or inverter input (`strings_on_combiner`) and the module's maximum series fuse (`module_max_fuse_amps`). Without them it sizes the wire as if fused, the safe side, and says so.

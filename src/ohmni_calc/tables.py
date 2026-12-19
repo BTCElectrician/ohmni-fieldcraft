@@ -239,10 +239,18 @@ def bare_weight_lb_per_ft(material: str, size: str) -> float:
     return cmil(size) * DENSITY_LB_PER_CMIL_FT[mat(material)] * STRAND_FACTOR
 
 
+# The correction table's coldest row is 10 C or less (believed to match Table 310.15(B)(1)(1)); its factors there
+# are the square-root equation at 10 C. Colder air is not worked past it: the equation would keep raising the
+# ampacity below that row, and the safe side is to stop where the table stops.
+AMBIENT_COLDEST_C = 10.0
+
+
 def ambient_correction(ambient_c: float, insulation_c: float, base_c: float = 30.0) -> float:
-    """Ampacity correction for ambient temperature. Physics: sqrt((Tc-Ta)/(Tc-Tbase))."""
+    """Ampacity correction for ambient temperature. Physics: sqrt((Tc-Ta)/(Tc-Tbase)), with the air taken no
+    colder than the table's coldest row, 10 C."""
     if ambient_c >= insulation_c:
         return 0.0
+    ambient_c = max(ambient_c, AMBIENT_COLDEST_C)
     return math.sqrt((insulation_c - ambient_c) / (insulation_c - base_c))
 
 

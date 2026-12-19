@@ -6,6 +6,17 @@ import ohmni_calc
 
 
 class ConduitFill(unittest.TestCase):
+    def test_a_fill_that_fails_even_fully_compact_is_a_fail(self):
+        # Four 1/0 THHN and a #6 THHN in 1-1/4 EMT, compact not said. Table 5 areas: 1/0 0.1855, #6 0.0507;
+        # 4 x 0.1855 + 0.0507 = 0.7927 sq in over 1.496 = 53.0%. At the thin end of compact, 11 percent under the
+        # diameter: x 0.89^2 = 0.7921 on each area, 0.6279 / 1.496 = 42.0%, still over 40%. FAIL, not MARGINAL.
+        r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "1-1/4", "conductors": [
+            {"size": "1/0", "count": 4, "insulation": "THHN"}, {"size": "6", "count": 1, "insulation": "THHN"}]})
+        self.assertEqual(r.answer["fill"], "53.0%")
+        self.assertEqual(r.answer["fill at the thin end"], "42.0%")
+        self.assertEqual(r.checks[0].state, "fail")
+        self.assertEqual(r.answer["smallest pipe that works"], "1-1/2 inch EMT")
+
     def test_four_500s_and_a_ground_in_3_inch_emt(self):
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "3",
                                             "conductors": [{"size": "500", "count": 4, "insulation": "THHN"}, {"size": "3", "count": 1, "insulation": "THHN"}]})
@@ -81,7 +92,7 @@ class ConduitFill(unittest.TestCase):
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "2", "conductors": wires})
         self.assertEqual(r.answer["limit"], "40%")
         self.assertTrue(any(st.label == "Nipple" for st in r.steps))
-        # Compact not said: thin end 0.85 x each diameter, 41.0% x 0.85^2 = 29.6%. Fails standard, passes thin: MARGINAL.
+        # Compact not said: thin end 0.89 x each diameter, 41.0% x 0.89^2 = 32.5%. Fails standard, passes thin: MARGINAL.
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "2", "conductors": [
             {"size": "4/0", "count": 4, "insulation": "THHN"}, {"size": "4", "count": 1, "insulation": "THHN"}]})
         self.assertEqual(r.checks[0].state, "marginal")
@@ -150,8 +161,8 @@ class ConduitFill(unittest.TestCase):
         self.assertEqual(r.answer["smallest pipe that works"], "1 inch EMT")
         self.assertIn("FAIL  does not fit", r.figure_svg)
         self.assertNotIn("PASS", r.figure_svg)
-        # Astra's exact input says nothing about compact. Compact #1 at its thinnest, 0.85 x 0.446 = 0.379, two make
-        # 0.758, under 0.824. So it is MARGINAL, never a pass, and it asks the question.
+        # Astra's exact input says nothing about compact. Compact #1 at its thinnest, 0.89 x 0.446 = 0.397, two make
+        # 0.794, under 0.824. So it is MARGINAL, never a pass, and it asks the question.
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "3/4", "nipple": True,
                                             "conductors": [{"size": "1", "count": 2, "insulation": "THHN"}]})
         self.assertEqual(r.checks[0].state, "marginal")

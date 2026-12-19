@@ -83,7 +83,7 @@ Three cards cover it. Start with the first one on any existing building.
 
 ### EV 1 · Chargers on the service you have
 
-[<img src="../docs/assets/spellbook/ev-service-capacity.svg" width="100%" alt="Bar chart against a 760 A limit: existing load 575.1 A, with 30 chargers and no management 950.4 A, with 30 chargers managed at 16 A each 725.2 A. 13 of the 30 fit without management; all 30 fit managed. Setpoint 147.9 A.">](../knowledge/calculations/ev-service-capacity.md)
+[<img src="../docs/assets/spellbook/ev-service-capacity.svg" width="100%" alt="Bar chart against a 760 A limit: existing load 575.1 A, with 30 chargers and no management 950.3 A, with 30 chargers managed at 16 A each 725.2 A. 13 of the 30 fit without management; all 30 fit managed. Setpoint 147.9 A.">](../knowledge/calculations/ev-service-capacity.md)
 
 Measure the building the load study way, then count each charger in full at
 1.25. Without management, every charger counts. With it, the setpoint does.
@@ -134,7 +134,7 @@ Check each one in your own book.
 | --- | --- |
 | NEC 2017 | Each charger at its nameplate, continuous load. Load management can set the EV load (believed 625.42). |
 | NEC 2020 | Adds the locked amp setting (believed 625.42). Worked both ways and held. |
-| NEC 2023 | At least 7,200 VA per charger in a feeder or service (believed 220.57). Energy management rules (believed 625.42(A), 750.30, 220.70). |
+| NEC 2023 | At least 7,200 VA per charger in a feeder or service (believed 220.57). Energy management rules (believed 625.42(A), 750.30, 220.70). Chargers may share a circuit under energy management (believed 625.40). |
 | NEC 2026 | Not keyed yet. Worked both ways like 2020, and held. |
 
 Then the local layer: city and state amendments, EV ready parking rules, and

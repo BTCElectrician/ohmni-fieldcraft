@@ -89,6 +89,45 @@ def _radius_angles(angle: float) -> tuple[float, float]:
     return mid + angle / 4, mid - angle / 4
 
 
+def _between_shots(target: float, angle: float, shots) -> float:
+    """Move a radius dimension off the shot marks of a segment bend: to the nearest place between two marks, where
+    that straight touches the bend's circle, and not between marks 1 and 2 (with two shots, the end of the bend).
+    Smooth bends keep the target."""
+    if not shots or shots < 2:
+        return target
+    per = angle / shots
+    if shots < 3:                        # between shots 1 and 2 is the spacing dimension's place: the end of the bend
+        return -90.0 + angle
+    k = min(max(math.floor((target + 90.0) / per + 0.5), 2), shots - 1)
+    return -90.0 + per * k
+
+
+def _inch_setup(doc) -> None:
+    """Make every place a CAD program reads units or scale say inches, one to one."""
+    doc.header["$INSUNITS"] = 1        # inches
+    doc.header["$MEASUREMENT"] = 0     # imperial
+    doc.header["$DIMLFAC"] = 1.0
+    # One TrueType face for every word, so the dash in the title and the dimension numbers draw in any program.
+    doc.styles.get("Standard").dxf.font = "arial.ttf"
+    for ds in list(doc.dimstyles):
+        if ds.dxf.name.startswith("EZ_M_"):      # the stock metric styles: meters shown in centimeters
+            doc.dimstyles.remove(ds.dxf.name)
+            continue
+        # The stock EZDXF styles scale every measurement by 100. A dimension drawn later in CAD would read 100 times
+        # long, so the styles themselves say 1, not only the dimensions written here.
+        ds.dxf.dimlfac = 1.0
+        ds.dxf.dimtxsty = "Standard"
+
+
+def _zoom_to_drawing(doc, msp) -> None:
+    """Record the drawing's extents and open the view on it, not on a speck at the origin."""
+    from ezdxf import bbox, zoom
+    ext = bbox.extents(msp)
+    if ext.has_data:
+        msp.reset_extents(ext.extmin, ext.extmax)     # written to the header's $EXTMIN and $EXTMAX on save
+        zoom.extents(msp, factor=1.05)
+
+
 def _from_pipe_end(pieces, y: float):
     """The new pipe drawn from its own end, x = 0, where the tape is hooked: lengthened or cut back to start there."""
     first = pieces[0]
@@ -116,12 +155,10 @@ def export_matching_bend_dxf(inputs: dict, path: str | Path) -> Path:
     result = ohmni_calc.run("matching-bend", inputs)
     lay = result._layout
     doc = ezdxf.new("R2010", setup=True)
-    doc.header["$INSUNITS"] = 1        # inches
-    doc.header["$MEASUREMENT"] = 0     # imperial
+    _inch_setup(doc)
     for name, (color, ltype) in LAYERS.items():
         doc.layers.add(name, color=color, linetype=ltype)
     msp = doc.modelspace()
-    # dimlfac 1: the stock EZDXF styles scale measurements by 100 (meters shown in centimeters)
     dim = {"dimtxt": TEXT_H, "dimasz": 0.25, "dimdec": 3, "dimexo": 0.1, "dimexe": 0.15, "dimlfac": 1.0}
 
     def text(s: str, at, height: float = TEXT_H, layer: str = "TITLE", align=TextEntityAlignment.LEFT):
@@ -135,44 +172,69 @@ def export_matching_bend_dxf(inputs: dict, path: str | Path) -> Path:
             new = _from_pipe_end(new, y_n)
         _pipe(msp, new, od_n, "NEW")
 
-    # the start line, squared across both pipes
-    reach = max(od_e, od_n) / 2 + 0.75
-    msp.add_line((x0, min(0.0, y_n) - reach), (x0, max(0.0, y_n) + reach), dxfattribs={"layer": "MARKS"})
-    text("existing start" if lay["offset"] else "start of bend", (x0, min(0.0, y_n) - reach - 0.5), layer="MARKS",
-         align=TextEntityAlignment.TOP_CENTER)
+    # The start line, squared across both pipes: well past the existing pipe, just past the new one, whose marks
+    # are named on that side. Its name beside the existing pipe's end of it, before the line: the new pipe's side
+    # carries the dimension from the pipe's end, and past the line the bend and its radius dimensions run.
+    sign = 1.0 if y_n > 0 else -1.0
+    end_e, end_n = -sign * (od_e / 2 + 0.75), y_n + sign * (od_n / 2 + 0.25)
+    msp.add_line((x0, end_e), (x0, end_n), dxfattribs={"layer": "MARKS"})
+    text("existing start" if lay["offset"] else "start of bend", (x0 - 0.25, end_e), layer="MARKS",
+         align=TextEntityAlignment.MIDDLE_RIGHT)
 
-    # shot marks, numbered on the side away from the existing pipe
+    # Marks are square across the new pipe. Their numbers and the dimension between two of them go on the side away
+    # from the existing pipe, so nothing sits on a pipe: the dimension between marks 1 and 2 next to the pipe, and
+    # those two numbers beyond it.
+    away = 1.0 if lay["side"] == "inside" else -1.0      # in the new pipe's left normal
+    half = od_n / 2 + 0.25
+    lift = 0.0 if away > 0 else 0.45     # a dimension's number reads above its line: on this side, toward the pipe
     if new and lay.get("how") == "segment":
-        toward = -1.0 if lay["side"] == "inside" else 1.0     # away from the existing pipe, in the pipe's left normal
-        for i, ((cx, cy), h) in enumerate(_corners(new), start=1):
+        corners = _corners(new)
+        for i, ((cx, cy), h) in enumerate(corners, start=1):
             nx, ny = -math.sin(h), math.cos(h)
-            half = od_n / 2 + 0.25
             msp.add_line((cx - nx * half, cy - ny * half), (cx + nx * half, cy + ny * half),
                          dxfattribs={"layer": "MARKS"})
-            lab = (cx - toward * nx * (half + 0.45), cy - toward * ny * (half + 0.45))
+            out = od_n / 2 + (1.7 if i <= 2 and len(corners) > 1 else 0.7)
+            lab = (cx + away * nx * out, cy + away * ny * out)
             text(str(i), lab, layer="MARKS", align=TextEntityAlignment.MIDDLE_CENTER)
-        corners = _corners(new)
         if len(corners) > 1:
-            (p1, h), (p2, _) = corners[0], corners[1]
-            msp.add_aligned_dim(p1, p2, distance=-(od_n + 1.0) * (1 if lay["side"] == "inside" else -1),
-                                dimstyle="EZDXF", override=dim, dxfattribs={"layer": "DIMS"}).render()
+            (p1, _), (p2, _) = corners[0], corners[1]
+            msp.add_aligned_dim(p1, p2, distance=away * (od_n / 2 + 0.55 + lift), dimstyle="EZDXF", override=dim,
+                                dxfattribs={"layer": "DIMS"}).render()
     elif new and lay.get("offset"):
         th = math.radians(lay["angle"])
         m1, m2 = lay["marks"]
         nx, ny = -math.sin(th / 2), math.cos(th / 2)    # square to the pipe at the middle of each bend
-        half = od_n / 2 + 0.25
-        for i, (px, py) in enumerate(((m1, y_n), (m1 + (m2 - m1) * math.cos(th), y_n + (m2 - m1) * math.sin(th))), 1):
+        # The dimension between the marks runs beside the pipe's middle run, on the inside of one of the two bends.
+        # There the pipe cuts in from the corner, so set it out far enough to clear that bend's inner wall.
+        r_n = lay["r_n"]
+        wall_in = math.sqrt(max(0.0, (r_n - od_n / 2) ** 2 - (r_n * math.tan(th / 2)) ** 2))
+        off = max(od_n / 2 + 0.45 + lift, r_n - wall_in + 0.3)
+        # The names beyond that dimension, all of each word: a word about 1.3 inches wide, level, leans its near
+        # corner toward the dimension's line by half its width x sin(angle).
+        out = (off + 0.15 + 0.65 * math.sin(th)) / math.cos(th / 2)
+        marks = ((m1, y_n), (m1 + (m2 - m1) * math.cos(th), y_n + (m2 - m1) * math.sin(th)))
+        for i, (px, py) in enumerate(marks, 1):
             msp.add_line((px - nx * half, py - ny * half), (px + nx * half, py + ny * half),
                          dxfattribs={"layer": "MARKS"})
-            text(f"mark {i}", (px + nx * (half + 0.3), py + ny * (half + 0.3)), layer="MARKS",
-                 align=TextEntityAlignment.BOTTOM_CENTER)
+            text(f"mark {i}", (px + away * nx * out, py + away * ny * out), layer="MARKS",
+                 align=TextEntityAlignment.BOTTOM_CENTER if away > 0 else TextEntityAlignment.TOP_CENTER)
+        # the distance between the marks, corner to corner along the run between the bends
+        msp.add_aligned_dim(marks[0], marks[1], distance=away * off, dimstyle="EZDXF", override=dim,
+                            dxfattribs={"layer": "DIMS"}).render()
 
-    # gap and centerline spacing, on the straight before the bend
+    # The gap, between the pipes on the straight before the bend. The centerline spacing just past the existing
+    # pipe's end, or past both pipes' ends when its number would not fit beside the new pipe: no wall through it.
     xg = x0 - 0.5 * max(4.0, 0.6 * lay["r_e"], 2 * lay["s"])
-    sign = 1.0 if y_n > 0 else -1.0
     msp.add_linear_dim(base=(xg - 1.5, 0), p1=(xg, sign * od_e / 2), p2=(xg, y_n - sign * od_n / 2), angle=90,
                        dimstyle="EZDXF", override=dim, dxfattribs={"layer": "DIMS"}).render()
-    msp.add_linear_dim(base=(xg - 3.5, 0), p1=(xg, 0.0), p2=(xg, y_n), angle=90,
+    x_end = lay["existing"][0][3]
+    x_new = new[0][3] if new else x_end
+    half_words = 0.12 * len(f"{abs(y_n):.3f}".rstrip("0").rstrip(".")) + 0.1
+    if x_new < x_end and half_words > abs(y_n) / 2 - od_n / 2 - 0.15:
+        x_end_n = x_new
+    else:
+        x_end_n = x_end
+    msp.add_linear_dim(base=(min(x_end, x_end_n) - 1.0, 0), p1=(x_end, 0.0), p2=(x_end_n, y_n), angle=90,
                        dimstyle="EZDXF", override=dim, dxfattribs={"layer": "DIMS"}).render()
 
     # the start mark from the end of the new pipe, when they gave where the existing bend starts
@@ -181,21 +243,38 @@ def export_matching_bend_dxf(inputs: dict, path: str | Path) -> Path:
         msp.add_linear_dim(base=(0, y_dim), p1=(0.0, y_n), p2=(lay["start"], y_n), angle=0,
                            dimstyle="EZDXF", override=dim, dxfattribs={"layer": "DIMS"}).render()
 
-    # both radii, from the shared center, for a single bend
+    # Both radii, for a single bend, each line meeting its arc between two shot marks, never on one. The inner pipe's
+    # number sits out past the outside of the turn, its line crossing the other pipe where no shot is numbered; the
+    # existing radius, when the new pipe runs outside it, sits in the open inside the turn.
     if not lay["offset"]:
-        center = (x0, lay["r_e"])
+        seg_n = lay.get("shots") if new and lay.get("how") == "segment" else None
+        outside = bool(new) and lay["side"] == "outside"
         a_old, a_new = _radius_angles(lay["angle"])
-        msp.add_radius_dim(center, radius=lay["r_e"], angle=a_old, dimstyle="EZ_RADIUS", override=dim,
-                           dxfattribs={"layer": "DIMS"}).render()
-        if new and lay.get("how") in ("segment", "heat"):
-            msp.add_radius_dim(center, radius=lay["r_n"], angle=a_new, dimstyle="EZ_RADIUS", override=dim,
+        a_new = _between_shots(a_new, lay["angle"], seg_n)
+        a_old = _between_shots(a_old, lay["angle"], lay.get("seg_e"))
+        if math.isclose(a_old, a_new) and not outside:
+            a_old = _radius_angles(lay["angle"])[0]
+        c_e = (x0, lay["r_e"])
+        far = lay["r_e"] + od_e / 2                       # the farthest thing out, from the existing bend's center
+        if outside:
+            far = max(far, lay["r_n"] + od_n / 2 + (1.9 if seg_n else 0.0))
+        dims = [(c_e, lay["r_e"], a_old, not outside)]
+        if new:   # from its own center when it is bent on its own shoe
+            dims.append(((lay["start"], y_n + lay["r_n"]), lay["r_n"], a_new, True))
+        for (cx, cy), rad, ang, out in dims:
+            words = f"R{rad:.3f}".rstrip("0").rstrip(".")
+            out_r = far + math.dist((cx, cy), c_e) + 0.4 + 0.12 * len(words) if out else rad / 2
+            at = (cx + out_r * math.cos(math.radians(ang)), cy + out_r * math.sin(math.radians(ang)))
+            msp.add_radius_dim((cx, cy), radius=rad, angle=ang, location=at, dimstyle="EZ_RADIUS", override=dim,
                                dxfattribs={"layer": "DIMS"}).render()
 
-    # title block, under the drawing
+    # title block, under everything drawn, with every mark's row
+    from ezdxf import bbox
+    drawn = bbox.extents(msp)
     xs = [p for prim in _wall(lay["existing"], 0.0) for p in (prim[1][0],)]
-    left = min(xs + [0.0]) - 6.0
-    top = min(0.0, y_n) - max(od_e, od_n) - 3.0
-    w, h = 44.0, 7.5 + 0.55 * min(len(lay.get("rows") or []), 14)
+    left = min(min(xs + [0.0]) - 6.0, drawn.extmin.x - 1.0)
+    top = min(min(0.0, y_n) - max(od_e, od_n) - 3.0, drawn.extmin.y - 2.0)
+    w, h = 44.0, 7.5 + 0.55 * len(lay.get("rows") or [])
     msp.add_lwpolyline([(left, top), (left + w, top), (left + w, top - h), (left, top - h)], close=True,
                        dxfattribs={"layer": "TITLE"})
     text(TITLE, (left + 0.6, top - 1.0), height=0.6, align=TextEntityAlignment.TOP_LEFT)
@@ -206,10 +285,11 @@ def export_matching_bend_dxf(inputs: dict, path: str | Path) -> Path:
          + ("from its end." if lay["ref"] else "from the start mark.") + " Not a stamped layout.",
          (left + 0.6, top - 3.5), align=TextEntityAlignment.TOP_LEFT)
     y = top - 4.6
-    for lab, off, absol in (lay.get("rows") or [])[:14]:
+    for lab, off, absol in lay.get("rows") or []:
         text(f"{lab:<8} {inches(off):>9} from start" + (f"   {inches(absol):>9} from end" if lay["ref"] else ""),
              (left + 0.6, y), height=0.3, align=TextEntityAlignment.TOP_LEFT)
         y -= 0.55
+    _zoom_to_drawing(doc, msp)
     path = Path(path)
     doc.saveas(path)
     return path

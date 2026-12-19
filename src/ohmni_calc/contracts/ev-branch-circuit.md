@@ -10,7 +10,7 @@ Every EV code value is from memory and unverified, and each step says the sectio
 
 It does not do:
 
-- Two chargers on one circuit, power sharing or not. Refused by name, citing 625.40.
+- Two chargers on one circuit, power sharing or not. Refused by name, citing 625.40. NEC 2023 is believed to allow it under an energy management system or locked settings (the 625.40 exception, with 625.42(A) or (B)); that is still outside this calculator.
 - The 7,200 VA floor. That is a feeder and service rule (`ev-service-capacity`, `ev-fleet-demand`).
 - Derating, voltage drop, fault current.
 - The charger maker's breaker. The warning says the installation manual can ask for more.
@@ -39,7 +39,7 @@ It does not do:
 3. Breaker: the next standard rating at or over that (240.6(A)).
 4. Wire: the smallest at the terminal column that carries the 1.25 figure and that the breaker protects (240.4(B), the small conductor limits). Over the largest single wire, parallel sets of 1/0 and larger.
 5. Equipment ground: Table 250.122 at the breaker.
-6. GFCI: a receptacle gets it (625.54). Hardwired listed equipment carries its own (625.22).
+6. GFCI: a receptacle gets it (625.54; NEC 2017 asked it only of single-phase receptacles up to 150 V to ground and 50 A, and this calculator asks it of every EV receptacle). Hardwired listed equipment carries its own (625.22).
 7. Disconnect: over 60 A or over 150 V to ground (625.43).
 
 ## The checks
@@ -60,7 +60,7 @@ The breaker and wire first, then the ground, the load counted, GFCI, disconnect,
 | 4 | Level 2, 80 A, 208 V, hardwired, copper, 75 C | 80 x 1.25 = 100 A. 100 A breaker, #3 copper, #8 copper ground, disconnect needed (over 60 A) |
 | 5 | DC fast, 62.5 kVA input, 50 kW output, 480 V three-phase, copper, 75 C | 62,500 / (1.732 x 480) = 75.2 A; x 1.25 = 94.0 A. 100 A breaker, #3 copper, disconnect needed |
 | 6 | Case 1 in aluminum | 60 A breaker, #4 aluminum (65 A at 75 C), #8 aluminum ground |
-| 7 | Case 1 with #8 copper already pulled | FAIL: #8 carries 50 A at 75 C, under 60 A; and a 60 A breaker is over the next size up from 50 A |
+| 7 | Case 1 with #8 copper already pulled | FAIL: #8 carries 50 A at 75 C, under 60 A; and 50 A is itself a standard size, so the next-size-up rule gives no step to a 60 A breaker |
 | 8 | Case 1 with a 50 A breaker already there | FAIL: 50 A is under the 60 A the continuous load needs |
 | 9 | Level 1, 16 A, 120 V, receptacle, copper, unmarked | 20 A breaker, #12 copper at 60 C, GFCI required |
 | 10 | Case 1, setting locked at 32 A, NEC 2023 | 32 x 1.25 = 40 A: 40 A breaker, #8 copper. Held for the unverified values |

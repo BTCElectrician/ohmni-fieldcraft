@@ -94,6 +94,8 @@ class HandCases(unittest.TestCase):
         r = run(sources=[SOLAR], sources_at_opposite_end=None)
         self.assertEqual(state(r, "Sources on the bus"), "marginal")
         self.assertTrue(r.answer["ways out"].startswith("Move the solar and battery breakers to the far end"))
+        # (960 - 800) / 1.25 = 128 A is over the 96 A of output: a PCS setting that high limits nothing.
+        self.assertNotIn("power control system holding", r.answer["ways out"])
 
     def test_07_not_at_the_far_end_fails(self):
         # 920 against 800, over by 120.
@@ -101,6 +103,8 @@ class HandCases(unittest.TestCase):
         self.assertEqual(state(r, "Sources on the bus"), "fail")
         self.assertIn("920 A against 800 A, over by 120 A", next(c.detail for c in r.checks
                                                                    if c.name == "Sources on the bus"))
+        self.assertTrue(r.answer["ways out"].startswith("Move the solar and battery breakers to the far end"))
+        self.assertNotIn("power control system holding", r.answer["ways out"])
 
     def test_08_the_sum_option(self):
         # 1.25 x 80 = 100; 500 against 480 over; sum 350 against 400 fits.

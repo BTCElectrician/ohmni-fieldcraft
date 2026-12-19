@@ -1,6 +1,6 @@
 {
- "bundle": "0d80252232fc6971",
- "assets": "f464606a64658599",
+ "bundle": "e55a461a6046702d",
+ "assets": "13ce1098ec82376d",
  "tools": {
   "transformer-capacity": {
    "kind": "toolkit",
@@ -110,40 +110,55 @@
      "optional": true
     },
     "all_groups_round_individual_insulated_conductors_confirmed": {
+     "yes_no": true,
      "optional": true,
      "extra": true
     },
+    "ordinary_actual_count_path_selected": {
+     "yes_no": true
+    },
     "complete_raceway_system_confirmed": {
+     "yes_no": true,
      "optional": true
     },
     "all_physical_entries_counted_confirmed": {
+     "yes_no": true,
      "optional": true
     },
     "identical_round_individual_insulated_conductors_confirmed": {
+     "yes_no": true,
      "optional": true
     },
     "dimensions_source_basis_confirmed": {
+     "yes_no": true,
      "optional": true
     },
     "cable_or_bundled_assembly_present": {
+     "yes_no": true,
      "optional": true
     },
     "nipple_case_present": {
+     "yes_no": true,
      "optional": true
     },
     "elliptical_or_nonround_present": {
+     "yes_no": true,
      "optional": true
     },
     "protective_sleeve_only_present": {
+     "yes_no": true,
      "optional": true
     },
     "bare_or_other_special_conductor_rule_present": {
+     "yes_no": true,
      "optional": true
     },
     "other_special_fill_rule_present": {
+     "yes_no": true,
      "optional": true
     },
     "rely_on_maximum_count_rounding": {
+     "yes_no": true,
      "optional": true
     },
     "supplied_fill_percent": {
@@ -164,10 +179,12 @@
      "extra": true
     },
     "selected_limit_lookup_confirmed": {
+     "yes_no": true,
      "optional": true,
      "extra": true
     },
     "edition_adoption_confirmed": {
+     "yes_no": true,
      "optional": true
     }
    }
@@ -277,7 +294,7 @@
        {
         "label": "Invented feeder",
         "voltage_ll_v": "400",
-        "source_ref": "Invented400V complete feeder basis",
+        "source_ref": "Invented 400 V complete feeder basis",
         "baseline_connected_va": "50000",
         "baseline_demand_va": "60000",
         "baseline_demand_includes_existing_group_and_other_loads_unchanged_confirmed": true,
@@ -308,6 +325,7 @@
      "optional": true
     },
     "addition_is_three_wire_no_neutral_confirmed": {
+     "yes_no": true,
      "optional": true
     },
     "connection_source_ref": {
@@ -6317,7 +6335,7 @@
     "For a recorder: did it read the whole service in kW or kVA, or one phase only?",
     "For a recorder: clamp each phase while it records, in amps, all at one time, near the busiest hour of the building's day, and tell me the date and time you read them. Clamps at light load check the recorder but say little about the peak, and on one leg they mean a second trip. If it sat on one leg, which leg was it: 1, 2, or 3, in the order you read the clamps?",
     "Does every load on this service pass through the point where the meter or recorder sat?",
-    "Did solar, a generator in parallel, or a battery run while the data was recorded? Yes or no. If yes, what is its rating in kW?",
+    "Is there solar, a generator in parallel, wind, a battery, or peak shaving on this service? Yes or no. If yes, what is its rating in kW?",
     "What was not running while it recorded, in amps: the larger of the heating or cooling load in the off season, anything down for repair, any empty space? Zero if the building was in use with the big heating or cooling load running.",
     "Is this a service or a feeder? What is the rating in amps: the service rating, or the feeder's breaker? I'll read it back to you. For a feeder, what is the ampacity of its conductors, in amps? And does the feeder have a utility meter of its own, like a tenant's meter in a meter stack? If it does, a year of that meter's data is the way through.",
     "Single-phase or three-phase, and the volts line to line?",

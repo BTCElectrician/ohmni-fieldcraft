@@ -53,6 +53,10 @@ after August 1, 2023. Use a date of August 2 or later for the reviewed
 profile. Fieldcraft's `commerce-city-co-2023-v1` profile covers applications
 through December 31, 2025 for this example. That last day bounds the
 profile's review. Confirm later permit dates directly with the city.
+On December 18, 2026 the city's page still named the 2023 edition, while
+Colorado's electrical board had adopted the 2026 NEC effective
+August 1, 2026 ([state notice](https://content.govdelivery.com/accounts/CODORA/bulletins/42d1c89)).
+Don't extend this profile past its last day without the city's answer.
 [Commerce City adoption and Appendix K amendments](https://www.c3gov.com/Business-Development/Building-Permits-Inspections/Step-1-Project-Design/2023-National-Electrical-Code)
 
 The [fictional conduit-fill input](../../examples/calculations/commerce-city-underground-fill.json)

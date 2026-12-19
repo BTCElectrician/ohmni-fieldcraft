@@ -198,8 +198,11 @@ def pv_circuit(inputs: dict) -> Result:
     r.use_table("bundling_adjustment")
     r.use_table(f"ampacity_{material}")
     r.step("Temperature the wire sees", "design air + roof sun adder", f"{amb_said} + {fmt(adder)} C", f"{amb:.1f} C")
-    r.step("Correction for heat", f"square root of ({ins_col[:2]} - {amb:.1f}) / ({ins_col[:2]} - 30), the formula "
-           "the ampacity correction table is built from (believed to match 310.15(B)(2))",
+    worked_c = max(amb, tables.AMBIENT_COLDEST_C)
+    r.step("Correction for heat", f"square root of ({ins_col[:2]} - {worked_c:.1f}) / ({ins_col[:2]} - 30), the formula "
+           "the ampacity correction table is built from (believed to match 310.15(B)(2))"
+           + (f". {amb:.1f} C is colder than the table's coldest row, 10 C or less, so it is worked at 10 C"
+              if amb < worked_c else ""),
            "", f"{fa:.4f}")
     r.step("Adjustment for bundling", "more than 3 current-carrying wires in a raceway (believed to match "
            "310.15(B)(3)(a))", f"{ccc} wires", f"{fb:g}")
@@ -336,9 +339,9 @@ def pv_circuit(inputs: dict) -> Result:
     r.warn("Which code applies: " + " ".join(pv_common.edition_lines([
         ("PV source and output circuit current", "690.8(A)(1)", "690.8(A)(1), first method", "690.8(A)(1), first "
          "method"),
-        ("Inverter output circuit current", "690.8(A)(3)", "705.28(A)", "705.28(A)"),
-        ("Roof sun adder", "33 C under 7/8 in", "not keyed: 7/8 in or 3/4 in is not settled here, so a 2020 job is "
-         "worked both ways", "33 C under 3/4 in"),
+        ("Inverter output circuit current", "690.8(A)(3)", "690.8(A)(1)(e) and 705.28(A)", "705.28(A)"),
+        ("Roof sun adder", "33 C under 7/8 in", "33 C under 7/8 in, not keyed: a 2020 job is worked on both keyed "
+         "editions and the 2017 run matches", "33 C under 3/4 in"),
     ])) + " " + pv_common.EDITION_NOTE + " Your city or state may amend it; check your local rules.")
 
     failed = [c.name for c in r.checks if c.state == "fail"]

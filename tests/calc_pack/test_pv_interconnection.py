@@ -109,6 +109,15 @@ class PvInterconnection(unittest.TestCase):
         r = job(main_ocpd_amps=1000)
         self.assertEqual(state(r, "Main against the bus"), "fail")
 
+    def test_no_useless_power_control_setting_is_suggested(self):
+        # 200 A main on a 200 A bus, solar not at the far end: (200 - 200) / 1.25 = 0 A of room. A setting of 0 A
+        # holds the solar to nothing, so the way out says no setting fits (as the battery tool does), not "0 A".
+        r = job(backfeed_at_opposite_end="no", **dict(HOUSE, inverter_output_amps=60, pcs_setting_amps=30))
+        pcs_way = [v for k, v in r.answer.items() if k.startswith("way out") and v.startswith("Power control")]
+        self.assertEqual(len(pcs_way), 1)
+        self.assertIn("no power control setting fits", pcs_way[0])
+        self.assertNotIn("0 A or less", pcs_way[0])
+
     def test_missing_bus_rating_is_asked(self):
         with self.assertRaisesRegex(ValueError, "busbar_amps"):
             job(drop=("busbar_amps",))

@@ -357,20 +357,53 @@ class WireDerating(unittest.TestCase):
         self.assertNotIn("PASS", r.figure_svg)
         self.assertNotIn("FAIL", r.figure_svg)
 
+    def test_a_load_a_hair_over_the_derated_ampacity_shows_which_side(self):
+        # #3 Cu 90C: 115 A. 40 C: sqrt((90 - 40) / 60) = 0.91287. Six wires: 0.80. 115 x 0.91287 x 0.80 = 83.984 A.
+        # An 84 A load is over it. To the tenth that is "84 A against 84.0 A": the limit gets the decimals that
+        # tell them apart, and the load stays as typed.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="3", ambient_c=40, ccc=6, continuous_amps=0,
+                                                 noncontinuous_amps=84, terminals_marked_75c="yes", nipple="no"))
+        c2 = next(c for c in r.checks if c.name.startswith("Condition 2"))
+        self.assertEqual(c2.state, "fail")
+        self.assertEqual(c2.detail, "84 A against 83.98 A. Too small after derating.")
+        self.assertIn("the 84 A load is over the 83.98 A derated ampacity", r.answer["the load"])
+        self.assertEqual(r.answer["derated"], "115 x 0.913 x 0.80 = 83.98 A")
+        self.assertEqual(r.answer["usable ampacity"], "83.98 A")
+        self.assertIn("Actual 84 A against 83.98 A derated.", r.figure_svg)
+        # Away from the line the tenth stands: 80 A against 84.0 A.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="3", ambient_c=40, ccc=6, continuous_amps=0,
+                                                 noncontinuous_amps=80, terminals_marked_75c="yes", nipple="no"))
+        self.assertEqual(next(c for c in r.checks if c.name.startswith("Condition 2")).detail,
+                         "80 A against 84.0 A. Good.")
+
     def test_cold_ambient_credit_is_said_out_loud_in_c_and_f(self):
-        # 0 C: sqrt((90 - 0) / (90 - 30)) = sqrt(1.5) = 1.225, above 1. 0 C = 0 x 9 / 5 + 32 = 32.0 F.
+        # 0 C is colder than the correction table's coldest row, 10 C or less, so it is worked at 10 C:
+        # sqrt((90 - 10) / (90 - 30)) = sqrt(1.3333) = 1.155, above 1. The square root at 0 C would give 1.225:
+        # the table stops at 10 C, and the equation is not run past it. 0 C = 0 x 9 / 5 + 32 = 32.0 F.
         r = ohmni_calc.run("wire-derating", dict(COOL, size="12", ambient_c=0))
         cold = [w for w in r.warnings if "colder than 30 C" in w]
         self.assertEqual(len(cold), 1)
-        self.assertIn("1.225", cold[0])
+        self.assertIn("1.155", cold[0])
+        amb = next(st for st in r.steps if st.label == "Ambient correction")
+        self.assertIn("worked at 10 C", amb.formula)
+        self.assertEqual(amb.substitution, "sqrt((90 - 10.0) / (90 - 30))")
+        self.assertEqual(amb.result, "1.155")
+        # -40 C is held at the same 1.155, not the equation's 1.472.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="12", ambient_c=-40))
+        self.assertEqual(next(st for st in r.steps if st.label == "Ambient correction").result, "1.155")
+        # 10 C itself is the table's row: no note.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="12", ambient_c=10))
+        amb = next(st for st in r.steps if st.label == "Ambient correction")
+        self.assertNotIn("worked at 10 C", amb.formula)
+        self.assertEqual(amb.result, "1.155")
         self.assertIn("0.0 C", cold[0])
         self.assertIn("32.0 F", cold[0])
         self.assertIn("every foot of the run", cold[0])
-        # 30 F typed as F: (30 - 32) x 5 / 9 = -1.1 C. sqrt((90 + 1.1) / 60) = sqrt(1.5185) = 1.232.
+        # 30 F typed as F: (30 - 32) x 5 / 9 = -1.1 C, under 10 C, so 1.155 as above.
         r = ohmni_calc.run("wire-derating", {"material": "cu", "size": "12", "insulation": "90C", "ambient_f": 30,
                                              "ccc": 3, "rooftop_in_sun": "no", "wet_location": "no"})
         cold = [w for w in r.warnings if "colder than 30 C" in w]
-        self.assertTrue(cold and "1.232" in cold[0] and "-1.1 C" in cold[0] and "30.0 F" in cold[0])
+        self.assertTrue(cold and "1.155" in cold[0] and "-1.1 C" in cold[0] and "30.0 F" in cold[0])
         # At 30 C the factor is 1.000 and there is no credit to warn about.
         r = ohmni_calc.run("wire-derating", dict(COOL, size="12"))
         self.assertFalse(any("colder than 30 C" in w for w in r.warnings))

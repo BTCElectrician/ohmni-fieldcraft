@@ -39,6 +39,7 @@ from pathlib import Path
 from . import chicago, svg, tables
 from . import local_codes
 from .core import edge_pct, SQRT3, Check, Result, fmt, line_to_line, need, number_from_text, phase_of, register, yes_no
+from .display import gap, half_up, pair
 from .meter_csv import MeterCsvCapture
 
 # One summer weekday of 15 minute kW off a main, used to build the example and kept for the tests.
@@ -114,8 +115,8 @@ TALK = [
     "building's day, and tell me the date and time you read them. Clamps at light load check the recorder but say "
     "little about the peak, and on one leg they mean a second trip. If it sat on one leg, which leg was it: 1, 2, or 3, in the order you read the clamps?",
     "Does every load on this service pass through the point where the meter or recorder sat?",
-    "Did solar, a generator in parallel, or a battery run while the data was recorded? Yes or no. If yes, what is its "
-    "rating in kW?",
+    "Is there solar, a generator in parallel, wind, a battery, or peak shaving on this service? Yes or no. If yes, "
+    "what is its rating in kW?",
     "What was not running while it recorded, in amps: the larger of the heating or cooling load in the off season, "
     "anything down for repair, any empty space? Zero if the building was in use with the big heating or cooling load "
     "running.",
@@ -354,9 +355,22 @@ def _given(d, key) -> bool:
     return d.get(key) not in (None, "")
 
 
+# A peak over this many times the rating is a unit slip (watts typed as kW), not a building: refused, not worked.
+UNIT_SLIP_X = 20
+
+
 def _a(x: float) -> str:
-    """Amps to one decimal, the way the contract writes them: 445.0, 1,234.5."""
-    return f"{x:,.1f}"
+    """Amps to one decimal, the way the contract writes them: 445.0, 1,234.5. A half rounds up: 356.25 is 356.3."""
+    return half_up(x, 1)
+
+
+def _against(total: float, limit: float) -> tuple:
+    """The total and the limit as printed side by side. When the tenth would print a total that is over (or under)
+    the limit as equal to it, both get the decimals that show which side it is on."""
+    shown = _a(total)
+    if total != limit and float(shown.replace(",", "")) == limit:
+        return pair(total, limit, 1)
+    return shown, fmt(limit)
 
 
 def _words(s) -> str:
@@ -1714,6 +1728,12 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         raise_pct = RAISE_30 if d["interval"] <= _slack(30.0) + EPS else RAISE_60
     peak_raw = d["peak_raw"]
     rec_amps = amps(peak_raw)
+    if rec_amps > UNIT_SLIP_X * rating:
+        what = {"kw": "watts, not kW", "kva": "VA, not kVA"}.get(units, "not amps: read the units off the recorder")
+        raise ValueError(f"The peak works out to {fmt(rec_amps)} A, over {UNIT_SLIP_X} times the {fmt(rating)} A "
+                         f"rating. The readings look like {what}. A building does not draw that through this "
+                         f"{'feeder' if sf == 'feeder' else 'service'}. Read the units off the bill or the recorder and "
+                         "run it again. Do not guess.")
     peak_up = peak_raw * (1.0 + raise_pct / 100.0) + gen_raw
     base = amps(peak_up)
     base0 = amps(peak_raw + gen_raw)
@@ -2225,6 +2245,18 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         doubts.append(("on-site generation or peak shaving ran, so the meter saw less than the load. Give its rating "
                        "as onsite_generation_kw and it is added back",
                        "on-site generation, the meter saw less than the load: give its rating"))
+    net_metered = onsite and d["way"] != "30 day"      # the 30 day way with it is refused above
+    if net_metered:
+        r.warn("Solar, wind, a battery or peak shaving is on this service, so the meter reads the building net of it: "
+               "the recorded peak understates the real load by whatever it supplied at that moment. The code may not "
+               "allow a recorded demand here at all, the year of data included (believed 220.87, 2020 and later; "
+               "check your book). Work a full load calculation of the building instead, and use this study only as "
+               "a check on it.")
+        doubts.append(("solar, wind, a battery or peak shaving is on this service: the meter reads net of it, so the "
+                       "recorded peak can understate the real load, and the code may rule out a recorded demand here "
+                       "(believed 220.87, 2020 and later; check your book). Work a full load calculation instead",
+                       "on-site generation or peak shaving: the code may rule out a recorded demand here; work a full "
+                       "load calculation"))
     if d["coarse"] and d["way"] == "30 day":
         doubts.append((f"readings every {fmt(d['interval'], 2)} minutes on the 30 day way. The code names the 15 "
                        "minute demand there. Get 15 minute data",
@@ -2253,16 +2285,17 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     def add(name, st, detail):
         r.checks.append(Check(name, st != "fail", detail, st))
 
-    head = f"{_a(total)} A against the {fmt(limit)} A {governs}"
+    shown_total, shown_limit = _against(total, limit)
+    head = f"{shown_total} A against the {shown_limit} A {governs}"
     if state == "pass":
-        add(f"Total against the limit: {head}", "pass", f"{_a(limit - total)} A under. {edge_pct(pct_l)} percent.")
+        add(f"Total against the limit: {head}", "pass", f"{gap(limit - total)} A under. {edge_pct(pct_l)} percent.")
     elif state == "marginal":
-        lead = (f"Over by {_a(total - limit)} A as worked." if not fits else
-                f"{_a(limit - total)} A under, {edge_pct(pct_l)} percent.")
+        lead = (f"Over by {gap(total - limit)} A as worked." if not fits else
+                f"{gap(limit - total)} A under, {edge_pct(pct_l)} percent.")
         add(f"Total against the limit: {head}", "marginal", "MARGINAL. " + lead + " But " + "; ".join(x[0] for x in
                                                                                                     doubts) + ".")
     else:
-        add(f"Total against the limit: {head}", "fail", f"Over by {_a(total - limit)} A. {edge_pct(pct_l)} percent.")
+        add(f"Total against the limit: {head}", "fail", f"Over by {gap(total - limit)} A. {edge_pct(pct_l)} percent.")
     total_check = r.checks[-1]
     if d["monthly"]:
         rec_ok = d["way"] == "monthly"
@@ -2302,9 +2335,10 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
             else "pass", ("MARGINAL. The 30 day way needs 15 minute data." if d["coarse"] and d["way"] == "30 day" else
                           f"Raised {fmt(raise_pct)} percent." if raise_pct else "15 minutes or shorter."))
     add(f"On-site generation or peak shaving: {'yes' if onsite else 'no'}",
-        "marginal" if (onsite and not gen_kw) else "pass",
-        ("MARGINAL. Give its rating." if onsite and not gen_kw else
-         f"{fmt(gen_kw)} kW added back." if gen_kw else "None ran, as you said."))
+        "marginal" if onsite else "pass",
+        ("MARGINAL. " + ("Give its rating. " if not gen_kw else f"{fmt(gen_kw)} kW added back. ")
+         + "The meter reads net of it, and the code may rule out a recorded demand here (believed 220.87, 2020 and "
+         "later; check your book): work a full load calculation." if onsite else "None ran, as you said."))
     if preview:
         for c in r.checks:
             if c.state == "pass":
@@ -2320,7 +2354,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     else:
         headline = "does not fit" + (f". Also in doubt: {reasons}" if doubts else "")
     r.answer = {"answer": headline,
-                "total against the limit": f"{_a(total)} A against the {fmt(limit)} A {governs} ({edge_pct(pct_l)}%)"}
+                "total against the limit": f"{shown_total} A against the {shown_limit} A {governs} "
+                                           f"({edge_pct(pct_l)}%)"}
     if units == "kw":
         raw_words = f"{fmt(peak_raw, 2)} kW at {pf:.2f} power factor" + (", from kWh" if given_units == "kwh" else "")
     elif units == "kva":

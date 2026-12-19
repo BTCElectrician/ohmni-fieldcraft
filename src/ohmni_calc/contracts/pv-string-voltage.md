@@ -17,7 +17,7 @@ It refuses, by name:
 - Vmp at or over Voc, or under 60 percent of it (a swapped or string-total figure).
 - A module maximum system voltage that is not 600, 1000 or 1500 V.
 
-It holds by name: over 1000 V in NEC 2017 off a dwelling (Part IX, not worked), and NEC 2020 and 2026 the way the pack holds every unkeyed edition.
+It holds by name: over 1000 V in NEC 2017 off a building (allowed up to 1500 V, but Part IX applies and is not worked), and NEC 2020 and 2026 the way the pack holds every unkeyed edition.
 
 It says on every worksheet: the cold design temperature is the site's (ASHRAE extreme annual mean minimum), the engineering method at 100 kW or greater is not worked, and current and the tie-in are other calculators.
 
@@ -69,11 +69,12 @@ Module: Voc 49.5 V, Vmp 41.6 V, Voc coefficient 0.27 %/C, Pmax 0.34 %/C. Coldest
 | 5 | `voc_coeff_v_per_c` 0.134 | 49.5 + 48 x 0.134 = 55.932 V; 559.3 V. With 134: refused as millivolts |
 | 6 | Coldest -10 F | -23.333 C; 49.5 x (1 + 48.333 x 0.0027) = 55.9598 V; 559.6 V |
 | 7 | Coldest -10 C, 1000 V inverter, another building, 18 in series, MPPT 500 | 54.17775 V; 975.2 V under 1000. Most 18 |
-| 8 | Coldest -10 C, 1500 V inverter, ground, module 1500 V, 27 in series, MPPT 700 | 1462.8 V under 1500, passes on 2023. On NEC 2017: no separate limit off a dwelling, and over 1000 V takes Part IX, which is not worked: MARGINAL by name, not failed; the string is held to the inverter's 1500 V |
-| 11 | Pmax coefficient 0.34 only, 8 in series, MPPT low end 275 V | 8 x 34.108 = 272.9 V heavy, 8 x 35.24 = 281.9 V light: the working voltage is MARGINAL, and the string length is MARGINAL for the same reason, asking for the Vmp coefficient |
+| 8 | Coldest -10 C, 1500 V inverter, ground, module 1500 V, 27 in series, MPPT 700 | 1462.8 V under 1500, passes on 2023. On NEC 2017: also under the 1500 V limit off a building, but over 1000 V takes Part IX, which is not worked: MARGINAL by name, not failed |
 | 9 | MPPT low end 345 V | 341.1 to 352.4 V straddles it: MARGINAL, asks for the Vmp coefficient. With `vmp_coeff_pct_per_c` 0.36: 41.6 x (1 - 45 x 0.0036) = 34.8608; 348.6 V passes; 10 to 10 work |
 | 10 | MPPT low end 360 V | Light end 352.4 V under it: fails. Fewest 11 is over most 10: no string length works |
 | 11 | `string_electronics` optimizers | Refused by name |
+| 12 | Pmax coefficient 0.34 only, 8 in series, MPPT low end 275 V | 8 x 34.112 = 272.9 V heavy, 8 x 35.24 = 281.9 V light: the working voltage is MARGINAL, and the string length is MARGINAL for the same reason, asking for the Vmp coefficient |
+| 13 | Case 7 on NEC 2017 with a 1500 V inverter, module 1500 V, 21 in series, MPPT 700 | 21 x 54.17775 = 1137.7 V, over the 1000 V limit on a building other than a dwelling: fails. Most 1000 / 54.17775 = 18.46, so 18 |
 
 ## Review record
 

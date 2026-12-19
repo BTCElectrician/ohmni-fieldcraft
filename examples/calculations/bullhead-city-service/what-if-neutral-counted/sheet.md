@@ -6,7 +6,7 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks that need attention
 
-- [FAIL] Direct service protection. 200 A candidate, 113.91826923077 A conservative study lower bound, 180 A conductor/equipment ceiling
+- [FAIL] Direct service protection. 200 A candidate, 113.92 A conservative study lower bound, 180 A conductor/equipment ceiling
 
 ## The answer
 
@@ -25,9 +25,9 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks
 
-- [PASS] Phase conductor at terminals. 200 A compared with 113.91826923077 A
-- [PASS] Phase conductor after adjustment. 180 A compared with 98.534615384616 A
-- [PASS] Neutral conductor at terminals and after adjustment. 180 A compared with 171.275 A
+- [PASS] Phase conductor at terminals. 200 A compared with 113.92 A
+- [PASS] Phase conductor after adjustment. 180 A compared with 98.53 A
+- [PASS] Neutral conductor at terminals and after adjustment. 180 A compared with 171.28 A
 - [PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)
 - [PASS] Device interrupting rating. 200000 A versus 13900 A
 - [PASS] Equipment SCCR threshold. 42000 A versus 13900 A
@@ -107,8 +107,8 @@ method\_id: commercial-service-study-v5
 
 - 1\. Conservative neutral sizing bound
   Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
-  171.275 A versus 57.25 A
-  \= 171.275 A
+  171.28 A versus 57.25 A
+  \= 171.28 A
 - 2\. Conservative phase sizing bounds
   Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.
 - 3\. Apply the confirmed conductor count

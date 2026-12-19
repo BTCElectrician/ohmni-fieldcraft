@@ -63,8 +63,8 @@ on an 80.
 
 | Edition | What changes for this check (believed; check your book) |
 | --- | --- |
-| NEC 2017 | Load-side rules in 705.12(B)(2)(3), (a) through (d). Supply side 705.12(A). Output current 705.60(B). Battery disconnect 706.7. No power control system rule: a PCS needs the inspector's acceptance. |
-| NEC 2020 | Renumbered: load side 705.12(B)(3)(1) through (4), supply side 705.11, output current 705.28. New: power control systems, 705.13. Battery disconnect 706.15. |
+| NEC 2017 | Load-side rules in 705.12(B)(2)(3), (a) through (e); the tool works (a) through (d). Supply side 705.12(A). Output current 705.60(B). Battery disconnect 706.7. No power control system rule: a PCS needs the inspector's acceptance. |
+| NEC 2020 | Renumbered: load side 705.12(B)(3)(1) through (6), the tool working (1) through (4), supply side 705.11, output current 705.28. New: power control systems, 705.13. Battery disconnect 706.15. |
 | NEC 2023 | Renumbered again: load side 705.12(B)(1) through (6), feeders and taps 705.12(A). Supply side, output current, power control and battery disconnect as in 2020. Same arithmetic. |
 | NEC 2026 | Not keyed by this pack yet. The tool runs it on the 2023 rules, also works the 2017 rules, shows the stricter where they differ, and holds the code check. |
 
@@ -112,7 +112,7 @@ For the battery's location, disconnect and fire code, use the
   usually has to approve it.
 - **The board is center fed.** The 120 percent option is believed to apply
   to center-fed boards in a dwelling only, with the sources at either
-  end, not both (believed 705.12(B)(2)(3)(d) in 2017, (B)(4) in 2023;
+  end (2017 adds not both ends; believed 705.12(B)(2)(3)(d) in 2017, (B)(4) in 2023;
   check your book). The tool asks every time, and on
   a center-fed board outside a dwelling it works the ways out on the 100
   percent option alone.
@@ -127,7 +127,7 @@ For the battery's location, disconnect and fire code, use the
 
 The calculator is `ess-interconnection` in the calc engine,
 `src/ohmni_calc/calc_ess_interconnection.py`. Its contract, with every
-input, refusal and twelve hand-worked cases, is
+input, refusal and fourteen hand-worked cases, is
 `src/ohmni_calc/contracts/ess-interconnection.md` in the development copy,
 and its agent page is
 [skills/ess-interconnection](../../src/ohmni_calc/skills/ess-interconnection/SKILL.md).

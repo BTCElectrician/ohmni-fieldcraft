@@ -26,7 +26,7 @@ It does not do: branch circuits (`ev-branch-circuit`), voltage drop, derating, f
 
 ## How it works the numbers
 
-1. Each group as in `ev-service-capacity`: input VA (7,200 VA floor in 2023, locked setting in 2020 and 2023), single-phase chargers spread over the lines, phasor sum, highest line.
+1. Each group as in `ev-service-capacity`: input VA (7,200 VA floor in 2023, locked setting in 2020 and 2023), single-phase chargers spread over the lines, phasor sum, highest line. Single-phase chargers behind a transformer are worked across two lines and through a delta-wye transformer, and the higher highest line is kept.
 2. Managed: the setpoint in amps, from kVA x 1000 / (1.732 x V), or kW / pf the same way.
 3. Feeder, each case: least device and wire = 1.25 x (EV + other continuous) + other noncontinuous (215.2(A)(1)(a), 215.3). Next standard device. Smallest wire at the terminal column the device protects, parallel 1/0 and up over the largest single wire.
 4. Transformer, each case: 1.732 x V x (EV + other) / 1000, three-phase, or V x I / 1000; then the first size in `transformer_kva_standard` at or over it.
@@ -49,7 +49,7 @@ The energy check is on the safe side both ways. Without management the chargers 
 | 1 | 480 V three-phase. 4 DC fast at 165 kVA in, 150 kW out; 24 Level 2 at 40 A, 208 V. 30 A other, continuous. Copper, 75 C. Setpoint 600 A. 3,600 kWh over 10 hours | DC fast 660,000 / (1.732 x 480) = 793.9 A; Level 2 8 on each pair, 240.2 A a line; EV 1,034.0 A. Feeder 1.25 x 1,064.0 = 1,330.0 A: 1600 A, 3 sets of 1000 kcmil copper. Transformer 884.6 kVA: 1,000 kVA. Managed 1.25 x 630 = 787.5 A: 800 A, 2 sets of 600 kcmil; 523.8 kVA: 750 kVA. Energy: 859.7 kVA in full x (600 - 30) / 1,034.0 = 473.9 kVA against 360 kW, over 396: passes. GFPE and arc energy reduction warnings on the 1600 A feeder |
 | 2 | Case 1, no management, no energy check | 1600 A feeder, 884.6 kVA only |
 | 3 | Case 1 with a 500 kVA transformer | FAIL: 523.8 kVA managed is over 500 |
-| 4 | Case 1, setpoint 300 kVA | 360.8 A managed: 500 A feeder, 800 kcmil copper; 324.9 kVA. Energy FAIL: 859.7 x (360.8 - 30) / 1,034.0 = 275.1 kVA against 360 kW, short by 84.9 kW |
+| 4 | Case 1, setpoint 300 kVA | 360.8 A managed: 500 A feeder, 800 kcmil copper; 324.9 kVA. Energy FAIL: 859.7 x (360.84 - 30) / 1,034.0 = 275.1 kVA against 360 kW, short by 84.9 kW |
 | 5 | Case 1 in aluminum, no other load | 1,292.5 A: 1600 A, 4 sets of 900 kcmil aluminum; 859.7 kVA. Managed 750.0 A: 800 A, 2 sets of 700 kcmil aluminum; 498.8 kVA, the next size 500 kVA |
 | 6 | 240 V single-phase, 10 Level 2 at 32 A, no other load | 320 A; 1.25 x 320 = 400 A: 400 A, 600 kcmil copper; 240 x 320 / 1000 = 76.8 kVA: 100 kVA |
 | 7 | 208 V three-phase, 12 Level 2 at 40 A, setpoint 200 A | 277.1 A in full: 346.4 A, 350 A feeder, 99.8 kVA, 112.5 kVA. Managed 250 A, 72.1 kVA, 75 kVA |

@@ -1,6 +1,6 @@
 # EV chargers on the service you have
 
-<img src="../../docs/assets/spellbook/ev-service-capacity.svg" width="100%" alt="Bar chart against a 760 A limit: existing load 575.1 A, with 30 chargers and no management 950.4 A, with 30 chargers managed at 16 A each 725.2 A. 13 of the 30 fit without management; all 30 fit managed. Setpoint 147.9 A.">
+<img src="../../docs/assets/spellbook/ev-service-capacity.svg" width="100%" alt="Bar chart against a 760 A limit: existing load 575.1 A, with 30 chargers and no management 950.3 A, with 30 chargers managed at 16 A each 725.2 A. 13 of the 30 fit without management; all 30 fit managed. Setpoint 147.9 A.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -41,22 +41,29 @@ A parking garage. Recorder on the main for 30 days, 480 V three-phase, an
 at the peak. The owner wants 30 Level 2 chargers, 40 A each at 208 V, behind a
 480 to 208 V transformer. The tools ran this.
 
-1. Existing, from the load study: 460.0 A × 1.25 = **575.1 A**.
-2. The limit is the conductors, **760 A**. Room: 760 - 575.1 = **184.9 A**.
+1. Existing, from the load study: 460.04 A × 1.25 = 575.05 A, shown to the
+   tenth as **575.1 A**. The tool carries the unrounded figure through every
+   step below and shows each answer to the tenth.
+2. The limit is the conductors, **760 A**. Room: 760 - 575.05 = **184.95 A**.
 3. Each charger: 40 A × 208 V = 8,320 VA. That is over 7,200, so 8,320 stands.
-   On the 480 V lines that is 17.33 A across a pair.
-4. Thirty chargers, ten on each pair: 300.2 A on each line.
-   575.1 + 1.25 × 300.2 = **950.4 A**. Over 760. Does not fit.
+   On the 480 V lines that is 17.33 A across a pair, if a single-phase
+   transformer feeds it. Through a three-phase 480 to 208Y/120 transformer
+   (delta-wye), one charger puts 10.0 A on two 480 V lines and 20.0 A on the
+   third. The tool works it both ways and keeps the higher.
+4. Thirty chargers, ten on each pair: 300.22 A on each line.
+   575.05 + 1.25 × 300.22 = **950.3 A**. Over 760. Does not fit.
 5. How many do fit with no management? **13.** Thirteen sit 5, 4, 4 on the
-   pairs and put 135.4 A on the worst line: 1.25 × 135.4 = 169.2 A, under the
-   184.9 A of room. Fourteen go over.
+   pairs. Through the delta-wye transformer the worst line carries 140.1 A
+   (135.4 A the single-phase way): 1.25 × 140.1 = 175.1 A, under the 184.95 A
+   of room. Fourteen put 150.1 A on the worst line either way:
+   1.25 × 150.1 = 187.6 A. Over.
 6. With an energy management system, the setpoint can be
-   184.9 ÷ 1.25 = **147.9 A**. With all 30 charging, that is about
+   184.95 ÷ 1.25 = 147.96, so **147.9 A** at most. With all 30 charging, that is about
    **19.7 A each**.
 7. The owner wants each car to keep at least 16 A. Thirty at 16 A is 120.1 A
-   a line: 575.1 + 1.25 × 120.1 = **725.2 A**. Under 760. **All 30 fit
+   a line: 575.05 + 1.25 × 120.09 = **725.2 A**. Under 760. **All 30 fit
    managed.**
-8. To run all 30 with no management, the service needs 950.4 A, so the next
+8. To run all 30 with no management, the service needs 950.3 A, so the next
    standard rating, **1000 A**. At 480Y/277 V a 1000 A service disconnect
    needs ground-fault protection of equipment (believed 230.95; check your
    book). The tool warns and leaves it to you.
@@ -69,11 +76,12 @@ at the peak. The owner wants 30 Level 2 chargers, 40 A each at 208 V, behind a
 <details>
 <summary>Answers</summary>
 
-1. Yes. 575.1 + 1.25 × the highest line of 10 chargers = 706.9 A, under 760.
+1. Yes. Ten sit 4, 3, 3; through the delta-wye transformer the worst line
+   carries 110.08 A. 575.05 + 1.25 × 110.08 = 712.7 A, under 760.
    Thirteen would fit.
-2. With no management only 13 fit; 40 put 1,081.8 A on the service. Managed at
-   8 A each: 676.4 A, under 760, so all 40 fit. The setpoint is still 147.9 A,
-   about 14.6 A each with all 40 charging.
+2. With no management only 13 fit; 40 put 1,087.9 A on the service. Managed at
+   8 A each: 677.6 A, under 760, so all 40 fit. The setpoint is still 147.9 A,
+   about 14.4 A each with all 40 charging.
 
 </details>
 
@@ -104,7 +112,7 @@ Check each one in your own book.
 | --- | --- |
 | NEC 2017 | Each charger counts at its nameplate, as a continuous load. Load management can set the EV load on a service or feeder (believed 625.42). |
 | NEC 2020 | Same as 2017, plus an amp setting that only qualified people can change can set the load (believed 625.42). The tools work a 2020 job both ways and hold it. |
-| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). |
+| NEC 2023 | Each charger counts at least 7,200 VA in a feeder or service (believed 220.57). Energy management systems get their own rules (believed 625.42(A), 750.30 and 220.70). Chargers may share a circuit under energy management (believed 625.40); the tools still size one charger per circuit. |
 | NEC 2026 | Not keyed yet. Like 2020, the tools work it both ways and hold it. |
 
 The edition is only the start. Your city or state can amend it, and the

@@ -21,6 +21,7 @@ from . import calc_transformer  # noqa: F401  registers transformer_kva_standard
 from . import ev_common as ev
 from . import local_codes, svg, tables
 from .core import SQRT3, Result, fmt, line_to_line, need, phase_of, register, yes_no
+from .display import never_zero
 
 NAME = "ev-fleet-demand"
 
@@ -252,7 +253,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
         ok = kva <= have + 1e-9
         r.check(f"Transformer {fmt(have)} kVA, {runs}", ok,
                 f"{fmt(kva, 1)} kVA of load, {fmt(kva / have * 100, 0)}% loaded." if ok else
-                f"{fmt(kva, 1)} kVA of load: over by {fmt(kva - have, 1)} kVA, {fmt(kva / have * 100, 0)}% loaded.")
+                f"{fmt(kva, 1)} kVA of load: over by {never_zero(kva - have, fmt(kva - have, 1))} kVA, {fmt(kva / have * 100, 0)}% loaded.")
         if runs == "managed" and out["no management"]["kva"] > have + 1e-9:
             r.warn(f"Without the energy management system the site would put {fmt(out['no management']['kva'], 1)} kVA "
                    f"on the {fmt(have)} kVA transformer. The system has to be working and its setpoint locked.")

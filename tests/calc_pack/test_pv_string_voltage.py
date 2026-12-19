@@ -99,7 +99,7 @@ class PvStringVoltage(unittest.TestCase):
         r = job(**common)
         self.assertTrue(r.answer["highest string voltage"].startswith("1462.8 V"))
         self.assertTrue(all(c.passed for c in r.checks))
-        # NEC 2017 sets no separate limit off a dwelling and sends over 1000 V to Part IX: held, not failed
+        # NEC 2017 already allows 1500 V off a building, but over 1000 V also takes Part IX: held, not failed
         r = job(nec_edition=2017, **common)
         self.assertIn("Part IX", r.answer["MARGINAL"])
         self.assertNotIn("FAILED", r.answer)
@@ -109,6 +109,14 @@ class PvStringVoltage(unittest.TestCase):
         r = job(nec_edition=2017, **dict(common, mounted_on="commercial roof", modules_in_series=18, mppt_min_volts=500))
         self.assertNotIn("MARGINAL", r.answer)
         self.assertNotIn("FAILED", r.answer)
+        # 2017 on a building other than a dwelling is 1000 V, like 2020 and 2023: 21 x 54.17775 = 1137.7 V fails.
+        # Most 1000 / 54.17775 = 18.46, so 18.
+        r = job(nec_edition=2017, **dict(common, mounted_on="commercial roof", modules_in_series=21))
+        self.assertEqual(state(r, "Code voltage limit"), "fail")
+        self.assertIn("1137.7 V of 1000 V", r.answer["FAILED"])
+        self.assertNotIn("Part IX", r.answer.get("MARGINAL", ""))
+        self.assertEqual(r.answer["has to stay under"], "1000 V, the code limit")
+        self.assertTrue(r.answer["modules per string"].startswith("21 to 18") or "18" in r.answer["modules per string"])
 
     def test_optimizers_and_microinverters_are_refused(self):
         for word, why in (("optimizers", "optimizer"), ("microinverters", "no DC string")):

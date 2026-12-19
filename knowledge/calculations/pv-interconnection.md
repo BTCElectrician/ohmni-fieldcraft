@@ -18,8 +18,8 @@ rules keep the two together under what the bus can take.
   main. With the two feeding from opposite ends, no spot on the bus can see
   both at full. Label the solar breaker so nobody moves it. On a
   center-fed panel it's allowed only in a dwelling, and there the solar
-  can sit at either end, not both (believed 705.12(B)(2)(3)(d) in 2017,
-  (B)(4) in 2023; check your book).
+  can sit at either end (2017 adds "not both"; believed 705.12(B)(2)(3)(d)
+  in 2017, (B)(4) in 2023; check your book).
 - **The sum of the breakers.** Every load breaker plus the solar breaker,
   not counting the main, no more than the bus. Works on a lightly loaded
   board. The panel gets a label saying it has more than one source and the
@@ -103,7 +103,7 @@ Each one has something the job has to check before you commit to it.
 
 | | NEC 2017 | NEC 2020 | NEC 2023 |
 | --- | --- | --- | --- |
-| Load-side busbar rules | 705.12(B)(2)(3)(a) to (c); center-fed dwelling at (d) | 705.12(B)(3), six methods (1) to (6); 120 percent at (B)(3)(2) | 705.12(B), six methods (1) to (6); 120 percent at (B)(2) |
+| Load-side busbar rules | 705.12(B)(2)(3)(a) to (c); center-fed dwelling at (d), solar at either end but not both; engineering supervision at (e) | 705.12(B)(3), six methods (1) to (6); 120 percent at (B)(3)(2); center-fed dwelling at (B)(3)(4), either end | 705.12(B), six methods (1) to (6); 120 percent at (B)(2); center-fed dwelling at (B)(4), either end |
 | Feeders and taps | 705.12(B)(2)(1) and (2) | 705.12(B)(1) and (2) | 705.12(A) |
 | Supply-side connections | 705.12(A): source devices against the service rating; 230.82(6) | 705.11: every source's continuous current against the service conductors; 230.82(6) | Same as 2020 |
 | Power control systems | Not in this edition | 705.13 | 705.13 |

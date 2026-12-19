@@ -39,7 +39,7 @@ from pathlib import Path
 from . import chicago, svg, tables
 from . import local_codes
 from .core import edge_pct, SQRT3, Check, Result, fmt, line_to_line, need, number_from_text, phase_of, register, yes_no
-from .display import gap, half_up, pair
+from .display import gap, half_up, operands, pair
 from .meter_csv import MeterCsvCapture
 
 # One summer weekday of 15 minute kW off a main, used to build the example and kept for the tests.
@@ -1468,10 +1468,12 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                 raise ValueError("The times came as one piece of text. Times have to be a list, one per reading, like "
                                  "[\"2026-07-14 15:00\", \"2026-07-14 15:15\"].")
             if len(ts) != len(vals):
-                raise ValueError(f"There are {len(vals)} readings and {len(ts)} times. They have to be two lists the "
+                count = (f"{len(vals)} reading{'' if len(vals) == 1 else 's'} and "
+                         f"{len(ts)} time{'' if len(ts) == 1 else 's'}")
+                raise ValueError(f"There {'is' if len(vals) == 1 else 'are'} {count}. They have to be two lists the "
                                  "same length, one time per reading. Ask for them again.")
             rows = list(zip(vals, ts))
-            where = f"{len(rows)} readings given with their times"
+            where = f"{len(rows)} reading{'' if len(rows) == 1 else 's'} given with their times"
         else:
             col_in = need(inputs, "column", str)
             if not _given(inputs, "time_column"):
@@ -1528,7 +1530,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
            "given", f"{fmt(limit)} A, the {governs}")
     if d["way"] == "30 day" and onsite:
         raise ValueError("The 30 day way with on-site generation or peak shaving is refused: the code does not allow "
-                         "the 30 day way there. A year of the utility's interval data is the way through: give it with "
+                         "the 30 day way there (believed 220.87, 2020 and later; whether 2017 says it too is not "
+                         "checked, and this pack refuses it on every edition). A year of the utility's interval data is the way through: give it with "
                          "data_source 'utility' and onsite_generation_kw.")
 
     # ---- power factor: a kW reading's is decided with the amps below, once the clamps are read
@@ -1937,7 +1940,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     # ---- the total
     existing = plus * MULT
     total = existing + new_a
-    r.step("Existing load", f"(highest phase + what the meter did not see) x {fmt(MULT)}", f"{_a(plus)} x {fmt(MULT)}",
+    plus_t, = operands(lambda p: p * MULT, (plus,), _a(existing))
+    r.step("Existing load", f"(highest phase + what the meter did not see) x {fmt(MULT)}", f"{plus_t} x {fmt(MULT)}",
            f"{_a(existing)} A")
     new_step("Total", "existing + new load as counted", f"{_a(existing)} + {_a(new_a)}", f"{_a(total)} A")
     pct_l = total / limit * 100.0

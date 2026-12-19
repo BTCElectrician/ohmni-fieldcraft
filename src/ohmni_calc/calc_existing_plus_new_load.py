@@ -301,7 +301,8 @@ def existing_plus_new_load(inputs: dict) -> Result:
                     + ". Give what was not running as load_not_running_kva, or confirm it ran.")
         if generation == "yes":
             r.check("No solar or peak shaving on the 30 day way", False, "The 30 day way is not allowed with a "
-                    "renewable system or peak shaving on the service. Get a year of maximum demand data.")
+                    "renewable system or peak shaving on the service (believed 220.87, 2020 and later; this pack "
+                    "holds it on every edition). Get a year of maximum demand data.")
         elif generation == "unknown":
             reasons_condition.append("Nobody has said whether solar, a generator in parallel, or peak shaving runs "
                                      "on this service. The 30 day way is not allowed with them; the one-line or the "

@@ -7,6 +7,7 @@ import math
 
 from . import chicago, pv_common, svg, tables
 from .core import Result, fmt, need, register, yes_no
+from .display import side_by_side
 
 EXAMPLE = {
     "voc_volts": 49.5,
@@ -101,6 +102,14 @@ def _voc_coefficient(inputs: dict, voc: float):
     if pct < 0.1:
         raise ValueError(f"{v:g} V/C on a {voc:g} V module is {pct:.3f} %/C, under what modules print. Read it back.")
     return pct, f"{v:g} V/C ({pct:.3f} %/C on {voc:g} V)"
+
+
+def _of(volts: float, limit: float) -> str:
+    """'559.2 V of 600 V'. A string over its limit never prints at it: 600.004 V of 600.000 V, not 600.0 V of 600 V."""
+    shown, lim = f"{volts:.1f}", f"{limit:g}"
+    if volts > limit + 1e-9:
+        shown, lim = side_by_side(volts, limit, shown, lim)
+    return f"{shown} V of {lim} V"
 
 
 def _table_factor(t_c: float):
@@ -236,23 +245,27 @@ def pv_string_voltage(inputs: dict) -> Result:
     r.step("Most modules per string", "limit / Voc per module on the coldest morning, rounded down",
            f"{limit:g} / {voc_cold:.2f} = {limit / voc_cold:.3f}", str(max_n))
 
-    r.check(f"Highest string voltage against the inverter's maximum input: {string_max:.1f} V of {inv_max:g} V",
+    r.check(f"Highest string voltage against the inverter's maximum input: {_of(string_max, inv_max)}",
             string_max <= inv_max + 1e-9,
             f"{n} modules x {voc_cold:.2f} V on a {cold_said} morning. Over the inverter's maximum input, the "
             "inverter can be damaged and its listing no longer covers it." if string_max > inv_max + 1e-9 else
             f"{n} modules x {voc_cold:.2f} V on a {cold_said} morning.")
     if part_ix and string_max <= code_limit + 1e-9:
         # held, not failed: NEC 2017 allows it off a building, under Part IX, which this calculator does not work
-        r.check(f"Code voltage limit: {string_max:.1f} V of {code_limit:g} V on {pv_common.LOCATION_WORDS[where]}",
+        r.check(f"Code voltage limit: {_of(string_max, code_limit)} on {pv_common.LOCATION_WORDS[where]}",
                 True, "MARGINAL. Over 1000 V in NEC 2017 also takes Part IX of Article 690 (believed to match 690.7 "
                 "and Part IX), which this calculator does not work. Have the engineer of record confirm the over-1000 V "
                 "design.")
     else:
-        r.check(f"Code voltage limit: {string_max:.1f} V of {code_limit:g} V on {pv_common.LOCATION_WORDS[where]}",
+        r.check(f"Code voltage limit: {_of(string_max, code_limit)} on {pv_common.LOCATION_WORDS[where]}",
                 string_max <= code_limit + 1e-9,
-                f"Believed to match 690.7 in NEC {ed}; check your book.")
+                f"Believed to match 690.7 in NEC {ed}; check your book."
+                + (" NEC 2023 also has 690.31(G) for dc circuits over 1000 V on the outside of a building other than "
+                   "a dwelling, only with no habitable rooms in it and under 10 ft above grade (believed to match; "
+                   "check your book). This calculator does not work it; have the engineer of record confirm."
+                   if ed == 2023 and where == "building" and string_max > code_limit + 1e-9 else ""))
     if mod_max is not None:
-        r.check(f"Module maximum system voltage: {string_max:.1f} V of {mod_max:g} V", string_max <= mod_max + 1e-9,
+        r.check(f"Module maximum system voltage: {_of(string_max, mod_max)}", string_max <= mod_max + 1e-9,
                 "The module's listing sets the most voltage it may sit in.")
     else:
         r.warn("The module's own maximum system voltage (600, 1000 or 1500 V on its label) was not given. Check the "
@@ -393,7 +406,8 @@ def pv_string_voltage(inputs: dict) -> Result:
         ("Voltage limits", "600 V dwellings, 1000 V other buildings, 1500 V off buildings; over 1000 V also takes "
          "Part IX",
          "600 V dwellings, 1000 V other buildings, 1500 V off buildings",
-         "600 V dwellings, 1000 V other buildings, 1500 V off buildings"),
+         "600 V dwellings, 1000 V other buildings, 1500 V off buildings; new 690.31(G) lets dc circuits over 1000 V "
+         "on the outside of a building other than a dwelling under conditions, not worked here"),
     ])) + " " + pv_common.EDITION_NOTE + " Your city or state may amend it; check your local rules.")
     r.warn("This works one string's voltage. Current, wire and fuses are pv-circuit; where the solar ties in is "
            "pv-interconnection.")

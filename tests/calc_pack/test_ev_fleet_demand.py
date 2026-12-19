@@ -46,9 +46,13 @@ def test_hand_case_energy_covers_the_night():
 
 
 def test_failure_hand_case_setpoint_too_low_for_the_night():
-    # 300 kVA is 360.8 A; the chargers get 859.7 x (360.8 - 30) / 1,034.0 = 275.1 kVA against 360 kW.
+    # 300 kVA is 360.84 A; the chargers get 859.68 x (360.84 - 30) / 1,034.03 = 275.1 kVA against 360 kW.
     r = run(management={"setpoint_kva": 300})
     assert states(r)["Energy for the night"] == "fail"
+    # The line shows the figures it used, so it redoes: 859.7 x (360.8 - 30.0) / 1,034.0 gave 275.0, not 275.1.
+    step = next(s for s in r.steps if s.label == "What the chargers can take")
+    assert (step.substitution, step.result) == ("859.68 x (360.84 - 30.0) / 1,034.03", "275.1 kVA")
+    assert round(859.68 * (360.84 - 30.0) / 1034.03, 1) == 275.1
     assert "Short by 84.9 kW" in next(c.detail for c in r.checks if c.name == "Energy for the night")
 
 

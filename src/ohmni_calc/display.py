@@ -47,6 +47,35 @@ def pair(a: float, b: float, places: int = 1) -> tuple:
     return half_up(a, p), half_up(b, p)
 
 
+def side_by_side(a: float, b: float, shown_a: str, shown_b: str) -> tuple:
+    """Two figures of a failed comparison as the calculator prints them, unless that prints them equal, or in the
+    wrong order: then both at the decimals that tell them apart (`pair`). 960.03 A over 960 A prints as 960.03 A
+    against 960.00 A, not 960 A against 960 A. A passed comparison never needs it: rounding keeps a figure at or
+    under its limit at or under it."""
+    pa, pb = float(shown_a.replace(",", "")), float(shown_b.replace(",", ""))
+    if (pa > pb) == (a > b) and (pa < pb) == (a < b):
+        return shown_a, shown_b
+    return pair(a, b)
+
+
+def operands(compute, values, shown: str, places: int = 1, show=None) -> list:
+    """The figures of a worked line printed so a person can redo it: each at `places` decimals, raised together
+    (never past a figure's own decimals) until `compute` on the printed figures, printed by `show` (the tenth, a
+    half up, by default), gives the printed result `shown`. 460.04 x 1.25 prints as 460.04 x 1.25 = 575.1 A, not
+    460.0 x 1.25 = 575.1 A."""
+    show = show or (lambda x: half_up(x, 1))
+
+    def own(x):
+        exponent = _settled(x).normalize(context=_WIDE).as_tuple().exponent
+        return max(places, -exponent if isinstance(exponent, int) else places)
+
+    for p in range(places, MAX_PLACES + 1):
+        texts = [half_up(x, min(p, own(x))) for x in values]
+        if show(compute(*(float(t.replace(",", "")) for t in texts))) == shown:
+            return texts
+    return [half_up(x, min(MAX_PLACES, own(x))) for x in values]
+
+
 def gap(x: float, places: int = 1) -> str:
     """A difference such as 'over by' or 'under by': a figure that is not zero never prints as zero."""
     return half_up(x, places_apart(x, 0.0, places))

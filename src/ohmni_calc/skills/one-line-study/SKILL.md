@@ -1,6 +1,6 @@
 ---
 name: ohmni-one-line-study
-description: Run a whole-job study with an electrician from their one-line: fault current, feeder loading, and voltage drop at every board, each checked against its interrupting rating, its ampacity and breaker, and the drop lines, plus the main and the transformer against the whole load, by building their distribution as a tree, running the Ohmni one-line-study calculator, and showing the worksheet and a one-line diagram with three numbers at every board. Use when they want to check a whole service or distribution system, several panels at once, or asks "is anything on this job undersized."
+description: Run a whole-job study with an electrician from their one-line, covering fault current, feeder loading, and voltage drop at every board, each checked against its interrupting rating, its ampacity and breaker, and the drop lines, plus the main and the transformer against the whole load, by building their distribution as a tree, running the Ohmni one-line-study calculator, and showing the worksheet and a one-line diagram with three numbers at every board. Use when they want to check a whole service or distribution system, several panels at once, or asks "is anything on this job undersized."
 ---
 
 # One-line study

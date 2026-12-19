@@ -63,8 +63,8 @@ seconds**, at 208 V three-phase.
 2. Running kVA: 8 ÷ 0.95 = 8.42; 1.732 × 208 × 14 ÷ 1000 = 5.04;
    2 ÷ 0.95 = 2.11; 1.732 × 208 × 7.5 ÷ 1000 = 2.70. Total **18.27 kVA** of 30.
 3. Cooler start: 1.732 × 208 × 91 ÷ 1000 = 32.8 kVA, plus the others'
-   13.2 kVA = **46 kVA**, against the 50 kVA surge. It starts.
-4. Pump start: 2 × 8.99 = 18.0 kVA plus 15.6 kVA = 33.6 kVA. It starts.
+   13.23 kVA = **46 kVA**, against the 50 kVA surge. It starts.
+4. Pump start: 2 × 8.99 = 18.0 kVA plus 15.57 kVA = 33.6 kVA. It starts.
 5. Energy in a day: 8 × 12 + 4.29 × 16 + 2 × 24 + 2.7 × 2 = **218 kWh**,
    or 9.08 kW on average.
 6. Runtime: 108 ÷ 9.08 = **about 11.9 hours**. With everything on at once,

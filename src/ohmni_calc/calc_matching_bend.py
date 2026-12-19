@@ -12,6 +12,7 @@ import math
 from . import chicago, local_codes, methods, svg, tables
 from .calc_offset_bend import _Spots, _trace, _vdim, angle_input, inch_input
 from .core import Result, fmt, inches, need, register
+from .display import gap as gap_in
 
 # Outside diameters the pack's conduit_od_in table does not carry. EMT and rigid come from that table.
 tables.TABLES.setdefault("conduit_od_imc_pvc_in", {
@@ -461,6 +462,12 @@ def matching_bend(inputs: dict) -> Result:
     return r
 
 
+def _overlap(x: float) -> str:
+    """How far the pipes run into each other, never printed as 0": under 1/32 inch it is given in thousandths."""
+    shown = inches(x)
+    return shown if shown != '0"' else f"{gap_in(x, 3)} in"
+
+
 def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n, rad, half_t):
     """One bend, a 90 or any angle: the new pipe concentric with the existing bend, or one shot on its own shoe."""
     angle, side, s, r_e, x0, y_n = lay["angle"], lay["side"], lay["s"], lay["r_e"], lay["x0"], lay["y_n"]
@@ -468,7 +475,9 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     r_t = r_e - s if side == "inside" else r_e + s
     r.step("New pipe radius that keeps the gap (concentric)",
            "existing radius - spacing (inside)" if side == "inside" else "existing radius + spacing (outside)",
-           f"{r_e:.3f} {'-' if side == 'inside' else '+'} {s:.3f}", f"{r_t:.3f} in ({inches(max(r_t, 0))})")
+           f"{r_e:.3f} {'-' if side == 'inside' else '+'} {s:.3f}",
+           f"{r_t:.3f} in ({inches(r_t)})" if r_t > 0 else
+           f"none: the spacing is {s - r_e:.3f} in more than the existing radius")
     if method is None:
         method = "concentric"
         r.step("How the new pipe is bent", "not given: concentric with the existing bend, so the gap holds all the "
@@ -499,14 +508,23 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
             seg = "" if pvc_n else f"; to segment it, open the gap to {_up(g_seg)} or more"
             fix = (f"Open the gap to {_up(g_need)} or more.{one_note}{seg}. Or bend it on its own shoe "
                    "(new_bend: shoe) and rerun to check it clears.")
-        r.check(cname, False, f"To keep a {inches(gap)} gap on the {side} it would bend at {inches(max(r_t, 0))}, under "
-                f"the {inches(low)} the code table gives as the tightest {'heat bend' if pvc_n else 'bend'} for {ts_n} inch. "
-                f"It cannot follow this bend. {fix}")
+        tightest = f"{inches(low)} the code table gives as the tightest {'heat bend' if pvc_n else 'bend'} for {ts_n} inch"
+        if r_t > 0:
+            r.check(cname, False, f"To keep a {inches(gap)} gap on the {side} it would bend at {inches(r_t)}, under "
+                    f"the {tightest}. It cannot follow this bend. {fix}")
+            needs = f"the new pipe would need a {inches(r_t)} radius, under the {inches(low)} minimum for {ts_n} inch"
+        else:
+            # the spacing is more than the existing radius: no radius at all keeps the gap (fuzzing, 2026-12-18)
+            r.check(cname, False, f"To keep a {inches(gap)} gap on the {side} the new pipe would need a radius under "
+                    f"zero: the spacing is more than the existing radius. The code table gives {inches(low)} as the "
+                    f"tightest {'heat bend' if pvc_n else 'bend'} for {ts_n} inch. It cannot follow this bend. {fix}")
+            needs = (f"no radius keeps a {inches(gap)} gap on the inside of this bend (the minimum for {ts_n} inch is "
+                     f"{inches(low)})")
         flags.append(("fail", "radius under the minimum"))
-        r.answer = {"matching bend": f"NO, the new pipe would need a {inches(max(r_t, 0))} radius, under the "
-                                     f"{inches(low)} minimum for {ts_n} inch. {fix}",
+        r.answer = {"matching bend": f"NO, {needs}. {fix}",
                     "centerline spacing": f"{inches(s)} ({s:.3f} in)"}
-        lay.update(how="none", new=None, rows=[], headline=f"Cannot follow: needs R {inches(max(r_t, 0))}, minimum "
+        lay.update(how="none", new=None, rows=[], headline=(f"Cannot follow: needs R {inches(r_t)}" if r_t > 0 else
+                                                                "Cannot follow: no radius keeps the gap") + ", minimum "
                    f"{inches(low)}")
         lay["existing"] = _trace((x0 - _lead(lay), 0.0), 0.0, _old_ops(lay, n_e, _lead(lay), _lead(lay)))[0]
         return
@@ -532,6 +550,10 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         how = "segment"
     r_n = r_t if how in ("heat", "segment") else r_s
     lay["how"], lay["r_n"] = how, r_n
+    # Under the segment minimum with no shoe given, only a one-shot shoe of the concentric radius makes it: the bend
+    # is worked as that smooth arc, with no shots, and its marks are the ones a one-shot bend gives.
+    shoe_only = how == "segment" and r_t < oth_n - 1e-9 and r_s is None
+    segmented = how == "segment" and not shoe_only
 
     # ---- the new start, and the shots
     x_s = x0 + (r_t - r_n) * half_t
@@ -545,7 +567,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         raise ValueError(f"The new bend would start {inches(-x_s)} behind the end of the new pipe. Measure from a "
                          "point farther back on the new pipe (a coupling or a mark) and give that.")
     rows = []
-    if how == "segment":
+    if segmented:
         if shots_in is not None:
             n = shots_in
             r.step("Shots", "as given", f"{n}", f"{n}")
@@ -591,10 +613,10 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     gain = 2 * tangent - developed
     r.step("Start of bend to the corner (where the two straight centerlines cross)", "radius x tan(angle / 2)",
            f"{r_n:.3f} x {half_t:.4f}", f"{tangent:.3f} in ({inches(tangent)})")
-    r.step("Gain", "2 x (start to corner) - " + ("shots x spacing" if how == "segment" else "developed length"),
+    r.step("Gain", "2 x (start to corner) - " + ("shots x spacing" if segmented else "developed length"),
            f"2 x {tangent:.3f} - {developed:.3f}", f"{gain:.3f} in ({inches(gain)})")
     middle = x_s + developed / 2
-    if how in ("one shot", "form"):
+    if how in ("one shot", "form") or shoe_only:
         r.step("Middle of the bend, on the pipe", "start + developed length / 2", f"{x_s:.3f} + {developed:.3f} / 2",
                f"{middle:.3f} in ({inches(middle)}) {from_where}")
     back = None
@@ -616,7 +638,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     # both pipes turn the same way; the side only moves the new pipe over and changes its radius. The new pipe's
     # straight runs in from before both starts: a shoe bigger than the concentric radius starts before the existing.
     x_in = min(x0, x_s) - lead
-    new_ops = (_segment_ops(x_s - x_in, r_t, angle, lay["shots"], lead) if how == "segment"
+    new_ops = (_segment_ops(x_s - x_in, r_t, angle, lay["shots"], lead) if segmented
                else [("line", x_s - x_in), ("arc", r_n, angle), ("line", lead)])
     new = _trace((x_in, y_n), 0.0, new_ops)[0]
     _clearance(r, flags, lay, new, olds)
@@ -625,7 +647,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     lay["rows"] = rows
     lay["start"] = x_s
     past = "past" if x_s >= x0 else "before"      # a shoe bigger than the concentric radius starts before the existing
-    if how == "segment":
+    if segmented:
         lay["headline"] = (f"{_shots(lay['shots'])} of {_deg(lay['per'])} deg, {inches(lay['d'])} apart, "
                            f"R {inches(r_t)}")
     elif how == "heat":
@@ -635,13 +657,11 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
             if abs(x_s - x0) >= 1 / 32 else f"One shot on R {inches(r_n)}"
 
     # ---- the answer, headline first
-    only_shoe = any(w == "only a matching shoe makes it" for _, w in flags)
-    lay["shot_marks"] = how == "segment" and not only_shoe
-    if only_shoe:
+    lay["shot_marks"] = segmented
+    if shoe_only:
         head = (f"Only a one-shot shoe of {inches(r_t)} makes it: segment bends need at least {inches(oth_n)} for "
                 f"{ts_n} inch")
         lay["headline"] = f"Only a one-shot {inches(r_t)} shoe makes it"
-        lay["rows"] = [rows[0], rows[-1]]           # no shot marks: the picture and the DXF list none either
     elif how == "segment":
         head = (f"Segment-bend it: {_shots(lay['shots'])} of {_deg(lay['per'])} degrees, {inches(lay['d'])} apart, "
                 f"centerline radius {inches(r_t)}")
@@ -666,10 +686,10 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     r.answer["start mark"] = start_words if lay["ref"] else (
         "square across from where the existing bend starts" if abs(x_s - x0) < 1e-9 else
         f"{inches(abs(x_s - x0))} {past} the line square across from where the existing bend starts")
-    if how == "segment" and not only_shoe:
+    if segmented:
         r.answer["shot marks"] = (", ".join(inches(v) for _, _, v in lay["rows"][1:-1]) + f" {from_where}, each the "
                                   "middle of its shot")
-    if how in ("one shot", "form"):
+    if how in ("one shot", "form") or shoe_only:
         r.answer["middle of the bend"] = f"{inches(middle)} {from_where}"
     r.answer["end of bend"] = f"{inches(end)} {from_where}"
     r.answer["new radius"] = f"{inches(r_n)} centerline ({r_n:.3f} in)"
@@ -688,7 +708,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         r.warn("Each shot mark is the middle of that shot. Put the same point of the bender on every one: its "
                "center-of-bend mark (on most hand benders the rim notch or teardrop; check your bender's "
                "instructions). Not the arrow, which marks where a bend starts on a stub.")
-    elif how == "one shot" or only_shoe:
+    elif how == "one shot" or shoe_only:
         r.warn("The start mark is where the bend begins, and most benders do not mark that point. "
                + ("For this 90, put your bender's back-of-90 mark (usually the star) on the back-of-90 line, or take "
                   "your bender's own take-up off the back-of-90 figure and use the arrow. "
@@ -798,9 +818,9 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
     r.step("Tightest wall to wall gap through both bends", "closest centerlines - existing OD / 2 - new OD / 2, "
            "worked along the whole offset" + (" at each end of the new radius" if lo != hi else ""),
            "; ".join(f"radius {rn:g}: {g:.3f}" for g, rn in sorted(gaps, key=lambda t: t[1])),
-           f"{worst[0]:.3f} in")
+           f"{worst[0]:.3f} in" if worst[0] >= 0 else f"none: {_overlap(-worst[0])} into each other")
     if best[0] < -1e-9:
-        r.check(cname, False, f"The pipes hit in the bends: the closest they come is {inches(-best[0])} into each other "
+        r.check(cname, False, f"The pipes hit in the bends: the closest they come is {_overlap(-best[0])} into each other "
                 "at the best radius. Open the gap and rerun.")
         flags.append(("fail", "pipes hit in the bends"))
         words = "NO, the pipes hit in the bends"
@@ -918,10 +938,11 @@ def _clearance(r, flags, lay, new, olds):
     gap = lay["gap"]
     r.step("Tightest wall to wall gap through the bend", "closest centerlines - existing OD / 2 - new OD / 2, worked "
            "along the whole bend" + (", with the existing start at each end of its range" if len(olds) > 1 else ""),
-           f"{c:.4f} - {lay['od_e']:g} / 2 - {lay['od_n']:g} / 2", f"{tight:.3f} in")
+           f"{c:.4f} - {lay['od_e']:g} / 2 - {lay['od_n']:g} / 2",
+           f"{tight:.3f} in" if tight >= 0 else f"none: {_overlap(-tight)} into each other")
     name = "Pipes clear through the bend"
     if tight < -1e-9:
-        r.check(name, False, f"The pipes hit in the bend: {inches(-tight)} into each other at the tightest point. "
+        r.check(name, False, f"The pipes hit in the bend: {_overlap(-tight)} into each other at the tightest point. "
                 + ("A tight shoe on the inside cuts into a big sweep. Bend it concentric instead."
                    if lay["how"] in ("one shot", "form") else "Use more shots, or open the gap."))
         flags.append(("fail", "pipes hit in the bend"))

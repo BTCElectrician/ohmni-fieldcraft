@@ -13,6 +13,7 @@ import math
 
 from . import core, svg, tables
 from .core import Result, fmt, need, register
+from .display import side_by_side
 
 tables.TABLES.setdefault("ess_code_letter_kva_per_hp", {
     "basis": "rule",
@@ -128,7 +129,7 @@ def _loads(inputs, sys_volts, sys_phase, defaults) -> list:
     for i, row in enumerate(raw):
         if not isinstance(row, dict):
             raise ValueError(f"Load row {i + 1} has to be a set of named values: name, running_kw, hours_per_day.")
-        name = core.worksheet_line(str(row.get("name") or f"load {i + 1}").strip())[:40] or f"load {i + 1}"
+        name = core.worksheet_line(str(core.name_text(row.get("name"), f"loads[{i}].name") or f"load {i + 1}").strip())[:40] or f"load {i + 1}"
         kw = _row_need(row, i, "running_kw", minimum=0.001, maximum=100000) if _given(row, "running_kw") else None
         kva = _row_need(row, i, "running_kva", minimum=0.001, maximum=100000) if _given(row, "running_kva") else None
         amps = _row_need(row, i, "amps", minimum=0.01, maximum=100000) if _given(row, "amps") else None
@@ -138,6 +139,8 @@ def _loads(inputs, sys_volts, sys_phase, defaults) -> list:
             phase = core.phase_of(row["phase"], f"loads[{i}].phase")
         elif volts_given and sys_phase == 3 and not _near(volts, sys_volts):
             phase = 1   # a 120 V or 277 V load on a three-phase side is single-phase, line to neutral
+        elif volts_given and _line_to_neutral(volts):
+            phase = 1   # 120 or 277 V is never three-phase line to line, whatever the backup side is
         else:
             phase = sys_phase
         if amps is not None and (volts is None or phase is None):
@@ -285,11 +288,20 @@ def _near(a, b) -> bool:
     return abs(a - b) <= 0.1 * b
 
 
+def _line_to_neutral(volts) -> bool:
+    """A voltage the engine refuses as three-phase line to line (120, 277...): only a single-phase load runs on it."""
+    try:
+        core.line_to_line(volts, 3)
+    except ValueError:
+        return True
+    return False
+
+
 def _line_setup(r, rows, sys_volts, sys_phase):
     """Which lines each load can land on. Returns (lines, mult) when any load sits on fewer than all the lines of the
     backup side, else None (every load is spread evenly, and kVA added straight is exact)."""
     if sys_phase is None:
-        if any(m["phase_given"] and m["phase"] == 1 for m in rows) or any(m["line"] for m in rows):
+        if any(m["phase"] == 1 for m in rows) or any(m["line"] for m in rows):
             r.warn("Some loads are single-phase, but the backup side's voltage and phase were not given, so they are "
                    "added in kVA against the whole inverter. On a three-phase or 120/240 inverter a single-phase load "
                    "loads one or two lines only. Give backup_volts and backup_phase to check each line.")
@@ -536,7 +548,8 @@ def calculate(inputs: dict) -> Result:
         r.check(name, True, f"{fmt(run_kva, 2)} kVA{per_line} against the {fmt(inv)} kVA continuous rating "
                             f"({fmt(100 * run_kva / inv, 0)} percent).")
     elif run_kva_light > inv + 1e-9:
-        r.check(name, False, f"{fmt(run_kva_light, 2)} kVA{per_line} even at the light end, over the {fmt(inv)} kVA "
+        shown, lim = side_by_side(run_kva_light, inv, fmt(run_kva_light, 2), fmt(inv))
+        r.check(name, False, f"{shown} kVA{per_line} even at the light end, over the {lim} kVA "
                              "continuous rating. Shed a load from the backup panel, move single-phase loads to "
                              "other lines, or add inverter capacity.")
     else:
@@ -587,7 +600,8 @@ def calculate(inputs: dict) -> Result:
             r.check(cname, True, f"MARGINAL. {fmt(heavy, 1)} kVA is over the {fmt(inv)} kVA continuous rating and "
                                  f"within the surge. A {m['starts']} ramp can outlast the surge: read the ramp time.")
         elif light > cap + 1e-9:
-            r.check(cname, False, f"{fmt(light, 1)} kVA{per_line} even at the light end, over {what}, {fmt(cap, 1)} "
+            shown, lim = side_by_side(light, cap, fmt(light, 1), fmt(cap, 1))
+            r.check(cname, False, f"{shown} kVA{per_line} even at the light end, over {what}, {lim} "
                                   "kVA. Start it with fewer loads on, a soft starter or drive, or more inverter.")
         else:
             gaps = []

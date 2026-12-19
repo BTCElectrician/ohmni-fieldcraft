@@ -193,6 +193,10 @@ for (const [key, job] of Object.entries(input)) {
   else if (job.op === "inline") out[key] = S.inlineMd(job.text);
   else if (job.op === "page") out[key] = S.parseMarkdown(job.text).map(shown).join("\\n");
   else if (job.op === "list") out[key] = S.listValues(job.text, job.numbers);
+  else if (job.op === "plain") out[key] = S.plain(job.text, job.known ? new Set(job.known) : undefined);
+  else if (job.op === "named") out[key] = S.namedInputs(job.text);
+  else if (job.op === "names") out[key] = [...S.inputNames(job.value, new Set())];
+  else if (job.op === "fresh") out[key] = S.freshIds(job.item, job.rows);
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -317,3 +321,89 @@ def test_page_list_boxes_keep_each_entry_whole():
     assert got["words"] == ["Fictional geometry only; no table value, asserted", "second note"]
     assert got["numbers"] == [430, 445, 460, 0, -1.5, "x"]
     assert got["empty"] == []
+
+
+def test_page_says_refusals_in_plain_words():
+    """Messages written for an agent or by the toolkit's input checker read plainly on the page."""
+    known = ["hp", "motor_type", "power_factor", "phase_harmonic_bound_a", "ambient_c", "loads", "apparent_va"]
+    cases = {
+        "Input 'hp' is negative (-5). Read it back and ask for the real value.":
+            "“HP” is negative (-5). Check it and give the real value.",
+        "1,000,000 hp is not a row of the motor table at 208 V. Ask the user to read the horsepower off the nameplate.":
+            "1,000,000 hp is not a row of the motor table at 208 V. Read the horsepower off the nameplate.",
+        "Input 'motor_type' is 'abc'. Give squirrel cage or wound rotor. Ask the user; it is on the nameplate.":
+            "“Motor type” is 'abc'. Give squirrel cage or wound rotor. It is on the nameplate.",
+        "Input 'phase_harmonic_bound_a.A' is negative (-5). Read it back and ask for the real value.":
+            "“Phase harmonic bound (A) › A” is negative (-5). Check it and give the real value.",
+        "Supply power_factor as a nonnegative number.": "Supply “Power factor” as a nonnegative number.",
+        "Missing input: ambient_c or ambient_f. Ask the user how hot it gets.":
+            "Missing input: “Ambient (°C)” or “Ambient (°F)”. Check how hot it gets.",
+        "Read it back: is it in VA or W? Ask.": "Check it: is it in VA or W?",
+        "Read it back off the maker's sheet.": "Read it off the maker's sheet.",
+        "Read it back and check the trade size.": "Check it and check the trade size.",
+        "Ask the user, and give it as raceways.": "Give it as raceways.",
+        "Ask the user, or leave it off.": "Check it, or leave it off.",
+        "If none, ask the user for that bend's angle.": "If none, give that bend's angle.",
+        "Missing input: new_trade_size. Ask the new pipe's trade size. Do not guess: the spacing goes with it.":
+            "Missing input: “New trade size”. Give the new pipe's trade size. The spacing goes with it.",
+        "Input 'loads[1].apparent_va' is negative (-5). Read it back and ask for the real value.":
+            "“Load 2 › Apparent (VA)” is negative (-5). Check it and give the real value.",
+        "Input 'output_kw' is not a number I can read: 'abc'. This input is in kw. Give the number in that unit.":
+            "“Output (kW)” is not a number I can read: 'abc'. This input is in kW. Give the number in that unit.",
+        "Power factor is a decimal, like 0.85. If the user said 85, ask whether they meant 0.85.":
+            "Power factor is a decimal, like 0.85. If you said 85, check whether you meant 0.85.",
+        "They have to be two lists the same length.": "They have to be two lists the same length.",
+        # The toolkit's input checker (pydantic) words.
+        "load.voltage_v: Field required": "Missing input: “Load › Voltage (V)”.",
+        "candidates.0.ratings_kva.0: String should match pattern '^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,12})?$'":
+            "Candidate 1 › Ratings (kVA) 1: Write a plain number, such as 175 or 0.25, with no units, commas, minus sign "
+            "or exponent.",
+        "conductor_groups.0.ordinary_insulated_count: Input should be a valid integer, unable to parse string as an integer":
+            "Conductor group 1 › Ordinary insulated count: Write a whole number.",
+        "source_refs: List should have at least 1 item after validation, not 0": "Source refs: Give at least one.",
+        "Value error, reserve and candidates belong to size_from_load mode":
+            "Reserve and candidates belong to size from load mode.",
+    }
+    got = _site_js({raw: {"op": "plain", "text": raw, "known": known} for raw in cases})
+    assert got == cases
+
+
+def test_page_adds_a_box_only_for_a_top_level_input():
+    got = _site_js({
+        # Inside a row (load.voltage_v, candidates.0.ratings_kva): not a box to add at the top of the form.
+        "row": {"op": "named", "text": "load.voltage_v: Field required"},
+        "list": {"op": "named", "text": "candidates.0.ratings_kva: List should have at least 1 item"},
+        "top": {"op": "named", "text": "Missing input: height_above_roof_in. The run is on a roof."},
+        "names": {"op": "names", "value": {"hp": 10, "loads": [{"apparent_va": 1, "fault": {"sccr_a": 2}}]}},
+    })
+    assert got["row"] == [] and got["list"] == []
+    assert got["top"] == ["height_above_roof_in"]
+    assert sorted(got["names"]) == ["apparent_va", "fault", "hp", "loads", "sccr_a"]
+
+
+def test_a_field_with_one_fixed_word_is_a_menu():
+    # conduit-fill-2023 takes reference_edition "2023" only (a one-value Literal, "const" in its schema).
+    assert build_site.tool_entry("conduit-fill-2023")["fields"]["reference_edition"]["choices"] == ["2023"]
+
+
+def test_an_added_row_gets_its_own_id():
+    # Card 02's "Add another" copied row 1 with its group ID, and the run was refused "Group IDs must be unique".
+    card = next(card for card in _cards() if card["number"] == "02")
+    inputs = copy.deepcopy(_manifest()["inputs"][card["number"]])
+    groups = inputs["conductor_groups"]
+    first = groups[0]
+    got = _site_js({
+        "second": {"op": "fresh", "item": first, "rows": groups},
+        "third": {"op": "fresh", "item": first, "rows": [*groups, dict(first, group_id=f"{first['group_id']}-2")]},
+        "kept": {"op": "fresh", "item": {"id": "A", "tag_id": "", "name": "x"}, "rows": [{"id": "B"}]},
+        "plain": {"op": "fresh", "item": {"id": "A", "loads_id": "L", "count": 2}, "rows": [{"id": "A", "loads_id": "L"}]},
+    })
+    assert got["second"] == dict(first, group_id=f"{first['group_id']}-2")
+    assert got["third"]["group_id"] == f"{first['group_id']}-3"
+    assert got["kept"] == {"id": "A", "tag_id": "", "name": "x"}
+    assert got["plain"] == {"id": "A-2", "loads_id": "L-2", "count": 2}
+    # The form with the added row runs instead of being refused for a repeated ID.
+    tool = _manifest()["tools"][card["tool"]]
+    groups.append(got["second"])
+    outcome = _run(tool["kind"], card["tool"], inputs)
+    assert outcome["ok"], outcome

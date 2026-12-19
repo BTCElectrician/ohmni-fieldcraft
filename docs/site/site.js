@@ -72,36 +72,68 @@
     return Promise.all([getJson("cards.json"), getJson("py/manifest.json")]);
   }
 
+  // One row of a list, named as the form names it: "Loads" -> "Load 1", "Boundaries" -> "Boundary 1".
+  function singular(text) {
+    return text.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
+  }
+
   // An input path such as sources[0].kind, written the way the form shows it.
   function pathLabel(path) {
     const out = [];
     for (const part of path.split(".")) {
       const m = part.match(/^([a-z][a-z0-9_]*)\[(\d+)\]$/);
-      if (m) out.push(`${label(m[1])} ${Number(m[2]) + 1}`);
-      else if (/^\d+$/.test(part) && out.length) out[out.length - 1] += ` ${Number(part) + 1}`;
+      if (m) out.push(`${singular(label(m[1]))} ${Number(m[2]) + 1}`);
+      else if (/^\d+$/.test(part) && out.length) out[out.length - 1] = `${singular(out[out.length - 1])} ${Number(part) + 1}`;
       else out.push(label(part));
     }
     return out.join(" › ");
   }
 
-  const PATH = "[a-z][a-z0-9_]*(?:\\[\\d+\\])?(?:\\.[a-z][a-z0-9_]*(?:\\[\\d+\\])?)*";
-  const SNAKE = "[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?:\\[\\d+\\])?(?:\\.[a-z][a-z0-9_]*(?:\\[\\d+\\])?)*";
+  const PATH = "[a-z][a-z0-9_]*(?:\\[\\d+\\])?(?:\\.[a-zA-Z][a-z0-9_]*(?:\\[\\d+\\])?)*";
+  const SNAKE = "[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?:\\[\\d+\\])?(?:\\.[a-zA-Z][a-z0-9_]*(?:\\[\\d+\\])?)*";
+  const MEASURED = /_(in|ft|a|amps|v|volts|kw|kva|kwh|va|pct|percent|c|f|hp)$/;
 
-  // The engine's messages are written for an agent at a command line. On the web, name the boxes as the
-  // form shows them and drop the lines meant only for the agent (ask the user, read it back).
+  // A replacement word keeps the case of the word it replaces, so "..., and ask for" stays lower case.
+  const sameCase = (original, word) => (/^[a-z]/.test(original) ? word.charAt(0).toLowerCase() : word.charAt(0).toUpperCase()) + word.slice(1);
+  const BACK = "(it|them|that|this|the [a-z ]+?) back(?: to (?:them|the user))?";
+
+  // The calculators' messages are written for an agent at a command line, and the older toolkit tools
+  // report in their input checker's own words. On the web, name the boxes as the form shows them, drop the
+  // lines meant only for the agent (ask the user, read it back) and say the checker's words plainly.
+  // `known` holds the input names anywhere in the form.
   function plain(message, known) {
-    const isKnown = (key) => !known || /[.[]/.test(key) || known.has(key) || /_(in|ft|a|amps|v|volts|kw|kva|kwh|va|pct|percent|c|hp)$/.test(key);
+    const isKnown = (key) => !known || /[.[]/.test(key) || known.has(key) || MEASURED.test(key);
     let text = String(message)
+      .replace(/^([a-z][a-z0-9_]*(?:\.[a-zA-Z0-9_]+)*): Field required\.?$/, (_, path) => `Missing input: “${pathLabel(path)}”.`)
+      .replace(/\bString should match pattern '\^\(\?:0\|\[1-9\][^']*'/g,
+        "Write a plain number, such as 175 or 0.25, with no units, commas, minus sign or exponent")
+      .replace(/\bInput should be a valid integer(?:, unable to parse [^.]*)?/g, "Write a whole number")
+      .replace(/\bList should have at least 1 item after validation, not 0\b/g, "Give at least one")
+      .replace(/\b(?:Value error|Assertion failed), /g, "")
       .replace(/\s*(See|Compare it to|Check the names against|compare the names and shapes to|Run):?\s*python3? -m ohmni_calc[^.]*\.?/gi, "")
       .replace(/\s*Run `fieldcraft tools`[^.]*\.?/g, "")
       .replace(/\s*Ask the user for (it|them)\.?/gi, "")
+      .replace(/\s*Do not guess:\s*(\w)/gi, (_, c) => ` ${c.toUpperCase()}`)
       .replace(/\s*Do not guess\.?/gi, "")
-      .replace(/\bRead (?:it|them|that|this|the [a-z ]+?) back(?: to (?:them|the user))?,? and ask (how|which|whether|if|what|whose|when|where|who)\b/gi, "Check $1")
-      .replace(/\bRead (it|them|that|this|the [a-z ]+?) back(?: to (?:them|the user))?(?:,? and ask)?\b\.?/gi, "Check $1.")
+      .replace(/\bThis input is in ([a-z]+)\./g, (_, unit) => `This input is in ${WORDS[unit] || unit}.`)
+      .replace(/\b(Read) (it|them|that|this) back (off|from)\b/gi, "$1 $2 $3")
+      .replace(new RegExp(`\\b(Read) ${BACK},? and ask for\\b`, "gi"), (_, r, what) => `${sameCase(r, "Check")} ${what} and give`)
+      .replace(new RegExp(`\\b(Read) (?:it|them|that|this|the [a-z ]+?) back(?: to (?:them|the user))?,? and ask (how|which|whether|if|what|whose|when|where|who)\\b`, "gi"),
+        (_, r, w) => `${sameCase(r, "Check")} ${w}`)
+      .replace(new RegExp(`\\b(Read) ${BACK}(?:,? and ask)?\\b(\\.?)`, "gi"), (_, r, what, stop) => `${sameCase(r, "Check")} ${what}${stop}`)
       .replace(/\bAsk the user:\s*(\w)/gi, (_, c) => c.toUpperCase())
-      .replace(/\bAsk (?:the user |them )?(whether|which|if|what|whose|when|where|who|how|for|about)\b/gi,
-        (_, w) => (w.toLowerCase() === "for" ? "Give" : `Check ${w.toLowerCase()}`))
+      // "Ask the user to read the plate" is just "Read the plate"; "Ask the user; it is on the plate" drops the ask.
+      .replace(/\b(Ask) (?:the user|them)(?: to|[;,]? and|;)\s+(\w)/gi, (_, a, c) => sameCase(a, c))
+      .replace(/\b(Ask) (?:the user|them), or\b/gi, (_, a) => `${sameCase(a, "Check")} it, or`)
+      .replace(/\b(Ask) (?:the user |them )?first\b/gi, (_, a) => `${sameCase(a, "Check")} first`)
+      .replace(/\b(Ask) (?:the user |them )?(whether|which|if|what|whose|when|where|who|how|for|about)\b/gi,
+        (_, a, w) => (w.toLowerCase() === "for" ? sameCase(a, "Give") : `${sameCase(a, "Check")} ${w.toLowerCase()}`))
+      // "Ask the existing pipe's trade size" asks for a value: on the page, give it.
+      .replace(/\b(Ask) (?!the user\b)(the|that|this|each|a|an) /g, (_, a, w) => `${sameCase(a, "Give")} ${w} `)
       .replace(/\b(confirm|check) (?:it |that |this )?with (?:them|the user)\b/gi, "$1 it")
+      // "they" here is the person at the keyboard: "the voltage they are running", "whether they meant 0.85".
+      .replace(/\bthey (meant|mean|probably means?|want|bend|are running|said|only have|have(?= the\b|[.,;:?!]|$))/g,
+        (_, verb) => `you ${verb.replace(/^probably means$/, "probably mean")}`)
       .replace(/(^|\s)Ask(?: the user| them)?\.(?=\s|$)/g, "$1")
       .replace(/\b[Tt]ell the user\b/g, "Note")
       .replace(/\bthe user's\b/gi, "your")
@@ -113,21 +145,33 @@
       .replace(new RegExp(`Input '(${PATH})'`, "g"), (_, key) => `“${pathLabel(key)}”`)
       .replace(new RegExp(`Missing input: (${PATH})`, "g"), (_, key) => `Missing input: “${pathLabel(key)}”`)
       .replace(new RegExp(`'(${SNAKE})'`, "g"), (_, key) => `“${pathLabel(key)}”`)
-      .replace(new RegExp(`(?<![“\\w])(${SNAKE})(?![\\w”])`, "g"), (key) => (isKnown(key) ? `“${pathLabel(key)}”` : key));
-    return text.replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").trim().replace(/^\w/, (c) => c.toUpperCase());
+      // A coded word that is not a box, such as size_from_load, reads as words.
+      .replace(new RegExp(`(?<![“\\w])(${SNAKE})(?![\\w”])`, "g"), (key) => (isKnown(key) ? `“${pathLabel(key)}”` : key.replace(/_/g, " ")));
+    text = text.replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").trim().replace(/^\w/, (c) => c.toUpperCase());
+    return /[\w)]$/.test(text) ? `${text}.` : text;
   }
 
   // Top-level inputs a message names, so the page can offer a box for one the form does not show.
   function namedInputs(message) {
     const found = new Set();
-    const pattern = new RegExp(`(?:Input '|Missing input: )(${PATH})|(?<![\\w'=])(${SNAKE})(?![\\w'=])`, "g");
+    // A name right after a dot is part of a longer path (load.voltage_v), an input inside a row, not a top one.
+    const pattern = new RegExp(`(?:Input '|Missing input: )(${PATH})|(?<![\\w'=.])(${SNAKE})(?![\\w'=])`, "g");
     for (const m of String(message).matchAll(pattern)) {
       const key = m[1] || m[2];
       const quoted = Boolean(m[1]);
-      const measured = /_(in|ft|a|amps|v|volts|kw|kva|kwh|va|pct|percent|c|hp)$/.test(key);
+      const measured = MEASURED.test(key);
       if (!/[.[]/.test(key) && !key.endsWith("_path") && (quoted || measured)) found.add(key);
     }
     return [...found];
+  }
+
+  // Every input name in an example, at any depth: the names a message may use for a box on the form.
+  function inputNames(value, out) {
+    if (Array.isArray(value)) value.forEach((v) => inputNames(v, out));
+    else if (value && typeof value === "object") {
+      for (const [key, v] of Object.entries(value)) { out.add(key); inputNames(v, out); }
+    }
+    return out;
   }
 
   // ---------- index page ----------
@@ -245,14 +289,31 @@
     return { node, get: made.get, wide: made.node.tagName === "TEXTAREA" && !made.node.classList.contains("prose") };
   }
 
+  // A copied row's own names (a key named id or ending in _id) get the next free -2, -3, so an added row never
+  // repeats row 1's ID and the run is not refused for two rows with one ID.
+  function freshIds(item, rows) {
+    const copy = JSON.parse(JSON.stringify(item));
+    for (const key of Object.keys(copy)) {
+      const value = copy[key];
+      if (!(key === "id" || key.endsWith("_id")) || typeof value !== "string" || value.trim() === "") continue;
+      const taken = new Set(rows.map((row) => (row && typeof row === "object" ? String(row[key]) : "")));
+      let n = 2;
+      while (taken.has(`${value}-${n}`)) n += 1;
+      copy[key] = taken.has(value) ? `${value}-${n}` : value;
+    }
+    return copy;
+  }
+
   function rowsControl(key, rows, ctx) {
     const holder = el("div");
     const getters = [];
     const template = JSON.parse(JSON.stringify(rows[0]));
-    const one = label(key).replace(/ies$/, "y").replace(/([^s])s$/, "$1"); // "Conductors" -> "Conductor 1", "Boundaries" -> "Boundary 1"
+    const one = singular(label(key));
     function renumber() {
       // Only this list's own rows: a row can hold a list of rows of its own (an alternative's boundaries).
       holder.querySelectorAll(":scope > .row > .row-head > span").forEach((s, i) => { s.textContent = `${one} ${i + 1}`; });
+      // A screen reader names the row it enters, so the same box label in two rows can be told apart.
+      holder.querySelectorAll(":scope > .row").forEach((r, i) => r.setAttribute("aria-label", `${one} ${i + 1}`));
       holder.querySelectorAll(":scope > .row > .row-head > button").forEach((b, i) => {
         b.disabled = getters.length < 2;
         b.setAttribute("aria-label", `Remove ${one} ${i + 1}`); // each Remove names its own row
@@ -261,10 +322,11 @@
     function addRow(item) {
       const group = objectControl(item, {}, ctx);
       const entry = { get: group.get };
-      const row = el("div", { class: "row" },
+      const row = el("div", { class: "row", role: "group" },
         el("div", { class: "row-head" }, el("span"),
           el("button", { type: "button", class: "quiet small", onclick: () => {
             getters.splice(getters.indexOf(entry), 1); row.remove(); renumber();
+            add.focus(); // the Remove button that had the keyboard is gone
           } }, "Remove")),
         group.node);
       getters.push(entry);
@@ -272,7 +334,9 @@
       renumber();
     }
     rows.forEach(addRow);
-    const add = el("button", { type: "button", class: "quiet small", onclick: () => addRow(template) }, "Add another");
+    const current = () => getters.map((g) => { try { return g.get(); } catch (_) { return null; } });
+    const add = el("button", { type: "button", class: "quiet small",
+      onclick: () => addRow(freshIds(template, current())) }, "Add another");
     return {
       node: el("fieldset", {}, el("legend", { text: label(key) }), holder, el("div", { class: "actions" }, add),
         el("div", { style: "height:12px" })),
@@ -342,7 +406,7 @@
     // A coded word such as over_two reads as words; numbers and sizes stay as the calculator wrote them.
     if (typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value)) return value.replace(/_/g, " ");
     const shown = tidy(value);
-    // A shortened number keeps its full value one tap or hover away.
+    // A shortened number keeps its full value on hover (and in the full worksheet, on a touch screen).
     return shown === String(value) ? shown : el("span", { class: "rounded", title: `Full value: ${value}` }, shown);
   }
 
@@ -587,12 +651,13 @@
       const added = [];
       for (const need of result.needs) {
         for (const key of namedInputs(need)) {
-          if (form && !form.has(key)) { form.add(key); added.push(key); }
+          // Only a name the form shows nowhere: a box inside a row (a load's power factor) is already there.
+          if (form && !form.has(key) && !form.known.has(key)) { form.add(key); form.known.add(key); added.push(key); }
         }
       }
       out.push(el("div", { class: "needs", role: "alert" },
         el("h3", { text: "The calculator needs a change before it can run" }),
-        el("ul", {}, result.needs.map((n) => el("li", { text: plain(n, form) }))),
+        el("ul", {}, result.needs.map((n) => el("li", { text: plain(n, form && form.known) }))),
         added.length ? el("p", { text: `Added ${added.length === 1 ? "a box" : "boxes"} to the form for ${added.map((k) => `“${label(k)}”`).join(", ")}. Fill in the one you measured and run it again.` }) : null));
       box.replaceChildren(...out);
       return;
@@ -603,7 +668,7 @@
     const shown = JSON.stringify([result.answer, result.checks, result.warnings, result.steps,
       result.kind === "toolkit" ? result.worksheet : ""]);
     const shortened = tidy(shown) !== shown;
-    if (shortened) out.push(el("p", { class: "note", text: "Long decimals are shortened on this page for reading. A shortened number is underlined with dots: point at it to see every digit, or open the full worksheet at the bottom." }));
+    if (shortened) out.push(el("p", { class: "note", text: "Long decimals are shortened on this page for reading. A shortened number is underlined with dots. On a computer, point at it to see every digit; on any screen, the full worksheet at the bottom has them all." }));
     out.push(el("dl", { class: "answer" }, Object.entries(result.answer)
       .filter(([k]) => !HIDDEN_ANSWER_KEYS.includes(k))
       .map(([k, v]) => el("div", { class: rowClass(v) }, el("dt", { text: label(k) }), el("dd", {}, valueNode(withUnit(k, v)))))));
@@ -701,6 +766,7 @@
     const fresh = () => {
       const made = objectControl(start, tool.fields || {}, { editions: tool.editions, menus: tool.menus });
       made.alternatives = tool.alternatives;
+      made.known = inputNames(start, new Set(Object.keys(tool.fields || {})));
       return made;
     };
     let built = fresh();
@@ -762,10 +828,15 @@
         waiting.delete(msg.id);
       }
     };
+    // The worker itself did not load: most often Python's download (from jsDelivr) was blocked or the
+    // connection dropped, so say what to try rather than blame the browser.
     worker.onerror = (event) => {
       status.hidden = false;
       status.classList.add("error");
-      status.querySelector(".msg").textContent = `The calculator could not start in this browser (${event.message || "worker error"}).`;
+      status.querySelector(".msg").textContent = "The calculator could not load. Python comes from cdn.jsdelivr.net: " +
+        `check your connection, or that this network allows that site, and reload the page.${event.message ? ` (${event.message})` : ""}`;
+      run.disabled = true;
+      run.textContent = "Calculator unavailable";
     };
     worker.postMessage({ type: "init", bundle: manifest.bundle, kind: tool.kind });
 
@@ -791,5 +862,6 @@
     });
   }
 
-  window.Spellbook = { index, card, plain, label, namedInputs, tidy, parseMarkdown, inlineMd, listValues };
+  window.Spellbook = { index, card, plain, label, namedInputs, inputNames, tidy, parseMarkdown, inlineMd, listValues,
+    freshIds };
 })();

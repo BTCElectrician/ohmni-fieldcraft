@@ -5,7 +5,7 @@ import re
 
 from . import chicago, svg, tables
 from . import local_codes
-from .core import edge_pct, Result, fmt, need, register, yes_no
+from .core import edge_pct, Result, fmt, name_text, need, register, yes_no
 from .display import never_zero
 
 EXAMPLE = {
@@ -159,6 +159,10 @@ def _rows(inputs, key: str) -> list:
     if not isinstance(raw, list):
         raise ValueError(f"Input '{key}' should be a list of rows like [{{\"size\": \"12\", \"count\": 2}}], or 0 for "
                          "none. Ask the user.")
+    for i, row in enumerate(raw):
+        if not isinstance(row, dict):
+            raise ValueError(f"Input '{key}[{i}]' is {row!r}, not a row. Each row is a set of named values like "
+                             "{\"size\": \"12\", \"count\": 2}. Compare it to: python3 -m ohmni_calc example box-fill")
     return raw
 
 
@@ -463,7 +467,7 @@ def box_fill(inputs: dict) -> Result:
     dev_rows = []
     for i, d in enumerate(devices):
         n_d = _count(d, "count", f"devices[{i}]", ask="Ask how many of that device. Do not guess.", maximum=20)
-        name = str(d.get("name", "device"))
+        name = str(name_text(d.get("name"), f"devices[{i}].name") or "device")
         if n_d and re.search(r"\bterminal[ -]+block\b", name, flags=re.IGNORECASE):
             raise ValueError("A terminal block assembly needs a separate box-fill check under the adopted code. "
                              "The 2023 NEC counts these under 314.16(B)(6).")

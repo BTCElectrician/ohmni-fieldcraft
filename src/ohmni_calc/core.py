@@ -146,7 +146,8 @@ class Result:
         out.append("The answer")
         for k, v in self.answer.items():
             if k not in ("method_id", "commercial_service_study_input"):
-                out.append(f"  {k}: {v}")
+                # None is an answer the code-basis hold withdrew (conduit-fill's "fits"): never print "None".
+                out.append(f"  {k}: {'withheld while the code check is on hold' if v is None else v}")
         out.append("")
         out += worksheet_sources.unchecked_lines(unchecked, edition, self.edition_table_evidence)
         heading = "Established, each on the evidence stated with it:" if independent_holds else "Checks"
@@ -836,11 +837,14 @@ _UNIT_WORDS = {
 
 
 def _key_unit(key: str):
-    """The unit an input's own name promises: length_ft is feet, device_amps is amps."""
+    """The unit an input's own name promises: length_ft is feet, device_amps is amps. Inches only from the name's
+    end: the 'in' of modules_in_series or building_in_use is the word, and a count is never read as a length."""
     low = key.lower()
     for unit in ("kwh", "kvar", "kva", "kw", "amps", "volts", "percent", "deg", "ft", "in", "lb", "hp", "fc",
                  "minutes", "cuin", "lm"):
-        if low == unit or low.endswith("_" + unit) or ("_" + unit + "_") in low or low.startswith(unit + "_"):
+        if low == unit or low.endswith("_" + unit):
+            return unit
+        if unit != "in" and (("_" + unit + "_") in low or low.startswith(unit + "_")):
             return unit
     return None
 
@@ -999,6 +1003,8 @@ def need(inputs: dict, key: str, kind: Callable[[Any], Any] = float, default: An
                     tail = "Give it in feet or inches the way the user said it, like 8.5, 8 ft 6, or 102 in."
                 elif unit:
                     tail = f"This input is in {unit}. Give the number in that unit."
+                elif kind is int:
+                    tail = "Give it as a plain whole number, like 10."
                 else:
                     tail = "Give the plain number."
                 if re.search(r"\d\s*ka\b", str(raw).lower()) and unit != "amps":
@@ -1024,7 +1030,7 @@ def need(inputs: dict, key: str, kind: Callable[[Any], Any] = float, default: An
             raise ValueError(f"Input '{key}' is {value}, which is over {maximum}. Read it back and ask.")
         if positive and value <= 0:
             raise ValueError(f"Input '{key}' has to be more than zero, got {inputs[key]!r}.")
-        return value
+        return value + 0      # "-0" or -0.0 is zero, and never prints as -0
     try:
         return kind(raw)
     except (TypeError, ValueError):
@@ -1060,6 +1066,14 @@ def feet_inches(total_inches: float, denom: int = 16) -> str:
 
 
 SQRT3 = math.sqrt(3)
+
+
+def name_text(value, key: str):
+    """A row's name as given, refused when it is a list or a set of values: that was meant for another input, and
+    printed it reads as [None] or {'a': 1} on the worksheet (fuzzing, 2026-12-18)."""
+    if isinstance(value, (dict, list)):
+        raise ValueError(f"Input '{key}' is a name, written as text, got {value!r}. Ask the user what it is called.")
+    return value
 
 
 def to_json(result: Result) -> str:

@@ -15,16 +15,17 @@ Talk first. It should feel like working the problem with another electrician, no
 
 1. Ask what they are matching. Take it the way they say it: "new inch and a quarter EMT beside the existing three inch, it turns up the wall, I want an inch between them, on the inside."
 2. Ask only for what's missing, one or two things at a time:
-   - The existing pipe: trade size and kind (EMT, IMC, rigid, PVC schedule 40 or 80). Coated pipe needs its outside diameter off the maker's sheet (`existing_od_in`).
-   - The existing bend: a 90, another angle, or an offset. For an offset, how deep.
+   - The existing pipe: trade size and kind (EMT, IMC, rigid, PVC schedule 40 or 80). Name a coated pipe in its kind, like `PVC-coated rigid`; coated pipe needs its outside diameter off the maker's sheet (`existing_od_in`).
+   - The existing bend: a 90, another angle, or an offset (`angle`, in degrees). For an offset, how deep (`offset_depth_in`); giving it makes the job an offset.
    - The existing bend's radius. Off the bender's chart it is the centerline radius (`existing_centerline_radius_in`). Measured in the field, ask where they measured: to the inside of the bend (`existing_inside_radius_in`) or the back of it (`existing_outside_radius_in`). For a 90, a straightedge on the back of each leg crosses at the corner; from there to where the pipe leaves the straightedge is the back radius. Never convert it yourself.
    - Was it bent in shots? How many (`existing_shots`)? Not given means one smooth bend. If it was shot and they measured where it leaves a straightedge, ask what shoe made it (`existing_shoe_radius_in`): on a shot bend the pipe leaves the straightedge where the first shot begins, which depends on that shoe. On a 90 the near face of the leg is exact without it.
-   - The new pipe: trade size and kind.
+   - The new pipe: trade size and kind. Coated, its outside diameter too (`new_od_in`).
    - The gap, wall to wall, in inches (`gap_in`).
    - Inside or outside of the turn (`side`). For an offset, at the first bend. If both pipes turn together side by side, like two pipes on a wall both turning up off it, this is not the tool: tell them to bend the new pipe to the same radius with the same start mark.
    - Where the existing bend starts. They lay a straightedge on its straight run and mark where the pipe leaves it, then measure from the end of their new pipe to that line (`to_existing_start_in`). For a 90 they can instead give the distance to the near face of the existing leg (`to_existing_leg_in`). Without either, the marks come back measured from the start line.
    - For metal pipe: "What centerline radius is on your bender's shoe, or its chart?" (`new_bend_radius_in`). Without it, a radius that only some shoes can segment comes back MARGINAL asking for it.
    - Only if they want one shot on their own shoe instead of matching the radius, `new_bend: shoe`. Warn them first: on the inside, a tight shoe cuts into a big sweep.
+   - Only if they want a set number of shots on a concentric steel bend, `shots`. Not given, the calculator picks them.
    - Inches go in as they say them: "12-1/2", "1 ft 3". Do not convert them yourself.
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "Existing 3 inch EMT, 15 inch centerline radius, 90. New inch and a quarter EMT on the inside, 1 inch gap, existing bend starts 36 inches from your end. Right?" Inside or outside matters most. Make them say it.
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.

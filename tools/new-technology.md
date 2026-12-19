@@ -183,7 +183,8 @@ solar the board takes, and lay out the ways out when it doesn't fit.
 ### Rapid shutdown inspection checklist
 
 Rapid shutdown arrived in 2014, changed in 2017 and again in 2020, and
-2023 carried the 2020 rules forward. Walk the boundary, the initiation device, the labels and the test with your agent
+2023 carried most of the 2020 rules forward, with new exceptions and the
+labels moved into 690.12(D). Walk the boundary, the initiation device, the labels and the test with your agent
 before the inspector comes.
 
 **Ask your agent:** “Get me ready for the rapid shutdown inspection.”<br>

@@ -147,3 +147,26 @@ class PvStringVoltage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CountsAreNotLengths(unittest.TestCase):
+    # The "in" of modules_in_series once read as inches: "abc" got the feet-and-inches hint and "1 ft" ran as
+    # 12 modules. A count now gets a count hint, and a length never reads as one.
+    def test_a_word_for_the_module_count_gets_a_count_hint(self):
+        with self.assertRaises(ValueError) as cm:
+            job(modules_in_series="abc")
+        self.assertIn("Give it as a plain whole number, like 10.", str(cm.exception))
+        self.assertNotIn("feet or inches", str(cm.exception))
+
+    def test_a_length_is_never_read_as_a_module_count(self):
+        for said in ("1 ft", "8 ft 6", "10 in"):
+            with self.assertRaises(ValueError, msg=said):
+                job(modules_in_series=said)
+
+    def test_only_a_name_ending_in_in_is_inches(self):
+        from ohmni_calc.core import _key_unit
+
+        self.assertIsNone(_key_unit("modules_in_series"))
+        self.assertIsNone(_key_unit("building_in_use"))
+        self.assertEqual(_key_unit("box_length_in"), "in")
+        self.assertEqual(_key_unit("raceway_length_in_building_ft"), "ft")

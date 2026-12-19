@@ -1,14 +1,15 @@
 ---
-name: commercial-service-study
+name: ohmni-commercial-service-study
 description: Study an ordinary commercial wye service under NEC 2017 or 2023 from an established load schedule, with phase and neutral currents, conductor ampacity, and direct service protection.
 ---
 
 When asked to check a commercial service, check the job records first for
 the jurisdiction and when its permit application or plans were submitted.
 Ask only for facts you cannot establish. Pass the jurisdiction and the
-applicable date. For Naperville, use the plan-submission date. For Chicago,
-use the permit application date when known. Fieldcraft selects the adopted
-edition for the job. For a national practice calculation, pass the edition
+applicable date (`jurisdiction`, `permit_date`). For Naperville, give the
+plan-submission date as `permit_date`. For Chicago, use the permit
+application date when known. Fieldcraft selects the adopted edition for the
+job. For a national practice calculation, pass the edition (`nec_edition`)
 and label the result as a study.
 
 Read the current one-line and established Article 220 load schedule. Find
@@ -45,7 +46,10 @@ before using either conductor result.
 This first version covers one ordinary nondwelling service above two
 branch circuits, one set of 90°C insulated copper conductors in raceway,
 75°C listed terminals, 30°C design ambient including any applicable rooftop
-temperature adder, and three or four current-carrying conductors. For three,
+temperature adder, and three or four current-carrying conductors. Another
+ambient or count holds only the after-adjustment comparisons and a protection
+check that would need them; the terminal comparisons, and any failure that
+does not depend on the adjustment, still stand. For three,
 give a `neutral_exclusion_basis` identifying the source that confirms the neutral
 carries only imbalance, nonlinear loads are not predominant, and exclusion is
 permitted under the selected edition. This bounded method also requires a
@@ -61,7 +65,8 @@ interrupting and equipment short-circuit ratings. Set
 `fault.complete_terminal_basis_confirmed` to true only after confirming the
 maximum applies at the studied terminals and the ratings apply to that device
 and equipment at actual voltage. A transformer-secondary estimate alone
-leaves these comparisons on HOLD. Equipment listing, coordination and the
+leaves these comparisons on HOLD. Leave a rating or fault value out when it
+is not known: a zero is refused as a typo. Equipment listing, coordination and the
 full fault path still need separate review.
 
 The agent runs `uv run fieldcraft calculate commercial-service-study` and saves

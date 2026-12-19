@@ -28,8 +28,10 @@ tables.TABLES.setdefault("pv_max_system_voltage", {
     "basis": "rule",
     "believed_to_match": "690.7, the opening paragraph, in 2017, 2020 and 2023: one- and two-family dwellings up "
                          "to 600 V; other buildings up to 1000 V; not on or in a building, listed dc PV equipment up "
-                         "to 1500 V. In 2017 a system over 1000 V also takes Part IX of Article 690. Believed to "
-                         "match; check your book",
+                         "to 1500 V. In 2017 a system over 1000 V also takes Part IX of Article 690. In 2023, new "
+                         "690.31(G) also lets dc circuits over 1000 V sit on the outside of a building other than a "
+                         "dwelling, under conditions (no habitable rooms, under 10 ft above grade); this pack does not "
+                         "work that and keeps 1000 V for every building. Believed to match; check your book",
     "values": {"2017": {"dwelling": 600, "building": 1000, "ground": 1500},
                "2020": {"dwelling": 600, "building": 1000, "ground": 1500},
                "2023": {"dwelling": 600, "building": 1000, "ground": 1500}},

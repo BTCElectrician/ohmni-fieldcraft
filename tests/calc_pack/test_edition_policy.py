@@ -411,3 +411,13 @@ def test_tables_command_refuses_an_edition_it_does_not_key(arg, capsys):
     from ohmni_calc.__main__ import main
     assert main(["ohmni_calc", "tables", arg]) == 2
     assert "2017 or 2023" in capsys.readouterr().out
+
+
+def test_a_withheld_conduit_fit_never_prints_none_on_the_worksheet():
+    # Fuzzing (2026-12-18): a held edition (NEC 2026 is not keyed) withdraws "fits" (None in the JSON), and the
+    # worksheet printed "fits: None".
+    r = run("conduit-fill", dict(REGISTRY["conduit-fill"]["example"], nec_edition=2026))
+    assert r.answer["fits"] is None
+    text = r.worksheet()
+    assert "fits: None" not in text
+    assert "  fits: withheld while the code check is on hold" in text

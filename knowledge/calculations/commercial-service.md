@@ -44,23 +44,23 @@ continuous.
 **At bid, 18 kW of heat,** 6,000 VA a bank:
 
 1. Lighting and air handling: 1,200 ÷ 120 + 1,200 ÷ 120 = 20 A
-2. Two heat banks: 2 × 6,000 ÷ 208 = 57.7 A. Adding the two banks straight
+2. Two heat banks: 2 × 6,000 ÷ 208 = 57.692 A. Adding the two banks straight
    is a safe upper bound. They're out of step, so the real current is lower
    (the saved worksheet shows about 90 A on phase A in all), but the check
    uses the bound.
-3. Continuous: 20 + 57.7 = 77.7 A. Noncontinuous: 2,400 ÷ 120 = 20 A
-4. Minimum: 77.7 × 1.25 + 20 = **117 A**
+3. Continuous: 20 + 57.692 = 77.692 A. Noncontinuous: 2,400 ÷ 120 = 20 A
+4. Minimum: 77.692 × 1.25 + 20 = **117.12 A**
 5. Main 125 A, pass. 1/0 at terminals 150 A, pass. 1/0 after derating
    (the practice job counts four current-carrying wires, neutral included):
-   170 × 0.80 = 136 A against 97.7 A, pass.
+   170 × 0.80 = 136 A against 97.69 A, pass.
 
 **After the addendum, 30 kW of heat,** 10,000 VA a bank:
 
-1. Two heat banks: 2 × 10,000 ÷ 208 = 96.2 A
-2. Continuous: 20 + 96.2 = 116.2 A. Noncontinuous: still 20 A
-3. Minimum: 116.2 × 1.25 + 20 = **165 A**
+1. Two heat banks: 2 × 10,000 ÷ 208 = 96.154 A
+2. Continuous: 20 + 96.154 = 116.154 A. Noncontinuous: still 20 A
+3. Minimum: 116.154 × 1.25 + 20 = **165.19 A**
 4. Main 125 A, **fail**. 1/0 at terminals 150 A, **fail**. After derating,
-   136 A against 136.2 A, **fail** by a hair.
+   136 A against 136.15 A, **fail** by a hair.
 
 All three fails use the safe upper bound. At the worksheet's real phase A
 current, about 123 A, the 1/0 would pass, barely, and only the main would

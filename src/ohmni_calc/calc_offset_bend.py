@@ -116,7 +116,7 @@ def inch_input(inputs: dict, key: str, lo: float, hi: float, default=None) -> fl
         raise ValueError(f"Input '{key}' is {fmt(v, 3)} inches, that is {fmt(v / 12, 1)} feet, over the {fmt(hi)} "
                          "inches this takes. Check it was not converted twice or given in the wrong unit. Read it "
                          "back and ask.")
-    return v
+    return v + 0      # "-0" is zero, and never prints as -0
 
 
 def angle_input(inputs: dict, key: str = "angle", hi: float = ANGLE_RANGE[1]) -> float:

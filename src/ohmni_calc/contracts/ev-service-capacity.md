@@ -38,7 +38,7 @@ It does not do:
 
 The count wanted against the limit, no management and managed. Over is a FAIL. A fit on meter data load-study left open is MARGINAL, with load-study's way out: clamps near the peak, 15 minute data, a power factor. Load-study's own checks come back prefixed "Meter data:". A failure stays a failure.
 
-Whether a total still fits when the recorder reads a little under the clamps (inside load-study's 15 percent) turns on that total, so load-study is run once for each verdict: with the unmanaged total, with the managed total, and with the setpoint (cut down to the tenth) for the counts and the setpoint. Each verdict carries the doubts of its own run. Both figures of a verdict print at the decimals that keep them in the right order.
+Whether a total still fits when the recorder reads a little under the clamps (inside load-study's 15 percent) turns on that total, so load-study is run once for each verdict, on the EV amps unrounded: with the unmanaged total, with the managed total, and with the setpoint for the counts and the setpoint. Each verdict carries the doubts of its own run. Both figures of a verdict print at the decimals that keep them in the right order.
 
 ## What every answer says
 
@@ -66,7 +66,8 @@ Cases 1 to 7 use load-study's own example for `existing`: 30 days of 15 minute k
 | 14 | Case 2 on 712.67 A of conductor | 712.655 A total: "712.65 A against the 712.67 A", PASS by 0.02 A, never "712.7 A against the 712.67 A" |
 | 15 | Case 1 with clamps 470, 485 and 500 A (the recorder 9 percent under) | No management FAIL. Managed 723.6 A fits as recorded, 775.1 A at the clamps' scale: MARGINAL. The counts and setpoint MARGINAL. With 5 wanted both verdicts pass and only the counts are MARGINAL |
 | 16 | Case 1, 1 wanted | "The 1 charger fits with no management (13 would); it fits managed at 16 A" |
+| 17 | Case 15 with 10 wanted on 711.12 A of conductor | 711.108 A fits by 0.012 A as recorded, over at the clamps' scale: MARGINAL (load-study run on 110.1 A, rounded, would have said over and raised no doubt) |
 
 ## Review record
 
-Built December 18, 2026. Cases 1 to 13 were run through the calculator and match; cases 14 to 16 were added in the fresh-eyes review the same day. The EV code values have not been checked against a printed code.
+Built December 18, 2026. Cases 1 to 13 were run through the calculator and match; cases 14 to 17 were added in the fresh-eyes reviews the same day. The EV code values have not been checked against a printed code.

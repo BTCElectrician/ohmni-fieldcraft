@@ -3,6 +3,7 @@
 The Nov 30 review: the voltage drop worksheet showed 3.00% next to a FAIL when the drop was just over 3 percent.
 The comparison was right; the printed figure hid why. These cases sit just over a line and check that every place
 the worksheet prints the figure shows it on its true side. Run: uv run pytest tests/calc_pack"""
+import json
 import re
 import unittest
 
@@ -60,6 +61,47 @@ class LimitEdgeDisplay(unittest.TestCase):
         marg = [c for c in r.checks if "MARGINAL" in c.detail]
         self.assertTrue(marg)
         self.assertGreater(_percents(marg[0].detail)[0], 2.0, marg[0].detail)
+
+
+class FailedComparisonsNeverPrintEqual20261218(unittest.TestCase):
+    """Fuzzing at 0.01 input steps (2026-12-18): a FAIL just over its limit printed the two figures equal."""
+
+    @staticmethod
+    def _run(name, **changes):
+        inp = json.loads(json.dumps(ohmni_calc.REGISTRY[name]["example"]))
+        inp.update(changes)
+        return ohmni_calc.run(name, inp)
+
+    @staticmethod
+    def _failed(r, start):
+        return next(c for c in r.checks if c.name.startswith(start) and c.state == "fail")
+
+    def test_pv_string_just_over_the_inverter_maximum(self):
+        # Voc 53.12 V: 10 x 60.004 V = 600.04 V on the -23 C morning. It printed "600.0 V of 600 V" on the FAIL.
+        r = self._run("pv-string-voltage", voc_volts=53.12)
+        self.assertEqual(self._failed(r, "Highest string voltage").name,
+                         "Highest string voltage against the inverter's maximum input: 600.04 V of 600.00 V")
+        self.assertTrue(self._failed(r, "Code voltage limit").name.startswith("Code voltage limit: 600.04 V of 600.00 V"))
+
+    def test_pv_interconnection_just_over_120_percent(self):
+        # 955.83 A bus: 1.2 x 955.83 = 1,146.996 A against 800 + 1.25 x 277.6 = 1,147 A. It printed 1,147 against 1,147.
+        r = self._run("pv-interconnection", busbar_amps=955.83)
+        self.assertIn("= 1,147.000 A against 1,146.996 A (120% of the 955.83 A bus)",
+                      self._failed(r, "Load-side connection").detail)
+
+    def test_ess_backup_just_over_the_inverter_and_the_surge(self):
+        r = self._run("ess-backup", inverter_kva=18.27)
+        self.assertTrue(self._failed(r, "Inverter carries the running load").detail.startswith(
+            "18.272 kVA even at the light end, over the 18.270 kVA continuous rating"))
+        r = self._run("ess-backup", surge_kva=46.01)
+        self.assertTrue(self._failed(r, "Start Walk-in cooler").detail.startswith(
+            "46.013 kVA even at the light end, over the surge rating, 46.010 kVA"))
+
+    def test_ess_interconnection_just_over_the_bus(self):
+        # 765.01 A main + 1.25 x 156 A = 960.01 A against 960 A. It printed "960 A against 960 A, over by 0.01 A".
+        r = self._run("ess-interconnection", main_amps=765.01)
+        self.assertTrue(self._failed(r, "Sources on the bus").detail.startswith(
+            "Does not fit. 960.01 A against 960.00 A, over by 0.01 A."))
 
 
 if __name__ == "__main__":

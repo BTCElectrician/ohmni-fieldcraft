@@ -1,5 +1,5 @@
 ---
-name: panel-schedule-loads
+name: ohmni-panel-schedule-loads
 description: Turn a printed, phase-assigned panel schedule into the load rows, nonlinear share, conductor count and harmonic allowance that commercial-service-study needs. Use when a drawing prints a panel schedule with VA or kVA on each phase but no engineer's phase-by-phase demand calculation.
 ---
 

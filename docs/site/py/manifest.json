@@ -1,6 +1,6 @@
 {
- "bundle": "83daad4f6f53ea6e",
- "assets": "5861acd9c8628f4c",
+ "bundle": "2c2c5969eebe127a",
+ "assets": "13c60d974e8ac187",
  "tools": {
   "transformer-capacity": {
    "kind": "toolkit",
@@ -93,6 +93,11 @@
      "choices": [
       "category_and_geometry_only",
       "confirmed_limit_comparison"
+     ]
+    },
+    "reference_edition": {
+     "choices": [
+      "2023"
      ]
     },
     "geometry_basis": {

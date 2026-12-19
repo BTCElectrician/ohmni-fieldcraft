@@ -1864,3 +1864,12 @@ class ShownFiguresAndUnitSlips(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReadingCountWording(unittest.TestCase):
+    # "There are 1 readings and 2880 times" read wrong; one reading or one time is singular.
+    def test_one_reading_against_many_times_reads_singular(self):
+        refused(self, ex(readings=[212.5]), "There is 1 reading and 2880 times.")
+
+    def test_many_readings_against_one_time_reads_plural(self):
+        refused(self, ex(timestamps=["2026-07-14 15:00"]), "There are 2880 readings and 1 time.")

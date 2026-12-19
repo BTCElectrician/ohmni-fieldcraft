@@ -158,8 +158,8 @@ def test_one_charger_behind_a_delta_wye_transformer_loads_one_primary_line_doubl
 
 
 def test_hand_case_600_amp_service_fits_none_unmanaged():
-    # Room 600 - 575.1 = 24.9 A. One charger through the delta-wye transformer puts 20.01 A on a line,
-    # x 1.25 = 25.0 A, over 24.9: none fit. Managed at 16 A (3,328 VA): three sit 1, 1, 1, balanced, 3 x 3,328 /
+    # Room 600 - 575.05 = 24.95 A. One charger through the delta-wye transformer puts 20.01 A on a line,
+    # x 1.25 = 25.0 A, over 24.95: none fit. Managed at 16 A (3,328 VA): three sit 1, 1, 1, balanced, 3 x 3,328 /
     # (1.732 x 480) = 12.0 A, x 1.25 = 15.0, under; four sit 2, 1, 1: 18.3 A across two lines, 20.0 A through the
     # delta-wye transformer, x 1.25 = 25.0, over.
     r = run(existing={"rating_amps": 600, "conductor_ampacity_amps": None})
@@ -205,3 +205,28 @@ def test_a_recorder_reading_under_the_clamps_reaches_the_managed_verdict():
     assert st["5 chargers, no management, against the limit"] == "pass"
     assert st["5 chargers managed at 16 A each, against the limit"] == "pass"
     assert st["Charger counts on the meter data as worked"] == "marginal"
+
+
+def test_a_verdict_inside_the_last_tenth_still_gets_its_clamp_scale_doubt():
+    # 10 chargers: 573.506 + 1.25 x 110.081 = 711.108 A against 711.12 A of conductor, a fit by 0.012 A as recorded.
+    # At the clamps' scale (the recorder 9 percent under) it is over. Load-study has to be run on the chargers' own
+    # 110.081 A: rounded to 110.1 A its total would be 711.131 A, over the limit, and it would raise no doubt.
+    r = run(existing={"phase_amps": [470, 485, 500], "conductor_ampacity_amps": 711.12}, chargers_wanted=10)
+    c = next(c for c in r.checks if c.name == "10 chargers, no management, against the limit")
+    assert c.state == "marginal" and "at the clamps' scale" in c.detail, (c.state, c.detail)
+
+
+def test_room_left_never_prints_a_negative_amp_figure():
+    # Fuzzing (2026-12-18): 380 A conductors under the 575.05 A existing load printed "Room left ... = -195.05 A".
+    # No room is "none", with the amount over the limit stated as a positive figure.
+    r = run(existing={"conductor_ampacity_amps": 380})
+    assert step(r, "Room left for chargers").result == "none: the existing load is over the limit by 195.05 A"
+    assert r.answer["fit with no management"] == "0 chargers"
+
+
+def test_the_existing_load_line_redoes_from_its_own_figures():
+    # It printed 460.0 x 1.25 = 575.1 A: the 460.04 behind it was hidden. The line now shows what it used.
+    r = ohmni_calc.run(NAME, ohmni_calc.REGISTRY[NAME]["example"])
+    step = next(s for s in r.steps if s.label == "Meter data: Existing load")
+    assert (step.substitution, step.result) == ("460.04 x 1.25", "575.1 A")
+    assert round(460.04 * 1.25 + 1e-9, 1) == 575.1

@@ -92,8 +92,9 @@ tables.TABLES["ev_large_device_rules"] = {
     "believed_to_match": "230.95 (a service disconnect) and 215.10 (a feeder disconnect): ground-fault protection "
                          "of equipment for a disconnect rated 1000 A or more on a solidly grounded wye system over "
                          "150 V to ground and not over 1000 V phase to phase, such as 480Y/277 V (the NEC 2023 "
-                         "second-draft text of 230.95 reads 1000 V; NEC 2017 is believed the same). 240.87: arc "
-                         "energy reduction where the highest continuous current trip setting of a circuit breaker is "
+                         "second-draft text of 230.95 reads 1000 V; older editions read 600 V, and NEC 2017's figure is "
+                         "not checked here; the EV tools stop at 600 V, so either way they warn the same). 240.87: "
+                         "arc energy reduction where the highest continuous current trip setting of a circuit breaker is "
                          "1200 A or more; 240.67 is the matching rule for fuses of 1200 A or more, added in NEC 2017 "
                          "and in force from 2020. Not EV rules: the EV tools say them because they size services and "
                          "feeders this large. Check your book.",

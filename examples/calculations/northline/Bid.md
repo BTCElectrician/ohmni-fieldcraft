@@ -21,11 +21,11 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks
 
-- [PASS] Phase conductor at terminals. 150 A compared with 117.115384615385 A
-- [PASS] Phase conductor after adjustment. 136 A compared with 97.692307692308 A
+- [PASS] Phase conductor at terminals. 150 A compared with 117.12 A
+- [PASS] Phase conductor after adjustment. 136 A compared with 97.69 A
 - [PASS] Neutral conductor at terminals and after adjustment. 136 A compared with 120 A
 - [PASS] Grounded conductor minimum size. 1/0 AWG copper compared with 6 AWG copper minimum from Table 250.102(C)(1)
-- [PASS] Direct service protection. 125 A candidate, 117.115384615385 A conservative study lower bound, 125 A conductor/equipment ceiling
+- [PASS] Direct service protection. 125 A candidate, 117.12 A conservative study lower bound, 125 A conductor/equipment ceiling
 - [PASS] Device interrupting rating. 22000 A versus 10000 A
 - [PASS] Equipment SCCR threshold. 25000 A versus 10000 A
 

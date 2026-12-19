@@ -8,9 +8,9 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks that need attention
 
-- [FAIL] Phase conductor at terminals. 150 A compared with 165.192307692308 A
-- [FAIL] Phase conductor after adjustment. 136 A compared with 136.153846153847 A
-- [FAIL] Direct service protection. 125 A candidate, 165.192307692308 A conservative study lower bound, 125 A conductor/equipment ceiling
+- [FAIL] Phase conductor at terminals. 150 A compared with 165.19 A
+- [FAIL] Phase conductor after adjustment. 136 A compared with 136.15 A
+- [FAIL] Direct service protection. 125 A candidate, 165.19 A conservative study lower bound, 125 A conductor/equipment ceiling
 
 ## The answer
 

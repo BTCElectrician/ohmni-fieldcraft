@@ -61,9 +61,9 @@ sit 10 hours. The tool ran this.
 
 1. 793.9 A in full. 1.25 × 793.86 = 992.3 A, a 1000 A feeder. Transformer
    660 kVA, so 750 kVA.
-2. No. 300 kVA is 360.84 A. The chargers get 859.7 × (360.84 − 30) ÷ 1,034.0 =
-   275.1 kVA against 360 kW needed: short by 84.9 kW before any losses. Raise
-   the setpoint, add hours, or add capacity.
+2. No. 300 kVA is 360.84 A. With nothing else on the feeder, the four
+   chargers get all of it: 300 kVA against 360 kW needed, short by 60 kW
+   before any losses. Raise the setpoint, add hours, or add capacity.
 
 </details>
 

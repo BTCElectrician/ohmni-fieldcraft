@@ -20,8 +20,8 @@ from __future__ import annotations
 from . import calc_transformer  # noqa: F401  registers transformer_kva_standard
 from . import ev_common as ev
 from . import local_codes, svg, tables
-from .core import SQRT3, Result, fmt, line_to_line, need, phase_of, register, yes_no
-from .display import gap, half_up, never_zero, pair
+from .core import SQRT3, Result, fmt, line_to_line, name_text, need, phase_of, register, yes_no
+from .display import gap, half_up, never_zero, operands, pair
 
 NAME = "ev-fleet-demand"
 
@@ -128,7 +128,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
     for i, g in enumerate(groups):
         if not isinstance(g, dict):
             raise ValueError(f"charger_groups[{i}] has to be a set of named values. Compare with the example.")
-        name = str(g.get("name") or f"Group {i + 1}")
+        name = str(name_text(g.get("name"), f"charger_groups[{i}].name") or f"Group {i + 1}")
         count = int(need(g, "count", int, minimum=1, maximum=2000))
         block = {k: v for k, v in dict.items(g) if k not in GROUP_KEYS}
         for k in block:
@@ -283,11 +283,15 @@ def ev_fleet_demand(inputs: dict) -> Result:
             ev_drawn = ev.line_amps(phase, volts, drawn)[0]
             share = max(0.0, min(1.0, (ev_m - other) / ev_drawn)) if ev_drawn else 0.0
             have_kva = full_va / 1000.0 * share
+            shown = fmt(have_kva, 1)
+            kva_t, ev_t, other_t, drawn_t = operands(
+                lambda k, e, o, w: k * max(0.0, min(1.0, (e - o) / w)) if w else 0.0,
+                (full_va / 1000.0, ev_m, other, ev_drawn), shown, show=lambda x: fmt(x, 1)) \
+                if ev_drawn else (fmt(full_va / 1000.0, 1), _a(ev_m), _a(other), _a(ev_drawn))
             r.step("What the chargers can take", "the chargers in full at their own input, cut back in proportion to "
                    "(setpoint - other load) / the chargers' highest line in full: the setpoint taken as watching the "
                    "whole feeder, so the other load comes out of it (the safe side for energy)",
-                   f"{fmt(full_va / 1000.0, 1)} x ({_a(ev_m)} - {_a(other)}) / {_a(ev_drawn)}",
-                   f"{fmt(have_kva, 1)} kVA")
+                   f"{kva_t} x ({ev_t} - {other_t}) / {drawn_t}", f"{shown} kVA")
         heavy = avg * ENERGY_X
         if have_kva >= heavy - 1e-9:
             r.check("Energy for the night", True,

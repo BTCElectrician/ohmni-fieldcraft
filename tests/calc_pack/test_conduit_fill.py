@@ -516,5 +516,19 @@ class Nec2023TradeSizes(unittest.TestCase):
             ohmni_calc.run("conduit-fill", self.job("IMC", "6", jurisdiction="chicago"))
 
 
+class FuzzFindings20261218(unittest.TestCase):
+    def test_the_packing_search_is_worked_once_and_stops_at_a_miss(self):
+        # 40 x 4/0 XHHW-2 in 4 inch PVC 80 on a held edition took 3.9 s: the same packing search ran for each end of
+        # the diameters and again on the other edition's tables, and ran on after a wire would not go in.
+        from ohmni_calc import calc_conduit_fill, svg
+        self.assertEqual(len(svg.pack_circles([1.0] * 3, 1.5, tries=400, all_or_none=True)), 1)
+        calc_conduit_fill._all_lay_in.cache_clear()
+        ohmni_calc.run("conduit-fill", {"conduit_type": "PVC schedule 80", "trade_size": "4", "nec_edition": 2020,
+                                        "conductors": [{"size": "4/0", "count": 40, "insulation": "XHHW-2"}]})
+        info = calc_conduit_fill._all_lay_in.cache_info()
+        self.assertGreater(info.misses, 0)
+        self.assertGreater(info.hits, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

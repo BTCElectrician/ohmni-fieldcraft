@@ -108,3 +108,21 @@ def test_a_ceiling_a_hair_under_the_candidate_never_prints_equal_to_it():
                                         "69.996 A conductor/equipment ceiling")
     assert direct("70") == ("pass", "70 A candidate, 60 A conservative study lower bound, "
                                     "70 A conductor/equipment ceiling")
+
+
+@pytest.mark.parametrize(("field", "value", "said"), [
+    ("power_factor", "abc", "Supply power_factor for load row 2 as a plain decimal"),
+    ("power_factor", [1], "Supply power_factor for load row 2 as a nonnegative number."),
+    ("apparent_va", "lots", "Supply apparent_va for load row 2 as a plain decimal"),
+    ("connection", "A-X", "Load row 2 needs a supported phase connection"),
+])
+def test_a_bad_load_value_names_its_row(field, value, said):
+    import copy
+
+    import ohmni_calc
+
+    request = copy.deepcopy(REGISTRY[NAME]["example"])
+    request["loads"][1][field] = value
+    with pytest.raises(ValueError, match="load row 2|Load row 2") as refused:
+        ohmni_calc.run(NAME, request)
+    assert str(refused.value).startswith(said)

@@ -248,5 +248,21 @@ class Editions(unittest.TestCase):
         self.assertIn("interconnection_code_sections", sheet)
 
 
+class VerdictNeverPassesOverAFailure20261218(unittest.TestCase):
+    def test_a_failed_breaker_keeps_the_verdict_from_reading_fits(self):
+        # Fuzzing: one solar inverter (48 A) and the battery's 60 A on a 40 A breaker. The bus fits by the 120 percent
+        # option (800 + 1.25 x 108 = 935 A against 960 A), but 40 A is under 1.25 x 60 A. The verdict said "Fits on
+        # this bus" over a FAILED line (BUILD_SPEC rule 14).
+        r = run(sources=[dict(SOLAR, count=1), dict(BATTERY, breaker_amps=40)])
+        self.assertEqual(state(r, "battery 2 breaker carries its inverter"), "fail")
+        self.assertEqual(state(r, "Sources on the bus"), "pass")
+        self.assertEqual(r.answer["verdict"], "Not as it is: 1 check failed (see FAILED). The bus alone: fits on "
+                                              "this bus by the 120 percent option.")
+        self.assertIn("Not as it is", r.figure_svg)
+        # With the breakers right, the verdict is the bus's own.
+        self.assertEqual(run(sources=[dict(SOLAR, count=1), BATTERY]).answer["verdict"],
+                         "Fits on this bus by the 120 percent option.")
+
+
 if __name__ == "__main__":
     unittest.main()

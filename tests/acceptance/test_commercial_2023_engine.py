@@ -300,9 +300,11 @@ def test_unreviewed_conductors_in_one_set_hold(tmp_path):
     assert data["edition_basis"]["state"] == "hold"
     assert "phase_adjusted_ampacity_a" not in data["answer"]
     states = {check["name"]: check["state"] for check in data["checks"]}
-    assert states["Conductor ampacity"] == states["Direct service protection"] == "hold"
-    # Only the fault comparisons, which do not depend on the conductors, stand.
-    assert {name for name, state in states.items() if state == "pass"} == FAULT_CHECKS
+    assert states["Conductor adjustment"] == states["Direct service protection"] == "hold"
+    assert states["Phase conductor after adjustment"] == states["Neutral conductor after adjustment"] == "hold"
+    # The count changes only the adjustment: the terminal comparisons and the fault comparisons stand.
+    assert {name for name, state in states.items() if state == "pass"} == FAULT_CHECKS | {
+        "Phase conductor at terminals", "Neutral conductor at terminals", "Grounded conductor minimum size"}
 
 
 @pytest.mark.parametrize("size", ["250", ["4"]])
@@ -510,10 +512,23 @@ def test_damaged_table_still_returns_a_readable_hold(monkeypatch):
 
 
 @pytest.mark.parametrize("rating", ["available_a", "interrupting_a", "equipment_sccr_a", "service_equipment_limit_a"])
-def test_zero_rating_holds_as_missing_equipment_evidence(rating):
+@pytest.mark.parametrize("zero", ["0", 0, "0.0"])
+def test_zero_rating_is_refused_as_a_typo_or_unknown(rating, zero):
+    # A zero rating used to hold as missing while 0.05 failed; zero is a typo or a stand-in for unknown.
     request = example()
     record = request if rating == "service_equipment_limit_a" else request["fault"]
-    record[rating] = "0"
+    record[rating] = zero
+    with pytest.raises(ValueError) as refused:
+        calculate(NAME, request)
+    shown = rating if rating == "service_equipment_limit_a" else f"fault.{rating}"
+    assert f"leave {shown} out if it is not known yet" in str(refused.value)
+
+
+@pytest.mark.parametrize("rating", ["available_a", "interrupting_a", "equipment_sccr_a", "service_equipment_limit_a"])
+def test_left_out_rating_holds_as_missing_equipment_evidence(rating):
+    request = example()
+    record = request if rating == "service_equipment_limit_a" else request["fault"]
+    del record[rating]
     result = calculate(NAME, request)
     assert result.code_basis["state"] == "hold"
     states = {c.name: c.state for c in result.checks}
@@ -525,6 +540,41 @@ def test_zero_rating_holds_as_missing_equipment_evidence(rating):
         assert held.state == "hold" and f"fault.{rating}" in held.detail
         assert not FAULT_CHECKS & set(states)
         assert result.code_basis["open_checks"] == ["Available fault current and equipment ratings"]
+
+
+@pytest.mark.parametrize("ambient", [45, "31", None])
+def test_an_open_ambient_holds_only_what_depends_on_it(ambient):
+    # Fuzzer case: the neutral fails at its 75 C terminal rating whatever the ambient, so it must not vanish
+    # behind the ambient hold. Only the after-adjustment comparisons wait.
+    request = example()
+    request["loads"][0]["apparent_va"] = "7200"
+    request["ambient_c"] = ambient
+    if ambient is None:
+        del request["ambient_c"]
+    at_30 = {c.name: (c.state, c.detail) for c in calculate(NAME, dict(request, ambient_c=30)).checks}
+    assert at_30["Neutral conductor at terminals and after adjustment"] == ("fail", "60 A compared with 95 A")
+    result = calculate(NAME, request)
+    checks = {c.name: (c.state, c.detail) for c in result.checks}
+    assert checks["Conductor adjustment"][0] == "hold"
+    assert checks["Neutral conductor at terminals"] == ("fail", "65 A compared with 95 A")
+    assert checks["Phase conductor at terminals"] == at_30["Phase conductor at terminals"]
+    assert checks["Grounded conductor minimum size"] == at_30["Grounded conductor minimum size"]
+    assert checks["Phase conductor after adjustment"][0] == checks["Neutral conductor after adjustment"][0] == "hold"
+    # The 70 A device is under the 85 A lower bound: that failure does not depend on the ambient either.
+    assert checks["Direct service protection"] == ("fail", (
+        "70 A candidate, 85 A conservative study lower bound, "
+        "85 A terminal/equipment ceiling before any conductor adjustment"))
+    assert "phase_adjusted_ampacity_a" not in result.answer
+    assert result.answer["neutral_terminal_ampacity_a"] == "65"
+
+
+def test_an_open_ambient_holds_a_protection_check_that_fits_at_the_terminals():
+    result = calculate(NAME, dict(example(), ambient_c=45))
+    protection = next(c for c in result.checks if c.name == "Direct service protection")
+    assert protection.state == "hold"
+    assert protection.detail.startswith("70 A candidate, 60 A conservative study lower bound, 85 A terminal/equipment")
+    assert "waits on the conductor adjustment" in protection.detail
+    assert not [c.name for c in result.checks if c.state == "fail"]
 
 
 def test_conflicting_json_fields_are_refused_by_both_entry_points(tmp_path):

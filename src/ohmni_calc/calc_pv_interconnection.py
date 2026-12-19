@@ -7,6 +7,7 @@ from __future__ import annotations
 from . import chicago, core, pv_common, svg, tables
 from . import interconnection_common as ic
 from .core import Result, fmt, need, register, yes_no
+from .display import side_by_side
 
 EXAMPLE = {
     "busbar_amps": 800,
@@ -204,6 +205,11 @@ def pv_interconnection(inputs: dict) -> Result:
                 "MARGINAL. It fits at the light end of the kW estimate and not the heavy end. Read the inverters' "
                 "maximum continuous output current off the data sheet.")
     else:
+        # a total over its line never prints at it (fuzzing, 2026-12-18): 1,147.01 A against 1,147.00 A
+        shown, lim = side_by_side(total, limit120 if rule120_ok else bus, fmt(total),
+                                  fmt(limit120 if rule120_ok else bus))
+        head = (f"main {fmt(main)} A + 125% of {fmt(sol_heavy)} A = {shown} A against "
+                + (f"{lim} A (120% of the {fmt(bus)} A bus)" if rule120_ok else f"the {lim} A bus"))
         r.check("Load-side connection on this board", False, "Does not fit: " + head + ".")
     if fits and rule120_ok and twenty and not hundred and not center_dwelling:
         r.warn("The 120 percent rule holds only with the solar breaker at the opposite end of the bus from the main, "
@@ -309,7 +315,7 @@ def pv_interconnection(inputs: dict) -> Result:
     r.warn("The utility has its own interconnection rules: an application and approval before the solar runs, "
            "size limits, a meter, sometimes a visible disconnect. Those can stop a job that the code allows.")
     r.warn("Backfed breakers have to be suitable for backfeed and fastened in place when they are not marked line "
-           "and load (believed to match 705.12).")
+           f"and load (believed to match {sec['backfed breaker']}; check your book).")
     r.warn("Which code applies: " + " ".join(pv_common.edition_lines([
         (title, s17[key], s20[key], s23[key]) for title, key in (
             ("Load-side connections", "load-side rules"), ("Supply-side connections", "supply-side rule"),

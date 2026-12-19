@@ -2,10 +2,12 @@
 
 Each of these was a real hole found by the second independent review.
 """
+import copy
 import json
 import unittest
 
 import ohmni_calc
+from ohmni_calc import REGISTRY
 
 GOOD = {"conduit_type": "EMT", "trade_size": "3",
         "conductors": [{"size": "500", "count": 4, "insulation": "THHN"}]}
@@ -308,6 +310,38 @@ class Guards(unittest.TestCase):
         with self.assertRaises(ValueError) as cm:
             ohmni_calc.run("trapeze-weight", inp)
         self.assertIn("rod_sise", str(cm.exception))
+
+
+class RowNamesAndRows20261218(unittest.TestCase):
+    """Fuzzing found a list given as a row's name printed as [None] on the worksheet, and a box-fill row given as
+    null refused with a Python TypeError in the words."""
+
+    def test_a_list_or_set_of_values_as_a_name_is_refused(self):
+        for name, path, at in (("ess-backup", ("loads", 3), "loads[3].name"),
+                               ("ess-interconnection", ("sources", 0), "sources[0].name"),
+                               ("ev-fleet-demand", ("charger_groups", 0), "charger_groups[0].name"),
+                               ("box-fill", ("devices", 0), "devices[0].name")):
+            for bad in ([None], {"a": 1}):
+                inp = copy.deepcopy(REGISTRY[name]["example"])
+                inp[path[0]][path[1]]["name"] = bad
+                with self.subTest(name=name, bad=bad), self.assertRaises(ValueError) as cm:
+                    ohmni_calc.run(name, inp)
+                self.assertIn(f"Input '{at}' is a name, written as text", str(cm.exception))
+
+    def test_a_box_fill_device_with_no_name_is_a_device(self):
+        inp = copy.deepcopy(REGISTRY["box-fill"]["example"])
+        inp["devices"][0]["name"] = None
+        r = ohmni_calc.run("box-fill", inp)
+        self.assertFalse([s for s in r.steps if "None" in s.label])
+        self.assertTrue([s for s in r.steps if s.label.startswith("device: each yoke counts twice")])
+
+    def test_a_box_fill_row_that_is_not_a_row_is_refused_in_words(self):
+        inp = copy.deepcopy(REGISTRY["box-fill"]["example"])
+        inp["grounds"] = [None]
+        with self.assertRaises(ValueError) as cm:
+            ohmni_calc.run("box-fill", inp)
+        self.assertIn("Input 'grounds[0]' is None, not a row", str(cm.exception))
+        self.assertNotIn("TypeError", str(cm.exception))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ from __future__ import annotations
 from . import chicago, core, svg, tables
 from . import interconnection_common as ic
 from .core import Result, fmt, need, register
-from .display import never_zero
+from .display import never_zero, side_by_side
 
 tables.TABLES.setdefault("ess_common_bus_ratings", {
     "basis": "product",
@@ -99,7 +99,7 @@ def _sources(inputs, pcs_given: bool) -> list:
         count = _row(row, i, "count", int, minimum=1, maximum=200)
         brk = _row(row, i, "breaker_amps", minimum=10, maximum=6000) if row.get("breaker_amps") not in (None, "") \
             else None
-        name = str(row.get("name") or "").strip() or f"{kind} {i + 1}"
+        name = str(core.name_text(row.get("name"), f"sources[{i}].name") or "").strip() or f"{kind} {i + 1}"
         name = core.worksheet_line(name)[:40]
         controlled = None
         if "pcs_controlled" in row and row.get("pcs_controlled") not in (None, ""):
@@ -338,8 +338,9 @@ def calculate(inputs: dict) -> Result:
             verdict = "Fits only if the solar and battery breakers sit at the far end of the bus from the main."
         else:
             over = main + code_heavy - (lim120 if allow120 else lim100)
-            r.check(name, False, f"Does not fit. {_a(main + code_heavy)} against "
-                                 f"{fmt(lim120 if allow120 else lim100, 1)} A, over by {_over(over)}."
+            shown, lim = side_by_side(main + code_heavy, lim120 if allow120 else lim100, fmt(main + code_heavy, 1),
+                                      fmt(lim120 if allow120 else lim100, 1))
+            r.check(name, False, f"Does not fit. {shown} A against {lim} A, over by {_over(over)}."
                                  + ("" if sum_breakers is not None else " The sum option was not worked: give the sum "
                                     "of every breaker but the main."))
             verdict = "Does not fit on this bus as it is."
@@ -475,6 +476,12 @@ def calculate(inputs: dict) -> Result:
 
     failed = [c.name for c in r.checks if c.state == "fail"]
     marginal = [c.name for c in r.checks if c.state == "marginal"]
+    if failed and answers.get("verdict", "").startswith("Fits"):
+        # The verdict works the bus (or the supply side) only. A failed breaker check elsewhere keeps it from reading
+        # as a pass (BUILD_SPEC rule 14; fuzzing, 2026-12-18).
+        v = answers["verdict"]
+        answers["verdict"] = (f"Not as it is: {len(failed)} {'check' if len(failed) == 1 else 'checks'} failed (see "
+                              f"FAILED). The {'supply side' if supply else 'bus'} alone: {v[0].lower()}{v[1:]}")
     r.answer = dict(answers)
     if failed:
         r.answer["FAILED"] = "; ".join(failed)

@@ -231,7 +231,7 @@ lists it under "What to confirm on this job".
 | --- | --- | --- | --- |
 | `pv_circuit_current_rules` | Open | Not yet compared. Believed to match 690.8(A)(1), 690.8(B) and 690.9(B); inverter output 690.8(A)(3) in 2017 and 705.28 and 705.30 in 2020 and 2023. | NEC 2017 and 2023 readers |
 | `pv_design_figures` | Internal | Fieldcraft's own figures: 35 C cell rise, 0.06 %/C for the current's part of a power coefficient, 1.10 for inverter current over kW / volts. Not code values. | Module and inverter data sheets |
-| `pv_max_system_voltage` | Open | Not compared with the printed NEC. Believed to match 690.7: 600 V dwellings, 1000 V other buildings, 1500 V off buildings, in 2017, 2020 and 2023. **Corrected** December 18, 2026: 2017 had been keyed with no limit off a dwelling. | NEC 2017 and 2023 readers |
+| `pv_max_system_voltage` | Open | Not compared with the printed NEC. Believed to match 690.7: 600 V dwellings, 1000 V other buildings, 1500 V off buildings, in 2017, 2020 and 2023; 2023's 690.31(G) exterior allowance over 1000 V is not keyed. **Corrected** December 18, 2026: 2017 had been keyed with no limit off a dwelling. | NEC 2017 and 2023 readers |
 | `pv_source_fuse_rule` | Open | Not yet compared. Believed to match 690.9(A): the 2017 exception and the 2020 and 2023 list item. | NEC 2017 and 2023 readers |
 | `pv_voltage_temperature_factors` | Open | Not yet compared. Believed to match Table 690.7(A), 13 rows from 1.02 to 1.25. | NEC 2017 and 2023 readers |
 

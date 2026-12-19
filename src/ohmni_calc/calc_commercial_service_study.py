@@ -91,21 +91,32 @@ class Load:
     classification: str
 
 
-def amount(inputs, key, optional=False):
+def amount(inputs, key, optional=False, label=None):
+    """A nonnegative plain decimal. `label` names the value in a refusal when the key alone would not say where it is."""
+    label = label or key
     value = inputs.get(key)
     if value is None and optional:
         return None
     if type(value) not in (int, float, str):
-        raise ValueError(f"Supply {key} as a nonnegative number.")
+        raise ValueError(f"Supply {label} as a nonnegative number.")
     if not re.fullmatch(r"(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,12})?", str(value)):
-        raise ValueError(f"Supply {key} as a plain decimal with at most 12 fractional digits.")
+        raise ValueError(f"Supply {label} as a plain decimal with at most 12 fractional digits.")
     try:
         amount_value = D(str(value))
     except ArithmeticError:
-        raise ValueError(f"Supply {key} as a nonnegative number.") from None
+        raise ValueError(f"Supply {label} as a nonnegative number.") from None
     if not amount_value.is_finite() or not 0 <= amount_value <= 10**9:
-        raise ValueError(f"Supply {key} as a nonnegative number within the supported range.")
+        raise ValueError(f"Supply {label} as a nonnegative number within the supported range.")
     return amount_value
+
+
+def rating(inputs, key, label=None):
+    """An optional rating or fault current. Zero is never a real value: it is a typo or a stand-in for unknown."""
+    value = amount(inputs, key, optional=True, label=label)
+    if value == 0:
+        raise ValueError(f"{label or key} is zero. A zero rating or fault current is a typo or a stand-in for "
+                         f"unknown: read it back from its source, or leave {label or key} out if it is not known yet.")
+    return value
 
 
 def trace(inputs, key):
@@ -119,17 +130,19 @@ def load_rows(inputs):
     least = 1 if inputs.get("load_basis_established") is True else 0
     if not isinstance(entries, list) or not least <= len(entries) <= 200:
         raise ValueError("Supply one to 200 phase-assigned commercial loads.")
-    for entry in entries:
+    for row, entry in enumerate(entries, 1):
         if not isinstance(entry, dict):
-            raise ValueError("Each load must be a named set of facts.")
+            raise ValueError(f"Load row {row} must be a named set of facts.")
         connection = entry.get("connection")
         direction = entry.get("reactive_direction")
         classification = entry.get("classification")
         if connection not in CONNECTIONS or classification not in ("continuous", "noncontinuous"):
-            raise ValueError("Each load needs a supported phase connection and its continuous classification.")
-        va, pf = amount(entry, "apparent_va"), amount(entry, "power_factor")
+            raise ValueError(f"Load row {row} needs a supported phase connection and its continuous classification.")
+        va = amount(entry, "apparent_va", label=f"apparent_va for load row {row}")
+        pf = amount(entry, "power_factor", label=f"power_factor for load row {row}")
         if not 0 < pf <= 1 or direction not in ("unity", "leading", "lagging") or (pf == 1) != (direction == "unity"):
-            raise ValueError("Use fundamental displacement PF. PF 1 needs unity and PF below 1 needs leading or lagging.")
+            raise ValueError(f"Load row {row}: use fundamental displacement PF. PF 1 needs unity and PF below 1 "
+                             "needs leading or lagging.")
         yield Load(connection, str(va), str(pf), direction, classification), trace(entry, "source")
 
 
@@ -222,14 +235,14 @@ def fault_checks(result, available, interrupting, sccr, source, confirmed):
                "fault.interrupting_a, the device interrupting rating at actual voltage from the approved equipment"),
               (sccr, "equipment SCCR",
                "fault.equipment_sccr_a, the equipment short-circuit current rating at actual voltage from the approved equipment"))
-    missing = [need for value, _, need in stated if value is None or value <= 0]
+    missing = [need for value, _, need in stated if value is None]
     if not source:
         missing.append("fault.source naming the utility or engineering record for these values")
     if not confirmed:
         missing.append("fault.complete_terminal_basis_confirmed, after confirming the maximum applies at these terminals "
                        "and the ratings apply to this device and equipment")
     if missing:
-        given = [f"{said(value)} A {label}" for value, label, _ in stated if value is not None and value > 0]
+        given = [f"{said(value)} A {label}" for value, label, _ in stated if value is not None]
         detail = ("Supply the complete maximum fault current at the studied terminals, the applicable actual-voltage "
                   "ratings, and their source. Set fault.complete_terminal_basis_confirmed when those facts have been "
                   "confirmed. Still needed: " + "; ".join(missing) + ".")
@@ -249,24 +262,28 @@ def read_fault(inputs):
     if not isinstance(fault, dict):
         raise ValueError("Fault evidence must be a named set of facts.")
     return (
-        amount(fault, "available_a", optional=True),
-        amount(fault, "interrupting_a", optional=True),
-        amount(fault, "equipment_sccr_a", optional=True),
+        rating(fault, "available_a", "fault.available_a"),
+        rating(fault, "interrupting_a", "fault.interrupting_a"),
+        rating(fault, "equipment_sccr_a", "fault.equipment_sccr_a"),
         trace(fault, "source"),
         fault.get("complete_terminal_basis_confirmed") is True,
     )
 
 
-def conductor_checks(
-    result, edition, phase_floors, phase_loads, neutral_required, size, neutral_size, ambient, count,
-    *, neutral_exclusion_basis, neutral_harmonics,
-):
-    if (not isinstance(size, str) or size not in COPPER_SIZES
-            or not isinstance(neutral_size, str) or neutral_size not in COPPER_SIZES or ambient != 30
-            or type(count) is not int or count not in (3, 4)):
-        result.check("Conductor ampacity", False,
-                     "Supply reviewed copper sizes, 30°C design ambient including any applicable rooftop adder, "
-                     "and three or four current-carrying conductors in the one set.",
+def adjustment_factor(result, edition, ambient, count, neutral_exclusion_basis, neutral_harmonics):
+    """The conductor-count factor for the after-adjustment comparisons, or None with the reason held.
+    The terminal comparisons use the 75°C column alone and never wait on this."""
+    gaps = []
+    if ambient is None:
+        gaps.append("Supply ambient_c, the 30°C design ambient including any applicable rooftop adder.")
+    elif ambient != 30:
+        gaps.append(f"The {ambient}°C design ambient needs a temperature correction this method does not apply. "
+                    "It covers a 30°C design ambient including any applicable rooftop adder.")
+    if type(count) is not int or count not in (3, 4):
+        gaps.append("Supply three or four current-carrying conductors in the one set.")
+    if gaps:
+        result.check("Conductor adjustment", False,
+                     " ".join(gaps) + " The terminal comparisons stand; the after-adjustment comparisons wait on this.",
                      state="hold")
         return None
     if count == 3 and (not neutral_exclusion_basis or neutral_harmonics != 0):
@@ -276,41 +293,76 @@ def conductor_checks(
                      "This study also requires a zero neutral harmonic bound to exclude the neutral.",
                      state="hold")
         return None
-    if not reviewed_table(result, edition, "ampacity_cu"):
+    if count == 3:
+        return D(1)
+    if not reviewed_table(result, edition, "bundling_adjustment"):
         return None
-    factor = D(1)
-    if count > 3:
-        if not reviewed_table(result, edition, "bundling_adjustment"):
-            return None
-        factor = D(str(tables.lookup("bundling_adjustment", "4-6", "factor")))
-    phase_base, phase_adjusted = conductor(size, factor)
-    neutral_base, neutral_adjusted = conductor(neutral_size, factor)
+    return D(str(tables.lookup("bundling_adjustment", "4-6", "factor")))
+
+
+def conductor_checks(
+    result, edition, phase_floors, phase_loads, neutral_required, size, neutral_size, ambient, count,
+    *, neutral_exclusion_basis, neutral_harmonics,
+):
+    """Return the phase conductor's ampacity ceiling for the protection check and whether it includes the adjusted
+    ampacity, or (None, False). An open adjustment holds only the after-adjustment comparisons: a terminal failure
+    does not depend on the ambient or the conductor count and stays visible."""
+    if (not isinstance(size, str) or size not in COPPER_SIZES
+            or not isinstance(neutral_size, str) or neutral_size not in COPPER_SIZES):
+        result.check("Conductor ampacity", False,
+                     "Supply reviewed copper sizes for the phase and neutral conductors.", state="hold")
+        return None, False
+    if not reviewed_table(result, edition, "ampacity_cu"):
+        return None, False
+    factor = adjustment_factor(result, edition, ambient, count, neutral_exclusion_basis, neutral_harmonics)
+    phase_base, neutral_base = terminal_ampacity(size), terminal_ampacity(neutral_size)
     pre = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
     post = max(*phase_loads.values(), ORDINARY_SERVICE_MINIMUM_A)
-    result.answer.update({
-        "current_carrying_conductors": count,
-        "phase_terminal_ampacity_a": show(phase_base),
-        "phase_adjusted_ampacity_a": show(phase_adjusted),
-        "neutral_terminal_ampacity_a": show(neutral_base),
-        "neutral_adjusted_ampacity_a": show(neutral_adjusted),
-    })
-    count_basis = ("Three phase conductors with source-confirmed eligibility to exclude the neutral." if count == 3 else
-                   "Three phase conductors and the neutral counted for adjustment.")
-    result.step("Apply the confirmed conductor count", count_basis, f"{count} current-carrying conductors")
-    result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
-    result.check("Phase conductor at terminals", phase_base >= pre,
-                 "{} A compared with {} A".format(*said_pair(phase_base, pre)))
-    result.check("Phase conductor after adjustment", phase_adjusted >= post,
-                 "{} A compared with {} A".format(*said_pair(phase_adjusted, post)))
-    result.check("Neutral conductor at terminals and after adjustment", min(neutral_base, neutral_adjusted) >= neutral_required,
-                 "{} A compared with {} A".format(*said_pair(min(neutral_base, neutral_adjusted), neutral_required)))
+    if factor is None:
+        result.answer.update({
+            "phase_terminal_ampacity_a": show(phase_base),
+            "neutral_terminal_ampacity_a": show(neutral_base),
+        })
+        waits = "Waits on the conductor adjustment above."
+        result.check("Phase conductor at terminals", phase_base >= pre,
+                     "{} A compared with {} A".format(*said_pair(phase_base, pre)))
+        result.check("Phase conductor after adjustment", False, waits, state="hold")
+        result.check("Neutral conductor at terminals", neutral_base >= neutral_required,
+                     "{} A compared with {} A".format(*said_pair(neutral_base, neutral_required)))
+        result.check("Neutral conductor after adjustment", False, waits, state="hold")
+    else:
+        phase_adjusted, neutral_adjusted = adjusted_ampacity(size, factor), adjusted_ampacity(neutral_size, factor)
+        result.answer.update({
+            "current_carrying_conductors": count,
+            "phase_terminal_ampacity_a": show(phase_base),
+            "phase_adjusted_ampacity_a": show(phase_adjusted),
+            "neutral_terminal_ampacity_a": show(neutral_base),
+            "neutral_adjusted_ampacity_a": show(neutral_adjusted),
+        })
+        count_basis = ("Three phase conductors with source-confirmed eligibility to exclude the neutral." if count == 3
+                       else "Three phase conductors and the neutral counted for adjustment.")
+        result.step("Apply the confirmed conductor count", count_basis, f"{count} current-carrying conductors")
+        result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
+        result.check("Phase conductor at terminals", phase_base >= pre,
+                     "{} A compared with {} A".format(*said_pair(phase_base, pre)))
+        result.check("Phase conductor after adjustment", phase_adjusted >= post,
+                     "{} A compared with {} A".format(*said_pair(phase_adjusted, post)))
+        neutral_least = min(neutral_base, neutral_adjusted)
+        result.check("Neutral conductor at terminals and after adjustment", neutral_least >= neutral_required,
+                     "{} A compared with {} A".format(*said_pair(neutral_least, neutral_required)))
     if reviewed_table(result, edition, "supply_side_bonding_jumper"):
         check_grounded_conductor(result, size, neutral_size)
-    return min(phase_base, phase_adjusted)
+    if factor is None:
+        return phase_base, False
+    return min(phase_base, phase_adjusted), True
 
 
-def conductor(size, factor):
-    return D(tables.lookup("ampacity_cu", size, "75C")), D(tables.lookup("ampacity_cu", size, "90C")) * factor
+def terminal_ampacity(size):
+    return D(tables.lookup("ampacity_cu", size, "75C"))
+
+
+def adjusted_ampacity(size, factor):
+    return D(tables.lookup("ampacity_cu", size, "90C")) * factor
 
 
 def copper_size_order(size: str) -> tuple[int, int]:
@@ -356,7 +408,8 @@ def calculate(inputs, *, edition):
     harmonics = inputs.get("phase_harmonic_bound_a")
     if harmonics is not None and (not isinstance(harmonics, dict) or set(harmonics) != set(PHASES)):
         raise ValueError("Supply a conservative RMS harmonic bound for each phase A, B and C.")
-    phase_harmonics = {p: amount(harmonics, p, optional=True) for p in PHASES} if harmonics is not None else {}
+    phase_harmonics = ({p: amount(harmonics, p, optional=True, label=f"phase_harmonic_bound_a {p}") for p in PHASES}
+                       if harmonics is not None else {})
     neutral_harmonics = amount(inputs, "neutral_harmonic_bound_a", optional=True)
     harmonic_basis = trace(inputs, "harmonic_basis")
     installation = trace(inputs, "installation_basis")
@@ -367,7 +420,7 @@ def calculate(inputs, *, edition):
     neutral_minimum = amount(inputs, "neutral_minimum_a", optional=True)
     neutral_source = trace(inputs, "neutral_minimum_basis")
     device = amount(inputs, "service_device_a", optional=True)
-    equipment_limit = amount(inputs, "service_equipment_limit_a", optional=True)
+    equipment_limit = rating(inputs, "service_equipment_limit_a")
     device_source = trace(inputs, "device_basis")
     available, interrupting, sccr, fault_source, fault_confirmed = read_fault(inputs)
     title = f"{edition} ordinary commercial service study" if edition is not None else "Ordinary commercial service study"
@@ -417,12 +470,11 @@ def calculate(inputs, *, edition):
                 "phase_post_adjustment_loads_a": {p: show(v, upward=True) for p, v in phase_loads.items()},
                 "conservative_neutral_requirement_a": show(neutral, upward=True),
             })
-            upper = conductor_checks(
+            upper, adjusted = conductor_checks(
                 result, edition, phase_floors, phase_loads, neutral, phase_size, neutral_size, ambient, count,
                 neutral_exclusion_basis=neutral_exclusion_basis, neutral_harmonics=neutral_harmonics,
             )
-            if (upper is None or not device_source or device is None or not 60 <= device <= 200
-                    or equipment_limit is None or equipment_limit <= 0):
+            if upper is None or not device_source or device is None or not 60 <= device <= 200 or equipment_limit is None:
                 detail = "Supply a supported fixed-trip candidate and separately verified installation and equipment limits."
                 if upper is None:
                     detail += " This comparison waits on the conductor checks above."
@@ -433,8 +485,19 @@ def calculate(inputs, *, edition):
                 else:
                     lower = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
                     fits, ceiling = direct_service_current_comparison(device, lower, upper, equipment_limit)
-                    result.check("Direct service protection", fits,
-                                 "{} A candidate, {} A conservative study lower bound, ".format(*said_pair(device, lower))
-                                 + f"{said_pair(ceiling, device)[0]} A conductor/equipment ceiling")
+                    detail = "{} A candidate, {} A conservative study lower bound, ".format(*said_pair(device, lower))
+                    if adjusted:
+                        result.check("Direct service protection", fits,
+                                     detail + f"{said_pair(ceiling, device)[0]} A conductor/equipment ceiling")
+                    elif not fits:
+                        # The adjusted ampacity can only lower this ceiling, so the failure stands without it.
+                        result.check("Direct service protection", False,
+                                     detail + f"{said_pair(ceiling, device)[0]} A terminal/equipment ceiling "
+                                     "before any conductor adjustment")
+                    else:
+                        result.check("Direct service protection", False,
+                                     detail + f"{said_pair(ceiling, device)[0]} A terminal/equipment ceiling. "
+                                     "The adjusted conductor ampacity can lower that ceiling, so this comparison "
+                                     "waits on the conductor adjustment above.", state="hold")
         fault_checks(result, available, interrupting, sccr, fault_source, fault_confirmed)
     return result

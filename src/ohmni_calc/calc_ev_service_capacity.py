@@ -19,7 +19,6 @@ meter data is MARGINAL with load-study's own reasons and what clears them. A fai
 """
 from __future__ import annotations
 
-import math
 
 from . import calc_load_study  # noqa: F401  registers load-study and its tables
 from . import core, ev_common as ev
@@ -144,14 +143,15 @@ def ev_service_capacity(inputs: dict) -> Result:
     # ---- the existing side: load-study, run as it is
     def study(new_amps: float):
         """Load-study on the meter data with new_amps of continuous new load. Run once for each verdict: whether a
-        total fits at the clamps' scale (a recorder reading a little under the clamps) depends on that total."""
-        job = dict(sub, new_load_amps=new_amps, new_load_continuous="yes")
+        total fits at the clamps' scale (a recorder reading a little under the clamps) depends on that total. The amps
+        go in unrounded, so load-study's total is this calculator's own (up to load-study's 6,000 A ceiling)."""
+        job = dict(sub, new_load_amps=min(new_amps, 6000.0), new_load_continuous="yes")
         try:
             return core._run("load-study", job)
         except ValueError as exc:
             raise ValueError(f"The existing service's data (load-study): {exc}") from None
 
-    ls = study(round(min(max(ev_wanted, 1.0), 6000.0), 1))
+    ls = study(ev_wanted)
     for t in ls.tables_used:
         r.use_table(t)
     side = ls.existing_side     # load-study's own values (calc_load_study.py, end of load_study)
@@ -185,7 +185,7 @@ def ev_service_capacity(inputs: dict) -> Result:
     doubt_u = doubt_of(ls)
     room = limit - existing
     r.step("Room left for chargers", "limit - existing, as load-study worked it", f"{fmt(limit)} - {half_up(existing, 2)}",
-           f"{half_up(room, 2)} A")
+           f"{half_up(room, 2)} A" if room >= 0 else f"none: the existing load is over the limit by {gap(-room, 2)} A")
 
     # ---- without management
     cont = ev.CONT
@@ -232,10 +232,9 @@ def ev_service_capacity(inputs: dict) -> Result:
     setpoint = max(room, 0.0) / cont
     one_amp = line(wanted, c["div"])     # highest line current per amp each charger draws, all charging at once
     each_at_set = setpoint / one_amp if one_amp else 0.0
-    # The counts and the setpoint fill the room: load-study run at the setpoint (cut down to the tenth, so the total
-    # stays inside the limit) says whether they stand if the recorder reads under the clamps.
-    sp_tenth = math.floor(setpoint * 10) / 10
-    doubt_c = doubt_of(study(sp_tenth)) if sp_tenth >= 0.1 else doubt_u
+    # The counts and the setpoint fill the room: load-study run at the setpoint says whether they stand if the
+    # recorder reads under the clamps.
+    doubt_c = doubt_of(study(setpoint)) if setpoint > 0 else doubt_u
     r.step("Largest energy management setpoint", f"room / 1.25: the EV load the system lets through counts as "
            f"continuous load ({pointer}, NEC {ed})", f"{half_up(max(room, 0.0), 2)} / {fmt(cont)}",
            f"{at_most(setpoint)} A at most")
@@ -255,7 +254,7 @@ def ev_service_capacity(inputs: dict) -> Result:
                f"{half_up(ev_min, 2)}", f"{_a(total_m)} A")
         r.step(f"Chargers that fit, managed at {fmt(min_amps)} A", "the most n with existing + 1.25 x (highest line "
                "of n chargers at the minimum) at or under the limit", "", f"{fit_m}")
-        st_m, detail_m = state_of(total_m, doubt_of(study(round(min(max(ev_min, 1.0), 6000.0), 1))))
+        st_m, detail_m = state_of(total_m, doubt_of(study(ev_min)))
         r.check(f"{_n(wanted)} managed at {fmt(min_amps)} A each, against the limit", st_m != "fail", detail_m,
                 state=st_m)
     if doubt_c[0]:

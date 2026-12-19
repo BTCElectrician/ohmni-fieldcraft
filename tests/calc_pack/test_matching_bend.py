@@ -143,6 +143,22 @@ class Failures(unittest.TestCase):
         self.assertNotIn("Segment-bend it", r.answer["matching bend"])
         self.assertNotIn("shot marks", r.answer)
 
+    def test_the_shoe_only_bend_is_worked_as_the_smooth_arc(self):
+        # Contract case 13. Only a one-shot shoe makes it, so the end and gain come off the arc, R x angle =
+        # 11.6515 x 1.5708 = 18.302, not ten shots of 1.834 (18.340): end 54.302, gain 5.001 (it said 4.963).
+        # The one-shot warning sends the crew to the middle of the bend, so the answer gives it.
+        r = run(existing_trade_size="4", existing_conduit_type="PVC schedule 40", existing_centerline_radius_in=16,
+                new_trade_size="2")
+        self.assertEqual(step(r, "End of bend").substitution, "36.000 + 18.302")
+        self.assertTrue(step(r, "End of bend").result.startswith("54.302 in"))
+        self.assertTrue(step(r, "Gain").result.startswith("5.001 in"))
+        self.assertEqual(r.answer["gain"], '5"')
+        self.assertEqual(r.answer["middle of the bend"], '45-1/8" from the end of the new pipe')
+        self.assertEqual(r.answer["back of the 90 lands at"], '48-3/4" from the end of the new pipe')
+        self.assertFalse(any(s.label.startswith(("Shots", "Shot ")) for s in r.steps))
+        self.assertTrue(any("center-of-bend mark on the middle of the bend" in w for w in r.warnings))
+        self.assertEqual(r.answer["pipes clear"], 'yes, 1" all the way around')
+
     def test_offset_clearance_only_at_radii_that_fit(self):
         # 2 in EMT outside 3 in EMT R 13, 45 deg 8 deep: two bends fit up to 8 / (2 (1 - cos 45)) = 13.657, not 14.25
         r = run(existing_centerline_radius_in=13, angle=45, offset_depth_in=8, new_trade_size="2", side="outside")
@@ -289,6 +305,36 @@ class FreshEyes(unittest.TestCase):
         self.assertEqual([row[0] for row in r._layout["rows"]], ["start", "end"])
         self.assertNotIn(">shot 1<", r.figure_svg)
         self.assertFalse([w for w in r.warnings if "shot mark" in w])
+
+
+class FuzzFindings20261218(unittest.TestCase):
+    def test_a_gap_wider_than_the_radius_reads_as_no_radius_not_zero(self):
+        # gap 20 inside a 15 inch bend: the spacing (22.505) is more than the radius. It said "a 0\" radius" and
+        # printed -7.505 in as the radius.
+        r = run(gap_in=20)
+        c = check(r, "New bend at least the minimum radius")
+        self.assertFalse(c.passed)
+        self.assertIn("radius under zero", c.detail)
+        self.assertNotIn('bend at 0"', c.detail)
+        self.assertTrue(r.answer["matching bend"].startswith('NO, no radius keeps a 20" gap on the inside'))
+        self.assertEqual(step(r, "New pipe radius that keeps the gap (concentric)").result,
+                         "none: the spacing is 7.505 in more than the existing radius")
+
+    def test_a_hit_under_a_sixteenth_never_prints_as_zero(self):
+        # R 330 in ten 9 degree shots: each corner sags about 1.01 in toward the existing pipe, past the 1 in gap.
+        # It printed "0\" into each other" on a FAIL, and -0.010 in as the tightest gap.
+        r = run(existing_centerline_radius_in=330)
+        c = check(r, "Pipes clear")
+        self.assertFalse(c.passed)
+        self.assertIn("The pipes hit in the bend: 0.010 in into each other", c.detail)
+        self.assertEqual(step(r, "Tightest wall to wall gap through the bend").result, "none: 0.010 in into each other")
+
+    def test_minus_zero_is_zero(self):
+        # "-0" read as -0.0 and printed "-0.000 in from the end of the new pipe".
+        r = run(to_existing_start_in="-0")
+        self.assertEqual(step(r, "Existing bend's start of bend").result, "0.000 in from the end of the new pipe")
+        r = run(to_existing_start_in=-0.0)
+        self.assertNotIn("-0", step(r, "Existing bend's start of bend").result)
 
 
 if __name__ == "__main__":

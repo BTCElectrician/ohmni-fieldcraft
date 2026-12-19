@@ -1,6 +1,6 @@
 ---
 name: ohmni-field-engineer
-description: The front door for the Ohmni calc pack. Use whenever an electrician, foreman, or estimator brings an electrical sizing, layout, bending, pulling, or system question that has a number for an answer: wire size, voltage drop, fault current, conduit or box fill, derating, grounding, transformers, motors, motor feeders, air conditioning and refrigeration units, lighting counts, rack bends, pull tension, hanger loads, or whether a service can take more load. It works the problem out loud with them, runs the right calculator, and shows the worksheet and a picture.
+description: The front door for the Ohmni calc pack. Use whenever an electrician, foreman, or estimator brings an electrical sizing, layout, bending, pulling, or system question that has a number for an answer, such as wire size, voltage drop, fault current, conduit or box fill, derating, grounding, transformers, motors, motor feeders, air conditioning and refrigeration units, lighting counts, rack bends, pull tension, hanger loads, or whether a service can take more load. It works the problem out loud with them, runs the right calculator, and shows the worksheet and a picture.
 ---
 
 # Ohmni field engineer

@@ -1,6 +1,7 @@
 """Conduit fill: do these wires fit in this pipe, and what is the smallest pipe that takes them."""
 from __future__ import annotations
 
+import functools
 import itertools
 import math
 
@@ -151,6 +152,14 @@ def packing_need(n: int, d: float):
     return None if row is None else row * d
 
 
+@functools.lru_cache(maxsize=512)
+def _all_lay_in(ds: tuple, D: float) -> bool:
+    """Whether the search finds a place for every wire. Each trade size is asked at both ends of the wire diameters,
+    and a held edition asks again on the other edition's tables: the same question, so it is worked once (fuzzing
+    found runs over 2 s, 2026-12-18)."""
+    return len(svg.pack_circles([d / 2 for d in ds], D / 2, tries=4000, all_or_none=True)) == len(ds)
+
+
 def _geometry(diams: list, D: float, frac: float):
     """Assess ideal circular fit. A proven optimum can establish impossibility.
     A best-known layout can establish fit if it fits the bore. An unsuccessful search leaves the fit open.
@@ -199,8 +208,7 @@ def _geometry(diams: list, D: float, frac: float):
             "pass", f"two largest {two:.3f}, under {D:.3f}; geometric wire area {geometric_fraction * 100:.1f}% of the bore, at or under "
             "half, and round wires that take half the bore or less always lay in", "")
     if len(ds) <= 40:
-        placed = svg.pack_circles([d / 2 for d in ds], D / 2, tries=4000)
-        if len(placed) == len(ds):
+        if _all_lay_in(tuple(ds), D):
             return tight if tight[1] else ("pass", f"a layout was found for all {len(ds)} wires in {D:.3f}", "")
     return ("open", f"fill is {frac * 100:.1f}%; no exact packing was established here",
             "A fitting arrangement was not established. Verify the actual wire and bore dimensions before the pull. "

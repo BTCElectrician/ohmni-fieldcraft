@@ -162,12 +162,13 @@ def scale_to_fit(real_w: float, real_h: float, box_w: float, box_h: float) -> fl
     return min(box_w / real_w, box_h / real_h)
 
 
-def pack_circles(radii: list, container_r: float, tries: int = 4000) -> list:
+def pack_circles(radii: list, container_r: float, tries: int = 4000, all_or_none: bool = False) -> list:
     """Place circles of the given radii inside a circle of radius container_r.
 
     Returns a list of (x, y, r) with (0,0) at the container center, or as many
     as it could place. Good enough for a picture of wires in a pipe. It is a
-    drawing aid, not a proof that the wires fit.
+    drawing aid, not a proof that the wires fit. `all_or_none` stops at the first
+    circle it cannot place, for a caller that only asks whether all of them went in.
     """
     placed: list = []
     order = sorted(range(len(radii)), key=lambda i: -radii[i])
@@ -189,4 +190,6 @@ def pack_circles(radii: list, container_r: float, tries: int = 4000) -> list:
                         break
         if best:
             placed.append(best)
+        elif all_or_none:
+            break
     return placed

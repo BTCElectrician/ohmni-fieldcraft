@@ -9,8 +9,9 @@ Rapid shutdown is there for firefighters. When they hit one switch, the DC
 wiring on and coming off the roof has to drop to a low voltage fast, so a
 firefighter cutting a hole or pulling a ceiling is not standing next to live
 string voltage. The rule is 690.12. It arrived in 2014, changed in 2017 and
-again in 2020, and 2023 carried the 2020 rules forward with a new exception
-for open structures such as carports, so the first question
+again in 2020, and 2023 carried most of the 2020 rules forward with a new
+exception for open structures such as carports and the labels moved into
+690.12(D), so the first question
 is always which edition the job is under.
 
 Every section number and value below is believed to match the code and is
@@ -46,7 +47,7 @@ not yet checked against the printed book. Check your book.
 | NEC 2014 | Conductors more than 10 ft from the array, or more than 5 ft inside a building | 30 V and 240 VA within 10 seconds | First edition with rapid shutdown. Controlled conductors are the ones leaving the array. |
 | NEC 2017 | Outside the array boundary (1 ft from the array in every direction), or more than 3 ft inside a building past the point of entry | 30 V within 30 seconds | New: inside the array boundary, a listed or field-labeled rapid shutdown PV array (believed renamed "PV hazard control system" in 2020), or 80 V within 30 seconds, or no exposed wiring and no exposed conductive parts, with nothing exposed within 8 ft of grounded metal or ground. The inside-the-boundary requirement took effect in 2019. Also new: on one- and two-family dwellings, the initiation device is at a readily accessible place outside the building. |
 | NEC 2020 | Same boundary as 2017 | 30 V outside; inside, a listed PV hazard control system or 80 V within 30 seconds, or no exposed wiring | The listed rapid shutdown PV array option is renamed a listed PV hazard control system. New: ac output circuits of inverters inside the array boundary are controlled conductors too. The dwelling initiation device rule carries forward from 2017. |
-| NEC 2023 | Same boundary as 2017 and 2020 | Same as 2020 | Believed to carry the 2020 rules forward with wording changes. Believed new: PV on non-enclosed detached structures such as carports, trellises and shade canopies is exempt (a second exception). Check the exceptions and the label section in your book. |
+| NEC 2023 | Same boundary as 2017 and 2020 | 30 V outside; inside, believed a listed PV hazard control system or 80 V within 30 seconds | Believed to carry the 2020 rules forward with wording changes. The 2023 draft we read shows only those first two inside options: check your book for whether the no-exposed-wiring option is still there. Believed new: PV on non-enclosed detached structures such as carports, trellises and shade canopies is exempt (a second exception). The rapid shutdown labels moved from 690.56(C) into 690.12(D). |
 | NEC 2026 | Not covered | Not covered | Hold by name. |
 
 The 2017 and later editions keep an exception for ground-mounted arrays whose
@@ -93,7 +94,7 @@ book; this checklist names what to look for, not the words.
 
 - [ ] A rapid shutdown label at each service equipment location, or where
       the PV disconnect is, saying the system has rapid shutdown (believed
-      to match 690.56(C)).
+      to match 690.56(C) in 2014 to 2020, and 690.12(D) in 2023).
 - [ ] On 2017 and later: the label shows which part of the array goes to
       low voltage when the switch is turned off, inside and outside the
       boundary. 2017 used two versions, one for systems that shut down the

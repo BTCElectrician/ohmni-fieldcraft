@@ -71,8 +71,10 @@ def zip_bytes(files: dict[str, bytes]) -> bytes:
 
 
 def _choices(prop: dict) -> list:
+    # A field that takes one fixed word (a Literal of one value, such as the 2023 edition) is a "const".
     options = [prop, *prop.get("anyOf", [])]
-    return [value for option in options for value in option.get("enum", [])]
+    return [value for option in options for value in [*option.get("enum", []), *(
+        [option["const"]] if "const" in option else [])]]
 
 
 def _scalar(prop: dict) -> bool:

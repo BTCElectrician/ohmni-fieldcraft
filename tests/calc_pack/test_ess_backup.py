@@ -281,6 +281,21 @@ class Edges(unittest.TestCase):
                "loads": [{"name": "Heater", "running_kw": 9, "power_factor": 1, "volts": 208}]}
         self.assertTrue(any("spread evenly" in w for w in run(job).warnings))
 
+    def test_line_to_neutral_volts_with_no_phase_anywhere_are_single_phase(self):
+        # 120 V and 277 V are never three-phase line to line (the engine refuses them as three-phase), so a row in
+        # amps at those volts needs no phase: 6 A x 120 V = 0.72 kVA, 10 A x 277 V = 2.77 kVA. Only volts that could
+        # be either (480 V above) are refused.
+        job = {"battery_kwh": 100, "kwh_basis": "usable", "charge_at_outage_percent": 100, "inverter_kva": 10,
+               "loads": [{"name": "Fridge", "amps": 6, "volts": 120},
+                         {"name": "Lights", "amps": 10, "volts": 277}]}
+        r = run(job)
+        self.assertEqual(next(s.result for s in r.steps if s.label == "Running load on the inverter"),
+                         "3.49 kVA of 10 kVA")
+        self.assertTrue(any("single-phase" in w and "backup_volts" in w for w in r.warnings))
+        job["loads"] = [{"name": "Compressor", "running_kva": 1, "volts": 120, "motor": "yes", "lra": 50}]
+        self.assertEqual(next(s.result for s in run(job).steps if s.label == "Compressor: locked-rotor kVA"),
+                         "6 kVA")
+
 
 if __name__ == "__main__":
     unittest.main()

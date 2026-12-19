@@ -73,6 +73,10 @@ with less room. The maker's coefficient governs when the sheet has one.
 ### Which code applies to you
 
 The method and the three voltage limits read the same in 2017, 2020 and 2023.
+NEC 2023 adds 690.31(G): dc circuits over 1000 V may sit on the outside of a
+building other than a home, only where the building has no habitable rooms
+and the equipment is under 10 ft above grade. The calculator doesn't work
+that case; it keeps 1000 V on every building.
 
 | | NEC 2017 | NEC 2020 | NEC 2023 |
 | --- | --- | --- | --- |

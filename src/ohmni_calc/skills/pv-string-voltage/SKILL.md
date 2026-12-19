@@ -11,7 +11,7 @@ A module's voltage goes up when it is cold and down when it is hot. On the colde
 
 It works both ends and gives the string lengths that work: the most modules the cold end allows, the fewest the hot end needs.
 
-The cold end uses the module maker's Voc coefficient (believed to match 690.7(A)(1)). With no coefficient on the sheet it uses the code's table for crystalline silicon (Table 690.7(A), believed to match), and refuses thin film there. The code limit is 600 V on a one- or two-family dwelling, 1000 V on other buildings and 1500 V off buildings, the same in 2017, 2020 and 2023. In 2017 a ground system over 1000 V also takes Part IX, which it holds by name (MARGINAL, not failed).
+The cold end uses the module maker's Voc coefficient (believed to match 690.7(A)(1)). With no coefficient on the sheet it uses the code's table for crystalline silicon (Table 690.7(A), believed to match), and refuses thin film there. The code limit is 600 V on a one- or two-family dwelling, 1000 V on other buildings and 1500 V off buildings, the same in 2017, 2020 and 2023. In 2017 a ground system over 1000 V also takes Part IX, which it holds by name (MARGINAL, not failed). NEC 2023 adds 690.31(G), which lets dc circuits over 1000 V sit on the outside of a building other than a dwelling under conditions (no habitable rooms, under 10 ft above grade); the calculator does not work it and keeps 1000 V for every building, so a string over 1000 V on a building fails with a note pointing there.
 
 The hot end is a design check, not a code limit. With the Vmp coefficient it is one number. With only the power (Pmax) coefficient it works a light end and a heavy end (the pack adds 0.06 %/C for the current's share) and passes clean only at the heavy end; in between it is MARGINAL and asks for the Vmp coefficient.
 
@@ -29,7 +29,7 @@ Talk first. It should feel like working the string out with another electrician.
    - The hot design temperature, as `hottest` the same way. The ASHRAE 2 percent design dry bulb is the usual pick.
    - Cell rise over the air (`cell_rise_c`), only if they have a better number for an open ground rack. Default 35 C, the heavy end for flush roof mounts. A lower figure is worked as the light end, with 35 C kept as the heavy end.
    - The inverter's maximum DC input (`inverter_max_dc_volts`) and the MPPT window low end (`mppt_min_volts`, a must-have) and high end (`mppt_max_volts`).
-   - Where the array sits (`mounted_on`): a one- or two-family dwelling, another building, or the ground.
+   - Where the array sits (`mounted_on`): `one- or two-family dwelling`, `other building`, or `ground`. Send one of those words (or `house`, `commercial building`, `ground mount`); "another building" and a bare "roof" are refused.
    - The module's maximum system voltage off its label (`module_max_system_volts`: 600, 1000 or 1500).
    - Optimizers or microinverters (`string_electronics`)? This calculator refuses them by name: the maker's string rules govern. Rapid shutdown units that pass module voltage through are fine.
 3. **Read the inputs back and get a yes.** "Voc 49.5, Vmp 41.6, minus 0.27 percent per degree on Voc, minus 0.34 on power, ten in series, minus 23 C coldest, 35 C hottest, 600 V inverter with a 250 V MPPT floor, on a house. Right?"

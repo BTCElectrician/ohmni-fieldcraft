@@ -15,14 +15,14 @@ Talk first. It should feel like working the problem with another electrician, no
 
 1. Ask what's going on the board. Take it the way they say it: "two 48 amp string inverters and a battery on the 800 amp switchboard."
 2. Ask only for what's missing, one or two things at a time:
-   - The bus rating and the main breaker (or the breaker upstream on a main-lug board), in amps. Both are must-haves: read them off the board's label, not the schedule.
-   - For each inverter: solar, battery or hybrid; its **rated maximum continuous output current in amps** off the nameplate or data sheet; how many; and the breaker it lands on. A kW figure is refused: kW over volts runs low, so read the amps.
+   - The bus rating and the main breaker (or the breaker upstream on a main-lug board), in amps (`busbar_amps`, `main_amps`). Both are must-haves: read them off the board's label, not the schedule.
+   - For each inverter, one row in `sources`: solar, battery or hybrid (`kind`); its **rated maximum continuous output current in amps** off the nameplate or data sheet (`output_amps`); how many (`count`); and the breaker it lands on (`breaker_amps`). A kW figure is refused: kW over volts runs low, so read the amps.
    - Are the solar and battery breakers at the far end of the bus from the main? (`sources_at_opposite_end`). Not said, the 120 percent option comes back MARGINAL until they look.
-   - Is the board center fed (the main in the middle of the bus)? A must-have on the load side: a center-fed board outside a dwelling unit does not get the 120 percent option, so the calculator asks rather than assume. If yes, is it in a dwelling unit?
+   - Is the board center fed (the main in the middle of the bus)? A must-have on the load side: a center-fed board outside a dwelling unit does not get the 120 percent option, so the calculator asks rather than assume. If yes, is it in a dwelling unit (`dwelling_unit`)?
    - Is there a power control system limiting the inverters' current at this bus? Its setting in amps (`pcs_amps`), and on each row whether that inverter is under it (`pcs_controlled`).
    - If it is close: what does every breaker in the board but the main add up to (`sum_of_breakers_amps`)?
-   - Load side or supply side? A supply-side tap needs the service rating, the service conductors' ampacity, and the source disconnect's fuse size. A feeder or tap connection is refused: work the bus that feeder lands in.
-   - A hybrid inverter with a backup panel: that panel's bus and main, the inverter's backup output current, its pass-through (bypass) rating, and any solar landing in that panel.
+   - Load side or supply side (`connection`: `load side` or `supply side`)? Not said, it works the load side. A supply-side tap needs the service rating (`service_amps`), the service conductors' ampacity (`service_conductor_ampacity_amps`), and the source disconnect's fuse size (`supply_side_ocpd_amps`). A feeder or tap connection is refused: work the bus that feeder lands in.
+   - A hybrid inverter with a backup panel (`backup_panel`): that panel's bus and main (`busbar_amps`, `main_amps`), the inverter's backup output current (`inverter_backup_amps`), its pass-through (bypass) rating (`pass_through_amps`), and any solar landing in that panel (`solar_output_amps`, and `solar_at_opposite_end`).
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).** "800 amp bus, 800 main, two 48 amp PV inverters on 60s and a 60 amp battery inverter on an 80, at the far end. Right?"
 4. Ask which code edition the job is under, or pass the `jurisdiction`. Section numbers moved between 2017 and 2020, and the PCS rule is new in 2020.
 5. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.

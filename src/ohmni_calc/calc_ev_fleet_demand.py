@@ -21,7 +21,7 @@ from . import calc_transformer  # noqa: F401  registers transformer_kva_standard
 from . import ev_common as ev
 from . import local_codes, svg, tables
 from .core import SQRT3, Result, fmt, line_to_line, need, phase_of, register, yes_no
-from .display import never_zero
+from .display import gap, half_up, never_zero, pair
 
 NAME = "ev-fleet-demand"
 
@@ -73,7 +73,8 @@ GROUP_KEYS = ("name", "count")
 
 
 def _a(x: float) -> str:
-    return f"{x:,.1f}"
+    """Amps to the tenth, a half rounded up."""
+    return half_up(x, 1)
 
 
 def _kva(volts: float, phase: int, amps: float) -> float:
@@ -121,7 +122,9 @@ def ev_fleet_demand(inputs: dict) -> Result:
     if idle_cont is not None:
         r.step("Other load", "none on this feeder, so whether it runs three hours or more changes nothing",
                f"0 A, continuous: {'yes' if idle_cont else 'no'}", "0 A")
-    loads, summary, total_count, behind, full_va = [], [], 0, [], 0.0
+    # loads: as counted in the feeder (the 7,200 VA floor in NEC 2023). drawn: what the chargers actually take,
+    # for the energy check; the floor is a counting rule, not power.
+    loads, drawn, summary, total_count, behind, full_va = [], [], [], 0, [], 0.0
     for i, g in enumerate(groups):
         if not isinstance(g, dict):
             raise ValueError(f"charger_groups[{i}] has to be a set of named values. Compare with the example.")
@@ -129,7 +132,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
         count = int(need(g, "count", int, minimum=1, maximum=2000))
         block = {k: v for k, v in dict.items(g) if k not in GROUP_KEYS}
         for k in block:
-            g.get(k)
+            g.get(k)        # marks each key read on the tracked input, so a misspelled key is still refused
         c = ev.read_charger(block, f"charger_groups[{i}].")
         r.step(f"{name}: the charger", "as you gave it", f"{count} x {c['kind']}, "
                f"{'three' if c['phase'] == 3 else 'single'}-phase, {fmt(c['volts'])} V", c["how"])
@@ -147,7 +150,8 @@ def ev_fleet_demand(inputs: dict) -> Result:
         if how.endswith("x"):
             behind.append(name)
         loads.append((count, va, how))
-        full_va += count * va
+        drawn.append((count, amps * c["div"], how))
+        full_va += count * amps * c["div"]
         summary.append(f"{count} x {name} at {fmt(va)} VA")
         total_count += count
     ev_u, lines, spread = ev.line_amps(phase, volts, loads)
@@ -272,28 +276,35 @@ def ev_fleet_demand(inputs: dict) -> Result:
                f"{fmt(kwh)} / {fmt(hours)}", f"{fmt(avg, 1)} kW")
         if ev_m is None:
             have_kva = full_va / 1000.0
-            r.step("What the chargers can take", "every charger in full, its VA added (not 1.732 x V x the highest "
-                   "line, which overstates an unbalanced site)", f"{fmt(full_va)} / 1000", f"{fmt(have_kva, 1)} kVA")
+            r.step("What the chargers can take", "every charger in full at its own input, its VA added (not the "
+                   "7,200 VA floor, a counting rule; not 1.732 x V x the highest line, which overstates an unbalanced "
+                   "site)", f"{fmt(full_va)} / 1000", f"{fmt(have_kva, 1)} kVA")
         else:
-            share = max(0.0, min(1.0, (ev_m - other) / ev_u)) if ev_u else 0.0
+            ev_drawn = ev.line_amps(phase, volts, drawn)[0]
+            share = max(0.0, min(1.0, (ev_m - other) / ev_drawn)) if ev_drawn else 0.0
             have_kva = full_va / 1000.0 * share
-            r.step("What the chargers can take", "the chargers in full, cut back in proportion to (setpoint - other "
-                   "load) / the EV load in full: the setpoint taken as watching the whole feeder, so the other load "
-                   "comes out of it (the safe side for energy)",
-                   f"{fmt(full_va / 1000.0, 1)} x ({_a(ev_m)} - {_a(other)}) / {_a(ev_u)}", f"{fmt(have_kva, 1)} kVA")
+            r.step("What the chargers can take", "the chargers in full at their own input, cut back in proportion to "
+                   "(setpoint - other load) / the chargers' highest line in full: the setpoint taken as watching the "
+                   "whole feeder, so the other load comes out of it (the safe side for energy)",
+                   f"{fmt(full_va / 1000.0, 1)} x ({_a(ev_m)} - {_a(other)}) / {_a(ev_drawn)}",
+                   f"{fmt(have_kva, 1)} kVA")
         heavy = avg * ENERGY_X
         if have_kva >= heavy - 1e-9:
             r.check("Energy for the night", True,
-                    f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers it with the charger losses at the heavy end ({fmt(heavy, 1)} kVA).")
+                    f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers it with the charger losses at "
+                    f"the heavy end ({fmt(heavy, 1)} kVA).")
         elif have_kva >= avg - 1e-9:
+            have_t, heavy_t = pair(have_kva, heavy)
             r.check("Energy for the night", True,
-                    f"MARGINAL. {fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers the energy into the vehicles but not with the charger losses at this pack's "
-                    f"heavy end, {fmt(heavy, 1)} kVA. The charger maker's efficiency and power factor settle it, or "
-                    "raise the setpoint or the hours.")
+                    f"MARGINAL. {have_t} kVA against {fmt(avg, 1)} kW needed. Covers the energy into the vehicles but "
+                    f"not with the charger losses at this pack's heavy end, {heavy_t} kVA. The charger maker's "
+                    "efficiency and power factor settle it, or raise the setpoint or the hours.")
         else:
+            have_t, avg_t = pair(have_kva, avg)
             r.check("Energy for the night", False,
-                    f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Short by {fmt(avg - have_kva, 1)} kW even with no losses. The fleet will not finish charging in "
-                    f"{fmt(hours)} hours. Raise the setpoint, add hours, or add capacity.")
+                    f"{have_t} kVA against {avg_t} kW needed. Short by {gap(avg - have_kva)} kW even with no losses. "
+                    f"The fleet will not finish charging in {fmt(hours)} hours. Raise the setpoint, add hours, or add "
+                    "capacity.")
 
     # ---- answer
     failed = [x.name for x in r.checks if x.state == "fail"]

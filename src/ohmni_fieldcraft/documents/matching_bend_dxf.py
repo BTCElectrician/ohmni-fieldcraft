@@ -187,7 +187,7 @@ def export_matching_bend_dxf(inputs: dict, path: str | Path) -> Path:
     away = 1.0 if lay["side"] == "inside" else -1.0      # in the new pipe's left normal
     half = od_n / 2 + 0.25
     lift = 0.0 if away > 0 else 0.45     # a dimension's number reads above its line: on this side, toward the pipe
-    if new and lay.get("how") == "segment":
+    if new and lay.get("shot_marks"):
         corners = _corners(new)
         for i, ((cx, cy), h) in enumerate(corners, start=1):
             nx, ny = -math.sin(h), math.cos(h)

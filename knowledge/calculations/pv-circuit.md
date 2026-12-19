@@ -171,9 +171,10 @@ tables, shared with the wire calculators.
   (Tins − 30)) × bundling ≥ Imax.
 - Device: next standard size ≥ 1.25 × Imax, and no larger than the wire
   allows.
-- String fuse needed when (strings on the input − strings on this wire) ×
-  Isc × 1.25 is more than the module's maximum series fuse or the wire's
-  ampacity after conditions of use.
+- String fuse needed when (strings on the input − 1) × Isc × 1.25 is more
+  than the module's maximum series fuse, or (strings on the input − strings
+  on this wire) × Isc × 1.25 is more than the wire's ampacity after
+  conditions of use.
 
 ### Values and sources
 

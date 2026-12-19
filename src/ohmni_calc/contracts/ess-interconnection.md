@@ -90,7 +90,7 @@ A multimode (hybrid) inverter feeds a critical loads panel from its backup outpu
 
 ## Warnings every run gives
 
-The battery disconnect and its edition's section (706.7 in 2017; 706.15 in 2020 and 2023) and the installation checklist; backfed breakers listed and fastened (705.12(B)(5) in 2017, 408.36(D)); the 120 percent and sum labels; every bus between the inverters and the utility gets the same check; a hybrid inverter's breaker carries backup load with the grid up; grid charging is a load; local, fire marshal and utility rules. On a City of Chicago run, Chicago's added-load rule (110.12(D), added by Chicago), which names energy storage.
+The battery disconnect and its edition's section (706.7 in 2017; 706.15 in 2020 and 2023) and the installation checklist; backfed breakers suitable for backfeed, and fastened in place unless backfed from a listed interactive inverter (705.12(B)(5) in 2017, 705.12(D) and (E) in 2020, 705.30(D) and (E) in 2023, 408.36(D)); the 120 percent and sum labels; every bus between the inverters and the utility gets the same check; a hybrid inverter's breaker carries backup load with the grid up; grid charging is a load; local, fire marshal and utility rules. On a City of Chicago run, Chicago's added-load rule (110.12(D), added by Chicago), which names energy storage.
 
 ## Hand cases the calculator has to hit
 

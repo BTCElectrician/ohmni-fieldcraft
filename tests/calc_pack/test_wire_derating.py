@@ -375,6 +375,18 @@ class WireDerating(unittest.TestCase):
                                                  noncontinuous_amps=80, terminals_marked_75c="yes", nipple="no"))
         self.assertEqual(next(c for c in r.checks if c.name.startswith("Condition 2")).detail,
                          "80 A against 84.0 A. Good.")
+        # A load typed to the hundredth against a derated figure to the tenth must not read the wrong way round.
+        # 40.035 C: sqrt(49.965 / 60) = 0.912551; 115 x 0.912551 x 0.80 = 83.955 A, which the tenth prints as 84.0.
+        # An 83.96 A load is over it, so not "83.96 A against 84.0 A": 83.96 A against 83.95 A.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="3", ambient_c=40.035, ccc=6, continuous_amps=0,
+                                                 noncontinuous_amps=83.96, terminals_marked_75c="yes", nipple="no"))
+        c2 = next(c for c in r.checks if c.name.startswith("Condition 2"))
+        self.assertEqual((c2.state, c2.detail), ("fail", "83.96 A against 83.95 A. Too small after derating."))
+        # And under it: 40.07 C gives 83.926 A, the tenth 83.9; an 83.92 A load fits, so 83.92 A against 83.93 A.
+        r = ohmni_calc.run("wire-derating", dict(COOL, size="3", ambient_c=40.07, ccc=6, continuous_amps=0,
+                                                 noncontinuous_amps=83.92, terminals_marked_75c="yes", nipple="no"))
+        self.assertEqual(next(c for c in r.checks if c.name.startswith("Condition 2")).detail,
+                         "83.92 A against 83.93 A. Good.")
 
     def test_cold_ambient_credit_is_said_out_loud_in_c_and_f(self):
         # 0 C is colder than the correction table's coldest row, 10 C or less, so it is worked at 10 C:

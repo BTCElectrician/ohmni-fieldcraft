@@ -25,3 +25,12 @@ def test_a_difference_that_is_not_zero_never_prints_as_zero():
 def test_a_ceiling_is_cut_down_never_rounded_up():
     assert at_most(147.958) == "147.9"
     assert at_most(19.958) == "19.9"
+
+
+def test_huge_figures_print_and_noise_past_the_ninth_decimal_prints_equal():
+    assert half_up(1e20) == "100,000,000,000,000,000,000.0"
+    assert pair(84.0000000001, 84) == ("84.0", "84.0")
+
+
+def test_a_negative_ceiling_is_cut_down_too():
+    assert at_most(-1.55) == "-1.6"

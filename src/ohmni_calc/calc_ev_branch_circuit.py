@@ -17,6 +17,7 @@ from __future__ import annotations
 from . import ev_common as ev
 from . import local_codes, svg, tables
 from .core import Result, fmt, need, register, yes_no
+from .display import half_up, pair
 
 NAME = "ev-branch-circuit"
 
@@ -49,7 +50,13 @@ _CONNECT = {"hardwired": "hardwired", "hard wired": "hardwired", "fixed": "hardw
 
 
 def _a(x: float) -> str:
-    return f"{x:,.1f}"
+    """Amps to the tenth, a half rounded up."""
+    return half_up(x, 1)
+
+
+def _against(minimum: float, rating: float) -> str:
+    """The 1.25 figure as it is printed against a whole-amp rating: decimals enough that 50.04 never reads 50.0."""
+    return pair(minimum, rating)[0]
 
 
 @register(NAME, "One EV charger's own branch circuit: the input off the plate at 1.25 as continuous load, the "
@@ -116,40 +123,46 @@ def ev_branch_circuit(inputs: dict) -> Result:
     r.use_table("standard_ocpd")
     r.step("Smallest breaker", "the next standard size at or over 1.25 x the load (210.20(A), 240.6(A))",
            f"next standard at or over {_a(minimum)}", f"{device} A")
+    # A breaker already there is checked against the same numbers, never used to set the answer (the contract).
     used = device
     if breaker is not None:
         used = breaker
         ok = breaker >= minimum - 1e-9
         r.check(f"Breaker {fmt(breaker)} A against 1.25 x the load", ok,
-                (f"{fmt(breaker)} A is at or over {_a(minimum)} A." if ok else
-                 f"{fmt(breaker)} A is under {_a(minimum)} A. A continuous load needs the device at 1.25 x. Use "
-                 f"{device} A or larger."))
+                (f"{fmt(breaker)} A is at or over {_against(minimum, breaker)} A." if ok else
+                 f"{fmt(breaker)} A is under {_against(minimum, breaker)} A. A continuous load needs the device at "
+                 f"1.25 x. Use {device} A or larger."))
         if breaker not in tables.TABLES["standard_ocpd"]["values"]["ratings"]:
             r.warn(f"{fmt(breaker)} A is not a standard breaker rating in this pack's list. Read it back.")
-        if breaker > device + 1e-9:
-            r.warn(f"The {fmt(breaker)} A breaker is over the smallest that works, {device} A. Use what the charger "
-                   "maker's instructions call for: many list a largest breaker, and the wire has to be protected by "
-                   "whatever goes in.")
     r.use_table("ampacity_" + material)
     r.use_table("terminal_temperature_rule")
     r.use_table("small_conductor_ocpd_limit" + ("_al" if material == "al" else ""))
+    r.use_table("egc_" + material)
+    if breaker is not None and breaker > device + 1e-9:
+        b_sets, b_size, _, _, _ = ev.pick_wire(material, breaker, minimum, marked)
+        b_wire = ev.size_words(b_sets, b_size, material)
+        b_egc = ev.size_words(1, tables.egc(material, breaker), material)
+        r.step(f"With your {fmt(breaker)} A breaker", "the wire the breaker protects (240.4) and the ground from its "
+               "rating (Table 250.122)", f"{fmt(breaker)} A breaker", f"{b_wire}, {b_egc} ground")
+        r.warn(f"The {fmt(breaker)} A breaker is over the smallest that works, {device} A. Use what the charger "
+               "maker's instructions call for: many list a largest breaker. The wire has to be protected by whatever "
+               f"goes in: with the {fmt(breaker)} A breaker, at least {b_wire} and a {b_egc} ground.")
     r.step("Terminal temperature", "100 A and under, or #1 and smaller: 60 C unless the gear is listed and marked "
            "75 C (110.14(C)(1))", "marked 75 C as you said" if marked else "not said, so 60 C where the rule allows it",
            "75 C" if marked else "60 C at 100 A and under or on #1 and smaller; 75 C over 100 A on 1/0 and up")
-    sets, size, each, col, up = ev.pick_wire(material, used, minimum, marked)
+    sets, size, each, col, up = ev.pick_wire(material, device, minimum, marked)
     wire_text = ev.size_words(sets, size, material)
     r.step("Smallest wire", "ampacity at the terminal column at least 1.25 x the load, and protected by the breaker "
            "(210.19(A)(1)(a), 240.4(B), 240.4(D))",
-           f"{_a(minimum)} A needed, {fmt(used)} A breaker; {wire_text} carries {fmt(each * sets)} A at {col}",
+           f"{_a(minimum)} A needed, {device} A breaker; {wire_text} carries {fmt(each * sets)} A at {col}",
            wire_text + (" (the breaker is the next standard size up from its ampacity)" if up else ""))
     local_codes.uses(size=size, material=material, volts=c["volts"], use="branch", picked=wire is None,
                      where="this charger's circuit", circuit="power", answer_key=("answer", "wire"))
-    egc = tables.egc(material, used)
-    r.use_table("egc_" + material)
+    egc = tables.egc(material, device)
     egc_text = ev.size_words(1, egc, material)
     local_codes.uses(size=egc, material=material, use="egc", picked=True, where="the equipment ground",
                      circuit="power", answer_key="equipment ground")
-    r.step("Equipment ground", "from the breaker rating (Table 250.122)", f"{fmt(used)} A breaker", egc_text)
+    r.step("Equipment ground", "from the breaker rating (Table 250.122)", f"{device} A breaker", egc_text)
     if wire is not None:
         t = tables.TABLES["ampacity_" + material]
         wcol = tables.terminal_column(used, marked, wire)
@@ -163,7 +176,7 @@ def ev_branch_circuit(inputs: dict) -> Result:
         given = ev.size_words(wire_sets, wire, material)
         r.step("Your wire", f"its ampacity at {wcol}", given, f"{fmt(amp)} A")
         r.check(f"Wire {given} against 1.25 x the load", carries,
-                f"{fmt(amp)} A at {wcol} against {_a(minimum)} A. "
+                f"{fmt(amp)} A at {wcol} against {_against(minimum, amp)} A. "
                 f"{'Carries it.' if carries else 'Too small for the continuous load.'} Smallest that works: {wire_text}.")
         r.check(f"Wire {given} protected by the {fmt(used)} A breaker", protected and small_ok and parallel_ok,
                 ("Protected." if protected and small_ok and parallel_ok else
@@ -253,11 +266,11 @@ def ev_branch_circuit(inputs: dict) -> Result:
                "people alone can change it. NEC 2020 also limits it to fixed-in-place equipment.")
     r.warn("Every code value here is from memory and unverified: section numbers and the 1.25 are believed to match "
            "your book. Check them.")
-    r.figure_svg = _figure(c, load, minimum, device, breaker, wire_text, col, conn, need_disc, failed, marginal)
+    r.figure_svg = _figure(c, load, minimum, device, wire_text, col, conn, need_disc, failed, marginal)
     return r
 
 
-def _figure(c, load, minimum, device, breaker, wire_text, col, conn, need_disc, failed, marginal) -> str:
+def _figure(c, load, minimum, device, wire_text, col, conn, need_disc, failed, marginal) -> str:
     cv = svg.Canvas(900, 560, "EV charger branch circuit",
                     f"{c['kind'].capitalize()}, {fmt(c['volts'])} V {'three' if c['phase'] == 3 else 'single'}-phase, "
                     f"{_a(load)} A counted")
@@ -266,8 +279,7 @@ def _figure(c, load, minimum, device, breaker, wire_text, col, conn, need_disc, 
     cv.rect(60, 150, 140, 200, svg.WHITE, svg.INK, 2, rx=4)
     cv.text(130, 140, "PANEL", 13, svg.SECONDARY, "middle", "700")
     cv.rect(100, y - 20, 60, 40, svg.ACCENT_TINT, svg.ACCENT, 2, rx=3)
-    shown = breaker if breaker is not None else device
-    cv.text(130, y + 6, f"{fmt(shown)} A", 15, svg.INK, "middle", "700")
+    cv.text(130, y + 6, f"{device} A", 15, svg.INK, "middle", "700")     # the answer, with the wire it sizes
     cv.text(130, 380, "breaker", 13, svg.SECONDARY, "middle")
     # the run
     cv.line(160, y, 600, y, svg.COPPER, 6)

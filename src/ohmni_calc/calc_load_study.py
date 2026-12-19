@@ -366,11 +366,13 @@ def _a(x: float) -> str:
 
 def _against(total: float, limit: float) -> tuple:
     """The total and the limit as printed side by side. When the tenth would print a total that is over (or under)
-    the limit as equal to it, both get the decimals that show which side it is on."""
-    shown = _a(total)
-    if total != limit and float(shown.replace(",", "")) == limit:
+    the limit as equal to it, or the wrong way round (700.1 A against 700.08 A for a 700.05 A total), both get the
+    decimals that show which side it is on."""
+    shown, shown_limit = _a(total), fmt(limit)
+    st, sl = float(shown.replace(",", "")), float(shown_limit.replace(",", ""))
+    if total != limit and ((st < sl) != (total < limit) or (st > sl) != (total > limit)):
         return pair(total, limit, 1)
-    return shown, fmt(limit)
+    return shown, shown_limit
 
 
 def _words(s) -> str:
@@ -1729,7 +1731,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     peak_raw = d["peak_raw"]
     rec_amps = amps(peak_raw)
     if rec_amps > UNIT_SLIP_X * rating:
-        what = {"kw": "watts, not kW", "kva": "VA, not kVA"}.get(units, "not amps: read the units off the recorder")
+        what = {"kw": "watts, not kW", "kva": "VA, not kVA"}.get(units, "something other than amps")
         raise ValueError(f"The peak works out to {fmt(rec_amps)} A, over {UNIT_SLIP_X} times the {fmt(rating)} A "
                          f"rating. The readings look like {what}. A building does not draw that through this "
                          f"{'feeder' if sf == 'feeder' else 'service'}. Read the units off the bill or the recorder and "
@@ -2552,7 +2554,8 @@ def _figure(amps, d, highest, plus, existing, total, rating, cond, limit, govern
            "monthly": "a year by the bills"}[d["way"]]
     c = svg.Canvas(900, 560, "Load study", _short(f"{way}, {every}. Highest phase against the {fmt(limit)} A limit",
                                                   104))
-    lim_word = f"{_a(total)} A of the {fmt(limit)} A limit, {edge_pct(pct_l)}%"
+    shown_total, shown_limit = _against(total, limit)
+    lim_word = f"{shown_total} A of the {shown_limit} A limit, {edge_pct(pct_l)}%"
     if state == "pass":
         _badge(c, 28, 104, "FITS  " + lim_word, svg.OK_TINT, svg.OK, svg.OK)
         tot_col = svg.OK
@@ -2662,13 +2665,13 @@ def _figure(amps, d, highest, plus, existing, total, rating, cond, limit, govern
         c.polyline(pts, svg.ACCENT, 1.6)
     rows = []
     if cond is not None and cond < rating:
-        rows.append((cond, f"limit {fmt(cond)} A, conductors", svg.INK, "", 2.5))
+        rows.append((cond, f"limit {shown_limit} A, conductors", svg.INK, "", 2.5))
         rows.append((rating, f"rating {fmt(rating)} A", svg.INK, "5 4", 1.5))
     else:
-        rows.append((rating, f"limit {fmt(rating)} A, rating", svg.INK, "", 2.5))
+        rows.append((rating, f"limit {shown_limit} A, rating", svg.INK, "", 2.5))
         if cond is not None:
             rows.append((cond, f"conductors {fmt(cond)} A", svg.INK, "5 4", 1.5))
-    rows.append((total, f"total {_a(total)} A", tot_col, "", 2.5))
+    rows.append((total, f"total {shown_total} A", tot_col, "", 2.5))
     rows.append((existing, f"existing x {fmt(MULT)}: {_a(existing)} A", svg.INK, "6 4", 1.5))
     if plus is not None:
         rows.append((plus, f"+ not running: {_a(plus)} A", svg.INK, "1 3", 1.5))

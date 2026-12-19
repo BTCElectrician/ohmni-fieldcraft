@@ -118,3 +118,24 @@ def test_a_480_volt_three_phase_receptacle_is_flagged():
                      "nameplate_input_kva": 30, "output_kw": 25})
     c = next(c for c in r.checks if c.name == "Receptacle at 480 V three-phase")
     assert c.state == "marginal" and "625.44" in c.detail
+
+
+def test_a_failed_check_never_prints_the_two_figures_equal():
+    # 40.03 A x 1.25 = 50.04 A. A 50 A breaker and #8 copper (50 A at 75 C) both fail; the text must not read
+    # "50 A is under 50.0 A".
+    r = run(charger={"volts": 240, "nameplate_input_amps": 40.03}, breaker_amps=50, wire_size="8")
+    breaker = next(c for c in r.checks if c.name == "Breaker 50 A against 1.25 x the load")
+    wire = next(c for c in r.checks if c.name == "Wire #8 copper against 1.25 x the load")
+    assert breaker.state == "fail" and "under 50.04 A" in breaker.detail
+    assert wire.state == "fail" and "against 50.04 A" in wire.detail
+
+
+def test_a_breaker_already_there_is_checked_not_used_to_set_the_answer():
+    # The contract: breaker_amps is checked, never used to set the answer. A 48 A charger needs a 60 A breaker and
+    # #6 copper with a #10 ground; a 100 A breaker already there is over that, and the warning says what wire and
+    # ground it would need (#3 copper, #8 copper ground).
+    r = run(breaker_amps=100)
+    assert r.answer["answer"] == "60 A breaker, #6 copper"
+    assert r.answer["wire"] == "#6 copper at 75C"
+    assert r.answer["equipment ground"] == "#10 copper"
+    assert any("100 A breaker" in w and "#3 copper" in w and "#8 copper" in w for w in r.warnings)

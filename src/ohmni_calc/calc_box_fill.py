@@ -662,7 +662,8 @@ def box_fill(inputs: dict) -> Result:
     else:
         answer["big enough"] = "MARGINAL. " + " ".join(questions)
         answer["room left"] = (f"{fmt(total_vol - light['used'])} cu in left counted the light way, over by "
-                               f"{fmt(heavy['used'] - total_vol)} cu in counted the heavy way")
+                               f"{never_zero(heavy['used'] - total_vol, fmt(heavy['used'] - total_vol))} cu in "
+                               "counted the heavy way")
     if edition:
         answer["code edition"] = ("2017 ground count" if edition == "2017" else f"{_LATER} ground count") + (
             ", the edition Chicago adopts (14E-1-010)" if in_chicago else "")

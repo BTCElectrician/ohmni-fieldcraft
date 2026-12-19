@@ -50,8 +50,10 @@ TALK = [
 def _vs(a: float, b: float, a_text: str, b_text: str) -> tuple:
     """A load and a limit as printed side by side. When the usual rounding would print two different figures as
     the same number (84 A against 84.0 A for a derated 83.984 A), the figures get the decimals that tell them apart:
-    84 A against 83.98 A. A figure already printed exactly keeps its text."""
-    if a == b or float(a_text.replace(",", "")) != float(b_text.replace(",", "")):
+    84 A against 83.98 A. So do two figures printed to different decimals that would read the wrong way round
+    (83.96 A against 84.0 A for a derated 83.955 A). A figure already printed exactly keeps its text."""
+    sa, sb = float(a_text.replace(",", "")), float(b_text.replace(",", ""))
+    if a == b or (sa < sb) == (a < b) and (sa > sb) == (a > b):
         return a_text, b_text
     p = places_apart(a, b, 1)
     return (a_text if float(a_text.replace(",", "")) == a else half_up(a, p),

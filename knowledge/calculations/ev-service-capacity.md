@@ -55,8 +55,9 @@ at the peak. The owner wants 30 Level 2 chargers, 40 A each at 208 V, behind a
 5. How many do fit with no management? **13.** Thirteen sit 5, 4, 4 on the
    pairs. Through the delta-wye transformer the worst line carries 140.1 A
    (135.4 A the single-phase way): 1.25 × 140.1 = 175.1 A, under the 184.95 A
-   of room. Fourteen put 150.1 A on the worst line either way:
-   1.25 × 150.1 = 187.6 A. Over.
+   of room. Fourteen sit 5, 5, 4 and put 150.1 A on the worst line the
+   single-phase way (145.4 A through the delta-wye): 1.25 × 150.1 = 187.6 A.
+   Over.
 6. With an energy management system, the setpoint can be
    184.95 ÷ 1.25 = 147.96, so **147.9 A** at most. With all 30 charging, that is about
    **19.7 A each**.

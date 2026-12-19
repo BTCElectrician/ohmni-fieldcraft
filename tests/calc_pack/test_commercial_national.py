@@ -94,3 +94,17 @@ def test_fault_comparisons_require_explicit_complete_terminal_basis(confirmation
     assert "70 A candidate" in checks["Direct service protection"]["detail"]
     assert "Device interrupting rating" not in checks
     assert "Equipment SCCR threshold" not in checks
+
+
+def test_a_ceiling_a_hair_under_the_candidate_never_prints_equal_to_it():
+    # A 69.996 A equipment limit is under the 70 A candidate: a FAIL, so the ceiling does not print as 70 A.
+    import ohmni_calc
+
+    def direct(limit):
+        r = ohmni_calc.run(NAME, dict(REGISTRY[NAME]["example"], service_equipment_limit_a=limit))
+        return next((c.state, c.detail) for c in r.checks if c.name == "Direct service protection")
+
+    assert direct("69.996") == ("fail", "70 A candidate, 60 A conservative study lower bound, "
+                                        "69.996 A conductor/equipment ceiling")
+    assert direct("70") == ("pass", "70 A candidate, 60 A conservative study lower bound, "
+                                    "70 A conductor/equipment ceiling")

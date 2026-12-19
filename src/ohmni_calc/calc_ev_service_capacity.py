@@ -19,6 +19,7 @@ meter data is MARGINAL with load-study's own reasons and what clears them. A fai
 """
 from __future__ import annotations
 
+import math
 
 from . import calc_load_study  # noqa: F401  registers load-study and its tables
 from . import core, ev_common as ev
@@ -137,16 +138,20 @@ def ev_service_capacity(inputs: dict) -> Result:
 
     ev_wanted = line(wanted, va)
     _, _, spread = ev.line_amps(sys_phase, sys_volts, [(wanted, va, how)])
-    r.step(f"{wanted} chargers, no management", "each charger in turn on the lines carrying least, currents added "
+    r.step(f"{_n(wanted)}, no management", "each charger in turn on the lines carrying least, currents added "
            "as phasors; the highest line", spread, f"{_a(ev_wanted)} A")
 
     # ---- the existing side: load-study, run as it is
-    sub["new_load_amps"] = round(min(max(ev_wanted, 1.0), 6000.0), 1)
-    sub["new_load_continuous"] = "yes"
-    try:
-        ls = core._run("load-study", sub)
-    except ValueError as exc:
-        raise ValueError(f"The existing service's data (load-study): {exc}") from None
+    def study(new_amps: float):
+        """Load-study on the meter data with new_amps of continuous new load. Run once for each verdict: whether a
+        total fits at the clamps' scale (a recorder reading a little under the clamps) depends on that total."""
+        job = dict(sub, new_load_amps=new_amps, new_load_continuous="yes")
+        try:
+            return core._run("load-study", job)
+        except ValueError as exc:
+            raise ValueError(f"The existing service's data (load-study): {exc}") from None
+
+    ls = study(round(min(max(ev_wanted, 1.0), 6000.0), 1))
     for t in ls.tables_used:
         r.use_table(t)
     side = ls.existing_side     # load-study's own values (calc_load_study.py, end of load_study)
@@ -161,15 +166,23 @@ def ev_service_capacity(inputs: dict) -> Result:
     carried = [x for x in ls.checks if x is not side["total_check"]]
     for x in carried:
         r.check(f"Meter data: {x.name}", x.passed, x.detail, state=x.state)
-    open_items = [t[:1].lower() + t[1:] for t in dict.fromkeys(list(side["to_settle"]) + list(side["data_doubts"]))]
-    doubts = [x for x in carried if x.state == "marginal"]
-    withheld = bool(side["room_withheld"])
-    data_reason = "; ".join(x.detail for x in doubts)
-    if withheld or open_items:
-        data_reason = (data_reason + "; " if data_reason else "") + (
-            "load-study leaves the meter evidence open: " + "; ".join(open_items) if open_items else
-            "load-study withholds the room left until the meter evidence and demand inputs are confirmed")
-    shaky = bool(doubts) or withheld or bool(open_items)
+
+    def doubt_of(run) -> tuple:
+        """(shaky, the reason) for a verdict on this load-study run: its MARGINAL meter checks, what it leaves to
+        settle, its doubts on the data (one of which, the clamps' scale, turns on the run's own total)."""
+        sd = run.existing_side
+        items = [t[:1].lower() + t[1:] for t in dict.fromkeys(list(sd["to_settle"]) + list(sd["data_doubts"]))]
+        marg = [x for x in run.checks if x is not sd["total_check"] and x.state == "marginal"]
+        held = bool(sd["room_withheld"])
+        why = "; ".join(x.detail[len("MARGINAL. "):].rstrip(".") if x.detail.startswith("MARGINAL. ")
+                        else x.detail for x in marg)
+        if held or items:
+            why = (why + "; " if why else "") + (
+                "load-study leaves the meter evidence open: " + "; ".join(items) if items else
+                "load-study withholds the room left until the meter evidence and demand inputs are confirmed")
+        return bool(marg) or held or bool(items), why
+
+    doubt_u = doubt_of(ls)
     room = limit - existing
     r.step("Room left for chargers", "limit - existing, as load-study worked it", f"{fmt(limit)} - {half_up(existing, 2)}",
            f"{half_up(room, 2)} A")
@@ -189,27 +202,26 @@ def ev_service_capacity(inputs: dict) -> Result:
         svc = None
         svc_words = f"{_a(total_u)} A, more than the largest standard rating in this pack's list"
     r.use_table("standard_ocpd")
-    big = ev.large_device_notes(r, svc, sys_phase, sys_volts, f"the {svc} A service {wanted} chargers would need",
+    big = ev.large_device_notes(r, svc, sys_phase, sys_volts, f"the {svc} A service {_n(wanted)} would need",
                                 True) if svc else []
-    r.step(f"Service {wanted} chargers would need, no management", "the total, then the next standard rating, with "
+    r.step(f"Service {_n(wanted)} would need, no management", "the total, then the next standard rating, with "
            "conductors to match", f"{_a(total_u)} A", svc_words)
 
-    def state_of(total: float) -> tuple:
-        shown = _a(total)
-        if total != limit and float(shown.replace(",", "")) == limit:
-            shown, shown_limit = pair(total, limit, 1)
-        else:
-            shown_limit = fmt(limit)
+    def state_of(total: float, doubt: tuple) -> tuple:
+        shown, shown_limit = _a(total), fmt(limit)
+        a, b = float(shown.replace(",", "")), float(shown_limit.replace(",", ""))
+        if total != limit and (a == b or (a > b) != (total > limit)):
+            shown, shown_limit = pair(total, limit, 1)     # never equal, never in the wrong order
         said = f"{shown} A against the {shown_limit} A {governs}."
         if total > limit + 1e-9:
             return "fail", f"{said} Over by {gap(total - limit)} A."
-        if shaky:
+        if doubt[0]:
             return "marginal", (f"MARGINAL. {said} Fits by {gap(limit - total)} A on the meter data as worked; "
-                                f"{data_reason}")
+                                f"{doubt[1]}")
         return "pass", f"{said} {gap(limit - total)} A under."
 
-    st, detail = state_of(total_u)
-    r.check(f"{wanted} chargers, no management, against the limit", st != "fail", detail, state=st)
+    st, detail = state_of(total_u, doubt_u)
+    r.check(f"{_n(wanted)}, no management, against the limit", st != "fail", detail, state=st)
 
     # ---- with management
     fit_m = None
@@ -220,10 +232,14 @@ def ev_service_capacity(inputs: dict) -> Result:
     setpoint = max(room, 0.0) / cont
     one_amp = line(wanted, c["div"])     # highest line current per amp each charger draws, all charging at once
     each_at_set = setpoint / one_amp if one_amp else 0.0
+    # The counts and the setpoint fill the room: load-study run at the setpoint (cut down to the tenth, so the total
+    # stays inside the limit) says whether they stand if the recorder reads under the clamps.
+    sp_tenth = math.floor(setpoint * 10) / 10
+    doubt_c = doubt_of(study(sp_tenth)) if sp_tenth >= 0.1 else doubt_u
     r.step("Largest energy management setpoint", f"room / 1.25: the EV load the system lets through counts as "
            f"continuous load ({pointer}, NEC {ed})", f"{half_up(max(room, 0.0), 2)} / {fmt(cont)}",
            f"{at_most(setpoint)} A at most")
-    r.step(f"Each of {wanted} chargers at that setpoint", "setpoint / the highest line current per amp of charging",
+    r.step(f"Each of {_n(wanted)} at that setpoint", "setpoint / the highest line current per amp of charging",
            f"{at_most(setpoint, 2)} / {fmt(one_amp, 3)}", f"{at_most(min(each_at_set, load))} A each"
            + (" (all of the charger's own input: management not needed)" if each_at_set >= load else ""))
     if min_amps is not None:
@@ -234,31 +250,35 @@ def ev_service_capacity(inputs: dict) -> Result:
         ev_min = line(wanted, va_min)
         total_m = existing + cont * ev_min
         fit_m = _most(room, lambda n: cont * line(n, va_min))
-        r.step(f"{wanted} chargers managed at {fmt(min_amps)} A each", "the least the system must let through: "
+        r.step(f"{_n(wanted)} managed at {fmt(min_amps)} A each", "the least the system must let through: "
                "the highest line with every charger at the minimum, x 1.25", f"{half_up(existing, 2)} + {fmt(cont)} x "
                f"{half_up(ev_min, 2)}", f"{_a(total_m)} A")
         r.step(f"Chargers that fit, managed at {fmt(min_amps)} A", "the most n with existing + 1.25 x (highest line "
                "of n chargers at the minimum) at or under the limit", "", f"{fit_m}")
-        st_m, detail_m = state_of(total_m)
-        r.check(f"{wanted} chargers managed at {fmt(min_amps)} A each, against the limit", st_m != "fail", detail_m,
+        st_m, detail_m = state_of(total_m, doubt_of(study(round(min(max(ev_min, 1.0), 6000.0), 1))))
+        r.check(f"{_n(wanted)} managed at {fmt(min_amps)} A each, against the limit", st_m != "fail", detail_m,
                 state=st_m)
-    if shaky:
+    if doubt_c[0]:
         r.check("Charger counts on the meter data as worked", True,
                 f"MARGINAL. The counts and the setpoint stand on the existing load as load-study worked it; "
-                f"{data_reason}", state="marginal")
+                f"{doubt_c[1]}", state="marginal")
     local_codes.uses(services=True, circuit="power")
 
     # ---- answer
     failed = [x.name for x in r.checks if x.state == "fail"]
     marginal = [x.name for x in r.checks if x.state == "marginal"]
-    tail = "" if not shaky else " (MARGINAL: see the meter data)"
+    tail = " (MARGINAL: see the meter data)" if marginal else ""
+    one = wanted == 1
     if fit_u >= wanted:
-        head = f"All {wanted} chargers fit with no management ({fit_u} would)"
+        head = ("The 1 charger fits" if one else f"All {wanted} chargers fit") + f" with no management ({fit_u} would)"
     else:
-        head = f"{fit_u} of the {wanted} chargers fit with no management"
+        head = ("The 1 charger does not fit" if one else f"{fit_u} of the {wanted} chargers fit") + " with no management"
     if fit_m is not None:
-        head += (f"; all {wanted} fit managed at {fmt(min_amps)} A each" if fit_m >= wanted else
-                 f"; {fit_m} fit managed at {fmt(min_amps)} A each")
+        if fit_m >= wanted:
+            head += f"; {'it fits' if one else f'all {wanted} fit'} managed at {fmt(min_amps)} A"
+        else:
+            head += f"; {'it does not fit' if one else f'{fit_m} fit'} managed at {fmt(min_amps)} A"
+        head += "" if one else " each"
     if room <= 0:
         head = (f"No chargers fit: the existing load as counted, {_a(existing)} A, already uses the {fmt(limit)} A "
                 f"{governs}")
@@ -273,16 +293,18 @@ def ev_service_capacity(inputs: dict) -> Result:
     else:
         r.answer["fit with management"] = ("not worked: give min_amps_per_charger, the least each charger keeps while "
                                            "all charge")
+    every = "it" if one else f"all {wanted}"
     r.answer["energy management setpoint"] = (f"{at_most(setpoint)} A at most on the service lines, about "
-                                              f"{at_most(min(each_at_set, load))} A each with all {wanted} charging")
+                                              f"{at_most(min(each_at_set, load))} A each with {every} charging")
     if each_at_set < ev.LEAST_AMPS:
         r.answer["energy management setpoint"] += (f", under the {fmt(ev.LEAST_AMPS)} A a charger needs to charge at "
-                                                   f"all: not all {wanted} can charge at once")
-    r.answer[f"service {wanted} chargers need, no management"] = svc_words
+                                                   "all" + ("" if one else f": not all {wanted} can charge at once"))
+    r.answer[f"service {_n(wanted)} " + ("need" if wanted > 1 else "needs") + ", no management"] = svc_words
     r.answer["each charger counted"] = (f"{fmt(va)} VA" + (f" ({_a(load)} A input)" if va > load * c['div'] + 1e-6
                                                            else f", {_a(load)} A input")
                                         + ", x 1.25 as continuous load")
-    r.answer["existing load"] = f"{_a(existing)} A as counted (load-study: highest phase x 1.25)"
+    r.answer["existing load"] = (f"{_a(existing)} A as counted (load-study: highest phase, plus any load not "
+                                "running, x 1.25)")
     r.answer["limit"] = f"{fmt(limit)} A, the {governs}"
     for key in ("peak", "highest phase", "scale", "recording", "holes", "Chicago"):
         if key in ls.answer:
@@ -316,7 +338,7 @@ def ev_service_capacity(inputs: dict) -> Result:
 def _figure(wanted, existing, limit, governs, ev_u, total_u, fit_u, ev_m, total_m, fit_m, min_amps, failed,
             marginal) -> str:
     cv = svg.Canvas(900, 560, "EV chargers on an existing service",
-                    f"{wanted} chargers wanted. Existing load as counted {_a(existing)} A, limit {fmt(limit)} A "
+                    f"{_n(wanted)} wanted. Existing load as counted {_a(existing)} A, limit {fmt(limit)} A "
                     f"({governs})")
     x0, w = 220, 560
     top = max(limit, total_u, total_m or 0.0) * 1.08

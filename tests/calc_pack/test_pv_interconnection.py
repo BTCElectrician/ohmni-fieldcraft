@@ -152,6 +152,20 @@ class PvInterconnection(unittest.TestCase):
         self.assertIn("1,147", svg)
         self.assertIn("does not fit on the load side", svg)
 
+    def test_picture_verdict_follows_the_checks(self):
+        # A fit by the sum of the breakers with no breaker named is MARGINAL (100 + 80 = 180 <= 200), and a 225 A
+        # main on a 200 A bus fails even where 225 + 12.5 = 237.5 <= 240 fits the 120 percent rule. The picture
+        # must say the same as the worksheet, never PASS.
+        r = job(**dict(HOUSE, inverter_output_amps=60, load_breakers_total_amps=100))
+        self.assertEqual(state(r, "Load-side connection"), "marginal")
+        self.assertNotIn("PASS", r.figure_svg)
+        self.assertIn("MARGINAL", r.figure_svg)
+        r = job(**dict(HOUSE, main_ocpd_amps=225, inverter_output_amps=10))
+        self.assertEqual(state(r, "Load-side connection"), "pass")
+        self.assertEqual(state(r, "Main against the bus"), "fail")
+        self.assertNotIn("PASS", r.figure_svg)
+        self.assertIn("Main against the bus", r.figure_svg)
+
 
 if __name__ == "__main__":
     unittest.main()

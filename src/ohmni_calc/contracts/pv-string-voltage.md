@@ -50,7 +50,7 @@ It says on every worksheet: the cold design temperature is the site's (ASHRAE ex
 - **The limit.** The lowest of the inverter's maximum input, the code limit for the location and edition, and the module's rating. Most modules is that limit over the cold Voc per module, rounded down.
 - **Hot voltage.** Vmp x (1 - (hottest + cell rise - 25) x coefficient / 100). With the Vmp coefficient it is one number. With only the Pmax coefficient the light end uses the Pmax coefficient and the heavy end adds 0.06 %/C, the most a mainstream silicon module's current coefficient takes back (a pack figure, `pv_design_figures`). A lower cell rise typed in is the light end and 35 C stays the heavy end. Fewest modules is the MPPT low end over the heavy-end Vmp per module, rounded up.
 - **Verdict on the hot end.** Pass clean at the heavy end; fail at the light end; between, MARGINAL, naming what settles it (the Vmp coefficient, or the maker's cell temperature data).
-- **MPPT high end.** A warning only, when the cold-morning working voltage (a bound: air temperature, no cell heat) passes the high end. That costs harvest, not safety.
+- **MPPT high end.** A warning only, when the cold-morning working voltage (a bound: air temperature, no cell heat, and the heavy-end coefficient) passes the high end. That costs harvest, not safety.
 
 ## What the answer and the picture show
 

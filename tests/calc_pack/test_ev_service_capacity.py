@@ -44,7 +44,8 @@ def test_hand_case_thirty_level_2_chargers():
     # (shown 575.1): 575.053 + 1.25 x 300.222 = 950.330 A, shown 950.3, over 760.
     # 13 chargers sit 5, 4, 4 on the pairs: across two lines the highest line is 17.33 x sqrt(25 + 16 + 20) = 135.4 A;
     # through a delta-wye transformer it is 14 x 10.01 = 140.1 A, the higher, x 1.25 = 175.1, under the 184.947 A of
-    # room. 14 sit 5, 5, 4: 150.1 A either way, x 1.25 = 187.6, over. So 13 fit.
+    # room. 14 sit 5, 5, 4: 150.1 A across two lines (145.4 A through the delta-wye), x 1.25 = 187.6, over.
+    # So 13 fit.
     # Managed at 16 A: 30 x 16 x 208 = 99,840 VA, 120.09 A a line; 575.053 + 1.25 x 120.089 = 725.164 A, under.
     r = run()
     assert r.answer["answer"].startswith("13 of the 30 chargers fit with no management; all 30 fit managed at 16 A")
@@ -164,3 +165,43 @@ def test_hand_case_600_amp_service_fits_none_unmanaged():
     r = run(existing={"rating_amps": 600, "conductor_ampacity_amps": None})
     assert r.answer["fit with no management"] == "0 chargers"
     assert r.answer["fit with management"] == "3 chargers at 16 A each"
+
+
+def test_one_charger_reads_as_one_charger():
+    r = run(chargers_wanted=1)
+    assert "1 chargers" not in repr(r.answer) and "All 1" not in r.answer["answer"]
+    assert not any("1 chargers" in s.label for s in r.steps) and not any("1 chargers" in c.name for c in r.checks)
+    assert r.answer["answer"].startswith("The 1 charger fits with no management")
+
+
+def test_meter_doubt_text_says_marginal_once():
+    r = run(existing={"phase_amps": [600, 600, 600]})     # the clamps disagree with the recorder: MARGINAL
+    detail = next(c.detail for c in r.checks if c.name == "Charger counts on the meter data as worked")
+    assert detail.count("MARGINAL.") == 1
+
+
+def test_a_verdict_never_prints_its_figures_in_the_wrong_order():
+    # 10 chargers: 575.053 + 1.25 x 110.082 = 712.655 A against 712.67 A of conductor: a pass by 0.02 A. To the tenth
+    # it would read "712.7 A against the 712.67 A ... under"; both figures go to the hundredth instead.
+    r = run(existing={"conductor_ampacity_amps": 712.67}, chargers_wanted=10)
+    c = next(c for c in r.checks if c.name == "10 chargers, no management, against the limit")
+    assert c.state == "pass" and c.detail.startswith("712.65 A against the 712.67 A")
+
+
+def test_a_recorder_reading_under_the_clamps_reaches_the_managed_verdict():
+    # Clamps 470, 485, 500 A against 445 A recorded: the recorder reads 9 percent under, inside the 15 percent. The 30
+    # chargers do not fit unmanaged, so load-study's own run (with that total) raises no clamp-scale doubt. Managed at
+    # 16 A they fit by 36.4 A as recorded, but at the clamps' scale the total is 775.1 A, over 760: MARGINAL, with
+    # the managed figure, not the unmanaged one. The counts and the setpoint fill the room, so they are MARGINAL too.
+    r = run(existing={"phase_amps": [470, 485, 500]})
+    st = states(r)
+    assert st["30 chargers, no management, against the limit"] == "fail"
+    managed = next(c for c in r.checks if c.name == "30 chargers managed at 16 A each, against the limit")
+    assert managed.state == "marginal" and "775.1 A at the clamps' scale" in managed.detail
+    assert st["Charger counts on the meter data as worked"] == "marginal"
+    # 5 chargers fit at the clamps' scale both ways: their verdicts pass; only the counts carry the doubt.
+    r = run(existing={"phase_amps": [470, 485, 500]}, chargers_wanted=5)
+    st = states(r)
+    assert st["5 chargers, no management, against the limit"] == "pass"
+    assert st["5 chargers managed at 16 A each, against the limit"] == "pass"
+    assert st["Charger counts on the meter data as worked"] == "marginal"

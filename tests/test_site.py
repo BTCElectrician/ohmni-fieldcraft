@@ -192,6 +192,7 @@ for (const [key, job] of Object.entries(input)) {
   else if (job.op === "parse") out[key] = S.parseMarkdown(job.text);
   else if (job.op === "inline") out[key] = S.inlineMd(job.text);
   else if (job.op === "page") out[key] = S.parseMarkdown(job.text).map(shown).join("\\n");
+  else if (job.op === "list") out[key] = S.listValues(job.text, job.numbers);
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -215,6 +216,7 @@ def test_page_rounds_long_decimals_for_display_only():
         "-2.123456789": "-2.12346",
         "0.000123456789": "0.000123457",
         "175.00000000001 A": "175 A",
+        "0.0000000000000000000001234567": "0.000000000000000000000123457",
         # Left as written: short decimals, whole numbers, sizes, hashes, versions, codes.
         "11.000000%": "11.000000%",
         "0.000937 ohm": "0.000937 ohm",
@@ -222,6 +224,7 @@ def test_page_rounds_long_decimals_for_display_only():
         "SHA-256: 03e31a58187c89b3cb5b6c74c8f15970b569dff9": "SHA-256: 03e31a58187c89b3cb5b6c74c8f15970b569dff9",
         "v1.12345678 and 1.2.34567890": "v1.12345678 and 1.2.34567890",
         "430.122(D)": "430.122(D)",
+        "1.23456789e-5 and 1.2345678E+10": "1.23456789e-5 and 1.2345678E+10",
     }
     got = _site_js({raw: {"op": "tidy", "text": raw} for raw in cases})
     assert got == cases
@@ -280,3 +283,37 @@ def test_every_card_page_still_shows_the_numbers_on_its_picture():
             work = got[f"{number}|work"]
             assert "| ---" not in work and "```" not in work.replace(results[number]["worksheet"], ""), number
             assert not re.search(r"\d+\.\d{7,}", work.split("{")[0]), f"card {number}: an unrounded decimal shows"
+
+
+def test_page_markdown_edge_cases():
+    got = _site_js({
+        "start": {"op": "parse", "text": "3. Third\n4. Fourth"},
+        "loose": {"op": "parse", "text": "1. a\n\n2. b\n\n- c"},
+        "split": {"op": "parse", "text": "1. step\n```\ncode\n```\n2. step"},
+        "fence": {"op": "parse", "text": "```json title\n{\"a\": 1}\n```\nafter"},
+        "setext": {"op": "parse", "text": "Title\n---\nText\n***"},
+        "link_number": {"op": "inline", "text": "[doc](https://e.com/1.123456789/`x`) 1.123456789"},
+        "marker": {"op": "inline", "text": "a \u0000c0\u0000 b"},
+    })
+    start = got["start"][0]
+    assert start["ordered"] and start["start"] == 3 and [i["text"] for i in start["items"]] == ["Third", "Fourth"]
+    loose = got["loose"]
+    assert [b["type"] for b in loose] == ["list", "list"] and [i["text"] for i in loose[0]["items"]] == ["a", "b"]
+    assert got["split"][2]["start"] == 2
+    assert got["fence"] == [{"type": "code", "lang": "json", "text": '{"a": 1}'}, {"type": "paragraph", "text": "after"}]
+    assert got["setext"] == [{"type": "heading", "level": 2, "text": "Title"}, {"type": "paragraph", "text": "Text"},
+                             {"type": "rule"}]
+    assert got["link_number"] == ('<a href="https://e.com/1.123456789/x" rel="noopener">doc</a> '
+                                  '<span class="rounded" title="Full value: 1.123456789">1.12346</span>')
+    assert got["marker"] == "a c0 b"
+
+
+def test_page_list_boxes_keep_each_entry_whole():
+    got = _site_js({
+        "words": {"op": "list", "text": "Fictional geometry only; no table value, asserted\n  second note \n\n", "numbers": False},
+        "numbers": {"op": "list", "text": "430, 445;460  0 -1.5 x", "numbers": True},
+        "empty": {"op": "list", "text": "  ", "numbers": True},
+    })
+    assert got["words"] == ["Fictional geometry only; no table value, asserted", "second note"]
+    assert got["numbers"] == [430, 445, 460, 0, -1.5, "x"]
+    assert got["empty"] == []

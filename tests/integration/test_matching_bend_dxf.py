@@ -182,3 +182,12 @@ def test_a_one_shot_new_bend_shows_its_own_radius(tmp_path):
     msp = _plan(tmp_path, "shoe", new_bend="shoe", new_bend_radius_in=10).modelspace()
     radii = sorted(round(d.get_measurement(), 3) for d in msp.query("DIMENSION") if d.dimtype == 4)
     assert radii == [10.0, 15.0]
+
+
+def test_only_a_shoe_numbers_no_shots(tmp_path):
+    # 2 in EMT inside 4 in PVC R 16: R 11.652 is under the 12 in segment minimum, so only a one-shot shoe makes it
+    # and the answer gives no shot marks. The drawing numbers none either.
+    msp = _plan(tmp_path, "shoe-only", existing_trade_size="4", existing_conduit_type="PVC schedule 40",
+                existing_centerline_radius_in=16, new_trade_size="2").modelspace()
+    texts = [e.dxf.text for e in msp.query("TEXT[layer=='MARKS']")]
+    assert not [t for t in texts if t.isdigit()]

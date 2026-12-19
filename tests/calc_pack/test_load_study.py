@@ -1839,6 +1839,8 @@ class ShownFiguresAndUnitSlips(unittest.TestCase):
         c = check(r, "Total against the limit")
         self.assertEqual(c.state, "fail")
         self.assertTrue(c.detail.startswith("Over by 0.0003 A."), c.detail)
+        self.assertIn("760.0003 A of the 760.0000 A limit", r.figure_svg)
+        self.assertNotIn("760.0 A of the 760 A limit", r.figure_svg)
         # A hair under: 759.999 A, 0.001 A under, a fit.
         r = run(ex(new_load_amps=147.957))
         self.assertTrue(r.answer["total against the limit"].startswith(
@@ -1847,6 +1849,11 @@ class ShownFiguresAndUnitSlips(unittest.TestCase):
         # Away from the line the figures print to the tenth as before.
         self.assertTrue(run(EX).answer["total against the limit"].startswith(
             "700.1 A against the 760 A conductor ampacity"))
+        # A limit typed to the hundredth: the 700.05 A total fits 700.08 A, so not "700.1 A against 700.08 A".
+        r = run(ex(conductor_ampacity_amps=700.08))
+        self.assertEqual(r.answer["answer"], "fits")
+        self.assertTrue(r.answer["total against the limit"].startswith(
+            "700.05 A against the 700.08 A conductor ampacity"), r.answer["total against the limit"])
 
     def test_a_half_rounds_up(self):
         self.assertEqual(ls._a(356.25), "356.3")

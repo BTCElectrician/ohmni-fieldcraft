@@ -350,10 +350,12 @@ def pv_string_voltage(inputs: dict) -> Result:
             length_ok, length_detail = False, f"{n} is under the fewest the MPPT window needs."
     r.check(length_name, length_ok, length_detail)
     if mppt_hi is not None:
-        vmp_cold = vmp * (1 + (25 - t_cold) * light_pct / 100) * n
+        # the bound takes the heavy-end coefficient: from the power coefficient the working-voltage coefficient
+        # can be up to the pack's allowance larger, and a larger one raises the cold voltage
+        vmp_cold = vmp * (1 + (25 - t_cold) * heavy_pct / 100) * n
         r.step("Working voltage on the coldest morning, a bound", "Vmp x (1 + (25 - coldest C) x coefficient / 100) "
                "x modules; cells in sun run warmer than the air, so the real figure is lower",
-               f"{vmp:g} x (1 + (25 - ({t_cold:.1f})) x {light_pct:g} / 100) x {n}", f"{vmp_cold:.1f} V")
+               f"{vmp:g} x (1 + (25 - ({t_cold:.1f})) x {heavy_pct:g} / 100) x {n}", f"{vmp_cold:.1f} V")
         if vmp_cold > mppt_hi + 1e-9:
             r.warn(f"On a cold, bright morning the string's working voltage can reach about {vmp_cold:.0f} V, over the "
                    f"MPPT high end of {mppt_hi:g} V. The inverter works above its window and gives up some harvest "

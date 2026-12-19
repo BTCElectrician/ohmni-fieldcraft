@@ -322,13 +322,14 @@ def counted_va(r, c: dict, amps: float, name: str) -> float:
 # ---------------------------------------------------------------- what a large device brings with it
 def large_device_notes(r, device: float, sys_phase: int, sys_volts: float, what: str, service: bool) -> list:
     """Warnings, and the 'not checked' items, for a service or feeder device big enough to bring ground-fault
-    protection of equipment or arc energy reduction (ev_large_device_rules). Returns the not-checked items."""
+    protection of equipment (a three-phase wye system only) or arc energy reduction (ev_large_device_rules). Returns
+    the not-checked items."""
     r.use_table("ev_large_device_rules")
     v = tables.TABLES["ev_large_device_rules"]["values"]
     out = []
     head = what[:1].upper() + what[1:]
     to_ground = sys_volts / SQRT3 if sys_phase == 3 else sys_volts / 2.0
-    if (device >= v["ground-fault protection of equipment from, amps"]
+    if (sys_phase == 3 and device >= v["ground-fault protection of equipment from, amps"]
             and to_ground > v["ground-fault protection, volts to ground over"]
             and sys_volts <= v["ground-fault protection, volts phase to phase at most"]):
         rule = "230.95" if service else "215.10"

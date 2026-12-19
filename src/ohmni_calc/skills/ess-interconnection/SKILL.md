@@ -38,7 +38,7 @@ Talk first. It should feel like working the problem with another electrician, no
 7. Show the picture (`sheet.svg`). The bar is the main plus what the inverters count; the lines are 100 and 120 percent of the bus.
 8. Read every way out. Say which ones need a load calculation (lowering the main), a listed PCS, or the utility (a supply-side tap).
 9. **Say where the values come from.** The 125 and 120 percent factors and every section number are **believed to match** the code and have not been checked against the printed book; the worksheet says so under "What to confirm on this job". When they name an edition, the code conclusions come back on hold for that reason. Never call them checked.
-10. Say every warning: the battery disconnect, backfed breakers fastened, the labels, every bus up to the service, grid charging as load, and local rules.
+10. Say every warning: the battery disconnect, backfed breakers suitable for backfeed (and fastened unless a listed interactive inverter backfeeds them), the labels, every bus up to the service, grid charging as load, and local rules.
 11. Offer the next move: "Want the backup runtime? That's ess-backup." "Want the battery checklist for the fire marshal?" Point to the [battery installation checklist](../../../../workflows/ess-installation-checklist.md).
 
 ## If they want to know why

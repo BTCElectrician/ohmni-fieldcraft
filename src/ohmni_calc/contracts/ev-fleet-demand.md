@@ -40,7 +40,7 @@ An existing transformer under the load of the case that runs (managed if there i
 
 Both cases side by side, the feeder device and wire for each, the transformer load and size for each, the chargers counted, the EV load, that no demand factor was taken, and what was not checked. A feeder device of 1000 A or more on 480Y/277 V brings a ground-fault protection warning (believed 215.10), and 1200 A or more an arc energy reduction warning (believed 240.87); both go on the not-checked line (`ev_large_device_rules`).
 
-The energy check is on the safe side both ways. Without management the chargers can take their VA added in full, not 1.732 x volts x the highest line, which overstates an unbalanced site. With management they get the full VA cut back by (setpoint - other load) / the EV load in full: the setpoint is taken as watching the whole feeder. The feeder and transformer take it the other way, the other load on top of the setpoint, and a warning says both. When there is no other load, `other_load_continuous` is shown on a step and changes nothing.
+The energy check is on the safe side both ways. It uses what each charger draws at its own input, never the 7,200 VA floor, which is a counting rule and not power. Without management the chargers can take their VA added in full, not 1.732 x volts x the highest line, which overstates an unbalanced site. With management they get the full VA cut back by (setpoint - other load) / the chargers' highest line in full: the setpoint is taken as watching the whole feeder. The feeder and transformer take it the other way, the other load on top of the setpoint, and a warning says both. When there is no other load, `other_load_continuous` is shown on a step and changes nothing.
 
 ## Hand cases the calculator has to hit
 
@@ -59,7 +59,9 @@ The energy check is on the safe side both ways. Without management the chargers 
 | 11 | 240 V single-phase, 10 Level 2 at 40 A typed at 208 V | Refused: asks dual plate or transformer. At 240 V: 400.0 A in full. At 208 V with `behind_transformer` yes: 346.7 A, 450 A feeder, 83.2 kVA, with the transformer warning |
 | 12 | Case 1 with no other load, `other_load_continuous` yes and no | Same answer both ways; an "Other load" step shows 0 A |
 | 13 | Case 1, no management | Energy: 660,000 + 24 x 8,320 = 859.7 kVA, the VA added, not 1.732 x 480 x the highest line |
+| 14 | 208 V three-phase, 12 Level 2 at 16 A, no management, 450 kWh over 10 hours | Each counts 7,200 VA in the feeder but draws 3,328 VA: 39.9 kVA against 45 kW, FAIL. Managed at 100 A for 300 kWh: 39.9 x 100 / 110.9 = 36 kVA |
+| 15 | 480 V single-phase, 30 Level 2 at 80 A | 3000 A feeder: arc energy reduction warning; no ground-fault protection warning, which is for a wye system |
 
 ## Review record
 
-Built December 18, 2026. Cases 1 to 13 were run through the calculator and match. The EV code values have not been checked against a printed code.
+Built December 18, 2026. Cases 1 to 13 were run through the calculator and match; cases 14 and 15 were added in the fresh-eyes review the same day. The EV code values have not been checked against a printed code.

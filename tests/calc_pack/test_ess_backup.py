@@ -232,6 +232,55 @@ class Edges(unittest.TestCase):
         r = run(job)
         self.assertEqual(step(r, "Walk-in cooler: locked-rotor kVA").result, "32.8 kVA")
 
+    def test_amps_with_no_phase_anywhere_is_refused(self):
+        # 14 A at 480 V is 11.64 kVA three-phase but 6.72 kVA single-phase: with no phase, never guess the low one.
+        job = {"battery_kwh": 100, "kwh_basis": "usable", "charge_at_outage_percent": 100, "inverter_kva": 10,
+               "loads": [{"name": "Chiller", "amps": 14, "volts": 480, "power_factor": 0.9}]}
+        with self.assertRaisesRegex(ValueError, "phase"):
+            run(job)
+        job["loads"][0] = {"name": "Chiller", "running_kva": 5, "volts": 480, "motor": "yes", "lra": 60}
+        with self.assertRaisesRegex(ValueError, "phase"):
+            run(job)
+
+    def test_start_within_continuous_needs_no_surge_seconds(self):
+        # 10 kVA start on a 30 kVA continuous inverter: the surge's seconds do not matter.
+        job = {"battery_kwh": 100, "kwh_basis": "usable", "charge_at_outage_percent": 100, "inverter_kva": 30,
+               "surge_kva": 40,
+               "loads": [{"name": "Pump", "running_kva": 2, "power_factor": 0.8, "motor": "yes",
+                          "locked_rotor_kva": 10}]}
+        self.assertEqual(state(run(job), "Start Pump with the others running"), "pass")
+        job["loads"][0]["locked_rotor_kva"] = 35   # over continuous, within the surge: the seconds matter
+        self.assertEqual(state(run(job), "Start Pump with the others running"), "marginal")
+
+    def test_target_marginal_from_the_charge_reading_names_it(self):
+        # 48 kWh (of usable) or 40 kWh (of total): 21.6 h or 18 h against 20 h, every power factor given.
+        job = {"battery_kwh": 100, "chemistry": "lithium", "charge_at_outage_percent": 60, "inverter_kva": 10,
+               "target_hours": 20, "loads": [{"name": "Office", "running_kw": 2, "power_factor": 1}]}
+        r = run(job)
+        self.assertEqual(state(r, "Runtime meets the target"), "marginal")
+        detail = next(c.detail for c in r.checks if c.name == "Runtime meets the target")
+        self.assertNotIn(": .", detail)
+        self.assertIn("charge", detail)
+
+    def test_drive_start_marginal_does_not_ask_for_an_lra(self):
+        # Drive: heavy 1.5 x 7.5 = 11.25 + 1 = 12.25 over 10 continuous; light 7.5 + 1 = 8.5 under.
+        job = {"battery_kwh": 100, "kwh_basis": "usable", "charge_at_outage_percent": 100, "inverter_kva": 10,
+               "surge_kva": 12, "surge_seconds": 10,
+               "loads": [{"name": "Fan", "running_kva": 7.5, "power_factor": 0.9, "motor": "yes", "starts": "vfd"},
+                         {"name": "Lights", "running_kw": 1, "power_factor": 1}]}
+        r = run(job)
+        self.assertEqual(state(r, "Start Fan with the others running"), "marginal")
+        detail = next(c.detail for c in r.checks if c.name == "Start Fan with the others running")
+        self.assertNotIn("code letter", detail)
+        self.assertIn("drive", detail)
+
+    def test_line_to_line_volts_with_no_phase_warns(self):
+        # 208 V given on a 208 V three-phase side with no phase: taken as three-phase, so say so.
+        job = {"battery_kwh": 100, "kwh_basis": "usable", "charge_at_outage_percent": 100, "inverter_kva": 10,
+               "backup_volts": 208, "backup_phase": 3,
+               "loads": [{"name": "Heater", "running_kw": 9, "power_factor": 1, "volts": 208}]}
+        self.assertTrue(any("spread evenly" in w for w in run(job).warnings))
+
 
 if __name__ == "__main__":
     unittest.main()

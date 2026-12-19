@@ -78,7 +78,7 @@ class PvStringVoltage(unittest.TestCase):
         self.assertEqual(r.answer["modules per string"], "10 to 10 work; you have 10")
 
     def test_power_coefficient_leaves_a_short_string_marginal_too(self):
-        # 8 in series, MPPT low end 275 V. Heavy end 8 x 34.108 = 272.9 V, light end 8 x 35.24 = 281.9 V:
+        # 8 in series, MPPT low end 275 V. Heavy end 8 x 34.112 = 272.9 V, light end 8 x 35.24 = 281.9 V:
         # the working voltage is MARGINAL, so the length is MARGINAL for the same reason, not FAILED
         r = job(modules_in_series=8, mppt_min_volts=275)
         self.assertEqual(state(r, "Lowest working voltage"), "marginal")
@@ -110,13 +110,14 @@ class PvStringVoltage(unittest.TestCase):
         self.assertNotIn("MARGINAL", r.answer)
         self.assertNotIn("FAILED", r.answer)
         # 2017 on a building other than a dwelling is 1000 V, like 2020 and 2023: 21 x 54.17775 = 1137.7 V fails.
-        # Most 1000 / 54.17775 = 18.46, so 18.
+        # Most 1000 / 54.17775 = 18.46, so 18; the MPPT 700 V floor needs 700 / 35.2352 = 19.87, so 20 at the light end.
         r = job(nec_edition=2017, **dict(common, mounted_on="commercial roof", modules_in_series=21))
         self.assertEqual(state(r, "Code voltage limit"), "fail")
         self.assertIn("1137.7 V of 1000 V", r.answer["FAILED"])
         self.assertNotIn("Part IX", r.answer.get("MARGINAL", ""))
         self.assertEqual(r.answer["has to stay under"], "1000 V, the code limit")
-        self.assertTrue(r.answer["modules per string"].startswith("21 to 18") or "18" in r.answer["modules per string"])
+        self.assertEqual(r.answer["modules per string"],
+                         "no length works: at least 20 for the MPPT window, at most 18 for the voltage limit")
 
     def test_optimizers_and_microinverters_are_refused(self):
         for word, why in (("optimizers", "optimizer"), ("microinverters", "no DC string")):
@@ -126,6 +127,17 @@ class PvStringVoltage(unittest.TestCase):
     def test_negative_coefficients_are_refused_by_the_guard(self):
         with self.assertRaises(ValueError):
             job(voc_coeff_pct_per_c=-0.27)
+
+    def test_cold_morning_working_voltage_bound_uses_the_heavy_coefficient(self):
+        # Only the Pmax coefficient: the working-voltage coefficient can be up to 0.34 + 0.06 = 0.40 %/C, so the
+        # bound is 41.6 x (1 + 48 x 0.0040) x 10 = 495.9 V (the Pmax figure alone, 0.34, gives 483.9 V and is not
+        # a bound). Over a 490 V MPPT high end it warns.
+        r = job(mppt_max_volts=490)
+        self.assertTrue(any(s.result == "495.9 V" for s in r.steps))
+        self.assertTrue(any("MPPT high end of 490 V" in w for w in r.warnings))
+        # with the Vmp coefficient itself, 0.36: 41.6 x (1 + 48 x 0.0036) x 10 = 487.9 V, under 490 V
+        r = job(mppt_max_volts=490, vmp_coeff_pct_per_c=0.36)
+        self.assertFalse(any("MPPT high end" in w for w in r.warnings))
 
     def test_picture_carries_the_headline(self):
         svg = job().figure_svg

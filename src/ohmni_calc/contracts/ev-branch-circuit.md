@@ -68,7 +68,9 @@ The breaker and wire first, then the ground, the load counted, GFCI, disconnect,
 | 12 | Case 1 sharing the circuit | Refused, citing 625.40 |
 | 13 | 11.5 kW input, no power factor | Refused: asks for the input power factor or the amps |
 | 14 | DC fast, 30 kVA in, 25 kW out, 480 V three-phase, on a receptacle with GFCI | 30,000 / (1.732 x 480) = 36.1 A; x 1.25 = 45.1 A: 50 A breaker, #8 copper. MARGINAL: a 480 V three-phase receptacle, believed 625.44 |
+| 15 | Case 1 with a 100 A breaker already there | The answer stays 60 A breaker, #6 copper, #10 copper ground. A warning says the 100 A breaker needs at least #3 copper and a #8 copper ground |
+| 16 | 40.03 A at 240 V with a 50 A breaker and #8 copper | 40.03 x 1.25 = 50.04 A. FAIL both: "50 A is under 50.04 A", never "under 50.0 A" |
 
 ## Review record
 
-Built December 18, 2026. Cases 1 to 14 were run through the calculator and match. The EV code values have not been checked against a printed code.
+Built December 18, 2026. Cases 1 to 14 were run through the calculator and match; cases 15 and 16 were added in the fresh-eyes review the same day. The EV code values have not been checked against a printed code.

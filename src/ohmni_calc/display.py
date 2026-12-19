@@ -8,7 +8,7 @@ A comparison is printed so it never looks like it says the opposite of its verdi
 """
 from __future__ import annotations
 
-from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Context, Decimal
 
 MAX_PLACES = 9          # as far as figures are settled (SETTLE_PLACES)
 
@@ -16,24 +16,27 @@ MAX_PLACES = 9          # as far as figures are settled (SETTLE_PLACES)
 # Binary arithmetic leaves a worked half a hair under or over (125 x 1.25 + 20 can come out 176.24999999999997).
 # A figure is first settled to this many decimals, so a half that the arithmetic meant is rounded as a half.
 SETTLE_PLACES = 9
+# Room for every digit of any finite float to SETTLE_PLACES decimals: the default 28 digits would refuse 1e19.
+_WIDE = Context(prec=400)
 
 
 def _settled(x: float) -> Decimal:
-    return Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-SETTLE_PLACES))
+    return Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-SETTLE_PLACES), context=_WIDE)
 
 
 def half_up(x: float, places: int = 1, commas: bool = True) -> str:
     """x to `places` decimals, a half rounded up (away from zero), with thousands commas."""
-    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP, context=_WIDE)
     if d == 0:
         d = abs(d)          # never print -0.0
     return f"{d:,}" if commas else f"{d}"
 
 
 def places_apart(a: float, b: float, places: int = 1) -> int:
-    """The fewest decimals, from `places` up to MAX_PLACES, at which two different figures print differently."""
+    """The fewest decimals, from `places` up to MAX_PLACES, at which two different figures print differently.
+    Figures that differ only past SETTLE_PLACES are binary noise: they print the same, at `places`."""
     p = places
-    while a != b and half_up(a, p) == half_up(b, p) and p < MAX_PLACES:
+    while _settled(a) != _settled(b) and half_up(a, p) == half_up(b, p) and p < MAX_PLACES:
         p += 1
     return p
 
@@ -52,7 +55,7 @@ def gap(x: float, places: int = 1) -> str:
 def at_most(x: float, places: int = 1, commas: bool = True) -> str:
     """A ceiling, such as the largest setting allowed, cut down to `places` decimals: rounding a maximum up would
     print a setting over the maximum. 147.958 A at most prints as 147.9 A."""
-    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN)
+    d = _settled(x).quantize(Decimal(1).scaleb(-places), rounding=ROUND_FLOOR, context=_WIDE)
     if d == 0:
         d = abs(d)
     return f"{d:,}" if commas else f"{d}"

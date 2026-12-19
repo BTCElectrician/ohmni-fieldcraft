@@ -149,7 +149,7 @@ the shots.
 | Shot k from the start | (k − ½) d |
 | End of bend | n d |
 | Gain | 2 r tan(A ÷ 2) − n d |
-| Take-up on a 90, to the back | r + OD₂ ÷ 2 |
+| Back of a 90 from its start of bend (not the bender's take-up) | r + OD₂ ÷ 2 |
 | Offset mark shift | s tan(A ÷ 2) |
 | Offset distance between marks | depth ÷ sin A |
 

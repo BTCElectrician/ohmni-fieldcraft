@@ -153,6 +153,7 @@
 
   const NUMBER = /^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 
+  const MAY_BE_NEGATIVE = /temp|coef|ambient|cold|low|deg|offset|_c$|_f$/i;
   function scalarControl(key, value, hint, id) {
     const choices = hint && hint.choices;
     const yesNo = typeof value === "string" && /^(yes|no)$/i.test(value);
@@ -179,7 +180,9 @@
     const input = long
       ? el("textarea", { id, class: "prose", rows: Math.min(5, Math.ceil(value.length / 44) + 1), spellcheck: "false" })
       : el("input", { type: "text", id, autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-        inputmode: typeof value === "number" ? "decimal" : undefined,
+        // The iPhone decimal keypad has no minus key, so a box that may hold a negative number
+        // (a temperature, a temperature coefficient) keeps the full keyboard.
+        inputmode: typeof value === "number" && value >= 0 && !MAY_BE_NEGATIVE.test(key) ? "decimal" : undefined,
         value: value === null || value === undefined ? "" : String(value) });
     if (long) input.value = value;
     return {
@@ -194,22 +197,26 @@
     };
   }
 
+  // A list box's text back to the list. Numbers split on commas, semicolons or spaces; words split only on
+  // new lines, because a note such as a source often holds a comma or a semicolon of its own.
+  function listValues(raw, numbers) {
+    const text = String(raw).trim();
+    if (text === "") return [];
+    const parts = text.split(numbers ? /[\s,;]+/ : /\s*\n\s*/).filter((p) => p !== "");
+    return parts.map((p) => (numbers && NUMBER.test(p) ? Number(p) : p));
+  }
+
   function listControl(key, value, id) {
     const numbers = value.every((v) => typeof v === "number");
-    const text = value.join(", ");
-    const control = value.length > 12 || text.length > 60
-      ? el("textarea", { id, rows: Math.min(10, Math.ceil(text.length / 60) + 1), spellcheck: "false" })
+    const text = value.join(numbers ? ", " : "\n");
+    const control = !numbers || value.length > 12 || text.length > 60
+      ? el("textarea", { id, rows: Math.min(10, numbers ? Math.ceil(text.length / 60) + 1 : value.length + 1), spellcheck: "false" })
       : el("input", { type: "text", id, autocomplete: "off", spellcheck: "false" });
     control.value = text;
     return {
       node: control,
-      get: () => {
-        const raw = control.value.trim();
-        if (raw === "") return [];
-        const parts = raw.split(numbers ? /[\s,;]+/ : /\s*[,;\n]\s*/).filter((p) => p !== "");
-        return parts.map((p) => (numbers && NUMBER.test(p) ? Number(p) : p));
-      },
-      hint: numbers ? "Numbers separated by commas or spaces." : "Separate entries with commas.",
+      get: () => listValues(control.value, numbers),
+      hint: numbers ? "Numbers separated by commas or spaces. No thousands commas: 1200, not 1,200." : "One entry per line.",
     };
   }
 
@@ -242,10 +249,14 @@
     const holder = el("div");
     const getters = [];
     const template = JSON.parse(JSON.stringify(rows[0]));
-    const one = label(key).replace(/([^s])s$/, "$1"); // "Conductors" -> "Conductor 1"
+    const one = label(key).replace(/ies$/, "y").replace(/([^s])s$/, "$1"); // "Conductors" -> "Conductor 1", "Boundaries" -> "Boundary 1"
     function renumber() {
-      holder.querySelectorAll(".row-head span").forEach((s, i) => { s.textContent = `${one} ${i + 1}`; });
-      holder.querySelectorAll(".row-head button").forEach((b) => { b.disabled = getters.length < 2; });
+      // Only this list's own rows: a row can hold a list of rows of its own (an alternative's boundaries).
+      holder.querySelectorAll(":scope > .row > .row-head > span").forEach((s, i) => { s.textContent = `${one} ${i + 1}`; });
+      holder.querySelectorAll(":scope > .row > .row-head > button").forEach((b, i) => {
+        b.disabled = getters.length < 2;
+        b.setAttribute("aria-label", `Remove ${one} ${i + 1}`); // each Remove names its own row
+      });
     }
     function addRow(item) {
       const group = objectControl(item, {}, ctx);
@@ -316,7 +327,7 @@
     if (!Number.isFinite(x)) return raw;
     if (x === 0) return "0";
     const magnitude = Math.floor(Math.log10(Math.abs(x)));
-    const places = Math.min(20, Math.max(2, 5 - magnitude));
+    const places = Math.min(100, Math.max(2, 5 - magnitude));
     const fixed = x.toFixed(places).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
     return fixed === "-0" ? "0" : fixed;
   }
@@ -387,14 +398,15 @@
   }
 
   function nestList(items) {
-    const root = { type: "list", ordered: items[0].ordered, items: [] };
+    // A numbered list keeps the number it starts on, so "3." is never shown as "1.".
+    const root = { type: "list", ordered: items[0].ordered, start: items[0].start, items: [] };
     const stack = [{ indent: items[0].indent, list: root }];
     for (const item of items) {
       while (stack.length > 1 && item.indent < stack[stack.length - 1].indent) stack.pop();
       let top = stack[stack.length - 1];
       if (item.indent > top.indent && top.list.items.length) {
         const owner = top.list.items[top.list.items.length - 1];
-        owner.children = owner.children || { type: "list", ordered: item.ordered, items: [] };
+        owner.children = owner.children || { type: "list", ordered: item.ordered, start: item.start, items: [] };
         top = { indent: item.indent, list: owner.children };
         stack.push(top);
       }
@@ -408,16 +420,19 @@
     const blocks = [];
     const isTable = (i) => lines[i].includes("|") && i + 1 < lines.length && lines[i + 1].includes("-") &&
       TABLE_RULE.test(lines[i + 1]) && tableCells(lines[i]).length === tableCells(lines[i + 1]).length;
-    const startsBlock = (i) => /^\s*(```|~~~|#{1,6}\s)/.test(lines[i]) || LIST_ITEM.test(lines[i]) || isTable(i);
+    const startsBlock = (i) => /^\s*(```|~~~|#{1,6}\s)/.test(lines[i]) || /^\s*([*_])(\s*\1){2,}\s*$/.test(lines[i]) ||
+      LIST_ITEM.test(lines[i]) || isTable(i);
     let i = 0;
     while (i < lines.length) {
       const line = lines[i];
       if (!line.trim()) { i++; continue; }
-      const fence = line.match(/^\s*(`{3,}|~{3,})\s*([\w+-]*)\s*$/);
-      if (fence) {
+      // A fence may carry words after its language ("```json title"); a backtick fence's words hold no backtick.
+      const fence = line.match(/^\s*(`{3,}|~{3,})\s*([\w+-]*)(.*)$/);
+      if (fence && !(fence[1][0] === "`" && fence[3].includes("`"))) {
         const body = [];
+        const closes = (text) => text.trim().startsWith(fence[1]) && /^(`+|~+)$/.test(text.trim());
         i++;
-        while (i < lines.length && !lines[i].trim().startsWith(fence[1])) body.push(lines[i++]);
+        while (i < lines.length && !closes(lines[i])) body.push(lines[i++]);
         i++;
         blocks.push({ type: "code", lang: fence[2], text: body.join("\n") });
         continue;
@@ -447,11 +462,17 @@
             const indent = m[1].replace(/\t/g, "    ").length, ordered = /\d/.test(m[2]);
             // A bullet list followed by a numbered one at the same depth is a new list.
             if (items.length && indent <= items[0].indent && ordered !== items[0].ordered) break;
-            items.push({ indent, ordered, text: m[3] });
+            items.push({ indent, ordered, start: ordered ? parseInt(m[2], 10) : null, text: m[3] });
             i++;
           } else if (lines[i].trim() && /^\s/.test(lines[i]) && !startsBlock(i)) {
             items[items.length - 1].text += ` ${lines[i].trim()}`; // a wrapped item continues
             i++;
+          } else if (!lines[i].trim()) {
+            // Blank lines between items keep one list ("1. a", blank, "2. b" is not two lists both numbered 1).
+            let next = i;
+            while (next < lines.length && !lines[next].trim()) next++;
+            if (next < lines.length && LIST_ITEM.test(lines[next])) i = next;
+            else break;
           } else break;
         }
         blocks.push(nestList(items));
@@ -459,8 +480,14 @@
       }
       const para = [line.trim()];
       i++;
-      while (i < lines.length && lines[i].trim() && !startsBlock(i)) para.push(lines[i++].trim());
-      blocks.push({ type: "paragraph", text: para.join(" ") });
+      let underline = null; // "Title" over a line of = or - is a heading, as GitHub shows it, not the text "---"
+      while (i < lines.length && lines[i].trim() && !startsBlock(i)) {
+        underline = lines[i].match(/^ {0,3}(=+|-+)\s*$/);
+        if (underline) { i++; break; }
+        para.push(lines[i++].trim());
+      }
+      if (underline) blocks.push({ type: "heading", level: underline[1][0] === "=" ? 1 : 2, text: para.join(" ") });
+      else blocks.push({ type: "paragraph", text: para.join(" ") });
     }
     return blocks;
   }
@@ -474,17 +501,20 @@
     const codes = [];
     const escaped = [];
     const numbers = [];
-    const s = String(text)
+    const s = String(text).replace(/\u0000/g, "") // the stash marker below never comes from the text
       .replace(/`([^`]+)`/g, (_, code) => `\u0000c${codes.push(code) - 1}\u0000`)
       .replace(/\\([\\`*_{}[\]()#+\-.!|<>])/g, (_, ch) => `\u0000e${escaped.push(ch) - 1}\u0000`)
       .replace(LONG_DECIMAL, (m) => `\u0000n${numbers.push(m) - 1}\u0000`);
     const back = { c: (v) => `<code>${escapeHtml(v)}</code>`, e: escapeHtml,
       n: (v) => `<span class="rounded" title="Full value: ${v}">${roundNumber(v)}</span>` };
     const stash = { c: codes, e: escaped, n: numbers };
+    const STASHED = /\u0000([cen])(\d+)\u0000/g;
     return escapeHtml(s)
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, '<a href="$2" rel="noopener">$1</a>')
-      .replace(/\u0000([cen])(\d+)\u0000/g, (_, kind, n) => back[kind](stash[kind][Number(n)]));
+      // Inside a link address a stashed piece goes back as its plain text, never as markup.
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, (_, words, url) =>
+        `<a href="${url.replace(STASHED, (__, kind, n) => escapeHtml(stash[kind][Number(n)]))}" rel="noopener">${words}</a>`)
+      .replace(STASHED, (_, kind, n) => back[kind](stash[kind][Number(n)]));
   }
 
   function html(tag, attrs, markup) {
@@ -494,7 +524,7 @@
   }
 
   function listNode(list) {
-    return el(list.ordered ? "ol" : "ul", {}, list.items.map((item) =>
+    return el(list.ordered ? "ol" : "ul", { start: list.ordered && list.start !== 1 ? list.start : null }, list.items.map((item) =>
       el("li", {}, html("span", {}, inlineMd(item.text)), item.children ? listNode(item.children) : null)));
   }
 
@@ -569,7 +599,9 @@
     }
     out.push(verdict(result.checks, form && form.alternatives));
     out.push(el("h3", { class: "section", text: "The answer" }));
-    const shown = JSON.stringify([result.answer, result.checks, result.warnings, result.steps, result.worksheet]);
+    // Only what this page shortens counts: an engine worksheet is shown only in full, below.
+    const shown = JSON.stringify([result.answer, result.checks, result.warnings, result.steps,
+      result.kind === "toolkit" ? result.worksheet : ""]);
     const shortened = tidy(shown) !== shown;
     if (shortened) out.push(el("p", { class: "note", text: "Long decimals are shortened on this page for reading. A shortened number is underlined with dots: point at it to see every digit, or open the full worksheet at the bottom." }));
     out.push(el("dl", { class: "answer" }, Object.entries(result.answer)
@@ -672,8 +704,10 @@
       return made;
     };
     let built = fresh();
+    let resets = 0; // a run that was under way when the form was reset is not shown over the fresh form
     const formBody = el("div", {}, built.node);
     const reset = el("button", { type: "button", class: "quiet", onclick: () => {
+      resets++;
       built = fresh();
       formBody.replaceChildren(built.node);
       results.replaceChildren();
@@ -741,9 +775,11 @@
       run.disabled = true;
       run.textContent = "Working…";
       const id = ++nextId;
+      const asOf = resets;
       waiting.set(id, (msg) => {
         run.disabled = false;
         run.textContent = "Run the calculator";
+        if (asOf !== resets) return;
         results.parentElement.hidden = false;
         if (msg.error) {
           results.replaceChildren(el("div", { class: "needs", role: "alert" },
@@ -755,5 +791,5 @@
     });
   }
 
-  window.Spellbook = { index, card, plain, label, namedInputs, tidy, parseMarkdown, inlineMd };
+  window.Spellbook = { index, card, plain, label, namedInputs, tidy, parseMarkdown, inlineMd, listValues };
 })();

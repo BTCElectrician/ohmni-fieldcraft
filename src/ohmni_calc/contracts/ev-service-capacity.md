@@ -38,6 +38,8 @@ It does not do:
 
 The count wanted against the limit, no management and managed. Over is a FAIL. A fit on meter data load-study left open is MARGINAL, with load-study's way out: clamps near the peak, 15 minute data, a power factor. Load-study's own checks come back prefixed "Meter data:". A failure stays a failure.
 
+Whether a total still fits when the recorder reads a little under the clamps (inside load-study's 15 percent) turns on that total, so load-study is run once for each verdict: with the unmanaged total, with the managed total, and with the setpoint (cut down to the tenth) for the counts and the setpoint. Each verdict carries the doubts of its own run. Both figures of a verdict print at the decimals that keep them in the right order.
+
 ## What every answer says
 
 The count that fits without management, the count that fits managed, the setpoint and each charger's share, the service the full count needs, how each charger was counted, the existing load, the limit and which limit, load-study's peak, phase, scale, recording and holes, and what was not checked.
@@ -61,7 +63,10 @@ Cases 1 to 7 use load-study's own example for `existing`: 30 days of 15 minute k
 | 11 | A 7.2 kW plate, no power factor | Refused: asks for the input power factor or the amps |
 | 12 | Case 1 | "Where it sits" names the 208 V chargers as through a transformer on the 480 V system, not checked, with a warning. The 1000 A service the full count needs warns ground-fault protection of equipment (believed 230.95) and lists it as not checked; under 1200 A, no arc energy reduction warning |
 | 13 | Case 1 on a 240 V single-phase service, charger at 208 V | Refused: asks whether it is a dual 208/240 plate (give 240 V) or behind a transformer (`behind_transformer` yes) |
+| 14 | Case 2 on 712.67 A of conductor | 712.655 A total: "712.65 A against the 712.67 A", PASS by 0.02 A, never "712.7 A against the 712.67 A" |
+| 15 | Case 1 with clamps 470, 485 and 500 A (the recorder 9 percent under) | No management FAIL. Managed 723.6 A fits as recorded, 775.1 A at the clamps' scale: MARGINAL. The counts and setpoint MARGINAL. With 5 wanted both verdicts pass and only the counts are MARGINAL |
+| 16 | Case 1, 1 wanted | "The 1 charger fits with no management (13 would); it fits managed at 16 A" |
 
 ## Review record
 
-Built December 18, 2026. Cases 1 to 13 were run through the calculator and match. The EV code values have not been checked against a printed code.
+Built December 18, 2026. Cases 1 to 13 were run through the calculator and match; cases 14 to 16 were added in the fresh-eyes review the same day. The EV code values have not been checked against a printed code.

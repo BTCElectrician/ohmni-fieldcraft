@@ -352,7 +352,8 @@ def calculate(inputs: dict) -> Result:
         if center_fed and not dwelling:
             options.append("120 percent: not allowed on a center-fed board outside a dwelling unit")
         elif allow120 or far_would:
-            options.append(f"120 percent, source breakers at the far end: {_a(main + full)} against {_a(lim120)}"
+            at = f"sources at {sec['center fed ends']}" if center_fed else "source breakers at the far end"
+            options.append(f"120 percent, {at}: {_a(main + full)} against {_a(lim120)}"
                            + (" fits" if ic.fits(main + full, lim120) else f", over by {_over(main + full - lim120)}"))
         else:
             options.append(f"120 percent: needs the source breakers at the far end; {_a(main + full)} against "
@@ -496,8 +497,8 @@ def _backup(r: Result, b, sec: dict, k125: float) -> str:
 
     bus = get("busbar_amps", minimum=30, maximum=1200)
     main = get("main_amps", minimum=15, maximum=1200)
-    inv = get("inverter_backup_amps", minimum=1, maximum=2000)
     _amps_text_guard(b.get("inverter_backup_amps"), "backup_panel inverter_backup_amps")
+    inv = get("inverter_backup_amps", minimum=1, maximum=2000)
     through = get("pass_through_amps", minimum=1, maximum=2000) if b.get("pass_through_amps") not in (None, "") \
         else None
     solar = get("solar_output_amps", minimum=1, maximum=2000) if b.get("solar_output_amps") not in (None, "") \

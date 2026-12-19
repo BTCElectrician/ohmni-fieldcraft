@@ -49,7 +49,7 @@ It gives the most solar current the board takes, in amps and kW. When it does no
 
 ## Which code applies
 
-Pass `nec_edition` or `jurisdiction`. The section numbers moved from 2017 to 2020 and again in 2023, the supply-side rule changed in 2020, and power control systems are not in 2017; the worksheet names each. On 2017 it holds, as MARGINAL, a fit that needs a power control system or the center-fed dwelling 120 percent case. Your city may amend Article 705, and the utility has its own interconnection application, size limits and disconnect rules. For how to check both, use the new technology local rules workflow in the Fieldcraft workflows folder (`check-local-rules-new-tech.md`).
+Pass `nec_edition` or `jurisdiction`. The section numbers moved from 2017 to 2020 and again in 2023, the supply-side rule changed in 2020, and power control systems are not in 2017; the worksheet names each. On 2017 it holds, as MARGINAL, a fit that needs a power control system. The center-fed dwelling 120 percent case is worked the same on every edition and is not held. Your city may amend Article 705, and the utility has its own interconnection application, size limits and disconnect rules. For how to check both, use the new technology local rules workflow in the Fieldcraft workflows folder (`check-local-rules-new-tech.md`).
 
 ## If they want to know why
 

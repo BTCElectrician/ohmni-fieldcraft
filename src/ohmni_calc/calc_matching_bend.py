@@ -88,6 +88,10 @@ def _deg(a: float) -> str:
     return fmt(a, 2)
 
 
+def _shots(n: int) -> str:
+    return f"{n} shot" if n == 1 else f"{n} shots"
+
+
 def _default_shots(angle: float) -> int:
     """The fewest shots of no more than 9 degrees, each a whole or half degree where that takes at most a few more."""
     n0 = max(1, math.ceil(angle / MAX_SHOT_DEG - 1e-9))
@@ -306,6 +310,9 @@ def matching_bend(inputs: dict) -> Result:
                              "marks. Concentric offsets are not covered. Leave new_bend off.")
     if pvc_n and shots_in is not None:
         raise ValueError("PVC is bent with heat, smooth, not in shots. Leave shots off for PVC.")
+    if method == "shoe" and shots_in is not None:
+        raise ValueError("shots is for a concentric bend. With new_bend: shoe the new pipe is bent in one shot on its "
+                         "own shoe. Leave one of them off.")
     if not pvc_n and r_s is not None and r_s < one_n - 1e-9:
         raise ValueError(f"A shoe radius of {inches(r_s)} is under the {inches(one_n)} the code table gives as the "
                          f"smallest for {ts_n} inch pipe, so it is likely misread. It is the centerline radius off the "
@@ -562,7 +569,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         for k in range(1, n + 1):
             off = (k - 0.5) * d
             rows.append((f"shot {k}", off, x_s + off))
-        for k in sorted({1, 2, n}):
+        for k in sorted({k for k in (1, 2, n) if k <= n}):
             off = (k - 0.5) * d
             r.step(f"Shot {k} mark, the middle of that shot", "start + (shot - 1/2) x spacing",
                    f"{x_s:.3f} + {k - 0.5:g} x {d:.4f}", f"{x_s + off:.3f} in ({inches(x_s + off)}) {from_where}")
@@ -606,32 +613,37 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
     far = lead + 2 * (r_e + s)
     # where the existing bend really starts: one place, or both ends of the range when its shoe was not given
     olds = [_trace((xe - far, 0.0), 0.0, _old_ops(lay, n_e, far, far))[0] for xe in (lay["x0_range"] or (x0,))]
-    # both pipes turn the same way; the side only moves the new pipe over and changes its radius
-    new_ops = (_segment_ops(x_s - (x0 - lead), r_t, angle, lay["shots"], lead) if how == "segment"
-               else [("line", x_s - (x0 - lead)), ("arc", r_n, angle), ("line", lead)])
-    new = _trace((x0 - lead, y_n), 0.0, new_ops)[0]
+    # both pipes turn the same way; the side only moves the new pipe over and changes its radius. The new pipe's
+    # straight runs in from before both starts: a shoe bigger than the concentric radius starts before the existing.
+    x_in = min(x0, x_s) - lead
+    new_ops = (_segment_ops(x_s - x_in, r_t, angle, lay["shots"], lead) if how == "segment"
+               else [("line", x_s - x_in), ("arc", r_n, angle), ("line", lead)])
+    new = _trace((x_in, y_n), 0.0, new_ops)[0]
     _clearance(r, flags, lay, new, olds)
     lay["existing"] = _trace((x0 - lead, 0.0), 0.0, _old_ops(lay, n_e, lead, lead))[0]
     lay["new"] = new
     lay["rows"] = rows
     lay["start"] = x_s
+    past = "past" if x_s >= x0 else "before"      # a shoe bigger than the concentric radius starts before the existing
     if how == "segment":
-        lay["headline"] = (f"{lay['shots']} shots of {_deg(lay['per'])} deg, {inches(lay['d'])} apart, "
+        lay["headline"] = (f"{_shots(lay['shots'])} of {_deg(lay['per'])} deg, {inches(lay['d'])} apart, "
                            f"R {inches(r_t)}")
     elif how == "heat":
         lay["headline"] = f"Heat-bend on a form, R {inches(r_t)}"
     else:
-        lay["headline"] = f"One shot on R {inches(r_n)}, start {inches(x_s - x0)} past the existing start" \
+        lay["headline"] = f"One shot on R {inches(r_n)}, start {inches(abs(x_s - x0))} {past} the existing start" \
             if abs(x_s - x0) >= 1 / 32 else f"One shot on R {inches(r_n)}"
 
     # ---- the answer, headline first
     only_shoe = any(w == "only a matching shoe makes it" for _, w in flags)
+    lay["shot_marks"] = how == "segment" and not only_shoe
     if only_shoe:
         head = (f"Only a one-shot shoe of {inches(r_t)} makes it: segment bends need at least {inches(oth_n)} for "
                 f"{ts_n} inch")
         lay["headline"] = f"Only a one-shot {inches(r_t)} shoe makes it"
+        lay["rows"] = [rows[0], rows[-1]]           # no shot marks: the picture and the DXF list none either
     elif how == "segment":
-        head = (f"Segment-bend it: {lay['shots']} shots of {_deg(lay['per'])} degrees, {inches(lay['d'])} apart, "
+        head = (f"Segment-bend it: {_shots(lay['shots'])} of {_deg(lay['per'])} degrees, {inches(lay['d'])} apart, "
                 f"centerline radius {inches(r_t)}")
     elif how == "heat":
         head = f"Heat-bend it on a form cut to a {inches(r_t)} centerline radius"
@@ -653,7 +665,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
                                                         if abs(x_s - x0) < 1e-9 else ""))
     r.answer["start mark"] = start_words if lay["ref"] else (
         "square across from where the existing bend starts" if abs(x_s - x0) < 1e-9 else
-        f"{inches(x_s - x0)} past the line square across from where the existing bend starts")
+        f"{inches(abs(x_s - x0))} {past} the line square across from where the existing bend starts")
     if how == "segment" and not only_shoe:
         r.answer["shot marks"] = (", ".join(inches(v) for _, _, v in lay["rows"][1:-1]) + f" {from_where}, each the "
                                   "middle of its shot")
@@ -666,7 +678,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         r.answer["back of the 90 lands at"] = f"{inches(back)} {from_where}"
     r.answer["gain"] = inches(gain)
     r.answer["pipes clear"] = lay["clear_words"]
-    if how == "segment":
+    if lay["shot_marks"]:
         r.warn("Measure every shot mark from the start mark, not mark to mark. A sixteenth lost on every shot adds up "
                "by the last one.")
         r.warn("Do not square the shots across from the existing pipe's shots. On the inside they close up, on the "
@@ -676,7 +688,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         r.warn("Each shot mark is the middle of that shot. Put the same point of the bender on every one: its "
                "center-of-bend mark (on most hand benders the rim notch or teardrop; check your bender's "
                "instructions). Not the arrow, which marks where a bend starts on a stub.")
-    elif how == "one shot":
+    elif how == "one shot" or only_shoe:
         r.warn("The start mark is where the bend begins, and most benders do not mark that point. "
                + ("For this 90, put your bender's back-of-90 mark (usually the star) on the back-of-90 line, or take "
                   "your bender's own take-up off the back-of-90 figure and use the arrow. "
@@ -767,9 +779,10 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
                                                  ("arc", r_e, -angle), ("line", lead_old)])[0]
         start_n = m1 - rn * half_t
         diag_n = between - 2 * rn * half_t
-        new = _trace((x0 - lead_new, y_n), 0.0, [("line", start_n - (x0 - lead_new)), ("arc", rn, angle),
-                                                 ("line", max(0.0, diag_n)), ("arc", rn, -angle),
-                                                 ("line", lead_new)])[0]
+        x_in = min(x0, start_n) - lead_new      # a big shoe starts the new pipe's first bend before the existing
+        new = _trace((x_in, y_n), 0.0, [("line", start_n - x_in), ("arc", rn, angle),
+                                        ("line", max(0.0, diag_n)), ("arc", rn, -angle),
+                                        ("line", lead_new)])[0]
         return old, new
 
     r_fit = depth / (2 * cosf)        # the largest radius whose two bends fit in the depth
@@ -796,6 +809,9 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
                 f"bends; on a {inches(best[1])} shoe they clear by {inches(best[0])}.")
         flags.append(("marginal", "shoe radius needed"))
         words = "MARGINAL, give the new pipe's shoe radius"
+    elif worst[0] >= lay["gap"] - 1 / 32:
+        r.check(cname, True, f"The gap holds at {inches(lay['gap'])} through both bends.")
+        words = f"yes, {inches(lay['gap'])} all the way through"
     else:
         r.check(cname, True, f"The gap closes to {inches(worst[0])} ({worst[0]:.3f} in) at the tightest point in the "
                 f"bends, from {inches(lay['gap'])} on the straights.")
@@ -1036,7 +1052,7 @@ def _figure(lay, flags) -> str:
 
     # marks on the new pipe: shots (numbered), or the two offset marks
     marks = []
-    if new and not lay["offset"] and lay.get("how") == "segment":
+    if new and not lay["offset"] and lay.get("shot_marks"):
         per, d, n = lay["per"], lay["d"], lay["shots"]
         hx, hy, h = lay["start"], yn, 0.0
         step0 = lay["r_t"] * math.tan(math.radians(per) / 2)

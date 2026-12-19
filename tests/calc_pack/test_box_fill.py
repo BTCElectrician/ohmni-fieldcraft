@@ -524,6 +524,10 @@ class ShortCheck20261120(unittest.TestCase):
         r = run(**dict(kw, box_volume_cuin=15.5, fixture_studs=1))
         self.assertEqual(r.checks[0].state, "marginal")
         self.assertIn("Does the ground come in from a domed fixture canopy", r.answer["big enough"])
+        # A hair under the heavy count, 16.0 of 15.997: over by 0.003, never "over by 0".
+        r = run(**dict(kw, box_volume_cuin=15.997, fixture_studs=1))
+        self.assertTrue(r.answer["room left"].endswith("over by 0.003 cu in counted the heavy way"),
+                        r.answer["room left"])
         # Same box, ground said not from a canopy: a plain FAIL.
         r = run(**dict(kw, box_volume_cuin=15.5, fixture_studs=1,
                        grounds=[{"size": "14", "count": 1, "from_fixture_canopy": "no"}]))

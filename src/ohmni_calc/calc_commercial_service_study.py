@@ -435,6 +435,6 @@ def calculate(inputs, *, edition):
                     fits, ceiling = direct_service_current_comparison(device, lower, upper, equipment_limit)
                     result.check("Direct service protection", fits,
                                  "{} A candidate, {} A conservative study lower bound, ".format(*said_pair(device, lower))
-                                 + f"{said(ceiling)} A conductor/equipment ceiling")
+                                 + f"{said_pair(ceiling, device)[0]} A conductor/equipment ceiling")
         fault_checks(result, available, interrupting, sccr, fault_source, fault_confirmed)
     return result

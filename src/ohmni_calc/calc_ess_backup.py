@@ -140,7 +140,7 @@ def _loads(inputs, sys_volts, sys_phase, defaults) -> list:
             phase = 1   # a 120 V or 277 V load on a three-phase side is single-phase, line to neutral
         else:
             phase = sys_phase
-        if amps is not None and volts is None:
+        if amps is not None and (volts is None or phase is None):
             raise ValueError(f"Load row {i + 1} ({name}) is in amps. Give backup_volts and backup_phase, or this "
                              "row's own volts and phase.")
         if phase == 3 and volts is not None:
@@ -214,7 +214,7 @@ def _start(r, m, defaults) -> None:
         lr.append((v, v, f"{fmt(v)} kVA given"))
     if _given(row, "lra"):
         lra = _row_need(row, i, "lra", minimum=0.5, maximum=200000)
-        if m["volts"] is None:
+        if m["volts"] is None or m["phase"] is None:
             raise ValueError(f"Load row {i + 1} ({name}) gives LRA. Give backup_volts and backup_phase, or the row's "
                              "own volts and phase.")
         v = _kva_from_amps(lra, m["volts"], m["phase"])
@@ -507,7 +507,7 @@ def calculate(inputs: dict) -> Result:
     run_kva_light = sum(m["kva_light"] for m in rows)
     r.step("Running load on the inverter", "sum of running kVA (added straight: the upper bound)",
            " + ".join(fmt(m["kva"], 2) for m in rows), f"{fmt(run_kva, 2)} kVA of {fmt(inv)} kVA")
-    if sys_phase == 3 and any(not m["phase_given"] and not m["volts_given"] for m in rows):
+    if sys_phase == 3 and any(not m["phase_given"] and m["phase"] == 3 for m in rows):
         r.warn("Loads with no phase given are taken as spread evenly across the three lines. A single-phase load "
                "loads one or two lines only: give its phase and volts so each line is checked.")
     setup = _line_setup(r, rows, sys_volts, sys_phase)
@@ -572,7 +572,7 @@ def calculate(inputs: dict) -> Result:
         else:
             cap, what = surge, "the surge rating"
         if heavy <= cap + 1e-9:
-            if not ramp and surge is not None and surge_s is None:
+            if not ramp and surge is not None and surge_s is None and heavy > inv + 1e-9:
                 r.check(cname, True, f"MARGINAL. {fmt(heavy, 1)} kVA is within the {fmt(surge, 1)} kVA surge, but how "
                                      "long the surge lasts was not given. Read the seconds off the data sheet.")
             elif not ramp and surge_s is not None and surge_s + 1e-9 < start_s and heavy > inv + 1e-9:
@@ -590,10 +590,17 @@ def calculate(inputs: dict) -> Result:
             r.check(cname, False, f"{fmt(light, 1)} kVA{per_line} even at the light end, over {what}, {fmt(cap, 1)} "
                                   "kVA. Start it with fewer loads on, a soft starter or drive, or more inverter.")
         else:
+            gaps = []
+            if m["start"] > m["start_light"] + 1e-9:
+                gaps.append("the LRA in place of the code letter" if m["starts"] == "across the line" else
+                            "the drive's starting current (its current limit; the pack takes "
+                            f"{fmt(defaults['drive start, times running kVA'])} times running)")
+            gaps += why
+            if not gaps:
+                gaps.append("the power factor or kVA of the other loads")
             r.check(cname, True, f"MARGINAL. {fmt(heavy, 1)} kVA{per_line} at the heavy end, {fmt(light, 1)} kVA at "
-                                 f"the light end, against {what}, {fmt(cap, 1)} kVA. Give the LRA in place of the code "
-                                 "letter" + ("".join("; and " + w for w in why) if why else
-                                             ", and the power factor or kVA of the other loads") + ".")
+                                 f"the light end, against {what}, {fmt(cap, 1)} kVA. Give " + "; and ".join(gaps)
+                                 + ".")
         margin = cap - heavy
         if worst is None or margin < worst[0]:
             worst = (margin, m, heavy, cap)
@@ -645,9 +652,13 @@ def calculate(inputs: dict) -> Result:
             r.check(tname, False, f"About {fmt(t_duty_light, 1)} h even at the light end, short of {fmt(target)} h. "
                                   "A bigger battery, fewer loads, or fewer hours on them.")
         else:
+            open_ = []
+            if avail_heavy + 1e-9 < avail:
+                open_.append("the usable kWh, or say whether the charge percent is of the usable energy or the total")
+            if defaulted:
+                open_.append("the power factor or kW of: " + ", ".join(defaulted))
             r.check(tname, True, f"MARGINAL. {fmt(t_duty, 1)} h at the heavy end, {fmt(t_duty_light, 1)} h at the "
-                                 f"light end, against {fmt(target)} h. Give the power factor or kW of: "
-                                 + ", ".join(defaulted) + ".")
+                                 f"light end, against {fmt(target)} h. Give " + "; and ".join(open_) + ".")
 
     # ---- what is not worked
     r.warn("Runtime is an estimate. Cold shortens it, an aging battery holds less, and the inverter draws its own "

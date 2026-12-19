@@ -319,11 +319,11 @@ def pv_interconnection(inputs: dict) -> Result:
     r.warn("This works one board's bus. Fault current, the backfed breaker's interrupting rating and the inverter's "
            "own listing are separate checks.")
 
-    r.figure_svg = _figure(bus, main, sol_heavy, s125, rule120_ok, limit120, fits, room, kw_note, r)
+    r.figure_svg = _figure(bus, main, sol_heavy, s125, rule120_ok, limit120, room, kw_note, r)
     return r
 
 
-def _figure(bus, main, sol, s125, rule120_ok, limit120, fits, room, kw_note, r) -> str:
+def _figure(bus, main, sol, s125, rule120_ok, limit120, room, kw_note, r) -> str:
     c = svg.Canvas(900, 560, "PV interconnection, load side", f"{fmt(bus)} A bus, {fmt(main)} A main, "
                    f"{fmt(sol)} A of solar")
     top = max(main + s125, limit120, bus) * 1.12
@@ -349,13 +349,17 @@ def _figure(bus, main, sol, s125, rule120_ok, limit120, fits, room, kw_note, r) 
         c.text(px(limit120), y - 32, f"120% {fmt(limit120)} A", 12, svg.INK, "middle", "600")
     c.text(x0, y + 130, f"Total {fmt(main + s125)} A. This board takes up to {fmt(room)} A of solar{kw_note}.", 14,
            svg.INK, "start", "600")
-    if fits:
-        c.verdict(28, 400, True, "fits on the load side of this board")
-    elif any(ch.state == "marginal" for ch in r.checks):
-        c.tag(28, 400, "MARGINAL  read the inverter data sheet", svg.ACCENT_TINT, svg.ACCENT, svg.INK, 13,
+    # the verdict is the worksheet's: any failed check, then any MARGINAL one, before a pass
+    bad = [ch for ch in r.checks if ch.state == "fail"]
+    if any(ch.name.startswith("Load-side") for ch in bad):
+        c.verdict(28, 400, False, "does not fit on the load side. See the ways out")
+    elif bad:
+        c.verdict(28, 400, False, bad[0].name.split(":")[0])
+    elif any(ch.state in ("marginal", "hold") for ch in r.checks):
+        c.tag(28, 400, "MARGINAL  see the worksheet for what settles it", svg.ACCENT_TINT, svg.ACCENT, svg.INK, 13,
               anchor="start")
     else:
-        c.verdict(28, 400, False, "does not fit on the load side. See the ways out")
+        c.verdict(28, 400, True, "fits on the load side of this board")
     c.text(28, 450, "Ways out: a smaller main, a supply-side tap, a power control system, another tie-in point.", 13,
            svg.SECONDARY)
     c.caption("One board's bus against the load-side rules. Not fault current or the utility's own rules.")

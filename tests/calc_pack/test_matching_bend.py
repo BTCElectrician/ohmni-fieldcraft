@@ -239,5 +239,57 @@ class EdgesAndPicture(unittest.TestCase):
         self.assertIn("PASS", svg)
 
 
+class FreshEyes(unittest.TestCase):
+    """Edges found on review, each worked by hand."""
+
+    def test_a_shoe_bigger_than_the_concentric_radius_starts_early_and_clears(self):
+        # Inside, a 30 in shoe on the 1-1/4 in pipe. The corner is the concentric one: 36 + 11.495 = 47.495, so the
+        # start is 47.495 - 30 = 17.495, before the existing start. A radius bigger than the concentric 11.495 on the
+        # inside pulls the bend away from the existing pipe: the gap holds at 1 all the way around.
+        r = run(new_bend="shoe", new_bend_radius_in=30)
+        self.assertEqual(r.answer["start mark"], '17-1/2" from the end of the new pipe')
+        self.assertEqual(r.answer["pipes clear"], 'yes, 1" all the way around')
+        self.assertLessEqual(r._layout["new"][0][3], 17.495)          # the drawn pipe starts at or before its bend
+
+    def test_a_big_shoe_on_an_offset_is_worked_from_its_own_start(self):
+        # 20 degree offset 40 deep, inside, 75 in shoe. At the second bend the new pipe is outside, concentric radius
+        # 15 + 3.505 = 18.505; the 75 in bend closes the centerlines by (75 - 18.505)(sec 10 - 1) = 0.872:
+        # 3.505 - 0.872 - 2.505 = 0.128. The first bend opens. Clears.
+        r = run(angle=20, offset_depth_in=40, new_bend_radius_in=75)
+        self.assertIn("0.128", step(r, "Tightest wall to wall gap through both bends").result)
+        self.assertTrue(check(r, "Pipes clear").passed)
+
+    def test_an_offset_that_does_not_pinch_says_the_gap_holds(self):
+        # A 14 in shoe sits between the concentric 11.495 (first bend, inside) and 18.505 (second, outside): both
+        # bends open, so the tightest is the 1 in on the straights.
+        r = run(angle=30, offset_depth_in=12, new_bend_radius_in=14)
+        self.assertNotIn("closes", check(r, "Pipes clear").detail)
+        self.assertEqual(r.answer["pipes clear"], 'yes, 1" all the way through')
+
+    def test_one_shot_bend_has_no_second_shot(self):
+        # 9 degrees takes one shot of 9: there is no shot 2 to mark
+        r = run(angle=9)
+        self.assertFalse([s for s in r.steps if s.label.startswith("Shot 2")])
+        self.assertIn("1 shot of 9 degrees", r.answer["matching bend"])
+
+    def test_shots_with_a_one_shot_shoe_is_refused(self):
+        with self.assertRaises(ValueError):
+            run(new_bend="shoe", new_bend_radius_in=10, shots=10)
+
+    def test_a_start_before_the_existing_start_says_before(self):
+        # no reference, 20 in shoe inside: the start is (11.495 - 20) = -8.505, 8-1/2 before the start line
+        r = run(to_existing_start_in=None, new_bend="shoe", new_bend_radius_in=20)
+        self.assertEqual(r.answer["start mark"], '8-1/2" before the line square across from where the existing bend '
+                                                 'starts')
+        self.assertNotIn("-", r._layout["headline"].replace("1-", "").replace("8-", ""))
+
+    def test_only_a_shoe_lists_no_shot_marks_anywhere(self):
+        r = run(existing_trade_size="4", existing_conduit_type="PVC schedule 40", existing_centerline_radius_in=16,
+                new_trade_size="2")
+        self.assertEqual([row[0] for row in r._layout["rows"]], ["start", "end"])
+        self.assertNotIn(">shot 1<", r.figure_svg)
+        self.assertFalse([w for w in r.warnings if "shot mark" in w])
+
+
 if __name__ == "__main__":
     unittest.main()

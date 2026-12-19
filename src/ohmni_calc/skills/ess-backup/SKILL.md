@@ -34,7 +34,7 @@ Talk first. It should feel like working the problem with another electrician, no
    ```
 
    `uv run fieldcraft tools ess-backup` includes a sample input in `example`.
-5. Give the answer first, in one line: "About 12 hours at the hours you gave, 6.4 with everything on. The walk-in is the hardest start: 46 of 50 kVA."
+5. Give the answer first, in one line: "About 11.9 hours at the hours you gave, 6.4 with everything on. The walk-in is the hardest start: 46 of 50 kVA."
 6. Show the picture (`sheet.svg`): the two runtimes, the running load against the inverter, and the hardest start against the surge.
 7. **Say every default it used, out loud.** The worksheet names each: the usable share, the 90 percent efficiency, the 0.8 power factor, 24 hours a day, across the line. Each is the heavy end, and the data sheet replaces it.
 8. Say every warning, especially: no solar counted, cold and age shorten runtime, and an emergency or legally required battery has its own minimum runtime that this does not work.

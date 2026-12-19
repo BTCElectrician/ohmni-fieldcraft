@@ -178,6 +178,9 @@ class CenterFed(unittest.TestCase):
             r = run(busbar_amps=200, main_amps=200, center_fed="yes", dwelling_unit="yes", sources_at_opposite_end=end,
                     sources=[{"kind": "battery", "output_amps": 32, "count": 1}])
             self.assertEqual(state(r, "Sources on the bus"), "pass", end)
+            # the options line says either end, as the step does, not "at the far end"
+            self.assertIn("120 percent, sources at either end", r.answer["options"])
+            self.assertNotIn("far end", r.answer["options"])
 
 
 class Refusals(unittest.TestCase):
@@ -192,6 +195,8 @@ class Refusals(unittest.TestCase):
     def test_kw_for_amps(self):
         with self.assertRaisesRegex(ValueError, "which is power"):
             run(sources=[dict(SOLAR, output_amps="40 kW")])
+        with self.assertRaisesRegex(ValueError, "which is power"):
+            run(backup_panel={"busbar_amps": 200, "main_amps": 200, "inverter_backup_amps": "7.6 kW"})
 
     def test_feeder_connection(self):
         with self.assertRaisesRegex(ValueError, "feeder"):

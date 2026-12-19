@@ -134,3 +134,31 @@ def test_other_load_continuous_with_no_other_load_is_said_and_changes_nothing():
 def test_setpoint_and_other_load_assumption_is_warned():
     r = run()
     assert any("Ask which it watches" in w for w in r.warnings)
+
+
+def test_energy_check_counts_what_the_chargers_draw_not_the_7200_va_floor():
+    # 12 Level 2 at 16 A, 208 V: each counts 7,200 VA in the feeder (NEC 2023, 220.57), but draws 3,328 VA. Together
+    # they take 39.9 kVA, short of 450 kWh / 10 h = 45 kW. The floor is a counting rule, not power.
+    r = run(phase=3, volts=208, other_load_amps=0, other_load_continuous=None, management=None,
+            energy_needed_kwh=450, charging_window_hours=10,
+            charger_groups=[{"name": "L2", "count": 12, "kind": "level 2", "phase": 1, "volts": 208,
+                             "nameplate_input_amps": 16}])
+    assert states(r)["Energy for the night"] == "fail"
+    assert next(s.result for s in r.steps if s.label == "What the chargers can take") == "39.9 kVA"
+    # Managed at 100 A on the 208 V lines: the chargers draw 3,328 VA each, 12 balanced = 110.8 A in full, so a
+    # 100 A setpoint lets 100 / 110.85 of 39.9 kVA through: 36.03, printed 36 kVA.
+    r = run(phase=3, volts=208, other_load_amps=0, other_load_continuous=None, management={"setpoint_amps": 100},
+            energy_needed_kwh=300, charging_window_hours=10,
+            charger_groups=[{"name": "L2", "count": 12, "kind": "level 2", "phase": 1, "volts": 208,
+                             "nameplate_input_amps": 16}])
+    assert next(s.result for s in r.steps if s.label == "What the chargers can take") == "36 kVA"
+
+
+def test_ground_fault_warning_is_for_a_wye_system_only():
+    # A single-phase 480 V feeder is not a 480Y/277 V wye: no "480Y/240 V" ground-fault warning.
+    r = run(phase=1, volts=480, other_load_amps=0, other_load_continuous=None, management=None,
+            energy_needed_kwh=None, charging_window_hours=None,
+            charger_groups=[{"name": "L2", "count": 30, "kind": "level 2", "phase": 1, "volts": 480,
+                             "nameplate_input_amps": 80}])
+    assert not any("ground-fault protection of equipment" in w for w in r.warnings)
+    assert any("arc energy reduction" in w for w in r.warnings)

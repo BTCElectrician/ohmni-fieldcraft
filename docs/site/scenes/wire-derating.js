@@ -50,7 +50,8 @@ function read(result) {
     held: held.result,
     cap: numberIn(limit.result), capText: limit.result,
     usable: numberIn(pick(answer, ["usable ampacity"])), usableText: pick(answer, ["usable ampacity"]),
-    load: String(pick(answer, ["the load"]) || ""),
+    // No load given: the tool checks nothing and says nothing about a load.
+    load: String(maybe(answer, ["the load"], "") || ""),
     smallest: maybe(answer, ["smallest wire for the load"], null),
     c1: c1 && { state: c1.state, pair: pairIn(c1.detail) },
     c2: c2 && { state: c2.state, pair: pairIn(c2.detail) },
@@ -63,7 +64,12 @@ function read(result) {
 
 // "40.0" reads "40". Words only.
 const tidy = (t) => String(t).replace(/\.0+$/, "");
-const lugOf = (r) => degrees(r.held);
+// The lug's own column, and what the limit is held to: the cooler of the lug and the insulation.
+const lugOf = (r) => degrees(r.term);
+const heldOf = (r) => degrees(r.held);
+const capBy = (r) => (r.held === r.term ? `the ${lugOf(r)} lug` : `its ${heldOf(r)} insulation`);
+// The air the tool worked the heat factor at (a rooftop in the sun adds to the air given), else the air given.
+const airOf = (r, i) => (r.worked !== "" ? r.worked : i.ambient_c);
 
 // The tool's own sentence about the load, cut at the first colon; the rest goes on the next line. A MARGINAL
 // answer is its question first, then what the tool says the good answer would give.
@@ -110,12 +116,6 @@ const WIDE = {
   load: { x: 878, y: 204, w: 116, h: 84 },
   rows: { x0: 312, x1: 968, labelX: 20, a: 404, b: 514, h: 26, labelW: 276 },
   verdictY: 582, font: { name: 17, val: 16, note: 14, big: 30, tag: 15, check: 14.5, usable: 17, dimw: 14 },
-};
-// The home page's thumbnail: the wide sheet with thick bars and figures big enough to read at 250 px.
-const THUMB = {
-  ...WIDE,
-  rows: { ...WIDE.rows, a: 372, b: 476, h: 52 },
-  verdictY: 596, font: { name: 34, val: 32, note: 14, big: 64, tag: 15, check: 14.5, usable: 33, dimw: 14 },
 };
 // On a phone the tall sheet is drawn at about 0.7, so no word is under 16 units (11 px) and the figures and
 // the verdict are 19 or more (13 px); the heat factor's working goes to the caption and the load's amps, which
@@ -165,11 +165,12 @@ export default {
     const r = read(frame.result);
     const said = loadLines(r);
     const smallest = r.smallest ? ` Smallest wire that passes${said.marginal ? " every way" : ""}: ${r.smallest}.` : "";
-    const why = r.usable < r.cap ? `${r.deratedText} after the heat and the pipe, under the ${r.capText} the ${lugOf(r)} lug allows`
-      : `held to the ${r.capText} the ${lugOf(r)} lug allows; derated it would be ${r.deratedText}`;
+    const why = r.usable < r.cap ? `${r.deratedText} after the heat and the pipe, under the ${r.capText} ${capBy(r)} allows`
+      : `held to the ${r.capText} ${capBy(r)} allows; derated it would be ${r.deratedText}`;
     return {
       value: tidyA(r.usableText), unit: "A",
-      says: said.marginal ? `usable: ${why}. ${said.first} ${said.rest}${smallest}` : `usable: ${why}. It ${said.first}.${smallest}`,
+      says: said.marginal ? `usable: ${why}. ${said.first} ${said.rest}${smallest}` : r.load ? `usable: ${why}. It ${said.first}.${smallest}`
+        : `usable: ${why}. No load given, so none was checked.`,
       state: r.state,
     };
   },
@@ -187,19 +188,19 @@ export default {
     const r = read(frame.result);
     const i = frame.inputs;
     const parts = [`${sizeWords(i.size)} ${metalWords(i.material)} ${i.insulation}, ${r.ins} °C column: ${r.baseText} in the table.`,
-      `Hottest air ${tidy(i.ambient_c)} °C, factor ${r.faText}. ${r.count}, factor ${r.fbText}. Derated: ${r.deratedText}.`,
-      `The lug: ${r.termWhy}, so the ${lugOf(r)} column, ${r.capText}. Usable: ${r.usableText}.`];
+      `Hottest air ${tidy(airOf(r, i))} °C, factor ${r.faText}. ${r.count}, factor ${r.fbText}. Derated: ${r.deratedText}.`,
+      `The lug: ${r.termWhy}, so the ${lugOf(r)} column${r.held === r.term ? "" : `, but the wire is held to its ${heldOf(r)} column`}, ${r.capText}. Usable: ${r.usableText}.`];
     if (r.c2 && r.c2.pair) parts.push(`Load ${r.c2.pair.a} A against ${r.c2.pair.b} A derated: ${STATE_WORDS[r.c2.state]}.`);
-    if (r.c1 && r.c1.pair) parts.push(`Sized load ${r.c1.pair.a} A against ${r.c1.pair.b} A at the lug: ${STATE_WORDS[r.c1.state]}.`);
+    if (r.c1 && r.c1.pair) parts.push(`Sized load ${r.c1.pair.a} A against ${r.c1.pair.b} A ${r.held === r.term ? "at the lug" : `at its ${heldOf(r)} column`}: ${STATE_WORDS[r.c1.state]}.`);
     if (r.c3) parts.push(`${r.c3.device} A device: ${r.c3.detail} ${STATE_WORDS[r.c3.state]}.`);
-    parts.push(`The tool says the wire ${r.load}.`);
+    parts.push(r.load ? `The tool says the wire ${r.load}.` : "No load given, so none was checked.");
     return parts.join(" ");
   },
 
   build(stage) {
     if (stage.thumb) return thumbPicture(stage.root, (f) => this.headline(f));
     const tall = stage.layout === "tall";
-    const L = tall ? TALL : stage.thumb ? THUMB : WIDE;
+    const L = tall ? TALL : WIDE;
     const F = L.font;
     const thumb = stage.thumb;
     const root = stage.root;
@@ -396,7 +397,7 @@ export default {
       }
       const metal = /^al/i.test(String(i.material)) ? "xs-al" : "xs-cu";
       for (let k = 0; k < total; k++) {
-        const [dx, dy] = spots[total === 1 ? 0 : k + (rings ? 0 : 0)];
+        const [dx, dy] = spots[k];
         const ground = k === total - 1;
         p.bubble.append(svg("circle", { cx: b.x + dx, cy: b.y + dy, r: wr * (ground ? 0.8 : 1), class: `xs-ins ${ground ? "w-egc" : ""}`.trim() }));
         p.bubble.append(svg("circle", { cx: b.x + dx, cy: b.y + dy, r: wr * (ground ? 0.8 : 1) * 0.58, class: `xs-core ${metal}` }));
@@ -426,15 +427,15 @@ export default {
     function drawTherm(r, i) {
       const th = L.therm;
       const yOf = (c) => th.bottom - (Math.max(0, Math.min(100, Number(c))) / 100) * (th.bottom - th.top);
-      const amb = Number(i.ambient_c);
+      const amb = Number(airOf(r, i));
       attr(p.fluid, { y: yOf(amb), height: th.bottom - yOf(amb) + 4 });
       clear(p.thermMarks);
       clear(p.bracket);
-      const lugC = numberIn(r.held);
+      const lugC = numberIn(r.term);
       const marks = [
         { c: Number(r.ins), text: `${r.ins} °C  ${i.insulation}` },
         { c: lugC, text: `${lugC} °C  the lug` },
-        { c: amb, text: `${tidy(i.ambient_c)} °C  this air` },
+        { c: amb, text: `${tidy(airOf(r, i))} °C  this air` },
         ...(r.basis ? [{ c: Number(r.basis), text: `${r.basis} °C  the table's air` }] : []),
       ];
       const size = F.note;
@@ -519,7 +520,7 @@ export default {
       const B = p.b;
       B.solid.setAttribute("class", "eq-body");
       tween(B.solid, { width: Math.max(2, px(r.cap) - R.x0) }, frame);
-      const capWords = `${r.capText} at ${lugOf(r)}`;
+      const capWords = `${r.capText} at ${heldOf(r)}`;
       const capW = capWords.length * F.val * 0.6;
       const outside = px(r.cap) + 12 + capW < L.w - 6;
       let capX = outside ? px(r.cap) + 12 : R.x0 + 10;
@@ -528,7 +529,8 @@ export default {
       if (R.stacked && uxB > capX - 6 && uxB < capX + capW + 6) capX = uxB + 8 + capW < L.w - 6 ? uxB + 8 : Math.max(R.x0 + 2, uxB - 8 - capW);
       attr(B.end, { x: capX, y: R.b + R.h / 2 + F.val * 0.36, "text-anchor": "start" });
       setLabel(B.end, capWords);
-      put(B.sub, `same wire, ${lugOf(r)} column, not derated`);
+      put(B.title, r.held === r.term ? "What the lug allows" : "What lug and insulation allow");
+      put(B.sub, `same wire, ${heldOf(r)} column, not derated`);
 
       // Each bar's own check: the tool's load figure against it, with its state.
       const loadOn = (o, c, what) => {
@@ -577,6 +579,9 @@ export default {
       if (said.marginal) {
         put(p.vLine, said.first);
         put(p.vMore, said.rest);
+      } else if (!r.load) {
+        put(p.vLine, "No load given, so the tool checked none.");
+        put(p.vMore, "");
       } else {
         put(p.vLine, `The wire ${said.first}${r.smallest ? `. Smallest that passes: ${r.smallest}` : ""}.`);
         put(p.vMore, r.c3 ? `The ${r.c3.device} A device: ${r.c3.detail}` : said.rest);
@@ -590,7 +595,7 @@ export default {
       const r = read(frame.result);
 
       // The run.
-      const heat = Math.max(0, Math.min(1, (Number(i.ambient_c) - 10) / 70));
+      const heat = Math.max(0, Math.min(1, (Number(airOf(r, i)) - 10) / 70));
       const mix = (pct, a, b) => `color-mix(in srgb, ${a} ${Math.round(pct)}%, ${b})`;
       p.airTop.style.setProperty("stop-color", mix(85 * heat, "var(--fail)", "var(--amber)"));
       p.airTop.style.setProperty("stop-opacity", (0.1 + 0.55 * heat).toFixed(3));
@@ -599,7 +604,7 @@ export default {
       attr(p.glow, { opacity: (0.42 * heat * heat).toFixed(3) });
       attr(p.hotWires, { opacity: (0.95 * heat * heat).toFixed(3) });
       p.fluid.style.setProperty("fill", mix(80 * heat, "var(--fail)", "var(--amber)"));
-      put(p.airBig, `${tidy(i.ambient_c)} °C`);
+      put(p.airBig, `${tidy(airOf(r, i))} °C`);
       if (p.airFactor) put(p.airFactor, `× ${r.faText}`);
       if (Array.isArray(p.formula)) { put(p.formula[0], `× ${r.faText}`); put(p.formula[1], r.formula); }
       else put(p.formula, r.formula ? `${r.formula} = ${r.faText}` : "");

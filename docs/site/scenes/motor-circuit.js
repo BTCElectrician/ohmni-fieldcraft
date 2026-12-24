@@ -15,10 +15,15 @@ import {
 const SOURCE = { table: "table", plate: "nameplate", both: "both" };
 
 // Which current an answer line says it came from: "30.8 A, from the table", "34 A, from the nameplate",
-// "28 A, from table and nameplate, the same", "28 A, the nameplate, because ...".
-function sourceOf(line) {
+// "28 A, from table and nameplate, the same", "28 A, the nameplate, because ...". "28 A, the smaller of table and
+// nameplate, ..." names both, so its figure says which one it is.
+function sourceOf(line, tableA, plateA) {
   const s = String(line);
   if (/the same/.test(s)) return "both";
+  if (/the (?:smaller|larger) of/.test(s)) {
+    const lead = amps(s);
+    return lead === tableA && lead === plateA ? "both" : lead === plateA ? "plate" : "table";
+  }
   const t = s.indexOf("table"), p = s.indexOf("nameplate");
   if (p >= 0 && (t < 0 || p < t)) return "plate";
   return "table";
@@ -33,7 +38,8 @@ function read(result) {
   const a = pick(result, "answer");
   const flc = String(pick(a, ["full-load current"]));
   const wireLine = String(pick(a, ["branch wire"]));
-  const w = wireLine.match(/^(?:(\d+) sets of )?(\S+) (Cu|Al) at (\d+)C \(([\d.,]+ A), needs ([\d.,]+ A)\)/);
+  // "#8 Cu at 75C (50 A, needs 38.5 A)"; "2 sets of 500 kcmil Cu at 75C (760 A total, needs 737.5 A)".
+  const w = wireLine.match(/^(?:(\d+) sets of )?(\S+(?: kcmil)?) (Cu|Al) at (\d+)C \(([\d.,]+ A(?: total)?), needs ([\d.,]+ A)\)/);
   const ol = String(pick(a, "overload"));
   const o = ol.match(/at or under ([\d.,]+ A) \((\d+)% of ([\d.,]+ A) nameplate\)/);
   const disc = String(pick(a, "disconnect"));
@@ -44,12 +50,13 @@ function read(result) {
   const brkStep = stepOf(result, "Short-circuit device, inverse-time breaker");
   const discStep = stepOf(result, "Disconnect ampere rating, at least");
   const olStep = stepOf(result, "Overload");
+  const tableA = amps(flc), plateA = (flc.match(/, ([\d.,]+ A) nameplate/) || [])[1] || "";
   return {
-    tableA: amps(flc),
+    tableA,
     column: (flc.match(/\((\d+V) column\)/) || [])[1] || "",
-    plateA: (flc.match(/, ([\d.,]+ A) nameplate/) || [])[1] || "",
-    wireFrom: sourceOf(pick(a, ["wire and disconnect from"])),
-    breakerFrom: sourceOf(pick(a, ["breaker and fuses from"])),
+    plateA,
+    wireFrom: sourceOf(pick(a, ["wire and disconnect from"]), tableA, plateA),
+    breakerFrom: sourceOf(pick(a, ["breaker and fuses from"]), tableA, plateA),
     breaker: amps(pick(a, "breaker")),
     fuse: amps(pick(a, "fuse")),
     wire: w ? { sets: w[1] || "", size: w[2], metal: w[3], column: `${w[4]}C`, carries: w[5], needs: w[6] } : null,
@@ -69,13 +76,17 @@ function read(result) {
 const discSrc = (r) => (r.discCode ? (r.disconnectBetter ? "both" : r.discCode.kind) : r.wireFrom);
 
 const wireName = (r) => (r.wire ? `${r.wire.sets ? `${r.wire.sets} × ` : ""}${r.wire.size} ${r.wire.metal}` : "");
+// A plate figure the user may have left blank.
+const given = (v) => (v === undefined || v === null || v === "" ? "not given" : tidyZeros(String(v)));
 const fromWords = (src, r) => (src === "plate" ? `from the ${r.plateA} nameplate` : src === "both" ? `from ${r.tableA}, table and nameplate the same`
   : `from the ${r.tableA} table current`);
 
 // Bare stranded conductor diameters in inches (NEC Chapter 9, Table 8), so the wire cut across is drawn to
-// scale against the next size. Pixels only.
+// scale against the next size, keyed by the size as the tool writes it. Pixels only. A size not here (a kcmil
+// wire) is drawn at a fixed size that fits beside its figure, and the caption says it is not to scale.
 const DIA = { "#14": 0.073, "#12": 0.092, "#10": 0.116, "#8": 0.146, "#6": 0.184, "#4": 0.232, "#3": 0.260, "#2": 0.292,
-  "#1": 0.332, "1/0": 0.373, "2/0": 0.419, "3/0": 0.470, "4/0": 0.528, 250: 0.575, 300: 0.630, 350: 0.681, 500: 0.813 };
+  "#1": 0.332, "1/0": 0.373, "2/0": 0.419, "3/0": 0.470, "4/0": 0.528 };
+const scaled = (r) => !!(r.wire && DIA[r.wire.size]);
 
 // ---------- colours: the two currents, by token, each with a line style as well as its colour ----------
 
@@ -233,16 +244,19 @@ export default {
 
   caption(frame) {
     const sys = system(frame.inputs.volts, 3);
+    const r = read(frame.result);
+    const cut = scaled(r) ? "Not to scale, except the wire cut across, which is drawn to scale against the other sizes."
+      : `Not to scale, the wire cut across included: no diameter here for ${r.wire ? r.wire.size : "this wire"}.`;
     const colours = sys === "208" ? "Branch wires in the common 208Y/120 V colours (black, red, blue) with the green ground; no neutral to a three-phase motor"
       : "Branch wires drawn as three phases and the green ground; no neutral to a three-phase motor";
     return "Solid blue: the motor table's current. Dashed copper: the nameplate's current. Each runs only to the parts the calculator sizes from it. " +
-      `${colours}: local practice, not an NEC rule. Not to scale, except the wire cut across, which is drawn to scale against the other sizes. Nothing you already have was checked.`;
+      `${colours}: local practice, not an NEC rule. ${cut} Nothing you already have was checked.`;
   },
 
   describe(frame) {
     const i = frame.inputs;
     const r = read(frame.result);
-    return [`Motor branch for ${article(i.hp)} hp, ${i.volts} V three-phase motor, nameplate ${i.nameplate_fla} A, service factor ${i.service_factor}.`,
+    return [`Motor branch for ${article(i.hp)} hp, ${i.volts} V three-phase motor, nameplate ${i.nameplate_fla} A, service factor ${given(i.service_factor)}.`,
       `The motor table gives ${r.tableA} (${r.column} column).`,
       `Breaker at most ${r.breaker} inverse-time, or ${article(r.fuse)} dual-element fuse, ${fromWords(r.breakerFrom, r)}.`,
       `Branch wire ${wireName(r)} at ${r.wire ? r.wire.column : ""}, carrying ${r.wire ? r.wire.carries : ""} against ${r.wire ? r.wire.needs : ""} needed, ${fromWords(r.wireFrom, r)}.`,
@@ -496,7 +510,6 @@ export default {
       const i = frame.inputs;
       put(p.chipSub, `${num(i.hp, { digits: 2 })} hp, ${r.column} column`);
       put(p.chipBig, r.tableA);
-      const given = (v) => (v === undefined || v === null || v === "" ? "not given" : tidyZeros(String(v)));
       const hp = ["HP", num(i.hp, { digits: 2 })], volts = ["Volts", String(i.volts)], fla = ["FLA", num(i.nameplate_fla, { digits: 2 })];
       const ph = ["Phase", String(i.phase)], sf = ["SF", given(i.service_factor)], des = ["Design", i.design_letter || "not given"];
       // The FLA cell sits where its thread leaves the plate: top right (wide), top left (tall).
@@ -543,7 +556,7 @@ export default {
         put(p.legend.rows[1].c, qj[1]);
       }
 
-      // The wire cut across, to scale against the other sizes, next to its readout.
+      // The wire cut across, to scale against the other sizes when the sheet has its diameter, next to its readout.
       if (p.xsec && r.wire) {
         clear(p.xsec);
         const d = DIA[r.wire.size] || 0.15;

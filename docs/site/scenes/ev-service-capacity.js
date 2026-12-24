@@ -14,7 +14,7 @@ import {
 const CHARGER_AMPS = [16, 24, 32, 40, 48, 64, 80];
 const STALLS = 60;
 // The same patterns as docs/site/choices.json "alternatives" for ev-service-capacity.
-const OPTION_CHECKS = [/chargers, no management, against the limit$/, /chargers managed at .+ against the limit$/];          // the garage drawn: two rows of 30 stalls either side of a charger island
+const OPTION_CHECKS = [/chargers, no management, against the limit$/, /chargers managed at .+ against the limit$/];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // ---------- reading the tool's answer ----------
@@ -30,7 +30,8 @@ function read(frame) {
   const out = { wanted, minAmps, chargerAmps: Number(maybe(i, ["charger", "nameplate_input_amps"], NaN)) };
   out.fitNo = numberIn(pick(a, ["fit with no management"]));
   const managed = maybe(a, ["fit with management"], null);
-  out.fitMgd = managed ? numberIn(managed) : null;
+  // "not worked: give min_amps_per_charger, ..." when the least each keeps is not given.
+  out.fitMgd = managed && /^\d/.test(managed) ? numberIn(managed) : null;
   out.managedWords = managed || "";
   const sp = pick(a, ["energy management setpoint"]);
   out.setpoint = firstAmps(sp);
@@ -202,15 +203,18 @@ export default {
     const d = read(frame);
     // Both counts first, as they are and managed, then what they mean for the number wanted.
     const mgd = d.fitMgd === null ? d.fitNo : d.fitMgd;
-    const value = `${num(d.fitNo)} / ${num(mgd)}`;
+    // Managed not worked (no least amps each given): only the count as they are, and the tool's reason.
+    const value = d.fitMgd === null ? num(d.fitNo) : `${num(d.fitNo)} / ${num(mgd)}`;
     const w = num(d.wanted);
     let says;
     const all = d.wanted === 1 ? "The one wanted fits" : `All ${w} wanted fit`;
     if (d.fitNo >= d.wanted) says = `${all} as ${d.wanted === 1 ? "it is" : "they are"}${d.no ? `: ${d.no.total} on the ${d.limit} limit` : ""}.`;
     else if (mgd >= d.wanted) says = `${all}, but only with energy management: ${d.mg ? d.mg.total : ""} on the ${d.limit} limit, ` +
       `set to ${d.setpoint} at most. As ${d.wanted === 1 ? "it is, it" : `they are, ${w}`} would put ${d.no ? d.no.total : "more"} on it.`;
+    else if (d.fitMgd === null) says = `Not all ${w} as they are: ${num(d.wanted - d.fitNo)} have no room.`;
     else says = `Not all ${w}: even managed at ${num(d.minAmps)} A each, ${num(d.wanted - mgd)} have no room. As they are, ${num(d.fitNo)} fit.`;
-    return { value, unit: "fit", says: `${num(d.fitNo)} as they are, ${num(mgd)} managed. ${says}`, state: d.state, word: d.optionOnly ? "MANAGED ONLY" : undefined };
+    const counts = d.fitMgd === null ? `${num(d.fitNo)} as they are; managed ${d.managedWords}.` : `${num(d.fitNo)} as they are, ${num(mgd)} managed.`;
+    return { value, unit: "fit", says: `${counts} ${says}`, state: d.state, word: d.optionOnly ? "MANAGED ONLY" : undefined };
   },
 
   caption(frame) {
@@ -227,6 +231,7 @@ export default {
       `Existing load as counted ${d.existing}, against a limit of ${d.limit}${d.limitWhy ? `, ${d.limitWhy}` : ""}. Room left ${d.room || "none"}.`];
     if (d.no) parts.push(`With no management ${d.fitNo} chargers fit; all ${d.wanted} would total ${d.no.total}, ${d.no.state.toUpperCase()}.`);
     if (d.mg) parts.push(`Managed at ${d.minAmps} A each, ${d.fitMgd} fit; ${d.wanted} total ${d.mg.total}, ${d.mg.state.toUpperCase()}.`);
+    else if (d.fitMgd === null && d.managedWords) parts.push(`Managed count ${d.managedWords}.`);
     if (d.share) parts.push(`Energy management setpoint ${d.setpoint} at most, about ${d.share} each with all ${d.wanted} charging.`);
     if (d.service) parts.push(`With no management the full count needs ${d.service}.`);
     return parts.join(" ");
@@ -398,9 +403,13 @@ export default {
       const sy = (amps) => S.base - (Math.max(0, Math.min(top, amps)) / top) * (S.base - S.top - 4);
       const sx = (n) => P.x + (n / 2) * P.pitch;
       attr(st.full, { x1: P.x, y1: sy(top), x2: P.x + lotLen, y2: sy(top) });
-      attr(st.floor, { x1: P.x, y1: sy(d.minAmps), x2: P.x + lotLen, y2: sy(d.minAmps) });
+      // No least amps each given: no floor line.
+      const hasFloor = Number.isFinite(d.minAmps);
+      const fy = sy(hasFloor ? d.minAmps : 0);
+      attr(st.floor, { x1: P.x, y1: fy, x2: P.x + lotLen, y2: fy });
+      if (hasFloor) st.floor.removeAttribute("visibility"); else st.floor.setAttribute("visibility", "hidden");
       if (st.fullWords) { attr(st.fullWords, { y: sy(top) + 5 }); setLabel(st.fullWords, `${num(top)} A`); }
-      if (st.floorWords) { attr(st.floorWords, { y: sy(d.minAmps) + 5 }); setLabel(st.floorWords, sy(d.minAmps) - sy(top) > 15 ? `${num(d.minAmps)} A` : ""); }
+      if (st.floorWords) { attr(st.floorWords, { y: fy + 5 }); setLabel(st.floorWords, hasFloor && fy - sy(top) > 15 ? `${num(d.minAmps)} A` : ""); }
       clear(st.dots);
       const sw = frame.sweep;
       const pts = [];
@@ -566,6 +575,14 @@ export default {
       }
       if (d.mg) {
         drawColumn(cols[1], d.existingA, d.mg.totalA, d.mg.state, frame, d.mg.total, tall ? `at ${num(d.minAmps)} A` : `${num(d.wanted)} at ${num(d.minAmps)} A each`);
+      } else {
+        // Not worked: an empty column, so no earlier case's total stays drawn.
+        const col = cols[1];
+        for (const n of [col.base, col.ev, col.over]) attr(n, { y: C.base, height: 0 });
+        attr(col.brk, { visibility: "hidden" });
+        if (col.total) setLabel(col.total, "");
+        clear(col.mark);
+        if (col.name[1]) setLabel(col.name[1], "not worked");
       }
 
       // The garage.
@@ -602,8 +619,9 @@ export default {
       if (d.mg && fitMgd > fitNo) groups.push({ cls: "managed", from: 0, to: Math.min(fitMgd, STALLS), state: null,
         text: `${plural(fitMgd, "fits", "fit")} managed at ${num(d.minAmps)} A each${fitMgd > STALLS ? `, ${STALLS} drawn` : ""}`,
         rows: [`${plural(fitMgd, "fits", "fit")} managed`, `at ${num(d.minAmps)} A each${fitMgd > STALLS ? `, ${STALLS} drawn` : ""}`] });
+      const how = d.fitMgd === null ? "as they are" : "even managed";
       if (wanted > fitMgd) groups.push({ cls: "over", from: fitMgd, to: wanted, state: "fail",
-        text: `${num(wanted - fitMgd)} with no room, even managed`, rows: [`${num(wanted - fitMgd)} with no room`, "even managed"] });
+        text: `${num(wanted - fitMgd)} with no room, ${how}`, rows: [`${num(wanted - fitMgd)} with no room`, how] });
       if (!fitNo && !(d.mg && fitMgd)) groups.push({ cls: "over", from: 0, to: wanted, state: "fail", text: "None fit, with or without management", rows: ["None fit, with or", "without management"] });
       if (P.across === "x") {
         const yb = P.y + across + 10;

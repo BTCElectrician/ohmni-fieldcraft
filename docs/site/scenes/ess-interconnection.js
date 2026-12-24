@@ -65,12 +65,15 @@ function read(frame) {
   const allow120 = !!s120 && !/not counted/.test(String(s120.result));
   const lim120 = s120 ? numberIn(String(s120.substitution).split("= ").pop()) : null;
   const total = supply ? counted : String(step(r, "100 percent option").result);
+  // Each source's name as the tool wrote it (it cuts a long name), from its output step, one per row in row order.
+  const outSteps = maybe(r, ["steps"], []).filter((x) => /\): rated output current$/.test(String(x.label)) && String(x.formula) === "output current x how many");
   const rows = (i.sources || []).map((s, k) => {
-    const name = String(s.name || `${s.kind} ${k + 1}`).trim();
-    const st = maybe(r, ["steps"], []).find((x) => String(x.label).startsWith(`${name} (`) && String(x.label).endsWith("rated output current"));
+    const st = outSteps[k] || null;
+    const name = st ? String(st.label).replace(/ \([^()]*\): rated output current$/, "") : String(s.name || `${s.kind} ${k + 1}`).trim();
     const c = check(r, `${name} breaker carries its inverter`);
     return {
       name, kind: KIND_WORD[String(s.kind).toLowerCase()] || "solar", count: Number(s.count) || 1, breaker: s.breaker_amps,
+      given: s.breaker_amps !== undefined && s.breaker_amps !== null && s.breaker_amps !== "",
       how: st ? String(st.substitution).replace(/ x /g, " × ") : "", amps: st ? String(st.result) : "", ampsA: st ? numberIn(st.result) : 0,
       check: c ? c.state : "none",
       // A failed breaker check's own figures: the breaker and the least it must be.
@@ -252,7 +255,7 @@ export default {
   describe(frame) {
     const d = read(frame);
     const parts = [`${num(d.bus)} A bus, ${num(d.main)} A main. Source breakers ${d.far ? "at the far end from the main" : "not at the far end"}.`];
-    for (const r of d.rows) parts.push(`${r.name}, ${r.kind}: ${r.how} = ${r.amps} on ${r.breaker} A breakers, breaker check ${STATE_WORDS[r.check] || r.check}.`);
+    for (const r of d.rows) parts.push(`${r.name}, ${r.kind}: ${r.how} = ${r.amps}${r.given ? ` on ${r.breaker} A breaker${r.count > 1 ? "s" : ""}, breaker check ${STATE_WORDS[r.check] || r.check}` : ", breaker size not given"}.`);
     parts.push(`Counted against the bus: ${d.counted}. Main plus counted: ${d.total}.`);
     for (const o of d.options) parts.push(`${o.text}.`);
     parts.push(d.verdict);
@@ -341,7 +344,7 @@ export default {
         attr(dp.t[0], { x: rx, y: ry, "text-anchor": "start" });
         fitWords(dp.t[0], [`${dp.k + 1}  ${row.name}: ${row.how} = ${row.amps}`, `${dp.k + 1}  ${row.how} = ${row.amps}`], L.w - 6 - rx);
         attr(dp.t[1], { x: rx, y: ry }); setLabel(dp.t[1], "");
-        const say = row.check === "fail" ? `${row.breaker} A breaker: too small` : row.check === "marginal" ? `${row.breaker} A breaker: check its size` : `on ${row.breaker} A breaker${row.count > 1 ? "s" : ""}`;
+        const say = row.check === "fail" ? `${row.breaker} A breaker: too small` : row.check === "marginal" ? `${row.breaker} A breaker: check its size` : row.given ? `on ${row.breaker} A breaker${row.count > 1 ? "s" : ""}` : "breaker size not given";
         attr(dp.t[2], { x: rx + 40, y: ry + 22, "text-anchor": "start", class: `t ${row.check === "fail" ? "essi-opt-fail" : row.check === "marginal" ? "essi-opt-marginal" : "t-note"}` });
         fitWords(dp.t[2], [say], L.w - 6 - rx - 40);
         stateShape(dp.mark, row.check, { x: rx + 28, y: ry + 17, size: 15 });
@@ -350,7 +353,7 @@ export default {
         attr(dp.t[1], { x, y: ty + 19 }); setLabel(dp.t[1], `${row.how} = ${row.amps}`);
         // The breaker's words, shorter when the next source's words are close.
         const near = Math.min(...(p.rowXs || []).filter((v) => Math.abs(v - x) > 1).map((v) => Math.abs(v - x)), Infinity);
-        const say = (long) => (row.check === "fail" ? `${row.breaker} A${long ? " breaker" : ""}: too small` : row.check === "marginal" ? `${row.breaker} A${long ? " breaker" : ""}: check its size` : `on ${row.breaker} A breaker${row.count > 1 ? "s" : ""}`);
+        const say = (long) => (row.check === "fail" ? `${row.breaker} A${long ? " breaker" : ""}: too small` : row.check === "marginal" ? `${row.breaker} A${long ? " breaker" : ""}: check its size` : row.given ? `on ${row.breaker} A breaker${row.count > 1 ? "s" : ""}` : "breaker size not given");
         attr(dp.t[2], { x: x + 9, y: ty + 38, class: `t ${row.check === "fail" ? "essi-opt-fail" : row.check === "marginal" ? "essi-opt-marginal" : "t-note"}` });
         setLabel(dp.t[2], say(true));
         if (row.check !== "pass" && textW(dp.t[2], F.note) + 40 > near) setLabel(dp.t[2], say(false));

@@ -8,8 +8,8 @@
 
 import {
   article,
-  svg, group, clear, pick, maybe, numberIn, step, check, worst, num, label,
-  dimension, conductors, raceway, stateShape, stateMark, STATE_WORDS,
+  svg, group, clear, pick, maybe, numberIn, step, check, worst, num, label, setLabel,
+  dimension, conductors, raceway, stateShape, stateMark, sym, STATE_WORDS,
 } from "../kit/stage.js";
 
 // ---------- reading the tool's answer ----------
@@ -43,9 +43,12 @@ function read(result) {
   const fused = !/^not needed/.test(device);   // the tool may find no string fuse is needed
   const nth = (t, n) => { try { return numberIn(t, n); } catch { return null; } };
   const roofText = roof ? String(roof.formula) : "";
+  // The inverter output circuit (AC): its current is the inverters' rated output, off the data sheet.
+  const acStep = findStep(result, (l) => l.startsWith("Inverter continuous output current"));
   const thr = roofText.match(/([\d.]+) in/);
   return {
-    imax: numberIn(max.result), imaxWords: String(max.result), maxSub: String(max.substitution),
+    imax: numberIn(max.result), imaxWords: String(max.result), maxSub: String(acStep ? acStep.substitution : max.substitution),
+    ac: Boolean(acStep), deviceWord: acStep ? "overcurrent device" : "fuse",
     need: numberIn(term.result), needWords: String(term.result),
     devMin: fused ? nth(device, 0) : nth(dev.result, 0), devMax: fused ? nth(device, 1) : null, device, fused,
     devMinWords: String(dev.result),
@@ -110,7 +113,7 @@ export default {
     const state = r.state;
     const [size, metal] = sizeOf(r).split(" ");
     const devOk = !r.checks.cDev || r.checks.cDev.state !== "fail";
-    const fuse = !r.fused ? ", no string fuse needed" : devOk ? ` on ${article(r.devMinWords)} fuse` : `; fuse ${r.device}`;
+    const fuse = !r.fused ? ", no string fuse needed" : devOk ? ` on ${article(r.devMinWords)} ${r.deviceWord}` : `; ${r.deviceWord} ${r.device}`;
     const parts = [`${r.wireName.replace(sizeOf(r), "").trim()}${fuse}.`,
       `${r.lugAmp} A at the ${r.lugCol} lugs against ${r.needWords}; ${r.derated} A on the roof against ${r.imaxWords}.`];
     if (r.smallest) parts.push(`Smallest wire that works: ${r.smallest}.`);
@@ -120,6 +123,10 @@ export default {
 
   caption(frame) {
     const r = read(frame.result);
+    if (r.ac) {
+      return "Amps to scale up the left; heights above the roof to scale, run length not. The inverter's output current in " +
+        "blue, the wire's capacity in copper. Circled numbers follow the calculator's own order. Conductors in plain ink.";
+    }
     return "Amps to scale up the left; heights above the roof to scale, run length not. The string's current in " +
       "blue, the wire's capacity in copper. Circled numbers follow the calculator's own order. " +
       `String fuse: ${r.fuseNeed || "not worked"}${r.fuseNeed === "not needed" ? "" : ", so the wire is sized as if a fuse protects it"}. ` +
@@ -131,10 +138,11 @@ export default {
     const r = read(frame.result);
     const c = r.checks;
     return [
-      `${i.strings} string, Isc ${i.isc_amps} A: maximum circuit current ${r.imaxWords} (${r.maxSub}).`,
+      r.ac ? `Inverter output circuit: maximum circuit current ${r.imaxWords} (${r.maxSub}).`
+        : `${i.strings} ${Number(i.strings) === 1 ? "string" : "strings"}, Isc ${i.isc_amps} A: maximum circuit current ${r.imaxWords} (${r.maxSub}).`,
       `At the lugs ${r.needWords}; ${r.wireName} carries ${r.lugAmp} A in the ${r.lugCol} column: ${c.cLugs ? STATE_WORDS[c.cLugs.state] : "not checked"}.`,
       `On the roof ${r.tempSub} is ${r.tempWords}; ${r.base} A in the ${r.baseCol} column × ${r.corr} for heat × ${r.bund} for ${r.bundSub} is ${r.derated} A against ${r.imaxWords}: ${c.cRun ? STATE_WORDS[c.cRun.state] : "not checked"}.`,
-      `Fuse ${r.device}: ${c.cDev ? STATE_WORDS[c.cDev.state] : "not checked"}.`,
+      `${r.ac ? "Overcurrent device" : "Fuse"} ${r.device}: ${c.cDev ? STATE_WORDS[c.cDev.state] : "not checked"}.`,
       ...r.extra.map((k) => `${k.name}: ${STATE_WORDS[k.state]}.`),
       r.smallest ? `Smallest wire that works: ${r.smallest}.` : "",
     ].filter(Boolean).join(" ");
@@ -159,11 +167,13 @@ export default {
     // The zone titles and the dashed lines that tie each part of the amps chart to the thing on the roof below.
     const zones = [[L.mod, tall ? "Module" : "At the module"], [L.run, tall ? "Pipe on the roof" : "In the pipe on the roof"],
       [L.box, tall ? "Combiner" : "At the combiner"]];
-    zones.forEach(([z, name], k) => {
+    // The inverter output circuit runs from the inverter to where it ties in; the names follow the circuit.
+    const acZones = [tall ? "Inverter" : "At the inverter", null, tall ? "Tie-in" : "At the tie-in"];
+    const zoneWords = zones.map(([z, name], k) => {
       // On a phone they start under the row that names the smallest wire, which runs across the zones.
       if (k) fixed.append(svg("line", { x1: z[0], y1: tall ? L.title + 30 : L.title - 18, x2: z[0], y2: L.roof - 4,
         style: { stroke: "var(--rule)", "stroke-width": 1.2, "stroke-dasharray": "5 5" } }));
-      say(fixed, name, { x: (z[0] + z[1]) / 2, y: L.title, size: F.name, anchor: "middle", cls: "t-name", max: zw(z) - 10 });
+      return say(fixed, name, { x: (z[0] + z[1]) / 2, y: L.title, size: F.name, anchor: "middle", cls: "t-name", max: zw(z) - 10 });
     });
 
     // The roof deck, the same in every frame.
@@ -193,6 +203,7 @@ export default {
       const i = frame.inputs;
       const r = read(frame.result);
       const c = r.checks;
+      zoneWords.forEach((node, k) => { if (node && (acZones[k] || !r.ac)) setLabel(node, r.ac ? acZones[k] : zones[k][1]); });
       clear(live);
       const g = {
         chart: group(live, {}), fills: group(live, {}), lines: group(live, {}),
@@ -238,23 +249,27 @@ export default {
       const isc = Number(i.isc_amps);
       const BLUE = "color-mix(in srgb, var(--blue) 30%, var(--sheet))";
       const SUN = "color-mix(in srgb, var(--amber) 70%, var(--sheet))";
-      for (let s = 0; s < strings; s++) {
+      // The inverter output circuit: one bar, the inverters' rated output, with no Isc and no sun.
+      if (r.ac) g.fills.append(svg("rect", { x: xMax, y: A(r.imax), width: bw, height: L.a0 - A(r.imax), style: { fill: BLUE, stroke: "var(--ink)", "stroke-width": 1.2 } }));
+      for (let s = 0; s < (r.ac ? 0 : strings); s++) {
         for (const x of [xIsc, xMax]) {
           g.fills.append(svg("rect", { x, y: A(isc * (s + 1)), width: bw, height: A(isc * s) - A(isc * (s + 1)),
             style: { fill: BLUE, stroke: "var(--ink)", "stroke-width": 1.2 } }));
         }
       }
       // The sun's share: from the top of the Isc stack to the maximum circuit current, in pixels.
-      g.fills.append(svg("rect", { x: xMax, y: A(r.imax), width: bw, height: Math.max(0, A(isc * strings) - A(r.imax)),
-        style: { fill: SUN, stroke: "var(--ink)", "stroke-width": 1.2 } }));
-      g.lines.append(svg("path", { d: `M${xIsc + bw},${A(isc * strings)} H${xMax}`, style: { stroke: "var(--ink-2)", "stroke-width": 1, "stroke-dasharray": "3 3", fill: "none" } }));
-      const iscWords = strings > 1 ? r.maxSub.replace(/ x 1\.25$/, "") : `${num(isc, { digits: 2 })} A`;
-      // On a phone the bars are too narrow for the Isc figure over them: it goes under its name below the axis.
-      if (tall) say(g.words, iscWords, { x: xIsc + bw / 2, y: L.a0 + 39, size: F.note, anchor: "middle", cls: "t-val" });
-      else say(g.words, iscWords, { x: xIsc + bw / 2, y: offGrid(A(isc * strings) - 8, F.val, -1), size: F.val, anchor: "middle", cls: "t-val" });
-      say(g.words, "Isc", tall ? { x: xIsc + bw, y: L.a0 + 18, size: F.note, anchor: "end", cls: "t-note" }
-        : { x: xIsc + bw / 2, y: L.a0 + 18, size: F.note, anchor: "middle", cls: "t-note" });
-      say(g.words, "× 1.25", { x: xMax + bw / 2, y: L.a0 + 18, size: F.note, anchor: "middle", cls: "t-note" });
+      if (!r.ac) {
+        g.fills.append(svg("rect", { x: xMax, y: A(r.imax), width: bw, height: Math.max(0, A(isc * strings) - A(r.imax)),
+          style: { fill: SUN, stroke: "var(--ink)", "stroke-width": 1.2 } }));
+        g.lines.append(svg("path", { d: `M${xIsc + bw},${A(isc * strings)} H${xMax}`, style: { stroke: "var(--ink-2)", "stroke-width": 1, "stroke-dasharray": "3 3", fill: "none" } }));
+        const iscWords = strings > 1 ? r.maxSub.replace(/ x 1\.25$/, "") : `${num(isc, { digits: 2 })} A`;
+        // On a phone the bars are too narrow for the Isc figure over them: it goes under its name below the axis.
+        if (tall) say(g.words, iscWords, { x: xIsc + bw / 2, y: L.a0 + 39, size: F.note, anchor: "middle", cls: "t-val" });
+        else say(g.words, iscWords, { x: xIsc + bw / 2, y: offGrid(A(isc * strings) - 8, F.val, -1), size: F.val, anchor: "middle", cls: "t-val" });
+        say(g.words, "Isc", tall ? { x: xIsc + bw, y: L.a0 + 18, size: F.note, anchor: "end", cls: "t-note" }
+          : { x: xIsc + bw / 2, y: L.a0 + 18, size: F.note, anchor: "middle", cls: "t-note" });
+      }
+      say(g.words, r.ac ? "output" : "× 1.25", { x: xMax + bw / 2, y: L.a0 + 18, size: F.note, anchor: "middle", cls: "t-note" });
       const imaxLY = offGrid(A(r.imax) - 8, F.name, -1);
       say(g.words, r.imaxWords, { x: tall ? xMax - 2 : xMax + bw / 2, y: imaxLY, size: F.name, anchor: tall ? "start" : "middle", cls: "t-name", keep: true });
       if (!thumb) {
@@ -365,7 +380,7 @@ export default {
           }
           halo(say(g.words, r.needWords, { x: stepX + 8 + KGAP, y: needY, size: F.val, cls: "t-val" }), "fill: var(--blue)");
           key(g.keys, 2, stepX + 8, needY - 5);
-          const fn = halo(say(g.words, r.fused ? `${r.devMin} A fuse` : `${r.devMin} A if fused`, { x: fx - 12, y: fuseY, size: F.note, anchor: "end", cls: "t-val" }));
+          const fn = halo(say(g.words, r.fused ? `${r.devMin} A ${r.ac ? "device" : "fuse"}` : `${r.devMin} A if fused`, { x: fx - 12, y: fuseY, size: F.note, anchor: "end", cls: "t-val" }));
           // Before its words while that stays in the combiner's part; else over their first letters.
           const k3 = fx - 12 - wide(fn, F.note) - KGAP;
           if (k3 - KR >= L.box[0] + 4) key(g.keys, 3, k3, fuseY - 5);
@@ -418,7 +433,7 @@ export default {
           // The 125 percent at the lugs, and the fuse at its mark, on baselines kept apart.
           key(g.keys, 2, stepX + 6 + KR, needY - 5);
           halo(say(g.words, `${r.needWords} at the lugs`, { x: stepX + 6 + KR + KGAP, y: needY, size: F.val, cls: "t-val", max: zw(L.box) - 60 }), "fill: var(--blue)");
-          const fn = halo(say(g.words, r.fused ? `${r.devMin} A fuse` : `${r.devMin} A if fused`, { x: fx - 14, y: fuseY, size: F.val, anchor: "end", cls: "t-val" }));
+          const fn = halo(say(g.words, r.fused ? `${r.devMin} A ${r.ac ? "device" : "fuse"}` : `${r.devMin} A if fused`, { x: fx - 14, y: fuseY, size: F.val, anchor: "end", cls: "t-val" }));
           key(g.keys, 3, fx - 14 - wide(fn, F.val) - KGAP, fuseY - 5);
         }
       }
@@ -443,26 +458,36 @@ export default {
       }
       // The module, edge-on on its rack, and the sun on it.
       const m0 = [L.mod[0] + 8, L.roof - (tall ? 38 : 48)], m1 = [L.mod[1] - (tall ? 14 : 30), L.roof - (tall ? 92 : 124)];
-      E.append(svg("line", { x1: m0[0] + 14, y1: L.roof, x2: m0[0] + 14, y2: m0[1] - 3, style: { stroke: "var(--alum)", "stroke-width": 5 } }));
-      E.append(svg("line", { x1: m1[0] - 14, y1: L.roof, x2: m1[0] - 14, y2: m1[1] + 9, style: { stroke: "var(--alum)", "stroke-width": 5 } }));
-      E.append(svg("line", { x1: m0[0], y1: m0[1], x2: m1[0], y2: m1[1], "data-keep-clear": "the module",
-        style: { stroke: "var(--night-2)", "stroke-width": 9, "stroke-linecap": "butt" } }));
-      E.append(svg("line", { x1: m0[0], y1: m0[1] - 3.5, x2: m1[0], y2: m1[1] - 3.5, style: { stroke: "var(--blue)", "stroke-width": 2 } }));
-      const jb = [m0[0] + (m1[0] - m0[0]) * 0.62, m0[1] + (m1[1] - m0[1]) * 0.62 + 7];
-      E.append(svg("rect", { x: jb[0] - 7, y: jb[1], width: 14, height: 9, style: { fill: "var(--ink-2)" } }));
       const sun = tall ? [L.mod[0] + 4, L.roof - 196] : [L.mod[0] + 4, L.roof - 284];
-      E.append(svg("circle", { cx: sun[0], cy: sun[1], r: tall ? 13 : 17, "data-keep-clear": "the sun", style: { fill: "var(--amber)", stroke: "var(--ink)", "stroke-width": 1.2 } }));
-      for (let k = 0; k < 3; k++) {
-        const t = 0.25 + k * 0.28;
-        const to = [m0[0] + (m1[0] - m0[0]) * t, m0[1] + (m1[1] - m0[1]) * t - 8];
-        E.append(svg("line", { x1: sun[0] + 12, y1: sun[1] + 12, x2: to[0], y2: to[1], style: { stroke: "var(--hold)", "stroke-width": 1.2, "stroke-dasharray": "5 4" } }));
+      let jb;
+      if (r.ac) {
+        // The inverter output circuit starts at the inverter: its symbol, the AC leads off its foot.
+        const inv = sym.inverter(E, { x: (L.mod[0] + L.mod[1]) / 2, y: L.roof - (tall ? 70 : 96), s: tall ? 1 : 1.3 });
+        jb = [inv.b[0], inv.b[1] - 9];
+      } else {
+        E.append(svg("line", { x1: m0[0] + 14, y1: L.roof, x2: m0[0] + 14, y2: m0[1] - 3, style: { stroke: "var(--alum)", "stroke-width": 5 } }));
+        E.append(svg("line", { x1: m1[0] - 14, y1: L.roof, x2: m1[0] - 14, y2: m1[1] + 9, style: { stroke: "var(--alum)", "stroke-width": 5 } }));
+        E.append(svg("line", { x1: m0[0], y1: m0[1], x2: m1[0], y2: m1[1], "data-keep-clear": "the module",
+          style: { stroke: "var(--night-2)", "stroke-width": 9, "stroke-linecap": "butt" } }));
+        E.append(svg("line", { x1: m0[0], y1: m0[1] - 3.5, x2: m1[0], y2: m1[1] - 3.5, style: { stroke: "var(--blue)", "stroke-width": 2 } }));
+        jb = [m0[0] + (m1[0] - m0[0]) * 0.62, m0[1] + (m1[1] - m0[1]) * 0.62 + 7];
+        E.append(svg("rect", { x: jb[0] - 7, y: jb[1], width: 14, height: 9, style: { fill: "var(--ink-2)" } }));
+        E.append(svg("circle", { cx: sun[0], cy: sun[1], r: tall ? 13 : 17, "data-keep-clear": "the sun", style: { fill: "var(--amber)", stroke: "var(--ink)", "stroke-width": 1.2 } }));
+        for (let k = 0; k < 3; k++) {
+          const t = 0.25 + k * 0.28;
+          const to = [m0[0] + (m1[0] - m0[0]) * t, m0[1] + (m1[1] - m0[1]) * t - 8];
+          E.append(svg("line", { x1: sun[0] + 12, y1: sun[1] + 12, x2: to[0], y2: to[1], style: { stroke: "var(--hold)", "stroke-width": 1.2, "stroke-dasharray": "5 4" } }));
+        }
       }
       // The leads: off the junction box, down into the pipe, through it, into the combiner.
       const box = { x: L.box[0] + 22, w: zw(L.box) - (tall ? 26 : 34), h: tall ? 150 : 180 };
       box.y = L.roof - 8 - box.h;
       const leadY = Math.min(cy, box.y + box.h - 24);
       const run = [[jb[0], jb[1] + 9], [jb[0], cy], [box.x, cy]];
-      conductors(E, run, { sys: "dc", wires: ["pos", "neg"], gap: L.wire.gap, width: L.wire.width });
+      // DC: + and − in their common colours. AC: plain ink, the tool names no system for the colours.
+      const lead = r.ac ? { sys: "plain", wires: ["a", "b"], gap: L.wire.gap, width: L.wire.width } : { sys: "dc", wires: ["pos", "neg"], gap: L.wire.gap, width: L.wire.width };
+      const leadColour = (w) => (r.ac ? "var(--ink)" : `var(--dc-${w})`);
+      conductors(E, run, lead);
       raceway.elevation(E, { points: [[p0, cy], [box.x, cy]], d: L.pipe, every: tall ? 0 : 150 }).node.setAttribute("data-keep-clear", "the pipe");
       // The combiner on the roof: lugs where the string lands, the fuse on the + lead.
       E.append(svg("rect", { x: box.x, y: box.y, width: box.w, height: box.h, class: "eq-body" }));
@@ -470,14 +495,14 @@ export default {
       E.append(svg("rect", { x: box.x + box.w - 20, y: box.y + box.h, width: 10, height: L.roof - box.y - box.h, style: { fill: "var(--alum)" } }));
       const lugX = box.x + 18;
       const inY = box.y + box.h - 20;
-      if (cy !== inY) conductors(E, [[box.x, cy], [box.x + 6, cy], [box.x + 6, inY], [lugX, inY]], { sys: "dc", wires: ["pos", "neg"], gap: L.wire.gap, width: L.wire.width });
-      else conductors(E, [[box.x, cy], [lugX, cy]], { sys: "dc", wires: ["pos", "neg"], gap: L.wire.gap, width: L.wire.width });
+      if (cy !== inY) conductors(E, [[box.x, cy], [box.x + 6, cy], [box.x + 6, inY], [lugX, inY]], lead);
+      else conductors(E, [[box.x, cy], [lugX, cy]], lead);
       const fuseX = box.x + box.w * (tall ? 0.6 : 0.56);
       const outX = box.x + box.w + 18;
       // The + lead through its fuse, or straight through when the tool finds none is needed.
       const posRuns = r.fused ? [[lugX + 10, fuseX - 14], [fuseX + 14, outX]] : [[lugX + 10, outX]];
-      for (const [x1, x2] of posRuns) E.append(svg("polyline", { points: `${x1},${inY - L.wire.gap / 2} ${x2},${inY - L.wire.gap / 2}`, class: "wire w-pos", style: { stroke: "var(--dc-pos)", "stroke-width": L.wire.width, fill: "none" } }));
-      E.append(svg("polyline", { points: `${lugX + 10},${inY + L.wire.gap / 2} ${outX},${inY + L.wire.gap / 2}`, class: "wire w-neg", style: { stroke: "var(--dc-neg)", "stroke-width": L.wire.width, fill: "none" } }));
+      for (const [x1, x2] of posRuns) E.append(svg("polyline", { points: `${x1},${inY - L.wire.gap / 2} ${x2},${inY - L.wire.gap / 2}`, class: "wire w-pos", style: { stroke: leadColour("pos"), "stroke-width": L.wire.width, fill: "none" } }));
+      E.append(svg("polyline", { points: `${lugX + 10},${inY + L.wire.gap / 2} ${outX},${inY + L.wire.gap / 2}`, class: "wire w-neg", style: { stroke: leadColour("neg"), "stroke-width": L.wire.width, fill: "none" } }));
       E.append(svg("rect", { x: lugX - 6, y: inY - 8, width: 16, height: 16, style: { fill: "var(--alum)", stroke: "var(--ink)", "stroke-width": 1.2 } }));
       if (r.fused) E.append(svg("rect", { x: fuseX - 14, y: inY - 8, width: 28, height: 12, class: "sym-body", style: devBad ? { stroke: "var(--fail)" } : {} }));
       E.append(svg("path", { d: `M${outX - 8},${inY - 7} l8,7 l-8,7`, style: { stroke: "var(--ink)", "stroke-width": 1.6, fill: "none" } }));
@@ -485,7 +510,10 @@ export default {
       if (!thumb) {
         const W = g.words;
         // At the module, the label figure (wide only; on a phone the list below says it).
-        if (!tall) {
+        if (!tall && r.ac) {
+          halo(say(W, `Inverter ${r.maxSub}`, { x: sun[0] + 26, y: sun[1] - 4, size: F.val, cls: "t-val", max: L.mod[1] - sun[0] - 40 }));
+          halo(say(W, "rated output, data sheet", { x: sun[0] + 26, y: sun[1] + 12, size: F.note, cls: "t-note", max: L.mod[1] - sun[0] - 40 }));
+        } else if (!tall) {
           halo(say(W, `Isc ${num(isc, { digits: 2 })} A`, { x: sun[0] + 26, y: sun[1] - 4, size: F.val, cls: "t-val" }));
           halo(say(W, "on the module label", { x: sun[0] + 26, y: sun[1] + 12, size: F.note, cls: "t-note", max: L.mod[1] - sun[0] - 40 }));
         }
@@ -529,7 +557,7 @@ export default {
           for (let k = 0; k < count; k++) {
             const ang = -Math.PI / 2 + (k * 2 * Math.PI) / count + ring * 0.3;
             E.append(svg("circle", { cx: xs[0] + rr * Math.cos(ang), cy: xs[1] + rr * Math.sin(ang), r: wr,
-              style: { fill: idx % 2 ? "var(--dc-neg)" : "var(--dc-pos)", stroke: "var(--ink)", "stroke-width": 0.6 } }));
+              style: { fill: r.ac ? "var(--ink-2)" : idx % 2 ? "var(--dc-neg)" : "var(--dc-pos)", stroke: "var(--ink)", "stroke-width": 0.6 } }));
             idx += 1;
           }
         });
@@ -562,17 +590,17 @@ export default {
         }
         // At the box: the lugs, the fuse.
         const lx = box.x + 18;   // clear of the leads that drop in at its left side
-        say(W, "Combiner", { x: lx, y: box.y + 20, size: F.name, cls: "t-name", max: box.w - 24 });
+        say(W, r.ac ? "Tie-in" : "Combiner", { x: lx, y: box.y + 20, size: F.name, cls: "t-name", max: box.w - 24 });
         let rowY;
         if (tall) {
           say(W, `${r.lugCol} lugs`, { x: lx, y: box.y + 42, size: F.note, cls: "t-val" });
-          if (r.fused) say(W, `${r.devMin} A fuse`, { x: lx, y: box.y + 62, size: F.note, cls: "t-val", max: box.w - 24 });
+          if (r.fused) say(W, `${r.devMin} A ${r.ac ? "device" : "fuse"}`, { x: lx, y: box.y + 62, size: F.note, cls: "t-val", max: box.w - 24 });
           else say(W, "No fuse", { x: lx, y: box.y + 62, size: F.note, cls: "t-val", max: box.w - 24 });
           rowY = box.y + 84;
         } else {
           say(W, `${r.lugCol} lugs`, { x: lx, y: box.y + 42, size: F.val, cls: "t-val", max: box.w - 24 });
           const [d1, d2] = r.fused ? r.device.split(", ") : ["No string fuse needed", r.device.split("; ")[1] || ""];
-          say(W, r.fused ? `Fuse ${d1}${d2 ? "," : ""}` : d1, { x: lx, y: box.y + 64, size: F.note, cls: "t-val", max: box.w - 24 });
+          say(W, r.fused ? `${r.ac ? "Device" : "Fuse"} ${d1}${d2 ? "," : ""}` : d1, { x: lx, y: box.y + 64, size: F.note, cls: "t-val", max: box.w - 24 });
           if (d2) say(W, d2, { x: lx, y: box.y + 82, size: F.note, cls: "t-val", max: box.w - 24 });
           if (c.cDev) stateMark(W, c.cDev.state, { x: lx, y: box.y + (d2 ? 102 : 84), size: 14 });
           rowY = box.y + (d2 ? 124 : 106);
@@ -619,12 +647,12 @@ export default {
           [1, `Max circuit current ${rr.imaxWords}: ${rr.maxSub.replace(/ x /g, " × ")}`],
           [2, `At the lugs ${rr.needWords}: ${rr.imaxWords} × 1.25`],
           [3, yours && !rr.fused ? `Fuse ${shortDevice.replace(/^not needed; /, `not needed; yours ${yours} A, `)}`
-            : `Fuse ${shortDevice}${yours ? `; yours ${yours} A` : ""}`, worstOf([cc.cDev, ...fuseChecks])],
+            : `${rr.ac ? "Device" : "Fuse"} ${shortDevice}${yours ? `; yours ${yours} A` : ""}`, worstOf([cc.cDev, ...fuseChecks])],
           [4, rr.roofRule ? `Roof sun: ${rr.roofResult}` : "Roof sun: not worked"],
           [5, `${rr.tempSub} = ${rr.tempWords} at the wire`],
           [6, `× ${rr.corr} for ${rr.tempWords}`],
           [7, `× ${rr.bund} for ${rr.bundSub} in the pipe`],
-          [8, stringRow, stringCheck],
+          ...(rr.ac ? [] : [[8, stringRow, stringCheck]]),
           [9, `${sizeOf(rr)} at the ${rr.lugCol} lugs: ${rr.lugAmp} A for ${rr.needWords}`, cc.cLugs],
           [10, `${rr.base} A × ${rr.corr} × ${rr.bund} = ${rr.derated} A for ${rr.imaxWords}`, cc.cRun],
         ];

@@ -71,9 +71,12 @@ function read(frame) {
   const target = tCheck && i.target_hours !== undefined && i.target_hours !== null && i.target_hours !== "" ? Number(i.target_hours) : null;
   const avgStep = maybe(r, ["steps"], []).find((x) => String(x.label) === "Runtime at the hours given");
   const allStep = maybe(r, ["steps"], []).find((x) => String(x.label) === "Every load running at once");
+  // Each load's name as the tool wrote it (it names an unnamed row "load 3" and cuts a long name), from its
+  // running step, one per row in row order.
+  const runSteps = maybe(r, ["steps"], []).filter((x) => /: running$/.test(String(x.label)) && String(x.formula) === "kVA for the inverter, kW for the battery");
   const loads = (i.loads || []).map((row, k) => {
-    const name = String(row.name || `Load ${k + 1}`).trim();
-    const st = step(r, `${name}: running`);
+    const st = runSteps[k] || step(r, `${String(row.name || "").trim()}: running`);
+    const name = String(st.label).replace(/: running$/, "");
     const bits = String(st.result).split(", ");
     const motor = String(row.motor).toLowerCase() === "yes";
     let start = null;
@@ -185,18 +188,19 @@ export default {
     { path: "loads.2.hours_per_day", label: "IT rack and security, hours a day", short: "IT rack", unit: "h", min: 0, max: 24, step: 1 },
     { path: "loads.3.hours_per_day", label: "Sump pump, hours a day", short: "Sump", unit: "h", min: 0, max: 24, step: 1 },
     { path: "target_hours", label: "Hours it has to last", short: "Has to last", unit: "h", min: 1, max: 48, step: 1 },
-    { path: "battery_kwh", label: "Battery, usable", short: "Battery", unit: "kWh", min: 20, max: 300, step: 10 },
+    { path: "battery_kwh", label: "Battery size", short: "Battery", unit: "kWh", min: 20, max: 300, step: 10 },
     { path: "charge_at_outage_percent", label: "Charge when the power goes out", short: "Charge", unit: "%", min: 10, max: 100, step: 5 },
     { path: "loads.1.lra", label: "Walk-in cooler locked-rotor amps", short: "Cooler LRA", unit: "A", min: 40, max: 200, step: 1 },
     { path: "surge_kva", label: "Inverter surge rating", short: "Surge", unit: "kVA", min: 30, max: 90, step: 5 },
   ],
   sweep: {
     path: "loads.1.lra", label: "Walk-in cooler locked-rotor amps", unit: "A", min: 40, max: 200, step: 2,
-    y: (frame) => { const c = read(frame).loads.find((l) => l.start && l.name === "Walk-in cooler"); return c ? c.start.totalA : 0; },
+    // The second row, by its place: a renamed cooler is still the cooler.
+    y: (frame) => { const c = read(frame).loads[1]; return c && c.start ? c.start.totalA : NaN; },
     yLabel: "Starting the cooler with the others running", yUnit: "kVA",
     limit: (frame) => { const d = read(frame); return d.surge !== null ? d.surge : d.cont; },
     limitLabel: "The inverter's surge rating",
-    state: (frame) => { const c = read(frame).loads.find((l) => l.start && l.name === "Walk-in cooler"); return c ? c.start.state : "none"; },
+    state: (frame) => { const c = read(frame).loads[1]; return c && c.start ? c.start.state : "none"; },
   },
 
   headline(frame) {

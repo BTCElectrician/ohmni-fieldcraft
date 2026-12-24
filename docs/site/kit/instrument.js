@@ -319,8 +319,9 @@ export function mount(ctx, scene, { linked = null } = {}) {
   picture.append(drawing, refusal, sceneNote, caption, desc);
 
   const knobBox = el("div", { class: "inst-knobs" });
+  const knobNote = el("p", { class: "knob-note", hidden: true, text: "The grey controls are for a row that was taken out of the form. Use the boxes under All the inputs, or reset." });
   const resetButton = el("button", { type: "button", class: "quiet inst-reset", text: "Reset to the card's job" });
-  const controls = el("div", { class: "inst-controls" }, el("h2", { class: "inst-h", text: "Turn it" }), knobBox, resetButton);
+  const controls = el("div", { class: "inst-controls" }, el("h2", { class: "inst-h", text: "Turn it" }), knobBox, knobNote, resetButton);
 
   const sweepBox = scene.sweep ? el("div", { class: "inst-sweep" }) : null;
   // Wide (WIDE_FROM px and up): two columns that stack on their own, the picture with the strip straight
@@ -405,7 +406,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
   }
 
   function draw(inputs, result, { moving = false, fresh = false } = {}) {
-    const frame = frameFor(inputs, result, moving, fresh ? null : last);
+    // The frame before this one, without its own past: a long drag must not keep every frame ever drawn.
+    const frame = frameFor(inputs, result, moving, fresh || !last ? null : { ...last, previous: null });
     last = frame;
     state.result = result;
     state.inputs = inputs;
@@ -491,7 +493,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
         const node = el("div", { class: `knob knob-two ${compact ? "knob-compact" : ""}`.trim() },
           el("div", { class: "knob-top" }, name, el("div", { class: "knob-switch", role: "group", id, "aria-labelledby": `${id}-name` }, sides)));
         const v = { node, paint: (value) => sides.forEach((b, n) => b.setAttribute("aria-pressed", String(n === at(value)))),
-          disable: () => sides.forEach((b) => { b.disabled = true; }) };
+          able: (on) => sides.forEach((b) => { b.disabled = !on; }) };
         views.push(v);
         if (current !== undefined) v.paint(current);
         return v;
@@ -589,7 +591,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
         }
         range.setAttribute("aria-valuetext", `${labelFor(value)}${unitText}`);
       };
-      const v = { node, range, box, paint, disable: () => { range.disabled = true; box.disabled = true; stopButtons.forEach((b) => { b.disabled = true; }); } };
+      const v = { node, range, box, paint, able: (on) => { range.disabled = !on; box.disabled = !on; stopButtons.forEach((b) => { b.disabled = !on; }); } };
       views.push(v);
       if (current !== undefined) paint(current);
       return v;
@@ -677,7 +679,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
       pick,
       update(head, st, word) {
         value.textContent = head ? head.value : "";
-        unit.textContent = head && head.unit ? ` ${head.unit}` : "";
+        unit.textContent = head && head.unit ? withUnit("", head.unit) : "";
         stateBox.replaceChildren(chip(st), el("span", { text: word || STATE_WORDS[st] || st.toUpperCase() }));
         node.classList.remove("st-pass", "st-marginal", "st-hold", "st-fail", "st-none", "st-sized");
         node.classList.add(`st-${st}`);
@@ -715,15 +717,17 @@ export function mount(ctx, scene, { linked = null } = {}) {
   api.picture = async () => {
     const job = onScreen;
     if (!job || !job.result || !job.result.ok) return null;
-    const off = offscreen("wide", 820, clone(job.inputs), job.result, sweepFor(job.inputs), "-print");
-    off.sheet.setAttribute("aria-label", `Drawing for ${ctx.card.title}`);
+    // A job the scene cannot draw still prints: its answer, checks and work do not depend on the picture.
+    let off = null;
+    try { off = offscreen("wide", 820, clone(job.inputs), job.result, sweepFor(job.inputs), "-print"); } catch (error) { console.error(error); }
+    if (off) off.sheet.setAttribute("aria-label", `Drawing for ${ctx.card.title}`);
     // A scene drawn to scale says what is to scale (`scale: "..."`); the sheet says "Not to scale" otherwise.
     const scale = typeof scene.scale === "string" && scene.scale.trim() ? scene.scale.trim() : "";
     // The answer in the card's own words, so the sheet leads with what the screen says.
     let head = null;
     try { head = scene.headline ? scene.headline({ inputs: job.inputs, result: job.result, previous: null, moving: false, thumb: false, layout: "wide", sweep: sweepFor(job.inputs) }) : null; } catch (error) { console.error(error); }
-    const said = head ? { value: `${head.value}${head.unit ? ` ${head.unit}` : ""}`, says: head.says || "", ...headlineState(head, job.result, scene) } : null;
-    return { svg: off.sheet, inputs: clone(job.inputs), result: job.result, scale, answer: said, done: () => off.host.remove() };
+    const said = head ? { value: withUnit(head.value, head.unit), says: head.says || "", ...headlineState(head, job.result, scene) } : null;
+    return { svg: off && off.sheet, inputs: clone(job.inputs), result: job.result, scale, answer: said, done: () => { if (off) off.host.remove(); } };
   };
 
   // ----- the label check: words against each other and the sheet's edges -----
@@ -785,7 +789,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
     for (const f of smallText(drawing)) small("the picture, as on the page", layout, f);
     try {
       const pic = await api.picture();
-      if (pic) {
+      if (pic && !pic.svg) found.push({ case: "the printed sheet's picture", layout: "sheet", kind: "error", a: "the scene could not draw it", b: "" });
+      if (pic && pic.svg) {
         const [w, h] = scene.size;
         const printed = Math.min(7.4 * 96, (6.6 * 96 * w) / h);
         const onScreen = pic.svg.getBoundingClientRect().width || 820;
@@ -804,7 +809,21 @@ export function mount(ctx, scene, { linked = null } = {}) {
     return found;
   };
 
+  // A knob for one row of a list ("loads.1.lra") is for that row and no other. Once a row has been taken
+  // out, the rows below it move up: the knob goes grey and the strip stops, never moving some other load.
+  function adrift(path, inputs) {
+    if (typeof path !== "string" || !/\.\d+\./.test(path)) return false;
+    const list = path.split(".")[0];
+    return !ctx.form.kept(path) || (inputs[list] || []).length < (ctx.start[list] || []).length;
+  }
+  let sweepAdrift = false;
   function syncKnobs(inputs) {
+    sweepAdrift = Boolean(sweep) && adrift(sweep.path, inputs);
+    if (ctx.live.state !== "failed") {
+      const off = knobs.filter((k) => adrift(k.knob.path, inputs));
+      knobs.forEach((k) => k.views.forEach((v) => v.able(!off.includes(k))));
+      knobNote.hidden = !off.length;
+    }
     for (const k of knobs) {
       let value;
       try { value = knobGet(k.knob, inputs); } catch { value = undefined; }
@@ -819,6 +838,14 @@ export function mount(ctx, scene, { linked = null } = {}) {
   let settleTimer = 0;
   // `done(result)` hears how this run ended: the result, the refusal ({ ok: false }), or null when a newer
   // run replaced it or the calculator is not there.
+  // Nothing under way speaks for the job now on screen: a run still out is older than what is shown, the
+  // answer list waits for no one, and the picture is not dimmed.
+  function overtake() {
+    asked++; shown = asked;
+    clearTimeout(pendingTimer);
+    clearTimeout(settleTimer);
+    root.classList.remove("is-pending");
+  }
   function request(moving, done = null) {
     const seq = ++asked;
     const inputs = ctx.form.get();
@@ -872,8 +899,10 @@ export function mount(ctx, scene, { linked = null } = {}) {
   ctx.on("reset", () => { touch(); showStart(); });
   ctx.on("run", ({ inputs, result }) => {
     touch();
+    overtake();
     syncKnobs(inputs);
     onScreen = { inputs: clone(inputs), result };
+    if (!result.ok) { refused(result); markSweep(); return; }  // Run on a job the calculator refuses
     refused(null);
     draw(inputs, result);
     scheduleSweep(inputs);
@@ -890,7 +919,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
   function showStart() {
     syncKnobs(ctx.start);
     if (state.first) {
-      asked++; shown = asked;
+      overtake();
       refused(null);
       onScreen = { inputs: clone(ctx.start), result: state.first };
       draw(clone(ctx.start), state.first);
@@ -918,8 +947,9 @@ export function mount(ctx, scene, { linked = null } = {}) {
     clearTimeout(pendingTimer);
     root.classList.remove("is-pending");
     warm.hidden = false;
-    say("The calculator could not load, so the picture stays on the card's own job. The note in the form says what to try.", "error");
-    knobs.forEach((k) => k.views.forEach((v) => v.disable()));
+    say(last ? "The calculator could not load, so the picture stays on the card's own job. The note in the form says what to try."
+      : "The calculator could not load, so this job cannot be drawn. The note in the form says what to try.", "error");
+    knobs.forEach((k) => k.views.forEach((v) => v.able(false)));
   });
 
   // ----- the strip takes the rail's spare height -----
@@ -966,7 +996,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
   }
 
   const sweepKey = (inputs) => {
-    if (!sweep) return null;
+    if (!sweep || sweepAdrift) return null;
     const copy = clone(inputs);
     knobSet(sweep, copy, sweep.min);
     return JSON.stringify(copy);
@@ -977,17 +1007,19 @@ export function mount(ctx, scene, { linked = null } = {}) {
     return { path: sweep.path, points: run.points.filter((p) => !p.pending), done: run.done };
   }
 
+  // The strip is behind the job on screen, and any sweep about to start was for a job no longer there.
   function markSweep() {
+    clearTimeout(sweepTimer);
     run.stale = true;
     drawStrip();
   }
 
   function scheduleSweep(inputs) {
     if (!sweep || ctx.live.state !== "ready") return;
+    if (sweepAdrift) { markSweep(); return; }
     const key = sweepKey(inputs);
-    if (key === run.key && !run.cancelled) { run.stale = false; drawStrip(); return; }
+    if (key === run.key) { clearTimeout(sweepTimer); run.stale = false; drawStrip(); return; }
     markSweep();
-    clearTimeout(sweepTimer);
     sweepTimer = setTimeout(() => startSweep(clone(inputs), key), 220);
   }
 
@@ -1083,7 +1115,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
     strip.chart.classList.toggle("stale", run.stale || (last && sweepKey(last.inputs) !== run.key));
     const points = run.points.filter((p) => !p.pending);
     const values = points.map((p) => ({ p, y: stripValue(p) }));
-    const current = last ? (() => { try { return { x: knobGet(sweep, last.inputs), y: sweep.y(last) }; } catch { return null; } })() : null;
+    const current = last && !sweepAdrift ? (() => { try { return { x: knobGet(sweep, last.inputs), y: sweep.y(last) }; } catch { return null; } })() : null;
     let limit = null;
     try { limit = sweep.limit && last ? sweep.limit(last) : null; } catch { limit = null; }
     // The limit can change along the range (a fill limit set by the wire count, a rating set by the load):
@@ -1294,6 +1326,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
   function summary(list, edges, complete, count, curve = []) {
     if (ctx.live.state === "failed") return "The sweep needs the calculator, which did not load.";
     if (ctx.live.state !== "ready") return "The strip fills in once the calculator is ready.";
+    if (sweepAdrift) return "The strip follows a row that was taken out of the form. Reset to the card's job brings it back.";
+    if (onScreen && onScreen.result && !onScreen.result.ok) return "The strip waits until the calculator can run this job.";
     if (run.stale || !list.length) return "Running the calculator across the range…";
     const word = bandWord;
     let text;
@@ -1324,8 +1358,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
 
   // Tap or drag on the strip to set the swept input there.
   function stripPointer(event) {
-    if (!geometry || ctx.live.state === "failed") return;
-    touch();
+    if (!geometry || dragging || sweepAdrift || ctx.live.state === "failed") return;
     const knob = knobs.find((k) => k.knob.path === sweep.path);
     const rect = strip.chart.getBoundingClientRect();
     const toValue = (e) => {
@@ -1336,23 +1369,35 @@ export function mount(ctx, scene, { linked = null } = {}) {
     };
     dragging = true;
     ctx.live.hold(true);
+    // A thumb that lands here to scroll the page must not change the job: the browser takes that swipe over
+    // and sends pointercancel. So a finger counts once it moves sideways, or when it lifts as a tap.
+    const finger = event.pointerType === "touch";
+    let moved = false;
     const move = (e) => {
+      if (e.pointerId !== event.pointerId) return;
+      const dx = Math.abs(e.clientX - event.clientX), dy = Math.abs(e.clientY - event.clientY);
+      if (finger && !moved && e.type === "pointermove" && (dx < 6 || dx <= dy)) return;
+      if (!moved) { moved = true; touch(); }
       const v = toValue(e);
       if (knob) knob.show(v);
       const before = ctx.form.get();
       for (const [path, value] of changed(before, knobSet(sweep, clone(before), v))) ctx.form.set(path, value);
       request(true);
     };
-    const up = () => {
+    const end = (e) => {
+      if (e.pointerId !== event.pointerId) return;
+      if (!moved && e.type === "pointerup") move(e);
       dragging = false;
       ctx.live.hold(false);
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      request(false);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      if (moved) request(false);
     };
     window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    move(event);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    if (!finger) move(event);
   }
 
   return api;

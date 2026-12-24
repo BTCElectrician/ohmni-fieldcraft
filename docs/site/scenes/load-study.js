@@ -33,6 +33,8 @@ function read(frame) {
   const average = find("Peak on the average phase");
   const heavy = find("Total at the heavy end");
   const room = String(maybe(a, ["largest new load that fits"], ""));
+  // The power factor the tool used: only kW bills need one ("not used" for kVA, no step for amps).
+  const pfStep = find("Power factor");
   const months = (i.monthly_demands || []).map(Number);
   const at = Number((String(peak.substitution).match(/month (\d+)/) || [])[1]) - 1;
   return {
@@ -41,6 +43,8 @@ function read(frame) {
     months,
     peakAt: Number.isFinite(at) ? at : months.indexOf(Math.max(...months)),
     peakText: String(peak.result),
+    pf: pfStep && !/not used/.test(String(pfStep.result))
+      ? `${pfStep.result}${/^not given/.test(String(pfStep.formula)) ? " estimated" : ""} power factor` : "",
     raise: raise ? {
       text: String(raise.result), how: String(raise.substitution),
       pct: (String(raise.formula).match(/raised ([\d.]+) percent/) || [])[1] || "",
@@ -203,7 +207,7 @@ export default {
     const d = read(frame);
     const parts = [`${d.months.length} monthly bills, highest ${d.peakText} in month ${d.peakAt + 1}.`];
     if (d.raise) parts.push(`Raised for coarse demand data to ${d.raise.text} (${d.raise.how}), this pack's own ${d.raise.pct} percent, not a code value.`);
-    parts.push(`That is ${d.average} on the average phase at ${d.i.power_factor ?? "the working"} power factor, ${d.i.volts} V ${phaseWords(d.i)}.`);
+    parts.push(`That is ${d.average} on the average phase${d.pf ? ` at ${d.pf}` : ""}, ${d.i.volts} V ${phaseWords(d.i)}.`);
     if (Array.isArray(d.i.phase_amps)) parts.push(`Clamps read ${d.i.phase_amps.map((v) => `${num(v, { digits: 1 })} A`).join(", ")}.`);
     parts.push(`Highest phase ${d.highestText}, ${d.highestWhy}. Times 1.25 is ${d.existingText}. New load counted ${d.newText}. Total ${d.totalText} against the ${num(d.limitA)} A ${d.limitWords}, ${STATE_WORDS[d.state] || d.state}.`);
     if (d.state === "marginal" && d.ends) parts.push(`The two ends: ${d.ends.lo.text} ${d.ends.lo.words}, ${d.ends.hi.text} ${d.ends.hi.words}. ${marginalAdvice(d.answer)}: that settles it.`);
@@ -393,8 +397,7 @@ export default {
       put(p.billNote, tall ? `${num(i.demand_interval_minutes)} minute demand${settles}` : `${u} from the utility's bills, ${num(i.demand_interval_minutes)} minute demand${settles}`);
       if (p.clampReads) p.clampReads.forEach((n, k) => put(n, `${num(i.phase_amps[k], { digits: 1 })} A`));
       put(p.convTitle, "From the peak month to the highest leg");
-      const pf = i.power_factor !== undefined && i.power_factor !== null ? `${i.power_factor} power factor` : "the working power factor";
-      put(p.conv[0], `Peak ${d.raise ? d.raise.text : d.peakText} at ${pf},`);
+      put(p.conv[0], `Peak ${d.raise ? d.raise.text : d.peakText}${d.pf ? ` at ${d.pf}` : ""},`);
       put(p.conv[1], `${num(i.volts)} V ${phaseWords(i)}: ${d.average} on the average phase`);
       put(p.conv[2], d.legs ? "The clamps, read at a busy hour, give the split:" : "No clamps, so the tool adds its own allowance:");
       put(p.conv[3], d.allowance ? `${d.allowance.label.replace(/^Phase allowance, /, "")}, the heaviest leg ${d.allowance.result} over` : d.highestWhy);

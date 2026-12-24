@@ -68,6 +68,7 @@ function read(frame) {
   if (m.refLine) m.E = 0;
   m.clear = answer["pipes clear"] ? String(answer["pipes clear"]) : "";
   m.startShown = firstReading(m.startText) ? shown(firstReading(m.startText) + '"') : "the start line";
+  m.startWords = firstReading(m.startText) ? `Start ${m.startShown}` : "Start at the start line";
   if (!answer["new radius"]) {
     m.mode = "cannot";
     m.rNew = m.rConc;
@@ -261,7 +262,8 @@ export default {
     const m = read(frame);
     if (m.mode === "offset") return "This picture draws one bend. The offset's marks are in the answer list below.";
     return "Plan of the bend to scale, turned in 3D: drag it, or use the arrow keys. Marks are the calculator's, to the sixteenth, " +
-      "measured along the new pipe from its end. Thin blue lines run from the shared centre through each shot. Pipe colours are not data.";
+      `measured along the new pipe ${m.refLine ? "past the start line" : "from its end"}. ` +
+      "Thin blue lines run from the shared centre through each shot. Pipe colours are not data.";
   },
 
   describe(frame) {
@@ -270,7 +272,7 @@ export default {
     if (m.mode === "offset") parts.push(shown(m.head));
     else if (m.mode === "cannot") parts.push(shown(m.head));
     else {
-      parts.push(`${shown(m.headPlain)}. Start ${m.startShown}.`);
+      parts.push(`${shown(m.headPlain)}. ${m.startWords}.`);
       if (m.mode === "segment") parts.push(`Shot marks: ${m.marks.map((x) => x.text).join(", ")}. End of bend ${m.endText}.`);
       if (m.mode === "smooth") parts.push(`Middle of the bend ${m.middle}. End of bend ${m.endText}.`);
       if (m.clear) parts.push(`Pipes clear: ${shown(m.clear)}.`);
@@ -1136,7 +1138,7 @@ export default {
           bigFraction(g, m.apart, { x, y, size: F.big * 0.86 });
           bigFraction(g, m.marks[0].text, { x: half, y, size: F.big * 0.86 });
           y += 4;
-          line(`Start ${m.startShown} · last ${m.marks[m.marks.length - 1].text} · end ${m.endText} · radius ${m.rNewText}`, { cls: "t-note", size: F.note });
+          line(`${m.startWords} · last ${m.marks[m.marks.length - 1].text} · end ${m.endText} · radius ${m.rNewText}`, { cls: "t-note", size: F.note });
         } else {
           y += F.big * 0.95;
           label(g, `${m.shots} shots of ${m.degText}°`, { x, y, size: F.big, cls: "t-big", max: P.w });
@@ -1146,7 +1148,7 @@ export default {
           label(g, "First mark", { x, y: y + 14, size: F.note, cls: "t-note" });
           y += 14;
           big(m.marks[0].text, F.mid * 1.25, m.refLine ? "past the start line" : "from the end");
-          line(`Start ${m.startShown} · last ${m.marks[m.marks.length - 1].text} · end ${m.endText}`, { size: F.note + 0.5 });
+          line(`${m.startWords} · last ${m.marks[m.marks.length - 1].text} · end ${m.endText}`, { size: F.note + 0.5 });
           line(`Centerline radius ${m.rNewText}, on the same centre as the existing ${m.ReText}`, { cls: "t-note", size: F.note });
         }
       } else if (m.mode === "smooth") {
@@ -1155,12 +1157,12 @@ export default {
         label(g, "Centre-of-bend mark at", { x, y: y + 22, size: F.note, cls: "t-note" });
         y += 22;
         big(m.middle, F.big, m.refLine ? "past the start line" : "from the end");
-        line(`Start ${m.startShown} · end of bend ${m.endText} · radius ${m.rNewText}`, { size: F.note + 0.5 });
+        line(`${m.startWords} · end of bend ${m.endText} · radius ${m.rNewText}`, { size: F.note + 0.5 });
       } else {
         y += F.mid * 1.1;
         label(g, "Heat-bend on a form", { x, y, size: F.mid, cls: "t-big", max: P.w });
         big(m.rNewText, F.big, "centerline radius");
-        line(`Start ${m.startShown} · end of bend ${m.endText}`, { size: F.note + 0.5 });
+        line(`${m.startWords} · end of bend ${m.endText}`, { size: F.note + 0.5 });
       }
       if (tall) return;
       // The tool's checks, each with its shape and word.

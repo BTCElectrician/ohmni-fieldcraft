@@ -29,11 +29,12 @@ const LONG_LIST = 24; // a list of more plain values than this is summarized in 
 const ECHO_KEYS = new Set(["commercial_service_study_input"]);
 const HEADINGS = new Set(["Checks that need attention", "The answer", "What to confirm on this job", "Checks",
   "Watch for", "What you gave me", "The work"]);
+// The same shapes as the live drawing (SHAPES in stage.js): circle, diamond, square, octagon.
 const STATES = {
   pass: { word: "PASS", shape: '<circle cx="6" cy="6" r="4.6"/><path d="M3.6 6.2l1.7 1.7 3.2-3.6"/>' },
-  marginal: { word: "MARGINAL", shape: '<path d="M6 1.2l4.8 4.8L6 10.8 1.2 6z"/><path d="M3.8 6h4.4"/>' },
-  hold: { word: "HOLD", shape: '<path d="M6 1.3l5 9.2H1z"/><path d="M6 4.6v3M6 8.8v.3"/>' },
-  fail: { word: "FAIL", shape: '<rect x="1.4" y="1.4" width="9.2" height="9.2"/><path d="M3.8 3.8l4.4 4.4M8.2 3.8L3.8 8.2"/>' },
+  marginal: { word: "MARGINAL", shape: '<path d="M6 1.2l4.8 4.8L6 10.8 1.2 6z"/><path d="M6 3.4v3.2M6 8.3v.3"/>' },
+  hold: { word: "HOLD", shape: '<rect x="1.4" y="1.4" width="9.2" height="9.2"/><path d="M4.6 3.9v4.2M7.4 3.9v4.2"/>' },
+  fail: { word: "FAIL", shape: '<path d="M3.9 1h4.2L11 3.9v4.2L8.1 11H3.9L1 8.1V3.9z"/><path d="M4.1 4.1l3.8 3.8M7.9 4.1L4.1 7.9"/>' },
 };
 const STATE_ORDER = ["fail", "hold", "marginal", "pass"];
 
@@ -498,38 +499,6 @@ function pageFooter(root) {
   root.prepend(style);
 }
 
-/**
- * A "Print a calculation sheet" button. `getJob()` returns { inputs, result, svg } for the answer on
- * screen (the inputs that produced that result, never newer ones). The other options go to openSheet.
- */
-export function sheetButton({ getJob, label = "Print a calculation sheet", ...rest }) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "quiet";
-  button.textContent = label;
-  const said = document.createElement("span");
-  said.className = "fc-sheet-said";
-  said.setAttribute("role", "status");
-  button.addEventListener("click", async () => {
-    said.textContent = "";
-    const job = getJob ? getJob() : {};
-    if (!job || !job.result || !job.result.ok) {
-      said.textContent = job && job.result && !job.result.ok
-        ? " The last run was refused. Fix the inputs and run it again before printing."
-        : " Run the calculator first; the sheet prints the answer on screen.";
-      button.after(said);
-      return;
-    }
-    try {
-      await openSheet({ ...rest, ...job });
-    } catch (error) {
-      said.textContent = ` The sheet could not be made: ${error.message}`;
-      button.after(said);
-    }
-  });
-  return button;
-}
-
 // ---------- the live picture, made self-contained for the sheet ----------
 
 // What the page's style sheet decides for a drawing; copied onto each element so the picture prints the
@@ -635,7 +604,7 @@ export function mount(api) {
     let picture = null;
     try {
       picture = await api.picture();
-      const svg = picture ? await standaloneSvg(picture.svg) : "";
+      const svg = picture && picture.svg ? await standaloneSvg(picture.svg) : "";
       const inputs = picture ? picture.inputs : job.inputs;
       let link = "", qr = "";
       try {

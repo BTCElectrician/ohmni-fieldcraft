@@ -51,6 +51,9 @@ const STYLE = `
 // ---------- reading the tool's answer ----------
 
 const amps = (text) => numberIn(text);
+// A single-phase board: the tool worked its power as plain amps x volts, its single-phase form. Unknown (no
+// volts and phase given) is drawn as three bars, as before.
+const singlePhase = (r) => ((r && r.steps) || []).some((s) => String(s.label) === "The same as power" && String(s.formula) === "amps x volts / 1000");
 
 function read(frame) {
   const r = frame.result, i = frame.inputs;
@@ -234,7 +237,8 @@ export default {
       `${num(d.bus)} A bus with ${article(num(d.main))} A main at the top. Solar: ${d.solarHow} = ${d.solarText}, on ${article(d.breaker)} breaker ${d.far ? "at the far end of the bus" : "beside the main"}.`,
       `Main plus 125 percent of the solar is ${d.total} A.`,
       `100 percent rule: ${ruleWord(d.r100.result)}. 120 percent rule: ${ruleWord(d.r120.result)}${d.r120.result === "not available" ? `, ${d.r120.substitution}` : ""}.`,
-      `${STATE_WORDS[d.state] || d.state}. This bus takes ${d.room}.`,
+      // The whole job's state, as the headline gives it, and every other check that failed or is marginal.
+      `${STATE_WORDS[d.worstState] || d.worstState}.${d.fixes.map((c) => ` ${c.name}: ${STATE_WORDS[c.state] || c.state}.`).join("")} This bus takes ${d.room}.`,
     ];
     if (d.ways.length) parts.push(`Ways out: ${d.ways.map(shortWay).join("; ")}.`);
     return parts.join(" ");
@@ -299,16 +303,19 @@ export default {
       out.mainText = label(g, "", { x: mb.x + mb.w / 2 + (tall ? 12 : 2), y: mb.y + mb.h / 2 + 6, size: thumb ? 22 : F.val + 2, anchor: "middle", cls: "t-val", max: mb.w - (tall ? 60 : 100) });
       out.mainTextW = mb.w - (tall ? 60 : 100);
 
-      // Three bars under it, with stubs up through the main to the lugs and phase letters at the foot.
+      // Three bars under it, with stubs up through the main to the lugs and phase letters at the foot; on a
+      // single-phase board (the tool worked its power as plain amps x volts) the outer two, A and B.
+      const single = singlePhase(frame.result);
       const barW = tall ? 10 : 12, pitch = tall ? 26 : 30;
       const busTop = mb.y + mb.h + 22, busBottom = coverTop - 26;
       out.bars = [-1, 0, 1].map((k) => cx + k * pitch);
       out.busTop = busTop; out.busBottom = busBottom; out.barW = barW;
       out.bars.forEach((bx, k) => {
+        if (single && k === 1) return;
         g.append(svg("rect", { x: bx - 3, y: lugY + 14, width: 6, height: mb.y - lugY - 14, class: "pvi-stub" }));
         g.append(svg("rect", { x: bx - 3, y: mb.y + mb.h, width: 6, height: busTop - mb.y - mb.h, class: "pvi-stub" }));
         g.append(svg("rect", { x: bx - barW / 2, y: busTop, width: barW, height: busBottom - busTop, class: "pvi-bar" }));
-        if (!thumb) label(g, "ABC"[k], { x: bx, y: busBottom + 18, size: tall ? F.small : 14, anchor: "middle", cls: "t-note" });
+        if (!thumb) label(g, (single ? "A B" : "ABC")[k], { x: bx, y: busBottom + 18, size: tall ? F.small : 14, anchor: "middle", cls: "t-note" });
       });
 
       // Feeder breakers either side, one row per position. The solar one is placed in place().
@@ -721,7 +728,7 @@ export default {
     return (frame) => {
       frame0 = frame;
       const i = frame.inputs;
-      const key = JSON.stringify([i.is_service_equipment, tall, thumb]);
+      const key = JSON.stringify([i.is_service_equipment, tall, thumb, singlePhase(frame.result)]);
       if (key !== shape) { p = makeParts(frame); shape = key; placedY = null; }
       const d = read(frame);
       lastD = d;

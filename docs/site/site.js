@@ -359,13 +359,13 @@
         b.setAttribute("aria-label", `Remove ${one} ${i + 1}`); // each Remove names its own row
       });
     }
-    function addRow(item) {
+    function addRow(item, born = -1) { // born: its place when the form was made, or -1 for a row added since
       const group = objectControl(item, {}, ctx);
-      const entry = { get: group.get, set: group.set, at: group.at };
+      const entry = { get: group.get, set: group.set, at: group.at, born };
       const row = el("div", { class: "row", role: "group" },
         el("div", { class: "row-head" }, el("span"),
           el("button", { type: "button", class: "quiet small", onclick: () => {
-            getters.splice(getters.indexOf(entry), 1); row.remove(); renumber();
+            getters.splice(getters.indexOf(entry), 1); row.remove(); renumber(); told();
             add.focus(); // the Remove button that had the keyboard is gone
           } }, "Remove")),
         group.node);
@@ -373,16 +373,20 @@
       holder.append(row);
       renumber();
     }
-    rows.forEach(addRow);
+    rows.forEach((item, i) => addRow(item, i));
     const current = () => getters.map((g) => { try { return g.get(); } catch (_) { return null; } });
+    // A row added or taken away changes the job the same as a typed box, so the picture follows it.
+    const told = () => holder.dispatchEvent(new Event("change", { bubbles: true }));
     const add = el("button", { type: "button", class: "quiet small",
-      onclick: () => addRow(freshIds(template, current())) }, "Add another");
+      onclick: () => { addRow(freshIds(template, current())); told(); } }, "Add another");
     return {
       node: el("fieldset", {}, el("legend", { text: label(key) }), holder, el("div", { class: "actions" }, add),
         el("div", { style: "height:12px" })),
       get: () => getters.map((g) => g.get()),
       // Row i, so a knob or a link can reach "segments.0.length_ft". Rows are not added or removed here.
       at: (i) => getters[Number(i)],
+      // Row i is still the one the form was made with: taking a row out moves the rows below it up.
+      kept: (i) => Boolean(getters[Number(i)]) && getters[Number(i)].born === Number(i),
       set: (list) => (Array.isArray(list) ? list : []).forEach((item, i) => { if (getters[i]) getters[i].set(item); }),
       wide: true,
     };
@@ -922,7 +926,7 @@
       run.textContent = "Run the calculator";
       page.dataset.readySeconds = ((performance.now() - started) / 1000).toFixed(1);
     });
-    live.on("failed", (msg) => fault(`The calculator could not load: ${msg.error} Check your connection and reload the page.`));
+    live.on("failed", (msg) => fault(msg.error));  // a whole sentence, and what to try (kit/live.js)
 
     const show = (result) => {
       results.parentElement.hidden = false;
@@ -958,6 +962,12 @@
         set: (path, value) => built.setPath(path, value),
         load: (inputs) => { load(inputs); tell("load", { inputs }); },
         known: () => built.known,
+        // False once the row a path names ("loads.1.lra") has been taken out of the form, or has moved.
+        kept: (path) => {
+          const [list, i] = String(path).split(".");
+          const rows = /^\d+$/.test(i || "") && built.at(list);
+          return !rows || !rows.kept || rows.kept(i);
+        },
       },
       show,
       plain: (message) => plain(message, built.known),

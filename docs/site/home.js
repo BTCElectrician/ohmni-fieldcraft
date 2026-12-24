@@ -553,7 +553,7 @@ function drawWide(s) {
 // ---------- the building, tall: a riser made for a phone ----------
 
 function drawTall(s) {
-  const bg = s.bg;
+  s.gradient("hm-cone", [[0, "#ffd27a", 0.42], [1, "#ffc24d", 0]]);
   // Utility and service down the left.
   s.box(44, 26, 64, 24, 0, "Utility");
   s.run("mv", [[44, 38], [44, 64]], 0);
@@ -644,7 +644,6 @@ function drawTall(s) {
   s.k = "svc/db/tev/ev3";
   s.line("M280 1356 q5 0 6 8", "cord");
   s.car(284, 1384, 8);
-  void bg;
 
   s.k = "svc";
   s.place("10", 93, 124, 292, 124);
@@ -678,7 +677,7 @@ LAYOUTS.tall.desc = LAYOUTS.wide.desc.replace("drawn over a section of a two-sto
 
 const touchFirst = () => matchMedia("(hover: none)").matches;
 
-function buildRiser(figure, cards, onOpen) {
+function buildRiser(figure, cards) {
   // Resolves once the drawing has been drawn and its energize motion is over (at once under reduced motion).
   let onSettled;
   const settled = new Promise((resolve) => { onSettled = resolve; });
@@ -687,6 +686,10 @@ function buildRiser(figure, cards, onOpen) {
   const byNumber = new Map(cards.map((c) => [c.number, c]));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let mode = null, tags = new Map(), anchors = {}, shown = null, touchTap = false, energized = false, hideTimer = 0;
+
+  // Tags the typed words do not find are dimmed, and stay so when a turned phone redraws the sheet.
+  let found = null;
+  const dim = () => tags.forEach((tag, number) => tag.classList.toggle("is-dim", found !== null && !found.has(number)));
 
   function readoutMode() {
     if (mode === "wide") return "float";
@@ -791,19 +794,20 @@ function buildRiser(figure, cards, onOpen) {
         "aria-describedby": "hm-practice" }, h("span", { text: number }));
       tag.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(number); });
       tag.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
-      tag.addEventListener("pointerdown", (e) => { touchTap = e.pointerType !== "mouse"; });
+      // Noted before the tap gives the tag focus, which shows its question too.
+      tag.addEventListener("pointerdown", (e) => { touchTap = e.pointerType !== "mouse" && shown !== number; });
       tag.addEventListener("focus", () => show(number));
       tag.addEventListener("blur", () => { if (!figure.contains(document.activeElement) || !readout.contains(document.activeElement)) hide(); });
       tag.addEventListener("click", (e) => {
         // A tap first shows the question; a second tap on the same tag, or the button, opens the card.
-        if (touchTap && shown !== number) { e.preventDefault(); show(number); }
+        if (touchTap) { e.preventDefault(); show(number); }
         touchTap = false;
-        onOpen(number);
       });
       tags.set(number, tag);
       layer.append(tag);
     }
     stage.replaceChildren(svg, layer);
+    dim();
     if (!energized && !reduced.matches) {
       figure.classList.add("is-energizing");
       const last = Math.max(...[...svg.querySelectorAll("[style*='--d']")].map((n) => parseFloat(n.style.getPropertyValue("--d")) || 0));
@@ -832,7 +836,7 @@ function buildRiser(figure, cards, onOpen) {
   draw();
   return {
     settled,
-    filter(match) { tags.forEach((tag, number) => tag.classList.toggle("is-dim", match !== null && !match.has(number))); },
+    filter(match) { found = match; dim(); },
   };
 }
 
@@ -963,8 +967,6 @@ async function sceneThumb(row, stamp) {
   if (node instanceof Element) { node.classList.add("hm-thumb-scene"); row.slot.replaceChildren(node); }
 }
 
-// ---------- start ----------
-
 // ---------- warming the calculator ----------
 
 // Python's own files in the pinned folder (the same five sw.js keeps as "core"), then this site's
@@ -1010,7 +1012,7 @@ async function start() {
   const rows = buildList(listRoot, live, (hit) => riser.filter(hit), manifest.scenes || []);
   try {
     figure.hidden = false; // shown first, so the drawing measures its real width
-    riser = buildRiser(figure, live.filter((c) => PLACES[c.number]), () => {});
+    riser = buildRiser(figure, live.filter((c) => PLACES[c.number]));
     riser.settled.then(() => {
       const later = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 200));
       later(() => warmCalculator(manifest), { timeout: 3000 });

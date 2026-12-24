@@ -25,7 +25,6 @@ function citeIn(textValue) {
   return "";
 }
 
-// "a: b" as two lines, cut at the first colon the tool wrote.
 // Words wrapped to a width in drawing units, at a size, by a generous guess at bold type, in as few lines as
 // fit, a section number kept with its "by" or bracket, else as even as they go: "Not called for" over "by 625.54".
 function wrapPx(words, px, size) {
@@ -51,6 +50,7 @@ function wrapPx(words, px, size) {
   return best;
 }
 
+// "a: b" as two lines, cut at the first colon the tool wrote.
 function twoLines(textValue) {
   const s = String(textValue || "");
   const at = s.indexOf(": ");
@@ -67,8 +67,8 @@ function read(result) {
   const gnd = step(result, "Equipment ground");
   const gfci = step(result, "GFCI");
   const disc = step(result, "Disconnect");
-  // "#6 copper carries 65 A at 75C" in the tool's own working for the wire.
-  const carries = String(wire.substitution).match(/(#?[\w/]+ \w+) carries (\d[\d,]*(?:\.\d+)?) A at (\d+ ?C)/);
+  // "#6 copper carries 65 A at 75C", "2 sets of 400 kcmil copper carries 670 A at 75C" in the tool's own working.
+  const carries = String(wire.substitution).match(/((?:\d+ sets of )?#?[\w/]+(?: kcmil)? \w+) carries (\d[\d,]*(?:\.\d+)?) A at (\d+ ?C)/);
   const checks = result.checks || [];
   return {
     ans,
@@ -88,13 +88,14 @@ function read(result) {
 }
 
 // The wires the drawing shows, in their common colours: the hots and the ground the tool sizes, and the
-// neutral only where it is one of the two circuit wires (a 120 V charger).
+// neutral only where it is one of the two circuit wires (a 120 V charger, or a 277 V one off a 480Y/277 panel).
 function wiresFor(inputs) {
   const c = inputs.charger || {};
   const phase = Number(c.phase);
   const volts = Number(c.volts);
   if (phase === 3) return { sys: system(volts, 3), wires: ["a", "b", "c", "egc"], neutral: false };
-  if (volts >= 200) return { sys: "240", wires: ["a", "b", "egc"], neutral: false };
+  if (volts === 277) return { sys: "480", wires: ["a", "n", "egc"], neutral: true };
+  if (volts >= 200) return { sys: volts === 480 ? "480" : "240", wires: ["a", "b", "egc"], neutral: false };
   return { sys: "240", wires: ["a", "n", "egc"], neutral: true };
 }
 
@@ -162,8 +163,18 @@ const BARE_IN = { "14": 0.073, "12": 0.092, "10": 0.116, "8": 0.146, "6": 0.184,
   "1": 0.332, "1/0": 0.372, "2/0": 0.418, "3/0": 0.470, "4/0": 0.528, "250": 0.575, "300": 0.630, "350": 0.681,
   "400": 0.728, "500": 0.813, "600": 0.893, "700": 0.964, "750": 0.998, "800": 1.030, "900": 1.094, "1000": 1.152 };
 
-// Insulation colours of the wires drawn, the same common colours the run uses.
-const INSULATION = { a: "var(--p208-a)", b: "var(--p208-b)", c: "var(--p208-c)", n: "var(--p208-n)", egc: "var(--egc)" };
+// Insulation colours of the wires drawn, the same common colours the run uses, and their names for the caption.
+const INSULATION = {
+  "480": { a: "var(--p480-a)", b: "var(--p480-b)", c: "var(--p480-c)", n: "var(--p480-n)", egc: "var(--egc)" },
+  // A system with no common colours here (three-phase 240 V) is drawn in plain ink, as the run is.
+  plain: { a: "var(--ink)", b: "var(--ink)", c: "var(--ink)", n: "var(--ink)", egc: "var(--egc)" },
+  other: { a: "var(--p208-a)", b: "var(--p208-b)", c: "var(--p208-c)", n: "var(--p208-n)", egc: "var(--egc)" },
+};
+const COLOUR_WORDS = {
+  "480": { a: "brown", b: "orange", c: "yellow", n: "gray", egc: "green" },
+  other: { a: "black", b: "red", c: "blue", n: "white", egc: "green" },
+};
+const coloursOf = (sys) => (sys === "480" || sys === "plain" ? sys : "other");
 
 // ---------- layout ----------
 // Wide is 1000 x 650: the garage wall across the top (floor at y 420) with the two yes-or-no answers and the
@@ -181,12 +192,6 @@ const WIDE = {
   scale: { x0: 60, x1: 940, title: 476, up: 512, dim: 550, bar: 562, barH: 16, down: 604 },
   font: { name: 17, val: 16, note: 14, big: 32, word: 20, box: 14, sec: 14, dim: 14, eq: 15, flag: 18, noteGap: 17 },
   scaleTitle: "From the plate to the breaker, on one amp scale", wallTop: 0,
-};
-const THUMB = {
-  ...WIDE,
-  answer: { ...WIDE.answer, y: 60, max: 420 },
-  scale: { ...WIDE.scale, bar: 520, barH: 44, down: 620 },
-  font: { ...WIDE.font, name: 30, val: 30, note: 14, big: 52, word: 30 },
 };
 // On a phone the tall sheet is drawn at about 0.7, so no word is under 16 units (11 px) and the figures, the
 // yes-or-no words and the dimension are 19 (13 px); the breaker's tag and the answer's title, which repeat the
@@ -254,11 +259,14 @@ export default {
   caption(frame) {
     const r = read(frame.result);
     const w = wiresFor(frame.inputs);
-    const colours = w.wires.length === 4 ? "black, red, blue and green" : w.neutral ? "black, white and green" : "black, red and green";
-    const neutral = w.neutral ? "The white is the circuit's other wire." : "No neutral is drawn: the tool sizes none.";
+    const named = COLOUR_WORDS[coloursOf(w.sys)];
+    const names = named ? w.wires.map((x) => named[x]) : [];
+    const colours = named ? `Wires in common colours (${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}; local practice varies)`
+      : "Wires in plain ink with a green ground, as no common colours are drawn for this voltage";
+    const neutral = w.neutral ? `The ${named.n} is the circuit's other wire.` : "No neutral is drawn: the tool sizes none.";
     const nc = String(r.notChecked).split(/(?<=\.)\s+/)[0];
     return `A garage wall from the front, not to scale: the panel, wire and charger are drawn large, the car small. The run is ` +
-      `broken because its length is not given. Wires in common colours (${colours}; local practice varies); section A draws them ` +
+      `broken because its length is not given. ${colours}; section A draws them ` +
       `at true relative size as THHN. ${neutral} The scale below runs from the charger's plate to the breaker; the hatched part is ` +
       `the 1.25 for continuous load.${nc ? ` Not checked by the tool: ${nc}` : ""}`;
   },
@@ -278,8 +286,7 @@ export default {
   build(stage) {
     if (stage.thumb) return thumbPicture(stage.root, (f) => this.headline(f));
     const tall = stage.layout === "tall";
-    const thumb = !!stage.thumb;
-    const L = tall ? TALL : thumb ? THUMB : WIDE;
+    const L = tall ? TALL : WIDE;
     const F = L.font;
     const root = stage.root;
     const layer = {
@@ -290,7 +297,6 @@ export default {
       words: group(root, { class: "ev-words" }),
     };
     const T = (parent, text, o) => label(parent, text, o);
-    const fine = (parent, text, o) => (thumb ? null : label(parent, text, o));
     const put = (node, text, max) => { if (node) setLabel(node, text, max); };
     const st = (o) => ({ style: o });
     const p = {};
@@ -306,7 +312,7 @@ export default {
     layer.wall.append(svg("line", { x1: 0, y1: L.floor, x2: L.w, y2: L.floor, ...st({ stroke: "var(--ink-2)", "stroke-width": 2 }) }));
 
     // ----- the panel, its breakers, and the charger's breaker lit with its lug -----
-    equipment.panelboard(layer.parts, { x: panel.x, y: panel.y, w: panel.w, h: panel.h, name: thumb ? "" : "Panel", nameSize: F.eq });
+    equipment.panelboard(layer.parts, { x: panel.x, y: panel.y, w: panel.w, h: panel.h, name: "Panel", nameSize: F.eq });
     const bw = (panel.w - 14 - 28) / 2;
     const busTop = panel.y + 12 + 27 + 8 + 14;
     const ev = { x: panel.x + panel.w - 14 - bw, y: busTop + 6 + L.evRow * 13, w: bw, h: 22 };
@@ -362,7 +368,7 @@ export default {
     p.charger.append(svg("rect", { x: C.x + C.w * 0.1, y: C.y + C.h * 0.08, width: C.w * 0.8, height: C.h * 0.84, rx: C.w * 0.1, ...st({ fill: "var(--night-2)" }) }));
     p.charger.append(svg("rect", { x: C.x + C.w * 0.3, y: C.y + C.h * 0.18, width: C.w * 0.4, height: C.h * 0.05, rx: 3, ...st({ fill: "var(--amber)" }) }));
     p.charger.append(svg("circle", { cx: C.x + C.w / 2, cy: C.y + C.h * 0.55, r: C.w * 0.2, ...st({ fill: "none", stroke: "var(--night-ink-2)", "stroke-width": 2 }) }));
-    if (!thumb) p.charger.append(svg("text", { x: C.x + C.w / 2, y: C.y + C.h * 0.55 + 6, class: "t", "text-anchor": "middle", "font-size": Math.max(F.eq - 1, C.w * 0.16), "font-weight": 700, ...st({ fill: "var(--night-ink)" }), text: "EV" }));
+    p.charger.append(svg("text", { x: C.x + C.w / 2, y: C.y + C.h * 0.55 + 6, class: "t", "text-anchor": "middle", "font-size": Math.max(F.eq - 1, C.w * 0.16), "font-weight": 700, ...st({ fill: "var(--night-ink)" }), text: "EV" }));
     const hol = { x: C.x + C.w - 2, y: C.y + C.h * 0.5, w: C.w * 0.16, h: C.h * 0.34 };
     p.charger.append(svg("rect", { x: hol.x, y: hol.y, width: hol.w, height: hol.h, rx: 4, ...st({ fill: "var(--ink-2)", stroke: "var(--ink)", "stroke-width": 1.2 }) }));
 
@@ -410,7 +416,7 @@ export default {
 
     // ----- the breaker's tag, clear of the panel's other breakers -----
     p.brkTag = L.brkTag ? T(layer.words, "", { x: L.brkTag.x, y: L.brkTag.y, size: F.name, cls: "t-name", max: 110 }) : null;
-    if (!thumb && L.brkTag) {
+    if (L.brkTag) {
       layer.words.prepend(svg("polyline", { points: `${ev.x + ev.w},${ev.y + 2} ${L.brkTag.x - 4},${L.brkTag.y - 5}`, class: "leader-line", fill: "none" }));
     }
 
@@ -419,7 +425,7 @@ export default {
     p.cut = group(layer.run);
     p.secG = group(layer.parts, { "data-keep-clear": "the wires cut across" });
     p.secLabels = group(layer.words);
-    if (!thumb) {
+    {
       p.secBox = svg("rect", { x: SE.x, y: SE.y, width: SE.w, height: SE.h, rx: 4, ...st({ fill: "var(--sheet)", stroke: "var(--ink-2)", "stroke-width": 1.2, "stroke-dasharray": "6 4" }) });
       layer.parts.prepend(p.secBox);
       T(layer.words, "Section A, true relative size", { x: SE.x + 12, y: SE.y + 24, size: F.note, cls: "t-name", max: SE.w - 24 });
@@ -448,23 +454,23 @@ export default {
       if (IT.leaders && row === 0) layer.words.prepend(lead);
       return { g, box, word, title, notes, lead, y0, tx };
     };
-    p.iGfci = thumb ? null : item(0);
-    p.iDisc = thumb ? null : item(1);
+    p.iGfci = item(0);
+    p.iDisc = item(1);
 
     // ----- the circuit's answer, and the tool's flag when it raises one -----
     const A = L.answer;
-    p.ansTitle = tall ? null : fine(layer.words, "The circuit", { x: A.x, y: A.y, size: F.note, anchor: A.anchor, cls: "t-note" });
+    p.ansTitle = tall ? null : T(layer.words, "The circuit", { x: A.x, y: A.y, size: F.note, anchor: A.anchor, cls: "t-note" });
     p.ansBig = T(layer.words, "", { x: A.x, y: A.y + F.big + 4, size: F.big, anchor: A.anchor, cls: "t-big", max: A.max });
     p.ansGnd = T(layer.words, "", { x: A.x, y: A.y + F.big + 10 + F.val, size: F.val, anchor: A.anchor, cls: "t-val", max: A.max });
     p.flag = group(layer.words);
     p.flagWord = T(p.flag, "", { x: 0, y: 0, size: F.flag, cls: "verdict-word", max: A.flagMax });
     // Haloed: the coil of the receptacle drawing can sit behind the flag's lines.
-    p.flagLines = thumb ? [] : Array.from({ length: A.lines }, () => 0).map(() => label(p.flag, "", { x: 0, y: 0, size: F.note, cls: "t-note dim-words", max: A.flagMax }));
+    p.flagLines = Array.from({ length: A.lines }, () => 0).map(() => label(p.flag, "", { x: 0, y: 0, size: F.note, cls: "t-note dim-words", max: A.flagMax }));
     p.flagShape = group(p.flag);
 
     // ----- the amp scale -----
     const S = L.scale;
-    fine(layer.scale, L.scaleTitle, { x: S.x0, y: S.title, size: F.name, cls: "t-name", max: S.x1 - S.x0 });
+    T(layer.scale, L.scaleTitle, { x: S.x0, y: S.title, size: F.name, cls: "t-name", max: S.x1 - S.x0 });
     p.axis = svg("line", { x1: S.x0, y1: S.bar + S.barH, x2: S.x1, y2: S.bar + S.barH, ...st({ stroke: "var(--ink-2)", "stroke-width": 1.2 }) });
     p.barPlate = svg("rect", { x: S.x0, y: S.bar, height: S.barH, width: 0, ...st({ fill: "var(--ink-2)" }) });
     p.barCont = svg("rect", { x: S.x0, y: S.bar, height: S.barH, width: 0, fill: "url(#hatch-hold)", ...st({ stroke: "var(--ink)", "stroke-width": 1 }) });
@@ -472,16 +478,16 @@ export default {
     p.wireTick = svg("rect", { y: S.bar - 8, height: S.barH + 16, width: 6, x: S.x0, class: "eq-lugs" });
     const scaleG = group(layer.scale, { "data-keep-clear": "the amp scale" });
     scaleG.append(p.axis, p.barPlate, p.barCont, p.barBrk, p.wireTick);
-    p.dim = thumb ? null : dimension(layer.scale, { x1: S.x0, y1: S.dim, x2: S.x0 + 1, y2: S.dim, text: "", size: F.dim, cls: "dim-words" });
-    p.k125 = fine(layer.scale, "", { x: S.x0, y: S.dim - 7, size: F.dim, anchor: "end", cls: "dim-text dim-words" });
-    p.upWire = fine(layer.scale, "", { x: S.x0, y: S.up, size: F.val, anchor: "middle", cls: "t-val" });
-    p.dnPlate = fine(layer.scale, "", { x: S.x0, y: S.down, size: F.val, anchor: "middle", cls: "t-val" });
+    p.dim = dimension(layer.scale, { x1: S.x0, y1: S.dim, x2: S.x0 + 1, y2: S.dim, text: "", size: F.dim, cls: "dim-words" });
+    p.k125 = T(layer.scale, "", { x: S.x0, y: S.dim - 7, size: F.dim, anchor: "end", cls: "dim-text dim-words" });
+    p.upWire = T(layer.scale, "", { x: S.x0, y: S.up, size: F.val, anchor: "middle", cls: "t-val" });
+    p.dnPlate = T(layer.scale, "", { x: S.x0, y: S.down, size: F.val, anchor: "middle", cls: "t-val" });
     p.dnBrk = T(layer.scale, "", { x: S.x0, y: S.down, size: F.val, anchor: "middle", cls: "t-name" });
-    p.dnBrkWhy = fine(layer.scale, "", { x: S.x0, y: S.down + F.note + 5, size: F.note, anchor: "middle", cls: "t-note" });
-    p.dnBrkWhy2 = fine(layer.scale, "", { x: S.x0, y: S.down + 2 * (F.note + 5), size: F.note, anchor: "middle", cls: "t-note" });
+    p.dnBrkWhy = T(layer.scale, "", { x: S.x0, y: S.down + F.note + 5, size: F.note, anchor: "middle", cls: "t-note" });
+    p.dnBrkWhy2 = T(layer.scale, "", { x: S.x0, y: S.down + 2 * (F.note + 5), size: F.note, anchor: "middle", cls: "t-note" });
     p.upLead = svg("line", { class: "leader-line" });
     p.dnLeads = [svg("line", { class: "leader-line" }), svg("line", { class: "leader-line" })];
-    if (!thumb) layer.scale.prepend(p.upLead, ...p.dnLeads);
+    layer.scale.prepend(p.upLead, ...p.dnLeads);
 
     let runKey = "";
     function drawRun(r, w, inputs) {
@@ -510,7 +516,7 @@ export default {
           p.discG.append(svg("rect", { x: D.x + 6, y: D.y + 6, width: D.w - 12, height: D.h - 12, rx: 2, class: "eq-deadfront" }));
           p.discG.append(svg("rect", { x: D.x + D.w - 3, y: D.y + D.h * 0.3, width: 8, height: D.h * 0.42, rx: 2, class: "eq-handle" }));
           p.discG.append(svg("circle", { cx: D.x + D.w + 1, cy: D.y + D.h * 0.8, r: 4, ...st({ fill: "none", stroke: "var(--ink)", "stroke-width": 2 }) }));
-          if (!thumb) T(p.discG, "disconnect", { x: D.x + D.w / 2, y: D.y - 8, size: F.note, anchor: "middle", cls: "t-note" });
+          T(p.discG, "disconnect", { x: D.x + D.w / 2, y: D.y - 8, size: F.note, anchor: "middle", cls: "t-note" });
         }
       }
       p.recep.style.display = recep ? "" : "none";
@@ -522,7 +528,6 @@ export default {
       const hot = sizeOf(r.wireSize), gnd = sizeOf(r.gnd), sets = setsOf(r.wireSize);
       // A size this sheet has no diameter for is named, not drawn at a guessed size.
       if (!THHN_IN[hot] || !THHN_IN[gnd]) {
-        if (thumb) return;
         attr(p.secBox, { height: 76 });
         T(p.secLabels, `Not drawn: no diameter here for ${THHN_IN[hot] ? r.gnd : r.wireSize}`, { x: SE.x + 12, y: SE.y + 54, size: F.note, cls: "t-note", max: SE.w - 24 });
         return;
@@ -531,8 +536,8 @@ export default {
       // biggest sizes would not fit the box; the hots side by side, the ground beside them, each with its own
       // label under it. Parallel sets: one set is drawn, and the label says so.
       const hots = w.wires.filter((name) => name !== "egc");
-      const hotWords = thumb ? [] : [...twoWords(String(r.wireText).replace(/^\d+ sets of /, "")), ...(sets > 1 ? [`one of ${sets} sets shown`] : [])];
-      const gndWords = thumb ? [] : ["ground", r.gnd];
+      const hotWords = [...twoWords(String(r.wireText).replace(/^\d+ sets of /, "")), ...(sets > 1 ? [`one of ${sets} sets shown`] : [])];
+      const gndWords = ["ground", r.gnd];
       const lines = Math.max(hotWords.length, gndWords.length, 2);
       const half = (list) => Math.max(0, ...list.map((t) => textWidth(null, t, F.sec))) / 2;
       const dh = THHN_IN[hot], dg = THHN_IN[gnd];
@@ -552,15 +557,14 @@ export default {
       let x0 = SE.x + SE.w / 2 - total / 2;
       x0 = Math.max(x0, SE.x + 8 + left);
       x0 = Math.min(x0, SE.x + SE.w - 8 - right - total);
-      const cy = SE.y + (thumb ? 0 : 34) + Math.max(Rh, Rg) + 6;
+      const cy = SE.y + 34 + Math.max(Rh, Rg) + 6;
       const disc = (name, x, R, size, al) => {
-        p.secG.append(svg("circle", { cx: x, cy, r: R, ...st({ fill: INSULATION[name], stroke: "var(--ink)", "stroke-width": 1.2 }) }));
+        p.secG.append(svg("circle", { cx: x, cy, r: R, ...st({ fill: INSULATION[coloursOf(w.sys)][name], stroke: "var(--ink)", "stroke-width": 1.2 }) }));
         p.secG.append(svg("circle", { cx: x, cy, r: (BARE_IN[size] * k) / 2, ...st({ fill: al ? "var(--alum)" : "var(--copper)", stroke: "var(--ink)", "stroke-width": 0.8 }) }));
       };
       hots.forEach((name, i) => disc(name, x0 + Rh + i * (2 * Rh + 6), Rh, hot, isAl(r.wireSize)));
       const gx = x0 + span + gap + Rg;
       disc("egc", gx, Rg, gnd, isAl(r.gnd));
-      if (thumb) return;
       const ly = cy + Math.max(Rh, Rg) + 22;
       // The box ends under its labels, so it is no taller than the wires it shows.
       attr(p.secBox, { height: Math.min(H, ly + (lines - 1) * (F.sec + 4) + 14 - SE.y) });
@@ -570,7 +574,6 @@ export default {
     }
 
     function drawItems(r) {
-      if (thumb) return;
       const gYes = /^required/i.test(r.gfci);
       const [g1, g2] = twoLines(r.gfci);
       const gMore = r.receptacle ? twoLines(r.gfciWork)[1] || g2 : g2;
@@ -602,7 +605,7 @@ export default {
     }
 
     function drawAnswer(r) {
-      setLabel(p.ansBig, thumb ? `${r.brkText}, ${r.wireSize}` : r.ans.answer);
+      setLabel(p.ansBig, r.ans.answer);
       setLabel(p.ansGnd, `ground ${r.gnd}`);
       put(p.brkTag, `${r.brkText} breaker`);
       const s = r.check ? r.check.state : "none";
@@ -650,8 +653,9 @@ export default {
       }
       if (p.upWire) {
         const text = r.carries ? `${r.carries.what} carries ${r.carries.text} at ${r.carries.col}` : r.wireText;
-        setLabel(p.upWire, text);
-        const wSize = textWidth(p.upWire, text, F.val) + 4;
+        // Parallel sets make this the longest line on the sheet: kept inside it.
+        setLabel(p.upWire, text, L.w - 12);
+        const wSize = Math.min(textWidth(p.upWire, text, F.val), L.w - 12) + 4;
         attr(p.upWire, { x: Math.min(L.w - 6 - wSize / 2, Math.max(S.x0 + wSize / 2, xw)), y: S.up });
         attr(p.upLead, { x1: xw, y1: S.bar - 8, x2: xw, y2: S.up + 5 });
       }

@@ -45,6 +45,7 @@ function roomFor(sweep, count) {
 }
 
 const stepOf = (result, start) => (maybe(result, ["steps"], []) || []).find((s) => String(s.label).startsWith(start)) || null;
+const wiresWord = (n) => `${n} wire${Number(n) === 1 ? "" : "s"}`;
 const firstWord = (text) => String(text).trim().split(/\s+/)[0];
 
 function read(frame) {
@@ -112,9 +113,12 @@ function placeWires(m) {
   return out;
 }
 
-// Wire colours: the first line taped A, B, C, neutral as on a 208Y/120 V feeder, other lines a green ground.
+// Wire colours: the first line taped A, B, C, neutral as on a 208Y/120 V feeder, the second line (the ground
+// knob's) a green ground, any further line plain grey: the calculator does not say what those wires are.
 const PHASE = ["var(--p208-a)", "var(--p208-b)", "var(--p208-c)", "var(--p208-n)"];
-const colourOf = (w) => (w.row === 0 ? PHASE[w.n % 4] : "var(--egc)");
+const OTHER = "color-mix(in srgb, var(--ink-2) 35%, #fff)";
+const rowColours = (row) => (row === 0 ? PHASE : row === 1 ? ["var(--egc)"] : [OTHER]);
+const colourOf = (w) => { const c = rowColours(w.row); return c[w.n % c.length]; };
 // Strands in the copper, as standard class B stranding is laid: 7 to 2 AWG, 19 to 4/0, 37 above. A picture.
 const strandsOf = (size) => {
   const i = WIRES.indexOf(String(size));
@@ -173,7 +177,7 @@ export default {
     const detail = String(m.check.detail || "").replace(/^MARGINAL:\s*/, "");
     return {
       value: m.fill, unit: "full",
-      says: `${m.pipe} with ${m.count} wires, grounds counted, against ${article(m.limit)} limit. ${detail}`.replace(/\s+/g, " ").trim(),
+      says: `${m.pipe} with ${wiresWord(m.count)}, grounds counted, against ${article(m.limit)} limit. ${detail}`.replace(/\s+/g, " ").trim(),
       state: m.state,
     };
   },
@@ -190,7 +194,7 @@ export default {
     const rows = m.rows.map((r) => `${r.count} × ${r.name}, ${r.odText} in across, ${r.area} sq in each`).join("; ");
     const parts = [
       `${m.pipe}, ${m.did} in inside, ${m.pipeArea} sq in.`, `In it: ${rows}.`,
-      `Total wire ${m.total} sq in; allowed ${m.permitted} sq in at ${m.limit} for ${m.count} wires. Fill ${m.fill}.`,
+      `Total wire ${m.total} sq in; allowed ${m.permitted} sq in at ${m.limit} for ${wiresWord(m.count)}. Fill ${m.fill}.`,
       `${STATE_WORDS[m.state] || m.state}: ${m.check.detail}`,
     ];
     if (m.rows.length > 1) parts.push(GROUND_WORDS);
@@ -354,7 +358,7 @@ export default {
       label(g, STATE_WORDS[m.state] || m.state, { x: sx + 28, y: sy + 7, size: F.mid, cls: "t-name", max: Q.w * 0.4 - 28 });
       label(g, m.state === "pass" ? "it fits" : m.fits === "no" ? "too full" : m.fits, { x: sx, y: y - 2, size: F.note, cls: "t-note", max: Q.w * 0.4 });
       y += 26;
-      label(g, `Limit ${m.limit} for ${m.count} wires, grounds counted`, { x, y, size: F.val, cls: "t-val", max: Q.w });
+      label(g, `Limit ${m.limit} for ${wiresWord(m.count)}, grounds counted`, { x, y, size: F.val, cls: "t-val", max: Q.w });
 
       // The limit as an area: three discs drawn to one scale. The pipe, what the code allows, all the wire.
       const pipeA = Number(m.pipeArea), allowA = Number(m.permitted), wireA = Number(m.total);
@@ -396,9 +400,9 @@ export default {
       label(g, "In the pipe", { x, y, size: F.note, cls: "t-note" });
       for (const r of m.rows) {
         y += F.val + 9;
-        const sw = r.i === 0 ? PHASE : ["var(--egc)"];
+        const sw = rowColours(r.i);
         sw.slice(0, Math.min(sw.length, Math.max(1, r.count))).forEach((c, j) => g.append(svg("circle", { cx: x + 7 + j * 9, cy: y - 5, r: 6.5, style: { fill: c, stroke: "var(--ink)", "stroke-width": 1 } })));
-        label(g, `${r.count} × ${r.name}${r.i > 0 ? ", ground" : ""}`, { x: x + 48, y, size: F.val, cls: "t-val", max: tall ? Q.w - 48 : Q.w * 0.5 });
+        label(g, `${r.count} × ${r.name}${r.i === 1 ? ", ground" : ""}`, { x: x + 48, y, size: F.val, cls: "t-val", max: tall ? Q.w - 48 : Q.w * 0.5 });
         // On the phone each wire's own figures go on a line of their own under its name.
         if (tall) y += F.note + 6;
         label(g, `${r.odText}″ · ${r.area} sq in each`, tall ? { x: x + 48, y, size: F.note, cls: "t-note", max: Q.w - 48 } : { x: x + Q.w, y, size: F.note, anchor: "end", cls: "t-note", max: Q.w * 0.42 });
@@ -420,8 +424,15 @@ export default {
       }
       const extra = String(m.check.detail || "").replace(/^MARGINAL:\s*/, "").replace(/\s*The smallest .* works is [^.]+\./, "").replace(/^Too full\.\s*/, "");
       if (m.state !== "pass" && extra) {
-        const words = extra;
-        for (const t of wrapWords(words, tall ? 44 : 54).slice(0, tall ? 5 : 3)) { y += F.note + 5; label(g, t, { x, y, size: small(0.5), cls: "t-note", max: Q.w }); }
+        // As many whole sentences as the sheet has room for, never a sentence cut off part way.
+        const per = tall ? 44 : 54, room = Math.max(0, Math.floor((L.h - 8 - y) / (F.note + 5)));
+        const sentences = extra.split(/(?<=\.)\s+(?=[A-Z])/);
+        let shown = [];
+        for (let k = sentences.length; k > 0 && !shown.length; k--) {
+          const lines = wrapWords(sentences.slice(0, k).join(" "), per);
+          if (lines.length <= room) shown = lines;
+        }
+        for (const t of shown) { y += F.note + 5; label(g, t, { x, y, size: small(0.5), cls: "t-note", max: Q.w }); }
       }
       return y;
     }

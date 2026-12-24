@@ -50,6 +50,9 @@ function need(detail) {
   if (m) return { lo: m[1], hi: m[1], minimum: true };
   return null;
 }
+// An input left out of the form is said so, never drawn as "undefined".
+const blank = (v) => v === undefined || v === null || String(v).trim() === "";
+const amps = (v) => (blank(v) ? null : `${num(v)} A`);
 const needWords = (n) => (!n ? "" : n.minimum ? `the ${n.lo} service minimum` : n.lo === n.hi ? n.lo : `${n.lo} to ${n.hi}`);
 
 function read(frame) {
@@ -236,12 +239,15 @@ export default {
   describe(frame) {
     const d = read(frame);
     const i = d.i;
-    const parts = [`${i.line_to_line_voltage_v}Y/${i.line_to_neutral_voltage_v} V service, ${i.service_device_a} A main in ${i.service_equipment_limit_a} A gear, ${i.phase_conductor_size} copper phases, ${i.neutral_conductor_size} copper neutral, ${(i.loads || []).length} loads, among them ${heatBanks(i).length} electric heat banks of ${HEAT.get(i)} VA each.`];
+    const size = (v, what) => (blank(v) ? `${what} size not given` : `${v} copper ${what}`);
+    const parts = [`${i.line_to_line_voltage_v}Y/${i.line_to_neutral_voltage_v} V service, ${blank(i.service_device_a) ? "main breaker not given" : `${i.service_device_a} A main`} in ${blank(i.service_equipment_limit_a) ? "gear of a rating not given" : `${i.service_equipment_limit_a} A gear`}, ${size(i.phase_conductor_size, "phases")}, ${size(i.neutral_conductor_size, "neutral")}, ${(i.loads || []).length} loads, among them ${heatBanks(i).length} electric heat banks of ${HEAT.get(i)} VA each.`];
     if (d.heavy) {
       for (const q of d.phases) parts.push(`Phase ${q.ph}, continuous load at 125 percent: ${two(q.angled)} amps with the phase angles, ${two(q.floor)} added straight. Without the 125 percent: ${two(q.angledPost)} and ${two(q.plain)}.`);
       parts.push(`Neutral: ${d.neutralNeed} amps needed.`);
     }
-    for (const k of Object.values(d.c)) if (k) parts.push(`${k.name}: ${STATE_WORDS[k.state] || k.state}, ${k.detail}.`);
+    // The tool's detail without its own leading state word or closing full stop: the line adds both.
+    const detail = (k) => String(k.detail || "").replace(/^(MARGINAL|FAIL|HOLD|PASS):\s*/, "").replace(/\.\s*$/, "");
+    for (const k of Object.values(d.c)) if (k) parts.push(`${k.name}: ${STATE_WORDS[k.state] || k.state}, ${detail(k)}.`);
     return parts.join(" ");
   },
 
@@ -448,9 +454,14 @@ export default {
     // ----- what moves with the knobs -----
     function fillGear(d) {
       const i = d.i;
-      put(p.mainWords, `${num(i.service_device_a)} A`);
+      put(p.mainWords, amps(i.service_device_a) || "not given");
       put(p.plate[0], `${i.line_to_line_voltage_v}Y/${i.line_to_neutral_voltage_v} V service`);
-      put(p.plate[1], tall ? `${num(i.service_equipment_limit_a)} A gear · ${i.phase_conductor_size} Cu` : `${num(i.service_equipment_limit_a)} A gear · ${i.phase_conductor_size} Cu phases · ${i.neutral_conductor_size} Cu neutral`);
+      const gear = amps(i.service_equipment_limit_a) ? `${amps(i.service_equipment_limit_a)} gear` : "gear rating not given";
+      const phases = blank(i.phase_conductor_size) ? "phase size not given" : `${i.phase_conductor_size} Cu${tall ? "" : " phases"}`;
+      const neutral = blank(i.neutral_conductor_size) ? "neutral size not given" : `${i.neutral_conductor_size} Cu neutral`;
+      // The phone's plate is narrow: a box left blank is said on its own, short, so it keeps its size.
+      const tallPlate = blank(i.service_equipment_limit_a) ? "gear not given" : blank(i.phase_conductor_size) ? "phases not given" : `${gear} · ${phases}`;
+      put(p.plate[1], tall ? tallPlate : `${gear} · ${phases} · ${neutral}`);
       const loads = i.loads || [];
       for (const b of p.breakers) {
         const ld = loads[b.n];
@@ -501,8 +512,9 @@ export default {
       const lims = [];
       if (d.terminalA !== null) lims.push({ a: Number(d.terminalA), short: `${d.terminalA} A wire at terminals`, text: tall ? `${d.terminalA} A wire at terminals` : `${d.terminalA} A ${i.phase_conductor_size} wire at its terminals` });
       if (d.adjustedA !== null) lims.push({ a: Number(d.adjustedA), short: `${d.adjustedA} A wire adjusted`, text: tall ? `${d.adjustedA} A wire adjusted` : `${d.adjustedA} A ${i.phase_conductor_size} wire after adjustment`, dashed: true });
-      lims.push({ a: Number(i.service_device_a), text: `${num(i.service_device_a)} A main breaker`, main: true });
-      if (Number(i.service_equipment_limit_a) !== Number(i.service_device_a)) lims.push({ a: Number(i.service_equipment_limit_a), text: `${num(i.service_equipment_limit_a)} A gear rating` });
+      // A main or gear left out of the form has no line: nothing is guessed for it.
+      if (!blank(i.service_device_a)) lims.push({ a: Number(i.service_device_a), text: `${num(i.service_device_a)} A main breaker`, main: true });
+      if (!blank(i.service_equipment_limit_a) && Number(i.service_equipment_limit_a) !== Number(i.service_device_a)) lims.push({ a: Number(i.service_equipment_limit_a), text: `${num(i.service_equipment_limit_a)} A gear rating` });
       lims.sort((m, n) => m.a - n.a);
       const rowY = (n) => bottom3 + F.val + 2 + n * (F.val + 2);
       // Each limit's line runs from the phases down to its own words' row, so it passes every row above that.

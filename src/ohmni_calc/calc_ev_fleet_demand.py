@@ -311,8 +311,8 @@ def ev_fleet_demand(inputs: dict) -> Result:
             r.check("Energy for the night", True,
                     f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers it: {fmt(heavy, 1)} kVA with "
                     f"the charger losses at {basis}." + (
-                        f" {', '.join(unknown)} gives no output: the charger maker's efficiency and power factor "
-                        "have to confirm it." if unknown else ""))
+                        f" {', '.join(unknown)} {'gives' if len(unknown) == 1 else 'give'} no output: the charger "
+                        "maker's efficiency and power factor have to confirm it." if unknown else ""))
         elif have_kva >= avg - 1e-9:
             have_t, heavy_t = pair(have_kva, heavy)
             r.check("Energy for the night", True,

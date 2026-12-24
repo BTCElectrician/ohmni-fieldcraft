@@ -14,11 +14,14 @@ const SIZES = ["1/0", "2/0", "3/0", "4/0", "250", "300", "350", "500"];
 
 // ---------- reading the tool's answer ----------
 
+// A feeder's board by the name the tool gives it: its own name, or "Point 2" for the second feeder when none is given.
+const segName = (seg, i) => String(seg.name ?? "").trim() || `Point ${i + 1}`;
+
 // The boards in order from the transformer: its terminals (the main gear), then the end of each feeder.
 function boardsOf(inputs) {
   const top = inputs.terminals_name ? String(inputs.terminals_name) : "";
   const list = [{ where: top || "terminals", name: top || "Terminals", rating: inputs.terminals_rating, device: inputs.terminals_device_type, top: true }];
-  (inputs.segments || []).forEach((seg, i) => list.push({ where: String(seg.name), name: String(seg.name), rating: seg.interrupting_rating, device: seg.device_type, seg, i }));
+  (inputs.segments || []).forEach((seg, i) => list.push({ where: segName(seg, i), name: segName(seg, i), rating: seg.interrupting_rating, device: seg.device_type, seg, i }));
   return list;
 }
 
@@ -108,17 +111,25 @@ function sourceLines(inputs) {
   return cut > 0 ? [words.slice(0, cut + 1), words.slice(cut + 2)] : [words, ""];
 }
 
+// A size as the tool says it: "3/0", "4", and 250 and up in kcmil ("500 kcmil").
+const sizeWords = (size) => (Number(size) >= 250 ? `${size} kcmil` : String(size));
 const feederWords = (seg) => {
   if (seg.run) return "busway, no cable";
   const sets = Number(seg.sets) > 1 ? `${seg.sets} sets of ` : "";
   const metal = /^al/i.test(String(seg.material)) ? "Al" : "Cu";
-  return `${num(seg.length_ft, { digits: 1 })} ft · ${sets}${seg.size} ${metal} · ${seg.conduit || ""}`.replace(/ · $/, "");
+  return `${num(seg.length_ft, { digits: 1 })} ft · ${sets}${sizeWords(seg.size)} ${metal} · ${seg.conduit || ""}`.replace(/ · $/, "");
 };
 const feederRows = (seg) => (seg.run ? ["busway"] : [`${num(seg.length_ft, { digits: 1 })} ft`,
-  `${Number(seg.sets) > 1 ? `${seg.sets} × ` : ""}${seg.size} ${/^al/i.test(String(seg.material)) ? "Al" : "Cu"}`, String(seg.conduit || "")].filter(Boolean));
-// On the phone the sets go on their own row, so no row is wider than the room beside the run.
-const feederRowsTall = (seg) => (seg.run ? ["busway"] : [`${num(seg.length_ft, { digits: 1 })} ft`,
-  Number(seg.sets) > 1 ? `${seg.sets} sets` : "", `${seg.size} ${/^al/i.test(String(seg.material)) ? "Al" : "Cu"}`, String(seg.conduit || "")].filter(Boolean));
+  `${Number(seg.sets) > 1 ? `${seg.sets} × ` : ""}${sizeWords(seg.size)} ${/^al/i.test(String(seg.material)) ? "Al" : "Cu"}`, String(seg.conduit || "")].filter(Boolean));
+// On the phone the sets go on their own row, and a kcmil size leaves its metal to the conduit's row, so no
+// row is wider than the room beside the run.
+const feederRowsTall = (seg) => {
+  if (seg.run) return ["busway"];
+  const metal = /^al/i.test(String(seg.material)) ? "Al" : "Cu", conduit = String(seg.conduit || "");
+  const size = sizeWords(seg.size), long = size.endsWith("kcmil");
+  return [`${num(seg.length_ft, { digits: 1 })} ft`, Number(seg.sets) > 1 ? `${seg.sets} sets` : "",
+    long ? size : `${size} ${metal}`, long ? [metal, conduit].filter(Boolean).join(", ") : conduit].filter(Boolean);
+};
 
 // ---------- layout ----------
 // Wide is drawn at 1000 x 650 units and shown about 0.75 to 1 to 1 on a tablet or laptop. Tall is 480 units
@@ -204,7 +215,8 @@ export default {
     const sys = system(frame.inputs.secondary_volts, Number(frame.inputs.phase));
     const colours = sys === "208" ? "Wires in the common 208Y/120 V colours (black, red, blue, white neutral, green ground)"
       : sys === "480" ? "Wires in the common 480Y/277 V colours (brown, orange, yellow, gray neutral, green ground)"
-        : "Wires drawn as phases, neutral and ground";
+        : sys === "240" ? "Wires in the common 120/240 V colours (black, red, white neutral, green ground)"
+          : "Wires drawn as phases, neutral and ground";
     // An engineer expects three-phase to govern. When line to ground does at the board the answer is about,
     // say it is the high figure and how the feeder's ground path was taken, with three-phase beside it, all
     // in the tool's own words.
@@ -320,8 +332,8 @@ export default {
       out.dots = group(layer.band, { class: "band-dots" });
       out.cables = segs.map(() => conductors(layer.lines, [[0, 0], [1, 0]], { sys, gap: 3.6, width: 2.4 }));
       out.pipes = segs.map((seg) => (seg.run ? null : raceway.elevation(layer.lines, { d: 22, every: tall ? 46 : 60 })));
-      out.boards = segs.map((seg) => equipment.panelboard(layer.gear, { x: 0, y: 0, w: L.panel.w, h: L.panel.h,
-        name: thumb ? "" : String(seg.name), nameSize: F.panelPlate }));
+      out.boards = segs.map((seg, n) => equipment.panelboard(layer.gear, { x: 0, y: 0, w: L.panel.w, h: L.panel.h,
+        name: thumb ? "" : segName(seg, n), nameSize: F.panelPlate }));
       out.dims = thumb ? [] : segs.map(() => (tall ? null : dimension(layer.words, { x1: 0, y1: 0, x2: 1, y2: 0, text: "", size: F.val, side: 1 })));
       out.dimTall = thumb || !tall ? null : {
         line: dimension(layer.words, { x1: 0, y1: 0, x2: 0, y2: 1, text: "", size: F.val }),
@@ -405,7 +417,7 @@ export default {
         const rows = feederRowsTall(segs[0]);
         p.rowsTop = Math.max(top + 18, (top + bottom) / 2 - 70);
         p.rowCount = rows.length;
-        p.dimTall.rows.forEach((n, r) => { attr(n, { x: dx + 10, y: p.rowsTop + r * 23 }); setLabel(n, rows[r] || "", L.w - dx - 8); });
+        p.dimTall.rows.forEach((n, r) => { attr(n, { x: dx + 8, y: p.rowsTop + r * 23 }); setLabel(n, rows[r] || "", L.w - dx - 14); });
       }
       if (p.fault && routes.length) {
         const last = routes[routes.length - 1];
@@ -610,7 +622,7 @@ function thumbPicture(root, headline) {
   return (f) => {
     T.clear(bars);
     const segs = f.inputs.segments || [];
-    const name = segs.length ? String(segs[segs.length - 1].name) : String(f.inputs.terminals_name || "");
+    const name = segs.length ? segName(segs[segs.length - 1], segs.length - 1) : String(f.inputs.terminals_name || "");
     const duty = String(T.maybe(f.result, ["answer", `duty checked at ${name}`], ""));
     const value = duty ? T.numberIn(duty) : 0, rating = duty.includes("against") ? T.numberAfter(duty, "against") : null;
     const h = headline(f);

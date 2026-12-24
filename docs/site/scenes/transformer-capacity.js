@@ -1,5 +1,6 @@
 // Card 01, transformer sizing: from the load in amps to the next size on the list.
-// See: the dry-type unit the tool lands on, cut away to its core, three coils and the wiring space under them.
+// See: the dry-type unit the tool lands on, cut away to its core, three coils (one coil pair on a single-phase job)
+// and the wiring space under them.
 // Both sets of conductors come in low through the sides, below the coils and out of the rising warm air: the
 // primary in the left side and up onto H1 H2 H3, the secondary down from X1 X2 X3 and out the right side to the load,
 // its nameplate gauge filled to the load; beside it every size on the list standing on the floor, the smaller ones
@@ -40,7 +41,8 @@ function read(frame) {
   const a = pick(r, "answer");
   const ratings = (maybe(i, ["candidates", "ratings_kva"], []) || []).map(String);
   const candidate = maybe(a, ["candidate_kva"], null);
-  const pathLine = (String(r.worksheet || "").match(/- Apparent power = ([^\n]+?) = [\d.]+ kVA\./) || [])[1] || "";
+  // The worksheet is Markdown: a typed 175.5 comes back as 175\.5, so its escapes are taken off for the drawing.
+  const pathLine = ((String(r.worksheet || "").match(/- Apparent power = ([^\n]+?) = [\d.]+ kVA\./) || [])[1] || "").replace(/\\(.)/g, "$1");
   return {
     i, a, ratings, candidate: candidate === null ? null : String(candidate),
     reasons: maybe(a, ["reasons"], []) || [],
@@ -64,7 +66,8 @@ const loadWords = (d) => `${d.amps} ${UNIT[d.basis] || ""} at ${d.volts} V${d.th
 const reasonWords = (d) => d.reasons.map((s) => {
   const m = String(s).match(/^(\w+): unsupported condition (present|unknown)/);
   if (m && FLAGS[m[1]]) return `${FLAGS[m[1]]} ${m[2] === "present" ? "present" : "not answered"}`;
-  return String(s);
+  // The sentence's own full stop goes: the caller closes the line.
+  return String(s).replace(/\.\s*$/, "");
 }).join("; ");
 
 // From the sweep's own runs: how far each size on the list carries the load. A size "carries" the largest swept
@@ -199,8 +202,15 @@ export default {
       for (const cx of U.legs) box.append(svg("rect", { x: cx - 12, y: 56, width: 24, height: 140, class: "eq-base" }));
       for (let y = 45; y < 56; y += 4) box.append(svg("line", { x1: 42, y1: y, x2: 318, y2: y, class: "eq-seam", opacity: 0.5 }));
       for (let y = 199; y < 210; y += 4) box.append(svg("line", { x1: 42, y1: y, x2: 318, y2: y, class: "eq-seam", opacity: 0.5 }));
-      // Coils: copper, wound.
-      U.legs.forEach((cx) => {
+      // Coils: copper, wound. Three-phase has a coil on each leg; single-phase one coil pair on the centre leg,
+      // with H1 H2 above and X1 X2 below.
+      const three = i.system === "balanced_three_phase";
+      const mid = U.legs[1];
+      const hx = three ? U.legs.map((cx) => cx - 20) : [mid - 24, mid + 24];
+      const xx = three ? U.legs.map((cx) => cx + 20) : [mid - 24, mid + 24];
+      out.hNames = hx.map((_, k) => `H${k + 1}`).join(" ");
+      out.xNames = xx.map((_, k) => `X${k + 1}`).join(" ");
+      (three ? U.legs : [mid]).forEach((cx) => {
         box.append(svg("rect", { x: cx - 36, y: 62, width: 72, height: 128, rx: 12, class: "eq-lugs" }));
         for (let y = 71; y < 184; y += 7) box.append(svg("line", { x1: cx - 34, y1: y, x2: cx + 34, y2: y, class: "sym-line", opacity: 0.22 }));
       });
@@ -211,26 +221,27 @@ export default {
       // across above the top yoke and down onto H1 H2 H3. H3 runs outermost and highest, so no lead crosses another.
       const priG = group(box, { class: `wires sys-${pri}` });
       const inside = [36, 31, 26], across = [40, 37, 34], enter = [282, 276, 270];
-      U.legs.forEach((cx, k) => {
-        priG.append(svg("polyline", { points: `0,${enter[k]} ${inside[k]},${enter[k]} ${inside[k]},${across[k]} ${cx - 20},${across[k]} ${cx - 20},${H.y}`, class: `wire w-${ph[k]}`, "stroke-width": 4, fill: "none" }));
+      hx.forEach((tx, k) => {
+        priG.append(svg("polyline", { points: `0,${enter[k]} ${inside[k]},${enter[k]} ${inside[k]},${across[k]} ${tx},${across[k]} ${tx},${H.y}`, class: `wire w-${ph[k]}`, "stroke-width": 4, fill: "none" }));
       });
       // Secondary: down from X1 X2 X3 into the wiring space, across under the bottom yoke, X3 turning highest,
       // then behind the face (dashed, hidden) to a knockout low in the right side.
       const secG = group(box, { class: `wires sys-${sec}` });
       const turn = [244, 236, 228];
       const KO = { x: 395, y: 262 };
-      U.legs.forEach((cx, k) => {
-        secG.append(svg("polyline", { points: `${cx + 20},${X.y} ${cx + 20},${turn[k]} ${C.x + C.w},${turn[k]}`, class: `wire w-${ph[k]}`, "stroke-width": 5, fill: "none" }));
+      xx.forEach((tx, k) => {
+        secG.append(svg("polyline", { points: `${tx},${X.y} ${tx},${turn[k]} ${C.x + C.w},${turn[k]}`, class: `wire w-${ph[k]}`, "stroke-width": 5, fill: "none" }));
       });
       // Terminal tags on the coils.
-      U.legs.forEach((cx, k) => {
-        box.append(svg("circle", { cx: cx - 20, cy: H.y, r: 5, class: "sym-body" }));
-        box.append(svg("circle", { cx: cx + 20, cy: X.y, r: 5, class: "sym-body" }));
-        box.append(svg("rect", { x: cx - 34, y: H.y + 8, width: IU.tagW, height: IU.tagH, rx: 2, class: "eq-nameplate" }));
-        box.append(svg("rect", { x: cx + 4, y: X.y - 7 - IU.tagH, width: IU.tagW, height: IU.tagH, rx: 2, class: "eq-nameplate" }));
+      hx.forEach((h, k) => {
+        const x = xx[k];
+        box.append(svg("circle", { cx: h, cy: H.y, r: 5, class: "sym-body" }));
+        box.append(svg("circle", { cx: x, cy: X.y, r: 5, class: "sym-body" }));
+        box.append(svg("rect", { x: h - 14, y: H.y + 8, width: IU.tagW, height: IU.tagH, rx: 2, class: "eq-nameplate" }));
+        box.append(svg("rect", { x: x - 16, y: X.y - 7 - IU.tagH, width: IU.tagW, height: IU.tagH, rx: 2, class: "eq-nameplate" }));
         if (!thumb) {
-          label(box, `H${k + 1}`, { x: cx - 34 + IU.tagW / 2, y: H.y + 8 + IU.tagBase, size: IU.tag, anchor: "middle", cls: "t-val" });
-          label(box, `X${k + 1}`, { x: cx + 4 + IU.tagW / 2, y: X.y - 7 - IU.tagH + IU.tagBase, size: IU.tag, anchor: "middle", cls: "t-val" });
+          label(box, `H${k + 1}`, { x: h - 14 + IU.tagW / 2, y: H.y + 8 + IU.tagBase, size: IU.tag, anchor: "middle", cls: "t-val" });
+          label(box, `X${k + 1}`, { x: x - 16 + IU.tagW / 2, y: X.y - 7 - IU.tagH + IU.tagBase, size: IU.tag, anchor: "middle", cls: "t-val" });
         }
       });
       // The enclosure: a front face with the cut-away window, the top and the louvred side.
@@ -254,7 +265,7 @@ export default {
       box.append(svg("ellipse", { cx: KO.x, cy: KO.y, rx: 9, ry: 15, class: "eq-device" }));
       box.append(svg("rect", { x: -8, y: enter[2] - 7, width: 8, height: enter[0] - enter[2] + 14, rx: 1, class: "eq-device" }));
       const hid = group(box, { class: `wires sys-${sec}` });
-      turn.forEach((ty, k) => {
+      turn.slice(0, xx.length).forEach((ty, k) => {
         hid.append(svg("polyline", { points: `${C.x + C.w},${ty} ${KO.x - 4},${KO.y - 6 + 6 * k}`, class: `wire w-${ph[k]}`, "stroke-width": 2, "stroke-dasharray": "4 3", fill: "none" }));
       });
       // The runs outside sit apart from the unit's own outline, so words can sit beside the unit: the primary
@@ -262,12 +273,12 @@ export default {
       const outP = group(g, { class: `wires sys-${pri}` });
       out.priTop = -112;
       const drop = [-36, -28, -20];
-      enter.forEach((ey, k) => {
+      enter.slice(0, hx.length).forEach((ey, k) => {
         outP.append(svg("polyline", { points: `${drop[k]},${out.priTop} ${drop[k]},${ey} -8,${ey}`, class: `wire w-${ph[k]}`, "stroke-width": 6, fill: "none" }));
       });
       const out2 = group(g, { class: `wires sys-${sec}` });
       const rise = [446, 452, 458];
-      out.secOut = [0, 1, 2].map((k) => {
+      out.secOut = xx.map((_, k) => {
         const ky = KO.y - 6 + 6 * k, y = -80 + 6 * k;
         out2.append(svg("polyline", { points: `${KO.x + 4},${ky} ${rise[k]},${ky} ${rise[k]},${y} ${U.w + U.dx + 50},${y}`, class: `wire w-${ph[k]}`, "stroke-width": 7, fill: "none" }));
         return y;
@@ -362,9 +373,9 @@ export default {
       put(P.plateSmall, `${i.primary_voltage_v} V to ${i.secondary_voltage_v} V · ${d.three ? "3-phase" : "1-phase"}`);
       clear(P.held);
       if (d.held) stateShape(P.held, "hold", { x: U.w - 24, y: 58, size: 26 });
-      put(P.priWords, tall ? `${i.primary_voltage_v} V primary, in low on the left` : `${i.primary_voltage_v} V primary, in low on the left, onto H1 H2 H3`);
+      put(P.priWords, tall ? `${i.primary_voltage_v} V primary, in low on the left` : `${i.primary_voltage_v} V primary, in low on the left, onto ${P.hNames}`);
       put(P.loadWords, tall ? `${d.amps} ${UNIT[d.basis] || ""}` : `${d.amps} ${UNIT[d.basis] || ""} load at ${d.volts} V`);
-      put(P.loadNote, tall ? "load" : "X1 X2 X3, out low through the side");
+      put(P.loadNote, tall ? "load" : `${P.xNames}, out low through the side`);
       put(P.loadNote2, `${d.volts} V`);
 
       const G = P.gauge;
@@ -382,7 +393,7 @@ export default {
         attr(P.fill, { width: 0 });
         attr(P.spare, { width: 0 });
         attr(P.end, { visibility: "hidden" });
-        marks.push({ x: G.x, text: `${d.loadText} load: no size picked`, anchor: "start" });
+        marks.push({ x: G.x, text: d.loadText ? `${d.loadText} load: no size picked` : "No load figure: no size picked", anchor: "start" });
       }
       P.gaugeWords.forEach((w, n) => {
         const m = marks[n];

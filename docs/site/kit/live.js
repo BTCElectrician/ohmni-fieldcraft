@@ -55,8 +55,10 @@ export function connect({ bundle, assets, kind, name, workerUrl = "worker.mjs", 
         resolveReady();
         emit("ready", { ms: msg.ms });
         pump();
-      } else if (msg.type === "failed") fail(msg.error);
-      else if (msg.type === "result" && busy && busy.id === msg.id) {
+      } else if (msg.type === "failed") {
+        const why = String(msg.error).trim().replace(/[^.!?]$/, "$&.");
+        fail(`The calculator could not load: ${why} Check your connection and reload the page.`);
+      } else if (msg.type === "result" && busy && busy.id === msg.id) {
         const job = busy;
         busy = null;
         const ms = performance.now() - job.sent;

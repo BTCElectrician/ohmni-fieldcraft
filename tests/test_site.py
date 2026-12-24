@@ -895,6 +895,177 @@ def test_no_scene_shows_an_answer_softer_than_the_tools_own_checks():
     assert not problems, f"{len(problems)} settings out of {counted}:\n  " + "\n  ".join(problems[:20])
 
 
+# ---------- every choice the form offers is drawn in whole words ----------
+# The knobs reach only part of a job. The form reaches the rest: every menu word, every yes or no, a box left
+# blank, a long name, a row added or taken away. Whatever the calculator accepts, the picture has to draw, and
+# no word on it may be a gap in the code ("undefined", "NaN", "null").
+
+_WORDS_JS = _SCENE_JS[: _SCENE_JS.index("(async () =>")] + r"""
+(async () => {
+  const job = JSON.parse(fs.readFileSync(0, "utf8"));
+  const out = [];
+  const BROKEN = /\b(?:undefined|NaN|null|Infinity)\b|\[object|(?<!\.)\.\.(?!\.)/;
+  for (const [file, cases] of Object.entries(job)) {
+    const scene = (await import(url.pathToFileURL(path.resolve(file)).href)).default;
+    for (const layout of ["wide", "tall"]) {
+      const [w, h] = layout === "tall" && scene.tall ? scene.tall : scene.size;
+      const root = new El("g");
+      const update = scene.build({ svg: new El("svg"), root, layout, w, h, thumb: false });
+      for (const c of cases) {
+        const frame = { inputs: c.inputs, result: c.result, previous: null, thumb: false, moving: false, layout, sweep: null };
+        try {
+          update(frame);
+          const head = scene.headline(frame);
+          const words = [...root.all().filter((n) => n.tagName === "text" && shown(n)).map((n) => n.textContent),
+            scene.caption ? scene.caption(frame) : "", `${head.value} ${head.unit || ""}`, head.says || "", scene.describe(frame)];
+          const bad = words.find((t) => BROKEN.test(t));
+          if (bad !== undefined) out.push(`${file} ${layout}, ${c.label}: ${JSON.stringify(bad.slice(Math.max(0, bad.search(BROKEN) - 60), bad.search(BROKEN) + 60))}`);
+          const marks = root.all().flatMap((n) => [...n.attrs].filter(([k, v]) => /undefined|NaN|Infinity/.test(v)).map(([k]) => `${n.tagName} ${k}`));
+          if (marks.length) out.push(`${file} ${layout}, ${c.label}: drawn at no place (${marks[0]})`);
+        } catch (e) { out.push(`${file} ${layout}, ${c.label}: threw ${e.message}`); }
+      }
+    }
+  }
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
+"""
+
+
+def _form_choices(start, menus):
+    """The card's job with one box of the form changed at a time, as (what changed, inputs)."""
+    out = []
+
+    def add(label, path, value):
+        inputs = copy.deepcopy(start)
+        here = inputs
+        for step in path[:-1]:
+            here = here[step]
+        if value is _GONE:
+            del here[path[-1]]
+        else:
+            here[path[-1]] = value
+        out.append((label, inputs))
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                here = (*path, key)
+                name = ".".join(str(p) for p in here)
+                add(f"{name} blank", here, _GONE)
+                for word in menus.get(key, []):
+                    if word != value:
+                        add(f"{name} {word}", here, word)
+                if isinstance(value, bool):
+                    add(f"{name} {not value}", here, not value)
+                elif value in ("yes", "no") and key not in menus:
+                    add(f"{name} {'no' if value == 'yes' else 'yes'}", here, "no" if value == "yes" else "yes")
+                elif key == "name":
+                    add(f"{name} long", here, "Lights, receptacles and the whole front of house, east wing and dock")
+                walk(value, here)
+        elif isinstance(node, list) and node and isinstance(node[0], dict):
+            name = ".".join(str(p) for p in path)
+            for i in range(len(node)):
+                walk(node[i], (*path, i))
+                if len(node) > 1:
+                    add(f"{name} without row {i + 1}", path, node[:i] + node[i + 1:])
+            add(f"{name} with a row added", path, [*node, copy.deepcopy(node[-1])])
+
+    walk(start, ())
+    for key, words in menus.items():
+        if key not in start:
+            for word in words:
+                out.append((f"{key} {word}", {**copy.deepcopy(start), key: word}))
+    return out
+
+
+_GONE = object()
+
+_ADDED = "alternatives.0.boundaries.0."
+# Jobs that once broke a picture and take more than one box to reach: the boxes that differ from the card's job.
+_WHOLE_JOBS = {
+    "commercial-addition": {
+        "over the ceiling with the verdict withheld":
+            {_ADDED + "baseline_demand_includes_existing_group_and_other_loads_unchanged_confirmed": False},
+    },
+    "transformer-capacity": {
+        "a single-phase unit": {"system": "single_phase", "voltage_basis": "across_single_phase_load",
+                                "secondary_voltage_v": "240", "load.system": "single_phase",
+                                "load.voltage_basis": "across_single_phase_load", "load.voltage_v": "240",
+                                "load.value": "100"},
+        "a load typed with a decimal": {"load.value": "175.5"},
+    },
+    "conduit-fill": {
+        "a third kind of wire": {"conductors.2": {"size": "12", "count": 3, "insulation": "THHN", "compact": False}},
+    },
+    "pv-circuit": {
+        "an inverter output circuit": {"circuit": "inverter output", "inverter_output_amps": 32, "inverters": 1,
+                                       "isc_amps": _GONE, "strings": _GONE},
+    },
+    "ess-interconnection": {
+        "no breaker sizes given": {"sources.0.breaker_amps": _GONE, "sources.1.breaker_amps": _GONE},
+    },
+    "ev-fleet-demand": {
+        "a single-phase yard": {
+            "phase": 1, "volts": 240, "other_load_amps": 0, "management": {"setpoint_amps": 300},
+            "charger_groups": [{"name": "L2", "count": 10, "kind": "level 2", "phase": 1, "volts": 240,
+                                "nameplate_input_amps": 40}]},
+    },
+    "motor-circuit": {
+        "wire in kcmil": {"hp": 100, "nameplate_fla": 270},
+        "wire in parallel sets": {"hp": 500, "volts": 460, "nameplate_fla": 580},
+    },
+    "wire-derating": {
+        "no load given": {"continuous_amps": _GONE, "noncontinuous_amps": _GONE},
+        "a pipe just off a sunny roof": {"rooftop_in_sun": "yes", "height_above_roof_in": 0.5},
+    },
+}
+
+
+def _changed(start, boxes):
+    """The card's job with these boxes set, each named by its path; one past the end of a list adds a row."""
+    inputs = copy.deepcopy(start)
+    for name, value in boxes.items():
+        *path, last = [int(p) if p.isdigit() else p for p in name.split(".")]
+        here = inputs
+        for step in path:
+            here = here[step]
+        if value is _GONE:
+            here.pop(last, None)
+        elif isinstance(here, list) and last == len(here):
+            here.append(value)
+        else:
+            here[last] = value
+    return inputs
+
+
+def test_every_choice_in_the_form_is_drawn_without_gaps():
+    manifest, bridge = _manifest(), _bridge()
+    by_tool = {c["tool"]: c for c in _cards() if c.get("tool")}
+    jobs, counted = {}, 0
+    for path in _SCENES:
+        name = path.stem
+        tool = manifest["tools"][name]
+        cases = []
+        start = _start(by_tool[name])
+        whole = [(label, _changed(start, boxes)) for label, boxes in _WHOLE_JOBS.get(name, {}).items()]
+        for label, inputs in [*_form_choices(start, tool.get("menus") or {}), *whole]:
+            result = json.loads(bridge.run_tool(tool["kind"], name, json.dumps(inputs)))
+            assert result.get("ok") or label not in _WHOLE_JOBS.get(name, {}), f"{name}, {label}: the calculator refused it"
+            if result.get("ok"):
+                cases.append({"label": label, "inputs": inputs, "result": result})
+        jobs[str(path.relative_to(ROOT))] = cases
+        counted += len(cases)
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the live pictures are checked where it is.")
+    done = subprocess.run([node, "-e", _WORDS_JS], input=json.dumps(jobs), cwd=str(ROOT), capture_output=True, text=True,
+                          encoding="utf-8", timeout=300, check=False)
+    assert done.returncode == 0, done.stderr
+    found = json.loads(done.stdout)
+    assert counted > 10 * len(_SCENES), f"only {counted} settings ran"
+    assert not found, f"{len(found)} broken of {counted}:\n  " + "\n  ".join(found[:40])
+
+
 # ---------- a job link, a printed calculation sheet and offline use (docs/site/kit, docs/site/sw.js) ----------
 
 # Loads site.js the way the page does, then the kit's ES modules, and runs the jobs it is given.
@@ -1280,6 +1451,37 @@ def test_the_instrument_wires_link_sheet_and_offline_through_its_api():
     # It leads with the answer on screen, and is dated by the reader's own clock.
     assert "answer: picture ? picture.answer : null" in sheet and "answer: said" in instrument
     assert "toISOString" not in sheet
+
+
+def test_the_page_never_leaves_an_older_job_on_screen():
+    """Each of these once left the picture, the strip or a slider speaking for a job that was no longer there."""
+    kit = SITE / "kit"
+    instrument = (kit / "instrument.js").read_text(encoding="utf-8")
+    site = (SITE / "site.js").read_text(encoding="utf-8")
+
+    def body(start, end="\n  }\n", text=instrument):
+        assert text.count(start) == 1, start
+        return text.split(start)[1].split(end)[0]
+
+    # Run on a job the calculator refuses shows the refusal, not a picture of nothing.
+    run = body('ctx.on("run", ({ inputs, result }) => {\n    touch();', "\n  });")
+    assert run.index("overtake()") < run.index("if (!result.ok) { refused(result); markSweep(); return; }") < run.index("draw(")
+    # Reset drops every answer still on its way, and a sweep that was about to start for the job before.
+    assert "overtake()" in body("function showStart() {")
+    assert all(f"clearTimeout({timer})" in body("function overtake() {") for timer in ("pendingTimer", "settleTimer"))
+    assert "clearTimeout(sweepTimer)" in body("function markSweep() {")
+    assert "if (key === run.key) { clearTimeout(sweepTimer);" in body("function scheduleSweep(inputs) {")
+    # One frame back is all a scene needs; a chain of them would hold every job ever drawn.
+    assert "{ ...last, previous: null }" in instrument
+    # A slider made for one row goes grey once that row is gone, and never moves the row that took its place.
+    assert "ctx.form.kept(path)" in body("function adrift(path, inputs) {")
+    assert "born === Number(i)" in site and site.count("told();") == 2
+    # A thumb scrolling past the strip changes nothing; the browser takes the swipe and cancels the touch.
+    assert "pointercancel" in body("function stripPointer(event) {")
+    assert re.search(r"\.strip \{[^}]*touch-action: pan-y", (SITE / "site.css").read_text(encoding="utf-8"))
+    # A job link pasted over the open card is opened.
+    assert re.search(r'"hashchange", \(\) => \{ if \(readsAJob\(location\.hash\)\) location\.reload\(\)',
+                     (kit / "share.js").read_text(encoding="utf-8"))
 
 
 def test_the_sheet_names_inputs_with_units_and_links_to_the_public_site():

@@ -269,57 +269,6 @@ function make(tag, attrs, text) {
   return node;
 }
 
-/**
- * A "Send this job" control: the phone's share sheet when there is one, else copy to the clipboard,
- * else the link shown to copy by hand. Returns an element holding the button, a one-line note that
- * anyone with the link sees the numbers in it, and a place for the link. `getInputs` returns the
- * inputs to send (the ones that produced the answer on screen). `element.button` is the button.
- */
-export function shareButton({ tool, getInputs, example, bundle, title, label = "Send this job" }) {
-  const box = make("div", { class: "fc-share" });
-  const button = make("button", { type: "button", class: "quiet" }, label);
-  const note = make("p", { class: "fc-share-note" }, "Anyone with the link sees the numbers in it.");
-  const said = make("p", { class: "fc-share-said", role: "status", "aria-live": "polite" });
-  const shown = make("input", { type: "text", class: "fc-share-link", readonly: "", "aria-label": "Link to this job", hidden: "" });
-  box.append(button, note, said, shown);
-  box.button = button;
-
-  button.addEventListener("click", async () => {
-    let url;
-    try {
-      url = jobUrl(tool, getInputs(), example, { bundle });
-    } catch (error) {
-      said.textContent = `The link could not be made: ${error.message}`;
-      return;
-    }
-    said.textContent = "";
-    shown.hidden = true;
-    const data = { title: title || document.title, url };
-    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-      try {
-        await navigator.share(data);
-        said.textContent = "Sent.";
-        return;
-      } catch (error) {
-        if (error && error.name === "AbortError") return; // closed the share sheet: nothing to say
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      said.textContent = "Link copied. Paste it into a text or an email.";
-      return;
-    } catch {
-      // No clipboard here (an older browser or a page without permission): show the link instead.
-    }
-    shown.value = url;
-    shown.hidden = false;
-    shown.focus();
-    shown.select();
-    said.textContent = "Copy this link and paste it into a text or an email.";
-  });
-  return box;
-}
-
 // ---------- on a card page: the instrument's "Send" button and the note about an opened link ----------
 
 function readsAJob(hash) {
@@ -339,6 +288,10 @@ export function mount(api) {
       history.replaceState(history.state, "", location.pathname + location.search);
     }
   }, { once: true });
+
+  // A job link for this same card pasted into the open page changes only the part after the #, which the
+  // browser does not load again: load it, so the page never keeps the old numbers under a new link.
+  globalThis.addEventListener?.("hashchange", () => { if (readsAJob(location.hash)) location.reload(); });
 
   // "Reload to use it" (kit/offline.js): the person's job goes in the address so the new version opens on it.
   document.addEventListener("spellbook:before-reload", () => {

@@ -108,7 +108,8 @@ const TALL = {
 function slotsFor(n, r) {
   const most = Number.isFinite(r.most) ? r.most + 2 : 0;
   const fewest = Number.isFinite(r.fewest) ? r.fewest + 1 : 0;
-  return Math.max(12, Math.min(KNOB_MAX + 2, Math.max(n + 2, most, fewest)));
+  // The string itself always fits, even typed in past the knob's top; the limits' marks only up to it.
+  return Math.max(12, n + 2, Math.min(KNOB_MAX + 2, Math.max(most, fewest)));
 }
 
 export default {
@@ -159,7 +160,7 @@ export default {
       `${i.modules_in_series} modules in series.`,
       `Coldest morning ${i.coldest.ambient_c} C: ${r.vocCold} a module, open circuit, ${r.highWords} for the string, against ${r.limitWords}, ${r.limitName}: ${STATE_WORDS[r.coldState]}.`,
       `Hottest afternoon ${i.hottest.ambient_c} C, cells ${r.rise} over the air: ${r.vmpHot} a module, ${r.lowWords} for the string, against the ${num(i.mppt_min_volts)} V MPPT low end: ${STATE_WORDS[r.hotState]}.`,
-      `${r.perString}.`,
+      `${r.perString.charAt(0).toUpperCase()}${r.perString.slice(1)}.`,
     ].join(" ");
   },
 
@@ -437,6 +438,7 @@ export default {
       // with its check's shape. Nudged apart so they never print over each other.
       const HALO = "paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round";
       const halo = (node, extra = "") => { if (node) node.setAttribute("style", `${HALO}${extra ? `; ${extra}` : ""}`); return node; };
+      const used = [];
       if (!thumb) {
         const tags = [
           { v: Math.min(V(r.high), vLen), text: `${r.highWords} cold`, figure: r.highWords, blue: true, state: r.coldState },
@@ -445,7 +447,6 @@ export default {
         // Wide: each figure sits just off its leader, on a row no limit line runs through.
         const lineYs = [r.limit, Number(i.mppt_max_volts) || null, lo, r.code && r.code.volts, r.module]
           .filter((q) => q && q <= vTop).map((q) => P(0, V(q))[1]);
-        const used = [];
         tags.forEach((t, k) => {
           if (!tall) {
             const ly = P(0, t.v)[1];
@@ -517,7 +518,7 @@ export default {
           p.marks.append(svg("line", { x1: 14, y1: y1 - 6, x2: 40, y2: y1 - 6, style: { stroke: "var(--ink)", "stroke-width": 2.6 } }));
           label(p.marks, `Has to stay under ${r.limitWords}`, { x: 48, y: y1, size: F.fine, cls: "t-val", max: L.w - 60 });
           p.marks.append(svg("rect", { x: 14, y: y2 - 13, width: 26, height: 13, style: { fill: "color-mix(in srgb, var(--pass) 12%, transparent)", stroke: "var(--ink)", "stroke-width": 1.2, "stroke-dasharray": "5 3" } }));
-          label(p.marks, `MPPT window ${num(lo)}${i.mppt_max_volts ? ` to ${num(i.mppt_max_volts)}` : " and up,"} V`, { x: 48, y: y2, size: F.fine, cls: "t-note", max: L.w - 60 });
+          label(p.marks, `MPPT window ${num(lo)}${i.mppt_max_volts ? ` to ${num(i.mppt_max_volts)} V` : " V and up"}`, { x: 48, y: y2, size: F.fine, cls: "t-note", max: L.w - 60 });
           p.marks.append(svg("rect", { x: 14, y: y3 - 13, width: 26, height: 13, style: { fill: "url(#hatch-off)", stroke: "var(--ink-2)", "stroke-width": 1 } }));
           label(p.marks, "Under its low end: no tracking", { x: 48, y: y3, size: F.fine, cls: "t-note", max: L.w - 60 });
         } else {
@@ -539,11 +540,13 @@ export default {
           // The governing limit above its line; why it governs is in the answer panel.
           const [x0, y0] = P(L.s0 + 8, V(r.limit));
           halo(label(p.marks, `Has to stay under ${r.limitWords}`, { x: x0, y: y0 - 7, size: F.val, cls: "t-name", max: Math.max(room, 200) }));
-          // Any other limit on the sheet (the code limit or the module's rating), at the right end of its line.
+          // Any other limit on the sheet (the code limit or the module's rating), at the right end of its line, or
+          // at the left end when one of the string's own figures is written there.
           for (const t of lim) {
             const y = P(0, V(t.v))[1];
             if (Math.abs(y - y0) < 30) continue;   // too close to the governing words; the line still shows
-            halo(label(p.marks, t.text, { x: sEnd - 10, y: y - 5, size: F.fine, anchor: "end", cls: "t-note" }));
+            const taken = used.some((b) => Math.abs(b - (y - 5)) < 17);
+            halo(label(p.marks, t.text, { x: taken ? L.s0 + 8 : sEnd - 10, y: y - 5, size: F.fine, anchor: taken ? "start" : "end", cls: "t-note" }));
           }
           // What the hatched band under the low end means: at the foot of the band, or under its line when
           // the string's own figure sits at the foot.
@@ -766,7 +769,7 @@ export default {
       setLabel(rows[0], "Inverter");
       if (rows[1]) {
         setLabel(rows[1], `Max DC input ${num(i.inverter_max_dc_volts)} V`);
-        setLabel(rows[2], `MPPT ${num(i.mppt_min_volts)}${i.mppt_max_volts ? ` to ${num(i.mppt_max_volts)}` : " and up,"} V`);
+        setLabel(rows[2], `MPPT ${num(i.mppt_min_volts)}${i.mppt_max_volts ? ` to ${num(i.mppt_max_volts)} V` : " V and up"}`);
       }
 
       const slots = slotsFor(n, r);

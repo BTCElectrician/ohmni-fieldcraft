@@ -115,8 +115,6 @@ export function num(value, { digits = 0, min = 0, sig } = {}) {
   return x.toLocaleString("en-US", options);
 }
 
-// SIZED is for a tool that sizes something and has nothing to pass or fail. NOT CHECKED is for a check
-// that could have been made and was not.
 // The words with "a" or "an" in front, by how a figure is read aloud: an 80 A, an 18,000 A, a 110 A. The same
 // rule as article() in src/ohmni_calc/core.py.
 export function article(said, cap = false) {
@@ -128,6 +126,8 @@ export function article(said, cap = false) {
   return `${cap ? "A" : "a"}${an ? "n" : ""} ${words}`;
 }
 
+// SIZED is for a tool that sizes something and has nothing to pass or fail. NOT CHECKED is for a check
+// that could have been made and was not.
 export const STATE_WORDS = { pass: "PASS", marginal: "MARGINAL", hold: "HOLD", fail: "FAIL", refused: "REFUSED", none: "NOT CHECKED", sized: "SIZED" };
 
 const WARNINGS = ["fail", "hold", "marginal"];
@@ -227,7 +227,7 @@ export function tween(node, target, frame, ms = 200) {
   const start = globalThis.performance.now();
   const tick = (t) => {
     if (stop) return;
-    const k = Math.min(1, (t - start) / ms);
+    const k = Math.max(0, Math.min(1, (t - start) / ms));  // a frame's time can fall just before start
     const e = 1 - (1 - k) ** 3;
     for (const key of Object.keys(target)) node.setAttribute(key, String(from[key] + (target[key] - from[key]) * e));
     if (k < 1) globalThis.requestAnimationFrame(tick); else tweens.delete(node);
@@ -245,7 +245,7 @@ export function tweenValue(key, from, to, frame, onStep, ms = 200) {
   const start = globalThis.performance.now();
   const tick = (t) => {
     if (stop) return;
-    const k = Math.min(1, (t - start) / ms);
+    const k = Math.max(0, Math.min(1, (t - start) / ms));  // a frame's time can fall just before start
     onStep(from + (to - from) * (1 - (1 - k) ** 3));
     if (k < 1) globalThis.requestAnimationFrame(tick); else tweens.delete(key);
   };
@@ -1031,10 +1031,6 @@ export function pulse(parent, { cls = "" } = {}) {
 
 // ---------- checking that no words collide ----------
 
-// overlaps(svgElement) lists words that print over each other or run past the sheet's edges, measured on
-// screen. Run it in the page on a drawn picture: Spellbook.instrument.checkLabels() does it for every knob
-// at both ends, wide and tall. Each finding is { kind: "overlap" | "edge", a, b }.
-// True when a word is drawn with a halo: a stroke of at least 2.5 px painted beneath its fill.
 /**
  * Words drawn smaller than `floor` px where they are read: on screen, or, with `rescale`, at another width
  * of the same drawing (the printed sheet). A foreman reads a phone outdoors; 11 px is the least. Returns
@@ -1061,6 +1057,9 @@ function haloed(text) {
   return /^stroke/.test(cs.paintOrder || "") && cs.stroke !== "none" && parseFloat(cs.strokeWidth) >= 2.5;
 }
 
+// overlaps(svgElement) lists words that print over each other or run past the sheet's edges, measured on
+// screen. Run it in the page on a drawn picture: Spellbook.instrument.checkLabels() does it for every knob
+// at both ends, wide and tall. Each finding is { kind: "overlap" | "edge", a, b }.
 export function overlaps(drawing, { pad = 0.5, step = 1.5 } = {}) {
   const sheet = drawing.getBoundingClientRect();
   // Shown: not hidden by itself or by any group it sits in, and with a size on screen.

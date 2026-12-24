@@ -39,7 +39,7 @@ def calculate(request: CommercialAdditionInput) -> dict:
                                         'before_largest_motor_a': display(max(before, default=D(0))),
                                         'after_largest_motor_a': display(max(after))}
                     else:
-                        reasons.append('Complete ordinary motor group, same-voltage balance,430.6 motor or430.122(D) drive-input current basis and exclusion of bypass, factory combination equipment, special duty or demand exceptions are not confirmed.')
+                        reasons.append('Complete ordinary motor group, same-voltage balance, 430.6 motor or 430.122(D) drive-input current basis and exclusion of bypass, factory combination equipment, special duty or demand exceptions are not confirmed.')
                 elif boundary.supplied_demand_delta_va is not None:
                     delta = D(boundary.supplied_demand_delta_va)
                     if boundary.demand_delta_applicability_confirmed is not True or not boundary.demand_delta_source_ref:

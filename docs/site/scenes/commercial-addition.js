@@ -31,8 +31,11 @@ function read(frame) {
   const mg = res.motor_group || {};
   // Drawn smallest to largest, the new motor last, so the biggest existing motor stands next to the new one
   // and the 25% crosses no other motor's conductors when it moves.
-  const existing = (box.motor_group.existing_rating_current_a || []).map(String).sort((x, y) => Number(x) - Number(y));
-  const added = (box.motor_group.added_rating_current_a || []).map(String);
+  // A figure the tool or the form left out stays null, never the word "null" or "undefined".
+  const text = (v) => (v == null ? null : String(v));
+  const given = box.motor_group || {};
+  const existing = (given.existing_rating_current_a || []).map(String).sort((x, y) => Number(x) - Number(y));
+  const added = (given.added_rating_current_a || []).map(String);
   const all = [...existing.map((a) => ({ a, isNew: false })), ...added.map((a) => ({ a, isNew: true }))];
   // Which drawn motor carries the 25%: the one whose current is the largest the tool reports, an existing one on
   // a tie, so the allowance stays where it was unless a new motor is strictly bigger.
@@ -45,12 +48,13 @@ function read(frame) {
   return {
     volts: String(box.voltage_ll_v), existing, added, all, beforeAt, afterAt,
     handover: beforeAt >= 0 && afterAt >= 0 && beforeAt !== afterAt,
-    before: String(mg.before_required_a), after: String(mg.after_required_a), delta: String(mg.delta_required_a),
-    bigBefore: String(mg.before_largest_motor_a), bigAfter: String(mg.after_largest_motor_a),
-    line: String(res.balanced_addition_equivalent_line_current_a),
-    baseConnected: String(box.baseline_connected_va), addConnected: String(frame.inputs.alternatives[0].added_connected_va),
-    baseDemand: String(box.baseline_demand_va), demandDelta: String(res.demand_delta_va),
-    demandAfter: String(res.demand_after_or_sensitivity_va), ceiling: box.capacity_limit_va == null ? null : String(box.capacity_limit_va),
+    grouped: res.motor_group != null,
+    before: text(mg.before_required_a), after: text(mg.after_required_a), delta: text(mg.delta_required_a),
+    bigBefore: text(mg.before_largest_motor_a), bigAfter: text(mg.after_largest_motor_a),
+    line: text(res.balanced_addition_equivalent_line_current_a),
+    baseConnected: text(box.baseline_connected_va), addConnected: text(frame.inputs.alternatives[0].added_connected_va),
+    baseDemand: text(box.baseline_demand_va), demandDelta: text(res.demand_delta_va),
+    demandAfter: text(res.demand_after_or_sensitivity_va), ceiling: box.capacity_limit_va == null ? null : String(box.capacity_limit_va),
     margin: res.capacity_margin_va == null ? null : String(res.capacity_margin_va),
     exceeds, reasons: res.reasons || [],
   };
@@ -166,7 +170,7 @@ export default {
   // The foreman's real question: the largest new motor this feeder takes, everything else as set.
   sweep: {
     path: `${PATH}.motor_group.added_rating_current_a.0`, label: "New motor full-load current", unit: "A", min: 5, max: 100, step: 1,
-    y: (frame) => Number(read(frame).demandAfter),
+    y: (frame) => { const v = read(frame).demandAfter; return v === null ? NaN : Number(v); },
     yLabel: "Feeder demand after", yUnit: "VA",
     limit: (frame) => { const c = read(frame).ceiling; return c === null ? null : Number(c); },
     limitLabel: "Ceiling", limitUnit: "VA",
@@ -176,6 +180,10 @@ export default {
   headline(frame) {
     const r = read(frame);
     const st = stateOf(r);
+    // No motor group from the tool: nothing to show but its reasons.
+    if (!r.grouped) {
+      return { value: "Held", unit: "", says: `the tool did not work out the motor group, so there is no demand verdict: ${r.reasons.join(" ")}`, state: st };
+    }
     const moved = r.handover ? `the new ${r.bigAfter} A motor took the 25% from the ${r.bigBefore} A one` : `the 25% stays on the ${r.bigBefore} A motor`;
     const verdict = r.reasons.length ? "The tool withheld the demand verdict; see its reasons."
       : r.exceeds === true ? `Feeder demand goes over the ${va(r.ceiling)} VA ceiling, so it fails: ask the engineer.`
@@ -190,7 +198,8 @@ export default {
   caption(frame) {
     const r = read(frame);
     return "Motor group: every motor's full-load current (Table 430.250, 460 V column) plus one 25% on the biggest, worked before and after; the change is the difference. " +
-      `Connected load rises only ${va(r.addConnected)} VA; the demand change is worked from the group's current. ` +
+      (r.addConnected === null ? "The demand change is worked from the group's current. "
+        : `Connected load rises only ${va(r.addConnected)} VA; the demand change is worked from the group's current. `) +
       "The bars share one amp scale and the demand bar one VA scale; the motor drawings are not to scale. " +
       "The ceiling is the permissible demand the engineer established, not the breaker or bus rating. A study, not an approval.";
   },
@@ -198,11 +207,18 @@ export default {
   describe(frame) {
     const r = read(frame);
     const olds = r.existing.map((a) => `${a} A`).join(" and ");
-    return `${article(r.volts, true)} V feeder serves existing motors of ${olds}; a new ${r.added.map((a) => `${a} A`).join(" and ")} motor is added. ` +
+    const start = `${article(r.volts, true)} V feeder serves existing motors of ${olds}; a new ${r.added.map((a) => `${a} A`).join(" and ")} motor is added. `;
+    const withheld = r.reasons.length ? ` The tool withheld the demand verdict: ${r.reasons.join(" ")}` : "";
+    if (!r.grouped) return `${start}The tool did not work out the motor group.${withheld}`;
+    const today = r.baseDemand === null ? "not given" : `${va(r.baseDemand)} VA`;
+    const judged = r.reasons.length ? "." : r.exceeds === true ? ": over, so it fails; ask the engineer."
+      : r.exceeds === false ? ": under it." : ".";
+    return start +
       `The motor group goes from ${r.before} A to ${r.after} A, up ${r.delta} A. ` +
       (r.handover ? `The new motor is now the biggest, so the extra 25% moves onto it. ` : `The biggest motor is still the ${r.bigBefore} A one, so the 25% stays there. `) +
-      `Feeder demand goes from ${va(r.baseDemand)} VA to ${va(r.demandAfter)}` +
-      (r.ceiling ? ` against a ceiling of ${va(r.ceiling)} VA: ${r.exceeds ? "over, so it fails; ask the engineer." : "under it."}` : ".");
+      (r.demandAfter === null ? `Feeder demand today ${today}; the demand after is withheld.`
+        : `Feeder demand goes from ${today} to ${va(r.demandAfter)}` + (r.ceiling ? ` against a ceiling of ${va(r.ceiling)} VA${judged}` : ".")) +
+      withheld;
   },
 
   build(stage) {
@@ -300,88 +316,95 @@ export default {
       }
 
       // ----- the motor group, before and after, on one amp scale -----
-      const total = Math.max(Number(r.after), Number(r.before));
-      const scale = B.w / total;
-      const sumOf = (list) => list.reduce((t, m) => t + Number(m.a), 0);
-      // The 25% block's width is what the tool's group current has left over after the motors' own currents:
-      // drawing geometry only, never written as a figure.
-      const capBefore = Math.max(0, Number(r.before) - sumOf(r.all.filter((m) => !m.isNew))) * scale;
-      const capAfter = Math.max(0, Number(r.after) - sumOf(r.all)) * scale;
-      const row = (y, motors, capAt, capW, { mistake = false } = {}) => {
-        let x = B.x;
-        const top = B.labelsAbove ? y + 8 : y - B.h + 8;
-        motors.forEach((m, k) => {
-          const w = Number(m.a) * scale;
-          dyn.parts.append(svg("rect", { x, y: top, width: Math.max(1, w), height: B.h,
-            style: { ...(m.isNew ? FILL.new : FILL.old), ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
-          if (w > 44 && !thumb) label(dyn.parts, `${m.a} A`, { x: x + w / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: w - 6 });
-          x += w;
-          if (k === capAt && capW > 0) {
-            dyn.parts.append(svg("rect", { x, y: top, width: capW, height: B.h, style: { ...FILL.cap, ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
-            if (capW > 46 && !thumb) label(dyn.parts, "+25%", { x: x + capW / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: capW - 4 });
-            x += capW;
-          }
-        });
-        return { end: x, top };
-      };
-      // Each row puts the biggest motor first with its 25% right after it, so the eye sees where the 25% sits.
-      const order = (list, at) => (at >= 0 ? [list[at], ...list.filter((_, k) => k !== at)] : list);
-      const olds = r.all.filter((m) => !m.isNew);
-      const rowWords = tall ? ["Before", "After", "The common mistake"] : ["Before", "After", "Mistake"];
-      const before = row(B.rows[0], order(olds, r.beforeAt), 0, capBefore);
-      const after = row(B.rows[1], order(r.all, r.afterAt), 0, capAfter);
-      const rowLabel = (k, text) => {
-        if (thumb) return;
-        if (B.labelsAbove) label(dyn.words, text, { x: B.labelX, y: B.rows[k], size: F.val, cls: "t-name", max: 240 });
-        else label(dyn.words, text, { x: B.labelX, y: B.rows[k] - 2, size: F.val, cls: "t-name", max: B.x - B.labelX - 10 });
-      };
-      rowLabel(0, rowWords[0]);
-      rowLabel(1, rowWords[1]);
-      const endY = (o) => o.top + B.h / 2 + 6;
-      label(dyn.words, `${r.before} A`, { x: before.end + 8, y: endY(before) + (thumb ? 6 : 0), size: F.val, cls: "t-val", max: thumb ? 240 : 90 });
-      label(dyn.words, `${r.after} A`, { x: after.end + 8, y: endY(after) + (thumb ? 6 : 0), size: F.val + 2, cls: "t-big", max: thumb ? 260 : 100 });
-      // The rise, as a bracket from the before total to the after total.
-      // A short dashed drop from the before total to the top of the after bar, in the gap between the rows only,
-      // so it crosses no word (wide; on the phone the row's words sit in that gap).
-      if (!B.labelsAbove) dyn.lines.append(svg("line", { x1: before.end, y1: before.top + B.h, x2: before.end, y2: after.top, class: "sym-line sym-fine", style: { "stroke-dasharray": "3 3" } }));
-      dyn.lines.append(svg("line", { x1: after.end, y1: after.top - 4, x2: after.end, y2: after.top + B.h + 4, class: "sym-line" }));
-      if (!thumb) {
-        const own = r.added.length === 1 ? r.added[0] : null;
-        const exact = own !== null && Number(r.delta) === Number(own);
-        const why = own === null ? "" : exact ? "just its own amps"
-          : Number(r.delta) > Number(own) ? `more than its own ${own} A` : "";
-        if (B.labelsAbove) {
-          label(dyn.words, why ? `up ${r.delta} A: ${why}` : `up ${r.delta} A`, { x: B.labelX + L.upX, y: B.rows[1], size: F.fine, cls: "t-note dim-words", max: L.w - B.labelX - L.upX - 10 });
-        } else {
-          label(dyn.words, `up ${r.delta} A`, { x: B.side, y: endY(after) - 8, size: F.val, cls: "t-val", max: WIDE.w - B.side - 10 });
-          if (why) label(dyn.words, why, { x: B.side, y: endY(after) + 10, size: F.fine, cls: "t-note", max: WIDE.w - B.side - 10 });
-        }
-      }
-      // The common mistake, only when the 25% should have moved: left on the old motor, the group comes up short.
-      if (r.handover && !thumb) {
-        rowLabel(2, rowWords[2]);
-        const wrong = row(B.rows[2], [...order(olds, r.beforeAt), ...r.all.filter((m) => m.isNew)], 0, capBefore, { mistake: true });
-        const short = svg("rect", { x: wrong.end, y: wrong.top, width: Math.max(0, after.end - wrong.end), height: B.h, fill: "url(#hatch-hold)",
-          style: { stroke: "var(--hold)", "stroke-width": 1.4 } });
-        dyn.parts.append(short);
-        dyn.lines.append(svg("line", { x1: after.end, y1: after.top + B.h, x2: after.end, y2: wrong.top, class: "sym-line sym-fine", style: { "stroke-dasharray": "3 3" } }));
-        // What the mistake costs: it counts only the new motor's own amps as the rise. Both figures are the
-        // tool's or the inputs'; no total is worked out here.
-        const own = r.added.length === 1 ? r.added[0] : null;
-        if (own !== null) {
-          label(dyn.words, `${r.before} A + ${own} A`, { x: after.end + 8, y: endY(wrong), size: F.val, cls: "t-val", max: B.labelsAbove ? L.sumMax || 120 : B.side - after.end - 12 });
+      // Only when the tool worked it out; withheld, the rows say so and draw nothing.
+      if (!r.grouped) {
+        const max = L.w - B.labelX - 20;
+        lines("The tool did not work out the motor group: see its reasons in the worksheet.", F.val, max)
+          .forEach((t, k) => label(dyn.words, t, { x: B.labelX, y: B.rows[0] + k * (F.val + 7), size: F.val, cls: "t-name", max }));
+      } else {
+        const total = Math.max(Number(r.after), Number(r.before));
+        const scale = B.w / total;
+        const sumOf = (list) => list.reduce((t, m) => t + Number(m.a), 0);
+        // The 25% block's width is what the tool's group current has left over after the motors' own currents:
+        // drawing geometry only, never written as a figure.
+        const capBefore = Math.max(0, Number(r.before) - sumOf(r.all.filter((m) => !m.isNew))) * scale;
+        const capAfter = Math.max(0, Number(r.after) - sumOf(r.all)) * scale;
+        const row = (y, motors, capAt, capW, { mistake = false } = {}) => {
+          let x = B.x;
+          const top = B.labelsAbove ? y + 8 : y - B.h + 8;
+          motors.forEach((m, k) => {
+            const w = Number(m.a) * scale;
+            dyn.parts.append(svg("rect", { x, y: top, width: Math.max(1, w), height: B.h,
+              style: { ...(m.isNew ? FILL.new : FILL.old), ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
+            if (w > 44 && !thumb) label(dyn.parts, `${m.a} A`, { x: x + w / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: w - 6 });
+            x += w;
+            if (k === capAt && capW > 0) {
+              dyn.parts.append(svg("rect", { x, y: top, width: capW, height: B.h, style: { ...FILL.cap, ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
+              if (capW > 46 && !thumb) label(dyn.parts, "+25%", { x: x + capW / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: capW - 4 });
+              x += capW;
+            }
+          });
+          return { end: x, top };
+        };
+        // Each row puts the biggest motor first with its 25% right after it, so the eye sees where the 25% sits.
+        const order = (list, at) => (at >= 0 ? [list[at], ...list.filter((_, k) => k !== at)] : list);
+        const olds = r.all.filter((m) => !m.isNew);
+        const rowWords = tall ? ["Before", "After", "The common mistake"] : ["Before", "After", "Mistake"];
+        const before = row(B.rows[0], order(olds, r.beforeAt), 0, capBefore);
+        const after = row(B.rows[1], order(r.all, r.afterAt), 0, capAfter);
+        const rowLabel = (k, text) => {
+          if (thumb) return;
+          if (B.labelsAbove) label(dyn.words, text, { x: B.labelX, y: B.rows[k], size: F.val, cls: "t-name", max: 240 });
+          else label(dyn.words, text, { x: B.labelX, y: B.rows[k] - 2, size: F.val, cls: "t-name", max: B.x - B.labelX - 10 });
+        };
+        rowLabel(0, rowWords[0]);
+        rowLabel(1, rowWords[1]);
+        const endY = (o) => o.top + B.h / 2 + 6;
+        label(dyn.words, `${r.before} A`, { x: before.end + 8, y: endY(before) + (thumb ? 6 : 0), size: F.val, cls: "t-val", max: thumb ? 240 : 90 });
+        label(dyn.words, `${r.after} A`, { x: after.end + 8, y: endY(after) + (thumb ? 6 : 0), size: F.val + 2, cls: "t-big", max: thumb ? 260 : 100 });
+        // The rise, as a bracket from the before total to the after total.
+        // A short dashed drop from the before total to the top of the after bar, in the gap between the rows only,
+        // so it crosses no word (wide; on the phone the row's words sit in that gap).
+        if (!B.labelsAbove) dyn.lines.append(svg("line", { x1: before.end, y1: before.top + B.h, x2: before.end, y2: after.top, class: "sym-line sym-fine", style: { "stroke-dasharray": "3 3" } }));
+        dyn.lines.append(svg("line", { x1: after.end, y1: after.top - 4, x2: after.end, y2: after.top + B.h + 4, class: "sym-line" }));
+        if (!thumb) {
+          const own = r.added.length === 1 ? r.added[0] : null;
+          const exact = own !== null && Number(r.delta) === Number(own);
+          const why = own === null ? "" : exact ? "just its own amps"
+            : Number(r.delta) > Number(own) ? `more than its own ${own} A` : "";
           if (B.labelsAbove) {
-            label(dyn.words, `counts ${article(own)} A rise; the group rises ${r.delta} A`, { x: B.labelX, y: wrong.top + B.h + 22, size: F.fine, cls: "t-note", max: 440 });
+            label(dyn.words, why ? `up ${r.delta} A: ${why}` : `up ${r.delta} A`, { x: B.labelX + L.upX, y: B.rows[1], size: F.fine, cls: "t-note dim-words", max: L.w - B.labelX - L.upX - 10 });
           } else {
-            label(dyn.words, `counts ${article(own)} A rise;`, { x: B.side, y: endY(wrong) - 8, size: F.val, cls: "t-val", max: WIDE.w - B.side - 10 });
-            label(dyn.words, `the group rises ${r.delta} A`, { x: B.side, y: endY(wrong) + 11, size: F.fine, cls: "t-note", max: WIDE.w - B.side - 10 });
+            label(dyn.words, `up ${r.delta} A`, { x: B.side, y: endY(after) - 8, size: F.val, cls: "t-val", max: WIDE.w - B.side - 10 });
+            if (why) label(dyn.words, why, { x: B.side, y: endY(after) + 10, size: F.fine, cls: "t-note", max: WIDE.w - B.side - 10 });
+          }
+        }
+        // The common mistake, only when the 25% should have moved: left on the old motor, the group comes up short.
+        if (r.handover && !thumb) {
+          rowLabel(2, rowWords[2]);
+          const wrong = row(B.rows[2], [...order(olds, r.beforeAt), ...r.all.filter((m) => m.isNew)], 0, capBefore, { mistake: true });
+          const short = svg("rect", { x: wrong.end, y: wrong.top, width: Math.max(0, after.end - wrong.end), height: B.h, fill: "url(#hatch-hold)",
+            style: { stroke: "var(--hold)", "stroke-width": 1.4 } });
+          dyn.parts.append(short);
+          dyn.lines.append(svg("line", { x1: after.end, y1: after.top + B.h, x2: after.end, y2: wrong.top, class: "sym-line sym-fine", style: { "stroke-dasharray": "3 3" } }));
+          // What the mistake costs: it counts only the new motor's own amps as the rise. Both figures are the
+          // tool's or the inputs'; no total is worked out here.
+          const own = r.added.length === 1 ? r.added[0] : null;
+          if (own !== null) {
+            label(dyn.words, `${r.before} A + ${own} A`, { x: after.end + 8, y: endY(wrong), size: F.val, cls: "t-val", max: B.labelsAbove ? L.sumMax || 120 : B.side - after.end - 12 });
+            if (B.labelsAbove) {
+              label(dyn.words, `counts ${article(own)} A rise; the group rises ${r.delta} A`, { x: B.labelX, y: wrong.top + B.h + 22, size: F.fine, cls: "t-note", max: 440 });
+            } else {
+              label(dyn.words, `counts ${article(own)} A rise;`, { x: B.side, y: endY(wrong) - 8, size: F.val, cls: "t-val", max: WIDE.w - B.side - 10 });
+              label(dyn.words, `the group rises ${r.delta} A`, { x: B.side, y: endY(wrong) + 11, size: F.fine, cls: "t-note", max: WIDE.w - B.side - 10 });
+            }
           }
         }
       }
 
       // ----- the feeder demand against the ceiling, on one VA scale -----
       const vals = [Number(r.baseDemand), Number(r.demandAfter), r.ceiling ? Number(r.ceiling) : 0];
-      const top = Math.max(...vals) * 1.06;
+      const top = Math.max(...vals) * 1.06 || 1;
       const gs = G.w / top;
       const gx = (v) => G.x + Number(v) * gs;
       const y0 = G.barY;
@@ -391,7 +414,10 @@ export default {
       dyn.parts.append(svg("rect", { x: G.x, y: y0, width: baseEnd - G.x, height: G.h, "data-keep-clear": "the demand bar", style: { fill: "var(--ink-2)" } }));
       dyn.parts.append(svg("rect", { x: baseEnd, y: y0, width: Math.max(0, afterEnd - baseEnd), height: G.h, style: FILL.new }));
       if (cap !== null && afterEnd > cap) {
-        dyn.parts.append(svg("rect", { x: cap, y: y0, width: afterEnd - cap, height: G.h, fill: "url(#hatch-fail)", style: { stroke: "var(--fail)", "stroke-width": 1.6 } }));
+        // Over the ceiling is a failure only when the tool judged it; a withheld verdict is hatched as a hold.
+        const held = r.reasons.length > 0;
+        dyn.parts.append(svg("rect", { x: cap, y: y0, width: afterEnd - cap, height: G.h, fill: held ? "url(#hatch-hold)" : "url(#hatch-fail)",
+          style: { stroke: held ? "var(--hold)" : "var(--fail)", "stroke-width": 1.6 } }));
       }
       if (cap !== null) {
         dyn.lines.append(svg("line", { x1: cap, y1: y0 - 14, x2: cap, y2: y0 + G.h + 8, style: { stroke: "var(--fail)", "stroke-width": 3 } }));
@@ -399,12 +425,14 @@ export default {
       }
       if (!thumb) {
         const under = y0 + G.h + 22;
-        const today = `today ${va(r.baseDemand)} VA`, afterText = `after: ${va(r.demandAfter)}`;
+        const today = r.baseDemand === null ? "today: not given" : `today ${va(r.baseDemand)} VA`, afterText = `after: ${r.demandAfter === null ? "withheld" : va(r.demandAfter)}`;
         label(dyn.words, today, { x: G.x, y: under, size: F.fine, cls: "t-note", max: Math.max(80, baseEnd - G.x - 6) });
         // Keep the after figure clear of today's when the addition is small: a rough text width, pixels only.
         const wide = (t) => t.length * F.fine * 0.56;
         const afterX = Math.max(afterEnd, G.x + Math.min(wide(today), Math.max(80, baseEnd - G.x - 6)) + 14 + wide(afterText));
-        label(dyn.words, `+${va(r.demandDelta)} from the group's ${r.line} A at ${r.volts} V`, { x: G.x, y: under + L.line, size: F.fine, cls: "t-note", max: tall ? 440 : G.w });
+        const change = r.demandDelta === null ? "Demand change withheld"
+          : `+${va(r.demandDelta)}${r.line === null ? "" : ` from the group's ${r.line} A at ${r.volts} V`}`;
+        label(dyn.words, change, { x: G.x, y: under + L.line, size: F.fine, cls: "t-note", max: tall ? 440 : G.w });
         label(dyn.words, afterText, { x: afterX, y: under, size: F.fine, cls: "t-val", anchor: "end", max: 200 });
       }
       // The verdict, in the words of the lesson.

@@ -77,21 +77,13 @@ function read(frame) {
   const take = stepOf("What the chargers can take");
   out.take = take ? String(take.result) : "";
   out.takeV = take ? numberIn(take.result) : null;
-  // The chargers in full, as the tool wrote them in its work: the first figure of the cut-back, or the
-  // whole of it when nothing is cut back.
-  if (take) {
-    const sub = String(take.substitution);
-    const cut = sub.match(/^([\d,.]+) x \(/);
-    out.full = cut ? `${cut[1]} kVA` : out.take;
-    out.fullV = cut ? numberIn(cut[1]) : out.takeV;
-  }
   const energy = check(r, "Energy for the night");
   if (energy) {
     const night = nightOf(r);
-    out.energy = { state: energy.state, held: night.held, comparison: night.state,
+    out.energy = { state: energy.state, held: night.held,
       detail: String(energy.detail).replace(/^Provisional comparison:\s*/, "").replace(/^MARGINAL\.\s*/, "") };
     // c. a group with no output given: the tool's own sentence, said where the losses are explained
-    const unknown = String(energy.detail).match(/[^.]*? gives no output: the charger maker's efficiency and power factor have to confirm it\./);
+    const unknown = String(energy.detail).match(/[^.]*? gives? no output: the charger maker's efficiency and power factor have to confirm it\./);
     out.unknown = unknown ? unknown[0].trim() : "";
     const settle = String(energy.detail).match(/The charger maker's efficiency and power factor settle it[^.]*\./);
     out.settle = settle ? settle[0] : "";
@@ -99,12 +91,17 @@ function read(frame) {
     const losses = energy.detail.match(/(?:Covers it: |short of |at the heavy end \(|heavy end, )([\d,.]+ kVA)/);
     out.losses = losses ? losses[1] : "";
     out.lossesV = losses ? numberIn(losses[1]) : null;
-    const short = energy.detail.match(/Short by ([\d,.]+ kW)/);
-    out.short = short ? short[1] : "";
   }
   out.xfChecks = (r.checks || []).filter((c) => /^Transformer /.test(c.name));
   out.state = worst((r.checks || []).map((c) => c.state)) || "none";
   const notChecked = String(maybe(a, ["not checked"], ""));
+  // The feeder's system, for its conductors' count and colours: single-phase when the tool worked the
+  // transformer load as V x I, as it does only for one phase.
+  const load = stepOf("Transformer, no management: the load");
+  const single = Boolean(load && String(load.formula) === "V x I / 1000");
+  const v = Number(i.volts);
+  out.wires = single ? ["a", "b"] : ["a", "b", "c"];
+  out.sys = single ? (v === 240 || v === 208 ? "240" : "plain") : v === 480 ? "480" : v === 208 ? "208" : "plain";
   out.big = (which, short) => {
     const dev = (which === "managed" ? out.mg : out.no).feeder;
     if (!dev) return [];
@@ -116,13 +113,25 @@ function read(frame) {
     if (ar) list.push(`arc energy reduction (${ar[1]})`);
     return list;
   };
-  out.groups = (i.charger_groups || []).map((g) => ({ name: String(g.name || ""), count: Number(g.count) || 0, dc: /dc/i.test(String(g.kind)),
+  // Each group's kind as the tool read it ("level 1", "level 2" or "dc fast"), from its charger step, one per group in order.
+  const kinds = steps.filter((s) => /: the charger$/.test(String(s.label)) && String(s.formula) === "as you gave it")
+    .map((s) => (String(s.substitution).match(/^[\d,]+ x (level 1|level 2|dc fast),/) || [])[1] || "");
+  out.groups = (i.charger_groups || []).map((g, k) => ({ name: String(g.name || ""), count: Number(g.count) || 0, dc: kinds[k] === "dc fast",
+    kind: kinds[k] === "level 1" ? "Level 1" : "Level 2",
     kw: g.output_kw, kva: g.nameplate_input_kva, amps: g.nameplate_input_amps, volts: g.volts }));
   out.chargers = String(maybe(a, ["chargers"], ""));
   out.assumed = (r.warnings || []).some((w) => /A transformer is assumed/.test(w));
   out.limitsNothing = (r.warnings || []).some((w) => /limits nothing/.test(w));
   return out;
 }
+
+// The colour note for each system the drawing colours; any other voltage is drawn in plain ink.
+const COLOURS = {
+  "480": "Common 480Y/277 V colours (brown, orange, yellow): local practice, not an NEC rule.",
+  "208": "Common 208Y/120 V colours (black, red, blue): local practice, not an NEC rule.",
+  "240": "Common colours for the two ungrounded conductors (black, red): local practice, not an NEC rule.",
+  plain: "Conductors in plain ink: no common colours are drawn for this voltage.",
+};
 
 // ---------- layout ----------
 // Wide: the night owns the top, full width: the yard from above and the night's bar under it. The two
@@ -155,9 +164,9 @@ const STYLE = `
 .ev3 .t-night-fail { fill: color-mix(in srgb, var(--fail) 55%, #fff); font-weight: 600; }
 .ev3 .col-rule { stroke: var(--rule); stroke-width: 1.2; }
 .ev3 .xs-ins { stroke: var(--ink); stroke-width: 0.8; }
-.ev3 .xs-ins.w-a { fill: var(--p480-a); }
-.ev3 .xs-ins.w-b { fill: var(--p480-b); }
-.ev3 .xs-ins.w-c { fill: var(--p480-c); }
+.ev3 .sys-480 .xs-ins.w-a { fill: var(--p480-a); }
+.ev3 .sys-480 .xs-ins.w-b { fill: var(--p480-b); }
+.ev3 .sys-480 .xs-ins.w-c { fill: var(--p480-c); }
 .ev3 .xs-core { fill: var(--copper); }
 .ev3 .xs-core.al { fill: var(--alum); }
 .ev3 .set-ring { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -256,12 +265,13 @@ function port(parent, cx, cy, s) {
   parent.append(svg("circle", { cx, cy, r: s, class: "port" }));
 }
 
-// One set of phase conductors, A, B and C touching, copper drawn to scale by its circular mils.
-function triplex(parent, { cx, cy, core, ins, metal }) {
-  const g = group(parent, { class: "triplex" });
+// One set of ungrounded conductors touching, A, B and C (A and B on a single-phase feeder), copper drawn to
+// scale by its circular mils, in the system's colours (kit's sys-* classes).
+function triplex(parent, { cx, cy, core, ins, metal, sys = "480", wires = ["a", "b", "c"] }) {
+  const g = group(parent, { class: `triplex sys-${sys}` });
   const r = core + ins;
-  const pts = [[0, -r * 0.62], [-r * 0.98, r * 0.55], [r * 0.98, r * 0.55]];
-  ["a", "b", "c"].forEach((w, n) => {
+  const pts = wires.length === 2 ? [[-r, 0], [r, 0]] : [[0, -r * 0.62], [-r * 0.98, r * 0.55], [r * 0.98, r * 0.55]];
+  wires.forEach((w, n) => {
     const [dx, dy] = pts[n];
     g.append(svg("circle", { cx: cx + dx, cy: cy + dy, r, class: `xs-ins w-${w}` }));
     g.append(svg("circle", { cx: cx + dx, cy: cy + dy, r: core, class: `xs-core ${metal === "aluminum" ? "al" : ""}`.trim() }));
@@ -310,14 +320,15 @@ export default {
     return "The night's bar fills to the hours the energy needs at the setpoint: the first hour from which every one of the tool's runs passes. " +
       "The tool works from average power, the kWh over the hours, as if every vehicle is plugged in the whole time and charges evenly with no taper near full. " +
       "Solid: the hours the energy needs with no losses. Light: the further hours the chargers' losses need at the tool's own figure. " +
-      "Copper to scale by its circular mils, phase conductors only, one insulation thickness. Vehicles are generic and to one scale. " +
-      `Common 480Y/277 V colours (brown, orange, yellow): local practice, not an NEC rule.${d.assumed ? " The Level 2 chargers sit behind a transformer the tool assumes and does not check (dashed)." : ""}` +
+      `Copper to scale by its circular mils, ${d.wires.length === 2 ? "ungrounded" : "phase"} conductors only, one insulation thickness. Vehicles are generic and to one scale. ` +
+      `${COLOURS[d.sys]}${d.assumed ? " The Level 2 chargers sit behind a transformer the tool assumes and does not check (dashed)." : ""}` +
       (frame.layout === "tall" && (d.big("no management", true).length || d.big("managed", true).length) ? " GFPE: ground-fault protection of equipment. AER: arc energy reduction." : "");
   },
 
   describe(frame) {
     const d = read(frame);
-    const side = (s, what) => (s && s.feeder ? `${what}: ${s.feeder.device} feeder, ${s.feeder.sets > 1 ? `${s.feeder.sets} sets of ` : ""}${s.feeder.size} ${s.feeder.metal} (${s.feeder.minimum} minimum), ${s.xf ? `${s.xf.load} of load on a ${s.xf.size} transformer${s.xf.pct ? `, ${s.xf.pct} loaded` : ""}` : ""}.` : "");
+    const side = (s, what) => (s && s.feeder ? `${what}: ${s.feeder.device} feeder, ${s.feeder.sets > 1 ? `${s.feeder.sets} sets of ` : ""}${s.feeder.size} ${s.feeder.metal} (${s.feeder.minimum} minimum)${!s.xf ? "" : s.xf.over ? `, ${s.xf.load} of load, over the list's largest transformer, ${s.xf.largest}`
+      : `, ${s.xf.load} of load on a ${s.xf.size} transformer${s.xf.pct ? `, ${s.xf.pct} loaded` : ""}`}.` : "");
     const parts = [d.chargers ? `Chargers: ${d.chargers}.` : "", side(d.no, "No management"), d.mg ? side(d.mg, `Managed at ${d.setpoint}`) : ""];
     if (d.energy) parts.push(`Energy for the night, ${STATE_WORDS[d.energy.state] || d.energy.state}: ${d.energy.detail}`);
     return parts.filter(Boolean).join(" ");
@@ -468,7 +479,7 @@ export default {
         const cy = top + R + row * hgt;
         const one = group(o.wires, { "data-keep-clear": `copper set ${n + 1}` });
         one.append(svg("circle", { cx, cy, r: R, class: "set-ring" }));
-        triplex(one, { cx, cy, core, ins, metal: s.feeder.metal });
+        triplex(one, { cx, cy, core, ins, metal: s.feeder.metal, sys: d.sys, wires: d.wires });
         if (!thumb && s.feeder.sets > 1) label(o.setNums, `set ${n + 1}`, { x: cx, y: cy + R + F.fine + 3, size: F.fine, anchor: "middle", cls: "t-note" });
       }
     }
@@ -486,7 +497,9 @@ export default {
       const lead = tall ? "At night" : "The depot at night";
       put(nightHead, given ? `${lead}: ${many} vehicles on chargers for ${num(h, { digits: 2 })} h` : `${lead}: ${many} vehicles on chargers`);
       timeLayer.setAttribute("visibility", given ? "visible" : "hidden");
-      put(nightSub, d.managed ? (tall ? `Energy management holds the feeder to ${d.setpoint}` : `An energy management system holds the feeder to ${d.setpoint} and shares it out`)
+      // A setpoint at or over every charger in full holds nothing back (the tool's warning): said so.
+      put(nightSub, d.managed && d.limitsNothing ? (tall ? `Setpoint ${d.setpoint} limits nothing` : `The ${d.setpoint} setpoint limits nothing: every charger at its full input`)
+        : d.managed ? (tall ? `Energy management holds the feeder to ${d.setpoint}` : `An energy management system holds the feeder to ${d.setpoint} and shares it out`)
         : (tall ? "No management: every charger in full" : "No energy management: every charger at its full input"));
       attr(parked, { width: Math.max(0, hx(h) - T.x0) });
       attr(leave, { x1: hx(h), x2: hx(h) });
@@ -599,7 +612,7 @@ export default {
       const top = runY + 22;
       const runX0 = Y.x + (tall ? 64 : 150);
       const runX1 = Y.x + Y.w - 6;
-      conductors(yardBits, [[runX0, runY], [runX1, runY]], { sys: "480", wires: ["a", "b", "c"], gap: 3, width: 2.4 });
+      conductors(yardBits, [[runX0, runY], [runX1, runY]], { sys: d.sys, wires: d.wires, gap: 3, width: 2.4 });
       const emsW = tall ? 56 : 132, emsH = 36;
       const ems = { x: runX0 - emsW - 8, y: runY - emsH / 2 };
       yardWords.append(svg("rect", { x: ems.x, y: ems.y, width: emsW, height: emsH, rx: 3, class: d.managed ? "ems" : "assumed" }));
@@ -629,7 +642,7 @@ export default {
         port(dcG, pX, pY, Math.max(1.6, busW * 0.07));
       }
       if (!tall) x += dcShown * lane + 16 * u;
-      else { rowY = top + busL + 18 * u; x = Y.x + 40; }
+      else { rowY = dcShown ? top + busL + 18 * u : top; x = Y.x + 40; }   // no DC lanes, no gap left for them
       const isl = { x, y: rowY + vanL + 2 * u, w: vanCols * stall, h: island };
       if (l2Shown) {
         l2G.append(svg("rect", { x: isl.x, y: isl.y, width: isl.w, height: isl.h, rx: 1.5, class: "island" }));
@@ -659,8 +672,10 @@ export default {
       }
       if (!thumb) {
         const rows = [];
-        for (const g of dc) rows.push(`${num(g.count)} DC fast, ${g.kw ? `${num(g.kw)} kW out` : ""}${g.kva ? `, ${num(g.kva)} kVA in` : ""}`);
-        for (const g of l2) rows.push(`${num(g.count)} Level 2, ${g.amps ? `${num(g.amps)} A at ${g.volts} V` : ""}`);
+        // Only the figures given: a group can be given by its kVA, its amps or its output.
+        const row = (head, parts) => [head, ...parts.filter(Boolean)].join(", ");
+        for (const g of dc) rows.push(row(`${num(g.count)} DC fast`, [g.kw ? `${num(g.kw)} kW out` : "", g.kva ? `${num(g.kva)} kVA in` : "", g.amps ? `${num(g.amps)} A at ${g.volts} V` : ""]));
+        for (const g of l2) rows.push(row(`${num(g.count)} ${g.kind}`, [g.amps ? `${num(g.amps)} A at ${g.volts} V` : "", g.kva ? `${num(g.kva)} kVA in` : "", g.kw ? `${num(g.kw)} kW out` : ""]));
         if (nDc > dcShown || nL2 > l2Shown) rows.push("not every vehicle drawn");
         const yW = Y.y + Y.h - 2;
         if (tall) rows.forEach((row, k) => label(yardWords, row, { x: Y.x + 4, y: yW - (rows.length - 1 - k) * (F.fine + 5), size: F.fine, cls: "t-night-2", max: Y.w - 8 }));

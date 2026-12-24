@@ -40,7 +40,7 @@ import re
 
 from . import chicago, methods, svg, tables
 from . import local_codes
-from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, number_from_text, register, yes_no
+from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, number_from_text, register, yes_no, article
 from .core import phase_of as core_phase_of
 
 # ---------------------------------------------------------------- what it takes
@@ -635,14 +635,14 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
            "bank under the utility floor. The study refuses a ratio over 10.",
            f"{fmt(main)} / {fla:,.1f}", f"{ratio:.1f} times")
     if ratio > m_refuse + 1e-9:
-        raise ValueError(f"A main of {fmt(main)} A is {ratio:.1f} times the {fla:,.1f} A full-load of a {fmt(kva)} kVA "
+        raise ValueError(f"A main of {fmt(main)} A is {ratio:.1f} times the {fla:,.1f} A full-load of {article(fmt(kva))} kVA "
                          "transformer. Over 10 times, one of the two is wrong. Check the transformer kVA first: a bank "
                          "of three entered as one unit reads a third, and 150 for 1500 is a dropped zero. Then the "
                          "main's rating. Ask.")
     if ratio > m_doubt + 1e-9 and not letter_checks:
         kva_doubts.append({"what": f"the {fmt(main)} A main", "ratio": ratio, "kind": "main",
                            "letter_no_z": letter_mode})
-        r.warn(f"The {fmt(main)} A main is {ratio:.1f} times the {fla:,.1f} A full-load of a {fmt(kva)} kVA "
+        r.warn(f"The {fmt(main)} A main is {ratio:.1f} times the {fla:,.1f} A full-load of {article(fmt(kva))} kVA "
                "transformer. A secondary main is sized near the full load, so the kVA is in doubt: one unit of a bank "
                "of three, or short a zero. Every interrupting check that would pass is MARGINAL. " + KVA_WAY_OUT
                + (" Give the nameplate impedance so the letter can be checked against it." if letter_mode else
@@ -833,7 +833,7 @@ def source(r: Result, src: dict, bus_motor_amps=None, *, full_motor_fallback=Fal
                     else f"{fmt(level)} kVA, {level / kva:.0f} times the kVA, "
                     + ("at or over" if level >= need_kva else "under, refused")))
             if level is not None and level < need_kva:
-                _refuse_utility(f"The letter's {fmt(sec)} A at the secondary, with a {fmt(z, 4)} percent nameplate, "
+                _refuse_utility(f"The letter's {fmt(sec)} A at the secondary, with {article(fmt(z, 4))} percent nameplate, "
                                 f"means a utility of about {level / 1000.0:,.1f} MVA at the primary, under 10 times the "
                                 f"{fmt(kva)} kVA transformer. This is outside the study input range. Check whether the letter is for "
                                 "another transformer, or the figure is a line-to-ground one.")
@@ -1203,7 +1203,7 @@ def feeder(r: Result, f: dict, where: str, src: dict, for_drop: bool = False) ->
            "secondary letter was given, over 10 is refused (this pack's own lines)",
            f"{fmt(amp75 / sets)} x {sets} / {src['fla']:,.1f}", f"{ratio:.1f} times")
     big = (f"The feeder to {where} ({wire} {mat_name(m)}) carries {fmt(amp75)} A at 75 C, {ratio:.1f} times the "
-           f"{src['fla']:,.1f} A full-load of a {fmt(src['kva'])} kVA transformer.")
+           f"{src['fla']:,.1f} A full-load of {article(fmt(src['kva']))} kVA transformer.")
     if ratio > float(_DOUBT["feeder: refused over, times transformer full-load amps"]) + 1e-9:
         raise ValueError(big + " Over 10 times, one of the two is wrong. Check the transformer kVA first: 150 for 1500 "
                          "is a dropped zero, and a bank of three entered as one unit reads a third. Then the wire size "
@@ -1829,13 +1829,13 @@ def chicago_service(r: Result, src_in: dict, main: float) -> dict:
                "and over 1,200 A is a special service (408.11, added by Chicago); whether this main is the service "
                "was not given", f"{fmt(main)} A main", "asked")
         if main > dis_cap + 1e-9:
-            r.check(name, True, f"MARGINAL. {CHI_MAIN_ASK}. If it is the service disconnect, a {fmt(main)} A main is "
+            r.check(name, True, f"MARGINAL. {CHI_MAIN_ASK}. If it is the service disconnect, {article(fmt(main))} A main is "
                     f"over the {fmt(dis_cap)} A Chicago allows for one service disconnect"
                     + (f", and over the {fmt(svc_cap)} A it allows for a service" if main > svc_cap + 1e-9 else "")
                     + f", and it fails. {chicago.requirement('service size')}.")
             lines["Chicago service size"] = f"MARGINAL: {CHI_MAIN_ASK}"
         else:
-            lines["Chicago service size"] = (f"not checked: {CHI_MAIN_ASK}. A {fmt(main)} A main is within the "
+            lines["Chicago service size"] = (f"not checked: {CHI_MAIN_ASK}. {article(fmt(main), cap=True)} A main is within the "
                                              f"{fmt(dis_cap)} A Chicago allows for one service disconnect")
         said = (f"If this {fmt(main)} A main is the service, it is over 1,200 A: "
                 + chicago.requirement("special service")[0].lower() + chicago.requirement("special service")[1:])
@@ -1849,7 +1849,7 @@ def chicago_service(r: Result, src_in: dict, main: float) -> dict:
     if main > cap + 1e-9:
         more = (f" Over {fmt(svc_cap)} A takes two or more services in Chicago, not a bigger one."
                 if main > svc_cap + 1e-9 else "")
-        r.check(name, False, f"FAIL. A {fmt(main)} A main as {kind} is over the {fmt(cap)} A Chicago allows."
+        r.check(name, False, f"FAIL. {article(fmt(main), cap=True)} A main as {kind} is over the {fmt(cap)} A Chicago allows."
                 + more + f" {chicago.requirement('service size')}.")
         lines["Chicago service size"] = f"FAIL: {fmt(main)} A is over the {fmt(cap)} A Chicago allows for {kind}"
     else:
@@ -1879,7 +1879,7 @@ def judge(r: Result, p: dict) -> None:
     wpct = p["worked_duty"] / rated * 100.0
     kind = f" {p['kind']}" if p["n_kinds"] > 1 else ""
     what = f"{amps(duty)}{kind} duty" if p["mf"] > 1 else f"{amps(duty)}{kind} high figure"
-    name = f"{p['name']}: {what} against a {amps(rated)} interrupting rating"
+    name = f"{p['name']}: {what} against {article(amps(rated))} interrupting rating"
     st = _base_state(p)
     reasons = []
     if p["gov_is_bound"] and pct > MARGIN * 100 + 1e-9:
@@ -2122,7 +2122,7 @@ def common_warnings(r: Result, src: dict, points: list) -> None:
                "the engineer confirms it.")
     ph_word = "three" if src["phase"] == 3 else "single"
     r.warn(f"I read the transformer as {fmt(src['kva'])} kVA, {src['fla']:,.1f} A full-load at {fmt(src['v'])} V "
-           f"{ph_word}-phase, with a {fmt(src['main'])} A main. Read the kVA and the impedance back digit by digit. A "
+           f"{ph_word}-phase, with {article(fmt(src['main']))} A main. Read the kVA and the impedance back digit by digit. A "
            "bank of three entered as one unit puts every figure about three times low, and a dropped zero ten.")
     r.warn("This is not an arc-flash study and gives no PPE level. A lower fault can mean a slower trip and more "
            "energy. Run arc-flash-prep to gather what the engineer needs.")

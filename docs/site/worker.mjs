@@ -5,6 +5,10 @@ import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyod
 
 const HOME = "/home/pyodide/fieldcraft";
 let ready = null;
+// Python starts loading the moment this script runs, before the page has said which card it is: the page
+// creates this worker early (site.js) while it is still fetching its own data.
+let python = loadPyodide();
+python.catch(() => {});
 let toolkit = null;
 
 function say(stage) {
@@ -51,20 +55,27 @@ async function saveBytecode(py, ns) {
 
 function start(bundle) {
   ready ??= (async () => {
+    // Each stage is posted with the worker's clock, so the page can show (and a maintainer can time)
+    // where the start-up goes: python, engine (downloaded), unpacked, bytecode, import, imported.
     say("python");
-    const py = await loadPyodide();
-    say("engine");
-    const [zip, bridge] = await Promise.all([
+    const zipping = Promise.all([
       fetchOk(`py/fieldcraft.zip?v=${bundle}`).then((r) => r.arrayBuffer()),
       fetchOk(`py/bridge.py?v=${bundle}`).then((r) => r.text()),
     ]);
+    zipping.catch(() => {});
+    const py = await (python ??= loadPyodide());
+    say("engine");
+    const [zip, bridge] = await zipping;
     py.unpackArchive(zip, "zip", { extractDir: HOME });
+    say("unpacked");
     const ns = py.globals.get("dict")();
     py.runPython(`import sys\nsys.dont_write_bytecode = False\nsys.path.insert(0, "${HOME}")\n${bridge}`, { globals: ns });
     ns.get("settle_sources")(HOME);
     await restoreBytecode(py, ns, bundle);
+    say("bytecode");
     say("import");
     py.runPython("import ohmni_calc", { globals: ns });
+    say("imported");
     return { py, ns };
   })();
   return ready;
@@ -99,6 +110,7 @@ self.onmessage = async (event) => {
     if (msg.type === "init") {
       ready = null; // let the page try again
       toolkit = null;
+      python = null;
     }
     self.postMessage({ type: msg.type === "init" ? "failed" : "result", id: msg.id,
       error: String(error && error.message ? error.message : error) });

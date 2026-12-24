@@ -7,7 +7,7 @@ from . import chicago, methods, svg, tables
 from . import local_codes
 from . import core
 from .calc_power import current_from_kva, input_kva, power_factor_input
-from .core import Result, edge_pct, fmt, need, register
+from .core import Result, edge_pct, fmt, need, register, article
 
 tables.TABLES.setdefault("continuous_load_factor", {
     "basis": "rule",
@@ -627,7 +627,7 @@ def continuous_load(inputs: dict) -> Result:
         r.step("Wiring method", "NM or UF cable is held to 60 C (believed to match 334.80 and 340.80)",
                "not given", "same wire in raceway, MC, or NM cable")
     if main and not wire:
-        r.warn(f"No single {mat} wire in the table is protected by a {fmt(wire_dev)} A device here. Run parallel "
+        r.warn(f"No single {mat} wire in the table is protected by {article(fmt(wire_dev))} A device here. Run parallel "
                "sets, and size them with wire-derating.")
     mins = []
     if not blocked and circuit is not None and abs(circuit - dev) > 1e-9:
@@ -686,10 +686,10 @@ def continuous_load(inputs: dict) -> Result:
         r.step(f"Continuous load against {pct} of the circuit", f"breaker / {k:g}",
                f"{fmt(rating)} / {k:g}", f"{rating / k:.1f} A line; continuous is {cont:.2f} A")
         if nonc_over:
-            r.check(f"The {fmt(nonc)} A non-continuous load alone on a {fmt(rating)} A circuit", False,
+            r.check(f"The {fmt(nonc)} A non-continuous load alone on {article(fmt(rating))} A circuit", False,
                     f"{fmt(nonc)} A is over {fmt(rating)} A before a single continuous load goes on. Splitting the "
                     "continuous loads will not fix it. The circuit is too small for the non-continuous load.")
-            pics.append(("fail", f"{fmt(nonc)} A non-continuous alone is over a {fmt(rating)} A circuit"))
+            pics.append(("fail", f"{fmt(nonc)} A non-continuous alone is over {article(fmt(rating))} A circuit"))
         fits100 = (not ok and rated is None and not nonc_over and cont + nonc <= rating + 1e-9)
         # short check, 2026-11-20: decided by what it feeds, not by size (100 A breakers listed for 100 percent
         # exist). One load or a feeder with the label unread: MARGINAL. A multi-outlet branch circuit out of a
@@ -705,11 +705,11 @@ def continuous_load(inputs: dict) -> Result:
         if low100:
             detail += (f" If the breaker and its enclosure are both listed for 100 percent continuous duty, it "
                        f"carries {fmt(cont + nonc)} A and fits. Read the label and tell me; most are not.")
-        r.check(f"{sized_txt} A sized load on a {fmt(rating)} A circuit", ok or hint100, detail)
+        r.check(f"{sized_txt} A sized load on {article(fmt(rating))} A circuit", ok or hint100, detail)
         if hint100:
             pics.append(("marginal", f"fits only on gear listed for 100%: read the label"))
         elif not ok:
-            pics.append(("fail", f"{sized_txt} A sized is over a {fmt(rating)} A circuit"))
+            pics.append(("fail", f"{sized_txt} A sized is over {article(fmt(rating))} A circuit"))
         if count is not None and not nonc_over and not (multi and lighting and rating > 50):
             sp = _split(count, each, nonc, rating, k)
             if sp is None:
@@ -717,7 +717,7 @@ def continuous_load(inputs: dict) -> Result:
                 r.step("Most of these on one circuit", f"breaker / ({k:g} x amps each), round down",
                        f"{fmt(rating)} / ({k:g} x {fmt(each, 3)})", "0")
                 if alone_over:
-                    r.warn(f"One of these at {fmt(each, 3)} A is over a {fmt(rating)} A circuit by itself. "
+                    r.warn(f"One of these at {fmt(each, 3)} A is over {article(fmt(rating))} A circuit by itself. "
                            "Splitting will not help; it needs a bigger circuit.")
             else:
                 r.step("Most of these on a circuit with the non-continuous load",
@@ -730,7 +730,7 @@ def continuous_load(inputs: dict) -> Result:
                 same = sp["each"] == sp["one"]
                 if mode == "each" or (mode is None and same):
                     if nonc_full:
-                        r.warn(f"The {fmt(nonc)} A non-continuous load leaves no room on a {fmt(rating)} A circuit "
+                        r.warn(f"The {fmt(nonc)} A non-continuous load leaves no room on {article(fmt(rating))} A circuit "
                                f"for even one of these at {fmt(each, 3)} A. Put the non-continuous load on its own "
                                "circuit, or go bigger, and run it again.")
                     else:
@@ -785,7 +785,7 @@ def continuous_load(inputs: dict) -> Result:
                    + rating_list + ".",
             "ten": "A 10 A circuit to more than one outlet may feed only the loads 210.23(A), NEC 2023, lists, and "
                    "never a receptacle outlet (believed to match 210.18 Exception No. 2 and 210.23(A), NEC 2023).",
-            "limited": f"A {fmt(rating)} A circuit to more than one outlet may feed only certain loads (believed to "
+            "limited": f"{article(fmt(rating), cap=True)} A circuit to more than one outlet may feed only certain loads (believed to "
                        "match 210.23(B) and 210.23(C)): at 30 A, fixed lighting with heavy-duty lampholders outside a "
                        "dwelling, or utilization equipment; at 40 and 50 A, cooking appliances fastened in place, or "
                        "outside a dwelling fixed lighting with heavy-duty lampholders, infrared heat, or other "
@@ -874,13 +874,13 @@ def continuous_load(inputs: dict) -> Result:
         if w_:
             local_codes.uses(size=w_, material=material, use="branch", picked=True, where="this circuit",
                              answer_key="wire" + (f" {lab}" if lab else ""), circuit="power")
-            answer["wire" + (f" {lab}" if lab else "")] = f"{_sz(w_)} {mat} at {c_} on a {fmt(wire_dev)} A device"
+            answer["wire" + (f" {lab}" if lab else "")] = f"{_sz(w_)} {mat} at {c_} on {article(fmt(wire_dev))} A device"
     for lab, (w_, a_, c_, l_) in mins:
         if w_:
             local_codes.uses(size=w_, material=material, use="branch", offer=True, where="the minimum device",
                              answer_key="wire on the minimum device" + (f" {lab}" if lab else ""), circuit="power")
             answer["wire on the minimum device" + (f" {lab}" if lab else "")] = \
-                (f"{_sz(w_)} {mat} at {c_} on a {dev} A device"
+                (f"{_sz(w_)} {mat} at {c_} on {article(str(dev))} A device"
                  + (" for qualified nonlighting industrial use only" if dev_kind == "over50" else "")
                  + (f" ({a_} A, depends on the next size up rule)" if l_ else ""))
     if chicago_lines:
@@ -929,7 +929,7 @@ def _figure(cont, nonc, sized, rating, dev, ok, count, each, k, pics, split_line
     # every FAIL and MARGINAL the worksheet has; green only for a clean pass
     vy = 428
     if not pics:
-        c.verdict(x0, vy, True, f"fits a {fmt(rating)} A circuit")
+        c.verdict(x0, vy, True, f"fits {article(fmt(rating))} A circuit")
     else:
         state, text = next((p for p in pics if p[0] == "fail"), pics[0])
         if state == "fail":

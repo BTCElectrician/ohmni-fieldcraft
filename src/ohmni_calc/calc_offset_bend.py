@@ -6,7 +6,7 @@ import re
 
 from . import chicago, svg, methods, tables
 from . import local_codes
-from .core import Result, feet_inches, fmt, inches, need, number_from_text, register
+from .core import Result, feet_inches, fmt, inches, need, number_from_text, register, article
 
 KINDS = {
     "offset": "offset",
@@ -320,11 +320,11 @@ def offset_bend(inputs: dict) -> Result:
             need_d = _depth_two_bends(rad, angle)
             top = math.floor(_steepest(depth, rad) * 2) / 2
             if saddle3:
-                return (f"A {inches(depth)} saddle is too low for a 45 and two 22-1/2s at a radius of {inches(rad)}: "
+                return (f"{article(inches(depth), cap=True)} saddle is too low for a 45 and two 22-1/2s at a radius of {inches(rad)}: "
                         f"the bends take {inches(need_d)} of rise by themselves. Go over it with a four-point "
                         f"saddle at {fmt(top, 1)} degrees or less.")
             works = next((a for a in WORKING_ANGLES if a <= top), None)
-            return (f"A {inches(depth)} {what} at {_deg(angle)} degrees cannot be bent at a radius of {inches(rad)}: "
+            return (f"{article(inches(depth), cap=True)} {what} at {_deg(angle)} degrees cannot be bent at a radius of {inches(rad)}: "
                     f"two bends take {inches(need_d)} by themselves. Bend {fmt(top, 1)} degrees or less" +
                     (f"; {_deg(works)} works." if works else "."))
         fit = _fit(r, "Bend radius room", lambda R: depth >= _depth_two_bends(R, angle) - 1e-9, [unknown],
@@ -507,7 +507,7 @@ def offset_bend(inputs: dict) -> Result:
         r.warn("The center mark goes on the bender's saddle mark (the notch or teardrop), not the arrow. Bend it "
                "to 45. The outer marks go on the arrow at 22-1/2, bent the other way.")
         r.warn(f"2-1/2 and 3/16 are the field numbers on most benders. With sharp bends the hump only rises "
-               f"{inches(peak)} on a {inches(h)} height, and the bend radius takes a little more. Measure to the "
+               f"{inches(peak)} on {article(inches(h))} height, and the bend radius takes a little more. Measure to the "
                "top of what you cross and add your air, or bump the outer bends a hair past 22-1/2.")
         r.answer = {"marks": f"center {inches(m1)}, then {inches(m2)} and {inches(m3)} from the end",
                     "spread each side": inches(spread), "total shrink": inches(total),
@@ -547,7 +547,7 @@ def offset_bend(inputs: dict) -> Result:
                                  "cast on the user's bender (input 'takeup', inches). Do not guess.")
             takeup = table_row[0]
             r.use_table("emt_bender_takeup_in")
-            r.warn(f"The take-up is a typical value for a {ts} inch EMT hand bender, not yours. Read the number "
+            r.warn(f"The take-up is a typical value for {article(str(ts))} inch EMT hand bender, not yours. Read the number "
                    "cast on your bender's shoe and give it to me as takeup if it differs.")
         takeup = inch_input(inputs, "takeup", *RANGES["takeup"]) if his_takeup else float(takeup)
         gain_known = gain not in (None, "")
@@ -564,14 +564,14 @@ def offset_bend(inputs: dict) -> Result:
         else:
             gain_disp = None
         gain_hi = takeup        # a 90's gain is 0.43 R + OD, always under its take-up of about R + OD/2
-        typical = (f"gain {gain_disp:g} is the pack's typical figure for a {ts} inch EMT bender, not yours"
+        typical = (f"gain {gain_disp:g} is the pack's typical figure for {article(str(ts))} inch EMT bender, not yours"
                    if not gain_known and gain_disp is not None else "")
         m1 = s_h - takeup
         r.step("Mark 1: stub mark from the end", "stub height - take-up", f"{s_h:g} - {takeup:g}", _tape(m1))
         if m1 > 0:
             r.check("Stub is taller than the take-up", True, f"{inches(s_h)} stub, {inches(takeup)} take-up.")
         else:
-            text = (f"A {inches(s_h)} stub is {'shorter than' if m1 < 0 else 'the same as'} the {inches(takeup)} "
+            text = (f"{article(inches(s_h), cap=True)} stub is {'shorter than' if m1 < 0 else 'the same as'} the {inches(takeup)} "
                     "take-up. That bender cannot make it. Cut the stub down after the bend, or use a smaller shoe.")
             r.check("Stub is taller than the take-up", False, text)
             outcomes.append(("fail", text, f"{inches(s_h)} stub is not taller than the take-up"))
@@ -579,7 +579,7 @@ def offset_bend(inputs: dict) -> Result:
         marks = [(1, m1)]
         gain_u = (("g", gain_val, gain_val, "", "", "") if gain_known else
                   ("g", 0.0, gain_hi, "What gain is cast on your bender? Give gain.", "the bender's gain",
-                   f"That counts the most gain a {inches(gain_hi)} take-up bender can have."))
+                   f"That counts the most gain {article(inches(gain_hi))} take-up bender can have."))
         r.step("Each leg of a 90 holds at least", "bend radius to the centerline + half the pipe's outside diameter",
                f"{rad_u[2]:g} + {od_lo:g} / 2" + ("" if rad_u[1] == rad_u[2] and od_lo == od_hi else
                                                 f" up to {rad_u[1]:g} + {od_hi:g} / 2"),
@@ -593,7 +593,7 @@ def offset_bend(inputs: dict) -> Result:
                 g_said = "" if what == "stub" else (
                     f", {inches(v['g'])} gain" if v["g"] > 0 else ", no gain counted")
                 return (f"The {what} is {inches(leg) if leg >= 0 else '-' + inches(-leg)} to the back of the 90 "
-                        f"on a {inches(stick)} piece{g_said}, against the {inches(room)} the bend itself takes "
+                        f"on {article(inches(stick))} piece{g_said}, against the {inches(room)} the bend itself takes "
                         f"at a radius of {inches(v['R'])}.")
             res = _fit(r, name, lambda g, R, od: leg_of(g) >= R + od / 2 - 1e-9, [gain_u, rad_u, od_u],
                        says, says, short)
@@ -623,7 +623,7 @@ def offset_bend(inputs: dict) -> Result:
                    "stub. Mark on the arrow, bend to a true 90, and check it with a level on the stub, not by eye.")
             r.answer = {"mark": f"{inches(m1)} from the end", "take-up": inches(takeup),
                         "long leg to the back of the 90": leg_said}
-            headline = f'Mark at {inches(m1)} from the end for a {inches(s_h)} stub'
+            headline = f'Mark at {inches(m1)} from the end for {article(inches(s_h))} stub'
             sub = f"{inches(s_h)} stub, {pipe_desc}, take-up {inches(takeup)}. Mark measured from the end."
         else:
             b2b = inch_input(inputs, "back_to_back", *RANGES["back_to_back"])

@@ -8,7 +8,7 @@ import math
 from . import chicago, svg, methods, tables
 from . import local_codes
 from . import insulation as ins_reader
-from .core import edge_pct, Result, fmt, need, register, yes_no
+from .core import edge_pct, Result, fmt, need, register, yes_no, article
 
 TRADE_SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2", "2-1/2", "3", "3-1/2", "4", "5", "6"]
 
@@ -278,7 +278,7 @@ def conduit_fill(inputs: dict) -> Result:
             od = need(c, "od_in", float, minimum=0.05, maximum=3.0)
             floor = OD_FLOOR_FACTOR * tables.bare_diameter_in(size)
             if od < floor:
-                raise ValueError(f"od_in on row {i + 1} is {od} in, thinner than the metal of a {size} wire (about "
+                raise ValueError(f"od_in on row {i + 1} is {od} in, thinner than the metal of {article(str(size))} wire (about "
                                  f"{floor:.3f} in even compacted). Read it back: inches, the whole diameter, not the "
                                  "radius or millimeters.")
             top = 3 * tables.bare_diameter_in(size) + 0.25
@@ -451,7 +451,7 @@ def conduit_fill(inputs: dict) -> Result:
     if show_thin and T["geo_work"] != F["geo_work"]:
         r.step("Do they lay in the bore at the thin end", "the same, at the smaller diameter", T["geo_work"], T["geo"])
 
-    name = (f"{chosen} inch {kind} at {edge_pct(F['pct'], (limit,), 1)}% against a {limit:.0f}% limit, and the wires "
+    name = (f"{chosen} inch {kind} at {edge_pct(F['pct'], (limit,), 1)}% against {article(format(limit, '.0f'))}% limit, and the wires "
             "across the bore")
     up = f" The smallest {kind} that works is {smallest} inch." if smallest and smallest != chosen else ""
     pic_why = ""

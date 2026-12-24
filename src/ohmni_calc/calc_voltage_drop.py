@@ -26,7 +26,7 @@ from . import chicago, methods, svg, tables
 from . import local_codes
 from .calc_continuous_load import TERMINAL_RULE, UF_USES, chicago_uf_use, term_col, terminal_marking
 from .calc_power import power_factor_input
-from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, phase_of, register, yes_no
+from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, phase_of, register, yes_no, article
 
 EXAMPLE = {
     "system": "3ph",
@@ -785,14 +785,14 @@ def voltage_drop(inputs: dict) -> Result:
                     + (f"At {_pf_word(lo_pf)} it is {pc(lo_p)}%, at the worst power factor ({_pf_short(hi_pf)}) it is "
                        f"{pc(hi_p)}%." if hi_d is not None else f"At {_pf_word(lo_pf)} it is at least {pc(lo_p)}%."))
     if drop_state == "pass":
-        r.check(f"{pc(hi_p)}% drop against a {fmt(target)}% target", True,
+        r.check(f"{pc(hi_p)}% drop against {article(fmt(target))}% target", True,
                 "Under the target" + (" at the worst power factor." if pf_open else "."))
     elif drop_state == "fail":
-        r.check(f"{pc(lo_p)}% drop against a {fmt(target)}% target", False,
+        r.check(f"{pc(lo_p)}% drop against {article(fmt(target))}% target", False,
                 "Over the target" + (" even at the power factor that gives the least drop" if pf_open else "")
                 + ". Go up a size, add a set, or shorten the run.")
     else:
-        r.check(f"Drop against a {fmt(target)}% target: {pc(lo_p)}% to "
+        r.check(f"Drop against {article(fmt(target))}% target: {pc(lo_p)}% to "
                 f"{f'{pc(hi_p)}%' if hi_p is not None else 'no top end in this pack'}", True,
                 "MARGINAL. " + " ".join(asks))
 

@@ -1,0 +1,112 @@
+{
+ "inputs": {
+  "conduit_type": "EMT",
+  "trade_size": "1-1/2",
+  "conductors": [
+   {
+    "size": "1/0",
+    "count": 4,
+    "insulation": "THHN",
+    "compact": false
+   },
+   {
+    "size": "6",
+    "count": 1,
+    "insulation": "THHN",
+    "compact": false
+   }
+  ],
+  "nipple": false
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Conduit fill",
+  "answer": {
+   "pipe": "1-1/2 inch EMT",
+   "fill": "38.9%",
+   "limit": "40%",
+   "fits": "yes",
+   "smallest pipe that works": "1-1/2 inch EMT",
+   "wire count": 5,
+   "counted": "every wire listed, grounds included",
+   "not checked": "pulling tension and jamming in the bends (pulling-tension), ampacity derating (wire-derating), and local amendments"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Conduit fill\">\n<title>Conduit fill</title>\n<desc>1-1/2 inch EMT, looking into the end of the pipe Wire sizes drawn to scale. The packing is a picture. The percent and the fit across the bore are the test.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Conduit fill</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">1-1/2 inch EMT, looking into the end of the pipe</text>\n<circle cx=\"250.0\" cy=\"300.0\" r=\"182.0\" fill=\"#8a97a5\" stroke=\"#16283c\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<circle cx=\"250.0\" cy=\"300.0\" r=\"170.0\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<circle cx=\"248.3\" cy=\"384.2\" r=\"51.3\" fill=\"#1570EF\" stroke=\"#16283c\" stroke-width=\"1\" opacity=\"0.9\"/>\n<circle cx=\"248.3\" cy=\"384.2\" r=\"31.8\" fill=\"#b5651d\" stroke=\"none\" stroke-width=\"0\" opacity=\"0.95\"/>\n<circle cx=\"349.4\" cy=\"357.8\" r=\"51.3\" fill=\"#1570EF\" stroke=\"#16283c\" stroke-width=\"1\" opacity=\"0.9\"/>\n<circle cx=\"349.4\" cy=\"357.8\" r=\"31.8\" fill=\"#b5651d\" stroke=\"none\" stroke-width=\"0\" opacity=\"0.95\"/>\n<circle cx=\"149.2\" cy=\"356.9\" r=\"51.3\" fill=\"#1570EF\" stroke=\"#16283c\" stroke-width=\"1\" opacity=\"0.9\"/>\n<circle cx=\"149.2\" cy=\"356.9\" r=\"31.8\" fill=\"#b5651d\" stroke=\"none\" stroke-width=\"0\" opacity=\"0.95\"/>\n<circle cx=\"273.8\" cy=\"284.4\" r=\"51.3\" fill=\"#1570EF\" stroke=\"#16283c\" stroke-width=\"1\" opacity=\"0.9\"/>\n<circle cx=\"273.8\" cy=\"284.4\" r=\"31.8\" fill=\"#b5651d\" stroke=\"none\" stroke-width=\"0\" opacity=\"0.95\"/>\n<circle cx=\"195.5\" cy=\"290.6\" r=\"26.8\" fill=\"#b5651d\" stroke=\"#16283c\" stroke-width=\"1\" opacity=\"0.9\"/>\n<circle cx=\"195.5\" cy=\"290.6\" r=\"16.6\" fill=\"#d98c3f\" stroke=\"none\" stroke-width=\"0\" opacity=\"0.95\"/>\n<line x1=\"80.0\" y1=\"484.0\" x2=\"80.0\" y2=\"503.0\" stroke=\"#5b6d7f\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<line x1=\"420.0\" y1=\"484.0\" x2=\"420.0\" y2=\"503.0\" stroke=\"#5b6d7f\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<line x1=\"250.0\" y1=\"498.0\" x2=\"80.0\" y2=\"498.0\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"80.0\" y1=\"498.0\" x2=\"86.0\" y2=\"494.4\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"80.0\" y1=\"498.0\" x2=\"86.0\" y2=\"501.6\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"250.0\" y1=\"498.0\" x2=\"420.0\" y2=\"498.0\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"420.0\" y1=\"498.0\" x2=\"414.0\" y2=\"501.6\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"420.0\" y1=\"498.0\" x2=\"414.0\" y2=\"494.4\" stroke=\"#5b6d7f\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<text x=\"250.0\" y=\"516.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"600\">1.61\" inside</text>\n<text x=\"500.0\" y=\"120.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">How full</text>\n<rect x=\"500.0\" y=\"136.0\" width=\"300.0\" height=\"26.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"500.0\" y=\"136.0\" width=\"116.8\" height=\"26.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"620.0\" y1=\"130.0\" x2=\"620.0\" y2=\"168.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"810.0\" y=\"154.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">38.9%</text>\n<text x=\"620.0\" y=\"184.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">limit 40%</text>\n<rect x=\"500.0\" y=\"212.0\" width=\"117.9\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"559.0\" y=\"231.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#067647\" text-anchor=\"middle\" font-weight=\"600\">PASS  it fits</text>\n<text x=\"500.0\" y=\"280.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">What is in it</text>\n<rect x=\"500.0\" y=\"296.0\" width=\"14.0\" height=\"14.0\" rx=\"3\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"524.0\" y=\"308.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"400\">4 x 1/0 THHN   0.742 sq in</text>\n<rect x=\"500.0\" y=\"322.0\" width=\"14.0\" height=\"14.0\" rx=\"3\" fill=\"#b5651d\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"524.0\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"400\">1 x 6 THHN   0.051 sq in</text>\n<text x=\"500.0\" y=\"376.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"600\">Smallest EMT that works: 1-1/2 inch</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Wire sizes drawn to scale. The packing is a picture. The percent and the fit across the bore are the test.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "1-1/2 inch EMT at 38.9% against a 40% limit, and the wires across the bore",
+    "passed": true,
+    "detail": "It fits.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Every wire in the pipe counts, the grounds too (believed to match Chapter 9 Table 1 Note 3). If a ground or any other wire was left off, the answer is wrong. Read the list back.",
+   "Fill is only the first test. More than three current-carrying wires in a pipe means the ampacity gets derated. Run wire-derating next."
+  ],
+  "steps": [
+   {
+    "label": "Diameter of one 1/0 THHN",
+    "formula": "the table's stranded diameter",
+    "substitution": "",
+    "result": "0.486 in"
+   },
+   {
+    "label": "Area of one 1/0 THHN",
+    "formula": "the area Chapter 9 Table 5 (Table 8 for bare) prints; a diameter off the cable sheet is pi / 4 x diameter squared, to 4 places",
+    "substitution": "pi / 4 x 0.486 x 0.486",
+    "result": "0.1855 sq in"
+   },
+   {
+    "label": "Diameter of one 6 THHN",
+    "formula": "the table's stranded diameter",
+    "substitution": "",
+    "result": "0.254 in"
+   },
+   {
+    "label": "Area of one 6 THHN",
+    "formula": "the area Chapter 9 Table 5 (Table 8 for bare) prints; a diameter off the cable sheet is pi / 4 x diameter squared, to 4 places",
+    "substitution": "pi / 4 x 0.254 x 0.254",
+    "result": "0.0507 sq in"
+   },
+   {
+    "label": "Fill limit for this many wires",
+    "formula": "1 wire 53%, 2 wires 31%, more than 2 wires 40%, nipple 60%",
+    "substitution": "5 wires, grounds counted",
+    "result": "40%"
+   },
+   {
+    "label": "Total wire area",
+    "formula": "sum of area x count",
+    "substitution": "0.1855 x 4 + 0.0507 x 1",
+    "result": "0.7927 sq in"
+   },
+   {
+    "label": "Inside area of 1-1/2 inch EMT",
+    "formula": "the total area Chapter 9 Table 4 prints (100 percent column)",
+    "substitution": "1-1/2 inch EMT, inside 1.61 in",
+    "result": "2.036 sq in"
+   },
+   {
+    "label": "Permitted area at 40%",
+    "formula": "the area Chapter 9 Table 4 prints for this fill percent, not a percent worked here",
+    "substitution": "1-1/2 inch EMT, 40% column",
+    "result": "0.814 sq in against 0.7927 sq in of wire"
+   },
+   {
+    "label": "Fill",
+    "formula": "wire area / pipe area x 100",
+    "substitution": "0.7927 / 2.036 x 100",
+    "result": "38.9%"
+   },
+   {
+    "label": "Do they lay in the bore",
+    "formula": "the pack's own check, not the code's: it fails only when the wires certainly cannot go in (two side by side wider than the bore, or equal wires beyond a proven optimal packing)",
+    "substitution": "two largest 0.972, under 1.610; geometric wire area 38.9% of the bore, at or under half, and round wires that take half the bore or less always lay in",
+    "result": "they lay in"
+   }
+  ],
+  "worksheet": "Conduit fill\n============\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  pipe: 1-1/2 inch EMT\n  fill: 38.9%\n  limit: 40%\n  fits: yes\n  smallest pipe that works: 1-1/2 inch EMT\n  wire count: 5\n  counted: every wire listed, grounds included\n  not checked: pulling tension and jamming in the bends (pulling-tension), ampacity derating (wire-derating), and local amendments\n\nWhat to confirm on this job\n  - Conductor layout. Check the actual outside diameters and bore. Area alone does not establish physical fit. (circle_packing_ratio)\n\nChecks\n  [PASS] 1-1/2 inch EMT at 38.9% against a 40% limit, and the wires across the bore. It fits.\n\nWatch for\n  - Every wire in the pipe counts, the grounds too (believed to match Chapter 9 Table 1 Note 3). If a ground or any other wire was left off, the answer is wrong. Read the list back.\n  - Fill is only the first test. More than three current-carrying wires in a pipe means the ampacity gets derated. Run wire-derating next.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: conduit_id_in, conduit_fill_limit, conduit_area_printed_in2, thhn_diameter_in, thhn_area_in2\n\nWhat you gave me\n  conduit_type: EMT\n  trade_size: 1-1/2\n  conductors: [{'size': '1/0', 'count': 4, 'insulation': 'THHN', 'compact': False}, {'size': '6', 'count': 1, 'insulation': 'THHN', 'compact': False}]\n  nipple: False\n\nThe work\n  1. Diameter of one 1/0 THHN\n     the table's stranded diameter\n     = 0.486 in\n  2. Area of one 1/0 THHN\n     the area Chapter 9 Table 5 (Table 8 for bare) prints; a diameter off the cable sheet is pi / 4 x diameter squared, to 4 places\n     pi / 4 x 0.486 x 0.486\n     = 0.1855 sq in\n  3. Diameter of one 6 THHN\n     the table's stranded diameter\n     = 0.254 in\n  4. Area of one 6 THHN\n     the area Chapter 9 Table 5 (Table 8 for bare) prints; a diameter off the cable sheet is pi / 4 x diameter squared, to 4 places\n     pi / 4 x 0.254 x 0.254\n     = 0.0507 sq in\n  5. Fill limit for this many wires\n     1 wire 53%, 2 wires 31%, more than 2 wires 40%, nipple 60%\n     5 wires, grounds counted\n     = 40%\n  6. Total wire area\n     sum of area x count\n     0.1855 x 4 + 0.0507 x 1\n     = 0.7927 sq in\n  7. Inside area of 1-1/2 inch EMT\n     the total area Chapter 9 Table 4 prints (100 percent column)\n     1-1/2 inch EMT, inside 1.61 in\n     = 2.036 sq in\n  8. Permitted area at 40%\n     the area Chapter 9 Table 4 prints for this fill percent, not a percent worked here\n     1-1/2 inch EMT, 40% column\n     = 0.814 sq in against 0.7927 sq in of wire\n  9. Fill\n     wire area / pipe area x 100\n     0.7927 / 2.036 x 100\n     = 38.9%\n  10. Do they lay in the bore\n     the pack's own check, not the code's: it fails only when the wires certainly cannot go in (two side by side wider than the bore, or equal wires beyond a proven optimal packing)\n     two largest 0.972, under 1.610; geometric wire area 38.9% of the bore, at or under half, and round wires that take half the bore or less always lay in\n     = they lay in\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

@@ -4,36 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Spell Book · Ohmni Fieldcraft Free</title>
-<meta name="description" content="Electrical calculators that show their work. Pick a card, fill in the boxes, and see the answer, the picture and every step.">
-<link rel="stylesheet" href="site.css?v=13c60d974e8ac187">
+<meta name="description" content="Eighteen electrical calculators that show their work, each placed where its question comes up on a commercial job. They run on your device.">
+<meta name="color-scheme" content="dark light">
+<link rel="preload" href="fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=5fd7932aac6f6f95">
+<link rel="stylesheet" href="home.css?v=5fd7932aac6f6f95">
 </head>
-<body>
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="./"><b>Ohmni</b> Fieldcraft · The Spell Book</a>
-    <nav><a href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a></nav>
+<body class="hm">
+<a class="hm-skip" href="#cards">Skip to the cards</a>
+<header class="hm-top">
+  <div class="hm-wrap">
+    <a class="hm-brand" href="./"><b>Ohmni</b> Fieldcraft</a>
+    <a class="hm-gh" href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a>
   </div>
 </header>
-<main class="wrap">
-  <section class="hero">
-    <p class="kicker">Calculators that show their work</p>
-    <h1>The Spell Book</h1>
-    <p class="lede">Pick a card. Fill in the boxes. You get the answer, the picture and every step of the
-      worksheet, worked out right here on your phone, tablet or laptop. Nothing to install and no sign-up.
-      Each card also has a lesson so you can learn the method yourself.</p>
+<main>
+  <section class="hm-hero hm-wrap" aria-labelledby="hm-title">
+    <div class="hm-intro">
+      <h1 id="hm-title">The Spell Book</h1>
+      <p class="hm-lede">Eighteen electrical calculators that show their work, each one placed on this drawing where its question comes up on the job.</p>
+      <a class="hm-go" href="#cards">Find your card</a>
+      <p class="hm-hint">Or point at a numbered tag on the drawing.</p>
+    </div>
+    <figure class="hm-figure" id="hm-riser" hidden>
+      <div class="hm-stage"></div>
+      <div class="hm-readout" aria-live="polite" hidden></div>
+      <figcaption class="hm-legend">
+        <p id="hm-practice">Each tag opens a card. The figures are that card's own practice job, so they are separate jobs, not one study of this building.</p>
+        <ul class="hm-key" aria-label="Line colours">
+          <li><span class="hm-swatch s480" aria-hidden="true"></span>480Y/277 V: brown, orange, yellow</li>
+          <li><span class="hm-swatch s208" aria-hidden="true"></span>208Y/120 V: black, red, blue</li>
+          <li><span class="hm-swatch sdc" aria-hidden="true"></span>DC: red positive, black negative</li>
+        </ul>
+        <p class="hm-key-note">Common US conductor colours. They are local practice, not an NEC rule.</p>
+      </figcaption>
+    </figure>
   </section>
-  <ul class="cards" id="cards" aria-label="Spell cards">
-    <li><noscript>This page needs JavaScript turned on to list the cards and run the calculators.</noscript></li>
-  </ul>
+
+  <section class="hm-cards hm-wrap" id="cards" aria-labelledby="hm-cards-title" tabindex="-1">
+    <div class="hm-cards-head">
+      <h2 id="hm-cards-title">All the cards</h2>
+      <div class="hm-find">
+        <label for="hm-find">Find a card</label>
+        <input id="hm-find" type="search" autocomplete="off" spellcheck="false" placeholder="breaker, charger, bend, short circuit" aria-describedby="hm-count">
+        <p id="hm-count" class="hm-count" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="hm-list">
+      <ul class="cards" id="cards-fallback" aria-label="Spell cards">
+        <li><noscript>This page needs JavaScript turned on to list the cards and run the calculators.</noscript></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="hm-offline hm-wrap" id="hm-offline" aria-label="Offline use"></section>
+
+  <section class="hm-honest hm-wrap" aria-labelledby="hm-honest-title">
+    <h2 id="hm-honest-title" class="hm-sr">How the cards work</h2>
+    <ul>
+      <li><b>Every answer shows its work.</b> The steps, the checks and the full worksheet sit under each answer.</li>
+      <li><b>It runs on your device.</b> The calculators are this project's own Python, running in your browser. Nothing you type is sent anywhere.</li>
+      <li><b>Free and open source.</b> Read every line on <a href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a>.</li>
+      <li><b>A calculation is arithmetic, not an approval.</b> Check the code values against your own code book, and your inspector has the last word. Numbers on the cards are practice values.</li>
+    </ul>
+  </section>
 </main>
-<footer class="foot">
-  <div class="wrap">
+<footer class="hm-foot">
+  <div class="hm-wrap">
     <p><b>Ohmni Fieldcraft Free</b> · <a href="https://github.com/BTCElectrician/ohmni-fieldcraft">github.com/BTCElectrician/ohmni-fieldcraft</a></p>
-    <p>A calculation is arithmetic, not an approval. Check your code book and your inspector.
-      Numbers on the cards are practice values.</p>
   </div>
 </footer>
-<script src="site.js?v=13c60d974e8ac187"></script>
-<script>Spellbook.index(document.getElementById("cards"));</script>
+<script type="importmap">
+{"imports": {
+  "./kit/instrument.js": "./kit/instrument.js?v=5fd7932aac6f6f95",
+  "./kit/live.js": "./kit/live.js?v=5fd7932aac6f6f95",
+  "./kit/offline.js": "./kit/offline.js?v=5fd7932aac6f6f95",
+  "./kit/qr.js": "./kit/qr.js?v=5fd7932aac6f6f95",
+  "./kit/share.js": "./kit/share.js?v=5fd7932aac6f6f95",
+  "./kit/sheet.js": "./kit/sheet.js?v=5fd7932aac6f6f95",
+  "./kit/stage.js": "./kit/stage.js?v=5fd7932aac6f6f95",
+  "./kit/thumb.js": "./kit/thumb.js?v=5fd7932aac6f6f95",
+  "./scenes/commercial-addition.js": "./scenes/commercial-addition.js?v=5fd7932aac6f6f95",
+  "./scenes/commercial-service-study.js": "./scenes/commercial-service-study.js?v=5fd7932aac6f6f95",
+  "./scenes/conduit-fill.js": "./scenes/conduit-fill.js?v=5fd7932aac6f6f95",
+  "./scenes/ess-backup.js": "./scenes/ess-backup.js?v=5fd7932aac6f6f95",
+  "./scenes/ess-interconnection.js": "./scenes/ess-interconnection.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-branch-circuit.js": "./scenes/ev-branch-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-fleet-demand.js": "./scenes/ev-fleet-demand.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-service-capacity.js": "./scenes/ev-service-capacity.js?v=5fd7932aac6f6f95",
+  "./scenes/fault-current.js": "./scenes/fault-current.js?v=5fd7932aac6f6f95",
+  "./scenes/load-study.js": "./scenes/load-study.js?v=5fd7932aac6f6f95",
+  "./scenes/matching-bend.js": "./scenes/matching-bend.js?v=5fd7932aac6f6f95",
+  "./scenes/motor-circuit.js": "./scenes/motor-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/motor-start.js": "./scenes/motor-start.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-circuit.js": "./scenes/pv-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-interconnection.js": "./scenes/pv-interconnection.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-string-voltage.js": "./scenes/pv-string-voltage.js?v=5fd7932aac6f6f95",
+  "./scenes/transformer-capacity.js": "./scenes/transformer-capacity.js?v=5fd7932aac6f6f95",
+  "./scenes/wire-derating.js": "./scenes/wire-derating.js?v=5fd7932aac6f6f95"
+}}
+</script>
+<script src="site.js?v=5fd7932aac6f6f95" defer></script>
+<script type="module" src="home.js?v=5fd7932aac6f6f95"></script>
+<script type="module">
+  // Offline use: the same worker and control as the cards, below the list.
+  import { startOffline, offlineControl } from "./kit/offline.js";
+  startOffline();
+  document.getElementById("hm-offline").append(offlineControl());
+</script>
+<script>
+  // If the home page script cannot run, list the cards the plain way.
+  window.addEventListener("load", function () {
+    if (document.documentElement.dataset.home || !window.Spellbook) return;
+    window.Spellbook.index(document.getElementById("cards-fallback"));
+  });
+</script>
 </body>
 </html>

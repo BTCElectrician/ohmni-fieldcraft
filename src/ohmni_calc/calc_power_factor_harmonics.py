@@ -5,7 +5,7 @@ import math
 import re
 
 from . import svg, tables
-from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, register, yes_no
+from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, register, yes_no, article
 
 tables.TABLES.setdefault("capacitor_conductor_percent", {
     "basis": "rule",
@@ -349,7 +349,7 @@ def _correction(inputs: dict) -> Result:
 
     answer = _lead_answer(r, reasons)
     if bank is not None:
-        answer["with your bank"] = (f"{delivered:.1f} kVAR delivered at {fmt(volts)} V from a {fmt(bank)} kVAR "
+        answer["with your bank"] = (f"{delivered:.1f} kVAR delivered at {fmt(volts)} V from {article(fmt(bank))} kVAR "
                                     f"{fmt(vr)} V bank: PF {pf_show:.3f} {'leading' if lead else 'lagging'}, "
                                     f"{i_show:.1f} A")
         answer["current"] = f"{i1:.1f} A before, {i_show:.1f} A with your bank"
@@ -598,7 +598,7 @@ def _harmonics(inputs: dict) -> Result:
         if n_amp is None:
             name = f"Neutral {n_hi:.1f} A against its ampacity"
             words = (f"Give the neutral's size and its usable ampacity after derating. It carries up to {n_hi:.1f} A "
-                     f"on a {fmt(amps)} A phase; being over or under the phase current does not settle it.")
+                     f"on {article(fmt(amps))} A phase; being over or under the phase current does not settle it.")
             r.check(name, True, "MARGINAL. " + words)
             reasons.append(words)
         else:
@@ -669,10 +669,10 @@ def _harmonics(inputs: dict) -> Result:
         answer["neutral"] = (f"up to {n_pu_hi:.3f} x fundamental ({neutral_pu:.3f} from the orders listed)"
                              if triplen_r2 > 0 else f"{neutral_pu:.2f} x fundamental{part}")
     elif triplen_r2 > 0:
-        answer["neutral"] = (f"up to {n_hi:.1f} A on a {fmt(amps)} A phase ({neutral:.1f} A from the orders "
+        answer["neutral"] = (f"up to {n_hi:.1f} A on {article(fmt(amps))} A phase ({neutral:.1f} A from the orders "
                              "listed)")
     else:
-        answer["neutral"] = f"{neutral:.1f} A on a {fmt(amps)} A phase{part}"
+        answer["neutral"] = f"{neutral:.1f} A on {article(fmt(amps))} A phase{part}"
     if k_next:
         answer["K-rated transformer"] = f"K-{k_next} or higher" + (
             ", from the orders given; the orders not read can change it" if (missing or open_top) else "")
@@ -745,7 +745,7 @@ def _bars(pairs, missing, tail, thd, k, k_hi, neutral_pu, neutral, n_hi, amps, s
     if neutral is not None:
         c.text(px, 208, f"Neutral up to {n_hi:.1f} A" if n_hi > neutral + 0.05 else f"Neutral {neutral:.1f} A",
                15, svg.INK, "start", "700")
-        c.text(px, 230, f"on a {fmt(amps)} A phase", 13, svg.SECONDARY)
+        c.text(px, 230, f"on {article(fmt(amps))} A phase", 13, svg.SECONDARY)
     else:
         c.text(px, 208, f"Neutral up to {neutral_pu:.2f} x fund." if tail and tail[1] else
                f"Neutral {neutral_pu:.2f} x fundamental", 15, svg.INK, "start", "700")

@@ -1,0 +1,252 @@
+{
+ "inputs": {
+  "nec_edition": 2023,
+  "line_to_line_voltage_v": "208",
+  "line_to_neutral_voltage_v": "120",
+  "system_basis": "ABC four-wire wye",
+  "load_basis": "Fictional L-01 NEC 2023 winter demand before continuous adjustment, Addendum",
+  "load_basis_edition": 2023,
+  "load_basis_established": true,
+  "loads": [
+   {
+    "connection": "A-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 lighting A"
+   },
+   {
+    "connection": "A-N",
+    "apparent_va": "2400",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "noncontinuous",
+    "source": "L-01 small power A"
+   },
+   {
+    "connection": "A-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 air handling allocation A"
+   },
+   {
+    "connection": "A-B",
+    "apparent_va": "10000",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "M-01 EH-1 Addendum element group 1"
+   },
+   {
+    "connection": "B-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 lighting B"
+   },
+   {
+    "connection": "B-N",
+    "apparent_va": "1800",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "noncontinuous",
+    "source": "L-01 small power B"
+   },
+   {
+    "connection": "B-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 air handling allocation B"
+   },
+   {
+    "connection": "B-C",
+    "apparent_va": "10000",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "M-01 EH-1 Addendum element group 2"
+   },
+   {
+    "connection": "C-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 lighting C"
+   },
+   {
+    "connection": "C-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "noncontinuous",
+    "source": "L-01 small power C"
+   },
+   {
+    "connection": "C-N",
+    "apparent_va": "1200",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "L-01 air handling allocation C"
+   },
+   {
+    "connection": "C-A",
+    "apparent_va": "10000",
+    "power_factor": "1",
+    "reactive_direction": "unity",
+    "classification": "continuous",
+    "source": "M-01 EH-1 Addendum element group 3"
+   }
+  ],
+  "phase_harmonic_bound_a": {
+   "A": "0",
+   "B": "0",
+   "C": "0"
+  },
+  "neutral_harmonic_bound_a": "0",
+  "harmonic_basis": "Fictional study establishes these conservative RMS bounds",
+  "installation_basis": "Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked",
+  "ordinary_installation_confirmed": true,
+  "phase_conductor_size": "1/0",
+  "neutral_conductor_size": "1/0",
+  "ambient_c": 30,
+  "current_carrying_conductors": 4,
+  "neutral_minimum_a": "100",
+  "neutral_minimum_basis": "Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor",
+  "service_device_a": "125",
+  "service_equipment_limit_a": "125",
+  "device_basis": "Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception",
+  "fault": {
+   "available_a": "10000",
+   "interrupting_a": "22000",
+   "equipment_sccr_a": "25000",
+   "complete_terminal_basis_confirmed": true,
+   "source": "Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings"
+  }
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "2023 ordinary commercial service study",
+  "answer": {
+   "method_id": "commercial-service-study-v6",
+   "study edition": "NEC 2023",
+   "phase_fundamental_a": {
+    "A": "123.271673440811",
+    "B": "118.271673440811",
+    "C": "113.271673440811"
+   },
+   "neutral_fundamental_a": "8.660254037844",
+   "phase_pre_adjustment_floors_a": {
+    "A": "165.192307692308",
+    "B": "160.192307692308",
+    "C": "155.192307692308"
+   },
+   "phase_post_adjustment_loads_a": {
+    "A": "136.153846153847",
+    "B": "131.153846153847",
+    "C": "126.153846153847"
+   },
+   "phase_pre_adjustment_with_angles_a": {
+    "A": "149.089591801015",
+    "B": "144.089591801015",
+    "C": "139.089591801015"
+   },
+   "phase_post_adjustment_with_angles_a": {
+    "A": "123.271673440812",
+    "B": "118.271673440812",
+    "C": "113.271673440812"
+   },
+   "conservative_neutral_requirement_a": "120",
+   "current_carrying_conductors": 4,
+   "phase_terminal_ampacity_a": "150",
+   "phase_adjusted_ampacity_a": "136",
+   "neutral_terminal_ampacity_a": "150",
+   "neutral_adjusted_ampacity_a": "136",
+   "grounded_conductor_minimum_size": "6"
+  },
+  "figure_svg": "",
+  "checks": [
+   {
+    "name": "Phase conductor at terminals",
+    "passed": true,
+    "detail": "MARGINAL: 150 A covers 149.09 A with the phase angles but not 165.19 A added straight (phase A). What settles it: the engineer's demand for phase A. With the phase angles is how a panel schedule counts a phase; added straight is this method's safe bound for loads that may not run together at their stated power factors.",
+    "state": "marginal"
+   },
+   {
+    "name": "Phase conductor after adjustment",
+    "passed": true,
+    "detail": "MARGINAL: 136 A covers 123.27 A with the phase angles but not 136.15 A added straight (phase A). What settles it: the engineer's demand for phase A. With the phase angles is how a panel schedule counts a phase; added straight is this method's safe bound for loads that may not run together at their stated power factors.",
+    "state": "marginal"
+   },
+   {
+    "name": "Neutral conductor at terminals and after adjustment",
+    "passed": true,
+    "detail": "136 A compared with 120 A",
+    "state": "pass"
+   },
+   {
+    "name": "Grounded conductor minimum size",
+    "passed": true,
+    "detail": "1/0 AWG copper compared with 6 AWG copper minimum from Table 250.102(C)(1)",
+    "state": "pass"
+   },
+   {
+    "name": "Direct service protection",
+    "passed": false,
+    "detail": "125 A candidate; needs 149.09 A with the phase angles and 165.19 A added straight (phase A); 125 A conductor/equipment ceiling",
+    "state": "fail"
+   },
+   {
+    "name": "Device interrupting rating",
+    "passed": true,
+    "detail": "22000 A versus 10000 A",
+    "state": "pass"
+   },
+   {
+    "name": "Equipment SCCR threshold",
+    "passed": true,
+    "detail": "25000 A versus 10000 A",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.",
+   "The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method."
+  ],
+  "steps": [
+   {
+    "label": "Conservative neutral sizing bound",
+    "formula": "Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum",
+    "substitution": "120 A versus 100 A",
+    "result": "120 A"
+   },
+   {
+    "label": "Phase currents, two ways",
+    "formula": "With the phase angles: 1.25 x (|continuous phasor sum| + harmonic) + |noncontinuous phasor sum| at the terminals, and |continuous| + |noncontinuous| + harmonic after adjustment. Added straight: the same with every load's current magnitude summed, the safe bound.",
+    "substitution": "phase A: 149.09 A with the angles, 165.19 A straight; after adjustment 123.27 A and 136.15 A",
+    "result": ""
+   },
+   {
+    "label": "Apply the confirmed conductor count",
+    "formula": "Three phase conductors and the neutral counted for adjustment.",
+    "substitution": "4 current-carrying conductors",
+    "result": ""
+   },
+   {
+    "label": "Apply conductor adjustment",
+    "formula": "90°C ampacity × conductor-count factor",
+    "substitution": "0.8",
+    "result": ""
+   }
+  ],
+  "worksheet": "2023 ordinary commercial service study\n======================================\n\nFAILED COMPARISONS: Direct service protection\n\nNational study. A local service decision requires the job jurisdiction.\n\nChecks that need attention\n  [FAIL] Direct service protection. 125 A candidate; needs 149.09 A with the phase angles and 165.19 A added straight (phase A); 125 A conductor/equipment ceiling\n\nThe answer\n  study edition: NEC 2023\n  phase_fundamental_a: {'A': '123.271673440811', 'B': '118.271673440811', 'C': '113.271673440811'}\n  neutral_fundamental_a: 8.660254037844\n  phase_pre_adjustment_floors_a: {'A': '165.192307692308', 'B': '160.192307692308', 'C': '155.192307692308'}\n  phase_post_adjustment_loads_a: {'A': '136.153846153847', 'B': '131.153846153847', 'C': '126.153846153847'}\n  phase_pre_adjustment_with_angles_a: {'A': '149.089591801015', 'B': '144.089591801015', 'C': '139.089591801015'}\n  phase_post_adjustment_with_angles_a: {'A': '123.271673440812', 'B': '118.271673440812', 'C': '113.271673440812'}\n  conservative_neutral_requirement_a: 120\n  current_carrying_conductors: 4\n  phase_terminal_ampacity_a: 150\n  phase_adjusted_ampacity_a: 136\n  neutral_terminal_ampacity_a: 150\n  neutral_adjusted_ampacity_a: 136\n  grounded_conductor_minimum_size: 6\n\nChecks\n  [MARGINAL] Phase conductor at terminals. MARGINAL: 150 A covers 149.09 A with the phase angles but not 165.19 A added straight (phase A). What settles it: the engineer's demand for phase A. With the phase angles is how a panel schedule counts a phase; added straight is this method's safe bound for loads that may not run together at their stated power factors.\n  [MARGINAL] Phase conductor after adjustment. MARGINAL: 136 A covers 123.27 A with the phase angles but not 136.15 A added straight (phase A). What settles it: the engineer's demand for phase A. With the phase angles is how a panel schedule counts a phase; added straight is this method's safe bound for loads that may not run together at their stated power factors.\n  [PASS] Neutral conductor at terminals and after adjustment. 136 A compared with 120 A\n  [PASS] Grounded conductor minimum size. 1/0 AWG copper compared with 6 AWG copper minimum from Table 250.102(C)(1)\n  [PASS] Device interrupting rating. 22000 A versus 10000 A\n  [PASS] Equipment SCCR threshold. 25000 A versus 10000 A\n\nWatch for\n  - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.\n  - The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method.\n\nNEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed\n  Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023\n  Sourced demands, continuous load, adjusted ampacity and the ordinary service minimum.\n\nNEC 2023 Neutral sizing (220.61(A), 230.42(C), 250.24(D)(1)): reviewed\n  Printed 70-98, 70-110 and 70-140. https://link.nfpa.org/free-access/publications/70/2023\n  Conservative unreduced load and a separate minimum conductor size. No neutral reduction.\n  NFPA errata: https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf\n\nNEC 2023 Current-carrying conductor count (310.15(B)(2), 310.15(C)(1), 310.15(E)(1) and (3)): reviewed\n  Printed 70-184 through 70-186. https://link.nfpa.org/free-access/publications/70/2023\n  Confirm the design ambient and whether the neutral counts for the actual load and wiring arrangement.\n\nNEC 2023 Direct service protection (230.90(A)): reviewed\n  Printed 70-115. https://link.nfpa.org/free-access/publications/70/2023\n  Direct protection of each ungrounded conductor within its ampacity. Exceptions excluded.\n\nNEC 2023 Equipment comparison (110.9, 110.10, 110.14(C)): reviewed\n  Printed 70-64 and 70-65. https://link.nfpa.org/free-access/publications/70/2023\n  Actual-voltage interrupting and SCCR thresholds. Confirm listed 75°C terminations independently.\n\nCode edition: NEC 2023, the edition this study uses for the job.\n\nSelected NEC 2023 reference for ampacity_cu: https://link.nfpa.org/free-access/publications/70/2023\n  Table 310.16, copper #8 through 4/0, 75°C and 90°C, printed 70-187\n  Selected entries checked against the printed 2023 NEC on 2026-11-23\n\nSelected NEC 2023 reference for bundling_adjustment: https://link.nfpa.org/free-access/publications/70/2023\n  Table 310.15(C)(1), 4–6 conductor row for a count of four, printed 70-186\n  Selected entries checked against the printed 2023 NEC on 2026-11-23\n\nSelected NEC 2023 reference for supply_side_bonding_jumper: https://link.nfpa.org/free-access/publications/70/2023\n  Table 250.102(C)(1), copper columns of rows 1–4, printed 70-152\n  Selected entries checked against the printed 2023 NEC on 2026-11-23\n\nSelected NEC 2023 reference for standard_ocpd: https://link.nfpa.org/free-access/publications/70/2023\n  Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124\n  Selected entries checked against the printed 2023 NEC on 2026-11-23\n\nmethod_id: commercial-service-study-v6\n\nWhat you gave me\n  line_to_line_voltage_v: 208\n  line_to_neutral_voltage_v: 120\n  system_basis: ABC four-wire wye\n  load_basis: Fictional L-01 NEC 2023 winter demand before continuous adjustment, Addendum\n  load_basis_edition: 2023\n  load_basis_established: True\n  loads: [{'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting A'}, {'connection': 'A-N', 'apparent_va': '2400', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power A'}, {'connection': 'A-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation A'}, {'connection': 'A-B', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 1'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting B'}, {'connection': 'B-N', 'apparent_va': '1800', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power B'}, {'connection': 'B-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation B'}, {'connection': 'B-C', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 2'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 lighting C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'noncontinuous', 'source': 'L-01 small power C'}, {'connection': 'C-N', 'apparent_va': '1200', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'L-01 air handling allocation C'}, {'connection': 'C-A', 'apparent_va': '10000', 'power_factor': '1', 'reactive_direction': 'unity', 'classification': 'continuous', 'source': 'M-01 EH-1 Addendum element group 3'}]\n  phase_harmonic_bound_a: {'A': '0', 'B': '0', 'C': '0'}\n  neutral_harmonic_bound_a: 0\n  harmonic_basis: Fictional study establishes these conservative RMS bounds\n  installation_basis: Fictional one ordinary service under 230.79(D), one copper set in raceway, 90 C listed conductors, 75 C listed terminals, applicable local amendments and direct protection checked\n  ordinary_installation_confirmed: True\n  phase_conductor_size: 1/0\n  neutral_conductor_size: 1/0\n  ambient_c: 30\n  current_carrying_conductors: 4\n  neutral_minimum_a: 100\n  neutral_minimum_basis: Fictional independently established unreduced neutral and service grounded-conductor minimum confirmed for this conductor\n  service_device_a: 125\n  service_equipment_limit_a: 125\n  device_basis: Fictional listed fixed-trip device and equipment at actual voltage, direct 230.90(A), no next-size or other exception\n  fault: {'available_a': '10000', 'interrupting_a': '22000', 'equipment_sccr_a': '25000', 'complete_terminal_basis_confirmed': True, 'source': 'Fictional complete maximum fault study at device and equipment terminals, with independently confirmed actual-voltage nameplate ratings'}\n  nec_edition: 2023\n\nThe work\n  1. Conservative neutral sizing bound\n     Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum\n     120 A versus 100 A\n     = 120 A\n  2. Phase currents, two ways\n     With the phase angles: 1.25 x (|continuous phasor sum| + harmonic) + |noncontinuous phasor sum| at the terminals, and |continuous| + |noncontinuous| + harmonic after adjustment. Added straight: the same with every load's current magnitude summed, the safe bound.\n     phase A: 149.09 A with the angles, 165.19 A straight; after adjustment 123.27 A and 136.15 A\n  3. Apply the confirmed conductor count\n     Three phase conductors and the neutral counted for adjustment.\n     4 current-carrying conductors\n  4. Apply conductor adjustment\n     90°C ampacity × conductor-count factor\n     0.8\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

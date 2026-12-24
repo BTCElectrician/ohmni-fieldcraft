@@ -4,7 +4,7 @@ from __future__ import annotations
 from . import chicago, svg, tables
 from . import local_codes
 from .calc_continuous_load import TERMINAL_RULE, term_col, terminal_marking
-from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, register, yes_no
+from .core import edge_pct, SQRT3, Result, fmt, line_to_line, need, register, yes_no, article
 
 tables.TABLES.setdefault("transformer_kva_standard", {
     "basis": "product",
@@ -657,7 +657,7 @@ def transformer(inputs: dict) -> Result:
         if gs is not None or not s_dev:
             ok75, amp75 = (wire_vs(g, dev_w, True)[:2] if lug_open and col_h == "60C" and not ok_h else (False, None))
             name_w = (f"Secondary wire {gw} against your {fmt(dev_w)} A secondary device" if gs is not None else
-                      f"Secondary wire {gw} against a {fmt(dev_w)} A secondary device")
+                      f"Secondary wire {gw} against {article(fmt(dev_w))} A secondary device")
             if ok75:
                 r.check(name_w, True, f"MARGINAL. {LUGS} It carries {fmt(amp_h)} A at 60 C, short of {fmt(dev_w)} A; "
                         f"{fmt(amp75)} A at 75 C, enough.")
@@ -679,14 +679,14 @@ def transformer(inputs: dict) -> Result:
             lug_q = ""
             if not ok_l and lug_open and col_l == "60C" and wire_vs(g, light_dev, True)[0]:
                 ok_l, lug_q = True, " " + LUGS         # the light end passes only with 75 C lugs
-            three_state(f"Secondary wire {gw} against a {fmt(s_dev)} A secondary device", ok_h, ok_l,
+            three_state(f"Secondary wire {gw} against {article(fmt(s_dev))} A secondary device", ok_h, ok_l,
                         "Give the secondary device size." + lug_q,
                         f"It carries {fmt(amp_h)} A at {col_h}, enough for the largest secondary device allowed.",
                         f"It carries {fmt(amp_l)} A at {col_l}. " + " ".join(why_l) + f" Even the smallest device "
                         f"that carries {light_what}, {fmt(light_dev)} A, is too much for it. Use "
                         f"{_wire(sec[0], sec[1], mat_name)} or bigger on the {fmt(s_dev)} A device.",
-                        f"It carries {fmt(amp_h)} A at {col_h}: enough for a {fmt(light_dev)} A secondary device, "
-                        f"short of the {fmt(s_dev)} A most the table allows. On a {fmt(s_dev)} A device use "
+                        f"It carries {fmt(amp_h)} A at {col_h}: enough for {article(fmt(light_dev))} A secondary device, "
+                        f"short of the {fmt(s_dev)} A most the table allows. On {article(fmt(s_dev))} A device use "
                         f"{_wire(sec[0], sec[1], mat_name)}.",
                         f"{gshort} carries {fmt(s_dev)} A",
                         bad_word(amp_l >= light_dev, par_ok, lim_ok_l, light_dev),
@@ -787,7 +787,7 @@ def transformer(inputs: dict) -> Result:
                 cname = (f"Phase loads {', '.join(fmt(a) for a in ph_amp_in)} A on the secondary against "
                          f"{is_:.1f} A full load per phase")
             else:
-                cname = (f"Phase loads {', '.join(fmt(k) for k in ph_kva)} kVA on a {fmt(kva)} kVA transformer "
+                cname = (f"Phase loads {', '.join(fmt(k) for k in ph_kva)} kVA on {article(fmt(kva))} kVA transformer "
                          f"({fmt(share)} kVA per phase)")
             if over:
                 r.check(cname, False, "; ".join(
@@ -802,7 +802,7 @@ def transformer(inputs: dict) -> Result:
                         f"its {fmt(share)} kVA share.")
                 pics.append(("pass", f"heaviest phase {edge_pct(ph_kva[worst] / share * 100)}% of its winding"))
         else:
-            cname = f"{fmt(total)} kVA of load on a {fmt(kva)} kVA transformer"
+            cname = f"{fmt(total)} kVA of load on {article(fmt(kva))} kVA transformer"
             pcent = total / kva * 100
             if total > kva + 1e-9:
                 r.check(cname, False, f"{edge_pct(pcent)}% of nameplate. Over nameplate. Go bigger.")

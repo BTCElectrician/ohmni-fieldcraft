@@ -1,0 +1,40 @@
+{
+  "scenario_id": "practice-480v-mcc-adding-a-25-hp-fan",
+  "addition_is_three_wire_no_neutral_confirmed": true,
+  "connection_source_ref": "Practice job: three-phase, three-wire 480 V motors, balanced, no neutral",
+  "alternatives": [
+    {
+      "label": "Motor group from Table 430.250, 460 V column",
+      "source_ref": "Practice job, not a real building: 15 hp and 10 hp motors on the feeder now, a new 25 hp exhaust fan, full-load currents from Table 430.250 at 460 V",
+      "added_connected_va": "28267",
+      "connected_basis_applicable_at_all_boundaries_confirmed": true,
+      "boundaries": [
+        {
+          "label": "Feeder to MCC-1, 480 V",
+          "voltage_ll_v": "480",
+          "source_ref": "Practice job: the feeder's connected and demand load from the engineer's load calculation",
+          "baseline_connected_va": "180000",
+          "baseline_demand_va": "120000",
+          "baseline_demand_includes_existing_group_and_other_loads_unchanged_confirmed": true,
+          "delta_method": "ordinary_motor_group",
+          "motor_group": {
+            "existing_rating_current_a": [
+              "21",
+              "14"
+            ],
+            "added_rating_current_a": [
+              "34"
+            ],
+            "source_ref": "Practice job: Table 430.250, 460 V column: 15 hp 21 A, 10 hp 14 A, new 25 hp 34 A",
+            "ordinary_43024_same_voltage_balanced_group_confirmed": true,
+            "complete_group_currents_and_4306_or_430122d_basis_confirmed": true,
+            "bypass_factory_combination_special_duty_or_demand_exception_present": false
+          },
+          "capacity_limit_va": "150000",
+          "capacity_source_ref": "Practice job: the most demand the engineer allows on this feeder, from the load calculation; not the breaker or bus rating",
+          "capacity_is_independently_established_permissible_demand_confirmed": true
+        }
+      ]
+    }
+  ]
+}

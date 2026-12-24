@@ -18,7 +18,7 @@ needs GFCI and when the charger needs a disconnect.
 | Load | The input amps off the plate. For kVA: kVA × 1000 ÷ volts (÷ 1.732 more on three-phase) |
 | Continuous | Load × 1.25 |
 | Breaker | The next standard size at or above that |
-| Wire | Carries the 1.25 figure at the terminal temperature, and the breaker protects it |
+| Wire | Carries the 1.25 figure at the terminal temperature, and the breaker protects it. Common sizes up to 600 kcmil unless you allow bigger; a big DC fast charger gets parallel sets, and then check the lugs take them |
 | Ground | From the equipment ground table at the breaker size |
 
 Terminals at 100 A and under are taken at 60 C unless the breaker and the

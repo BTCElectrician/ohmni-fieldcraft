@@ -17,7 +17,7 @@ from math import ceil
 
 from . import tables
 from .commercial_edition_sources import COPPER_SIZES, SUPPORTED_EDITIONS, reviewed_rules, reviewed_table
-from .commercial_phasors import CONTINUOUS_FACTOR, add, magnitude, wye_currents
+from .commercial_phasors import CONTINUOUS_FACTOR, add, magnitude, weighted_class_current, wye_currents
 from .core import Result, register
 from .service_rating_math import direct_service_current_comparison
 
@@ -25,7 +25,7 @@ PHASES = ("A", "B", "C")
 CONNECTIONS = ("A-N", "B-N", "C-N", "A-B", "B-C", "C-A")
 D = Decimal
 ORDINARY_SERVICE_MINIMUM_A = D(60)
-METHOD_ID = "commercial-service-study-v5"
+METHOD_ID = "commercial-service-study-v6"
 # Recognize explicit citations in the schedule source text, never a bare year.
 LOAD_BASIS_EDITION_CITATION = re.compile(
     r"\b(?:(\d{4})\s+(?:NEC|Article\s+220)|NEC\s+(\d{4}))\b", re.IGNORECASE,
@@ -178,6 +178,72 @@ def said_pair(have, need):
     return show(have), show(need, upward=True)
 
 
+def said_against(have, *needs):
+    """`have` and each need at the fewest decimals (from the hundredth) whose printed figures agree with every
+    'have at least need' verdict."""
+    for places in range(2, 13):
+        texts = [said(have, places)] + [said(n, places) for n in needs]
+        if all((D(texts[0]) >= D(t)) == (_exact(have) >= _exact(n)) for t, n in zip(texts[1:], needs)):
+            return texts
+    return [show(have)] + [show(n, upward=True) for n in needs]
+
+
+@dataclass(frozen=True)
+class PhaseNeed:
+    """A phase requirement worked two ways. `angled` adds each load's current at its phase angle, the way a panel
+    schedule counts a phase. `straight` adds every current as if they were in line, the safe bound when loads may
+    not run together at their stated power factors. Each is the heaviest phase, or the ordinary service minimum."""
+    angled: Fraction
+    straight: Fraction
+    angled_phase: str
+    straight_phase: str
+
+    @classmethod
+    def heaviest(cls, angled, straight):
+        pa, ps = max(PHASES, key=lambda p: angled[p]), max(PHASES, key=lambda p: straight[p])
+        return cls(_exact(angled[pa]), _exact(straight[ps]), pa, ps)
+
+    @property
+    def minimum(self):
+        return self.straight <= ORDINARY_SERVICE_MINIMUM_A
+
+    def need(self, which):
+        return max(getattr(self, which), _exact(ORDINARY_SERVICE_MINIMUM_A))
+
+    def state(self, have, ceiling=None):
+        """pass when the straight sum fits, fail when the figure with the angles does not, else marginal."""
+        def fits(which):
+            return self.need(which) <= _exact(have) and (ceiling is None or _exact(have) <= _exact(ceiling))
+        return "pass" if fits("straight") else "marginal" if fits("angled") else "fail"
+
+    def words(self, have, marginal=False):
+        """`have` and what it is compared with, in figures that agree with the verdict."""
+        if self.minimum:
+            have_text, need_text = said_against(have, self.need("straight"))
+            return have_text, f"the {need_text} A ordinary service minimum"
+        have_text, angled, straight = said_against(have, self.angled, self.straight)
+        if angled == straight:
+            return have_text, f"{straight} A on phase {self.straight_phase}, the same with the phase angles or added straight"
+        where = (f"phase {self.straight_phase}" if self.angled_phase == self.straight_phase
+                 else f"phase {self.angled_phase} with the angles, phase {self.straight_phase} straight")
+        joined = "but not" if marginal else "and"
+        return have_text, f"{angled} A with the phase angles {joined} {straight} A added straight ({where})"
+
+    def settles(self):
+        return (f" What settles it: the engineer's demand for phase {self.straight_phase}. With the phase angles "
+                "is how a panel schedule counts a phase; added straight is this method's safe bound for loads that "
+                "may not run together at their stated power factors.")
+
+
+def phase_check(result, name, have, need):
+    state = need.state(have)
+    have_text, need_text = need.words(have, marginal=state == "marginal")
+    if state == "marginal":
+        result.check(name, True, f"MARGINAL: {have_text} A covers {need_text}." + need.settles())
+    else:
+        result.check(name, state == "pass", f"{have_text} A compared with {need_text}")
+
+
 def demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system):
     """What the load schedule still needs before the study can use it, or None."""
     if type(load_basis_edition) is not int or load_basis_edition not in SUPPORTED_EDITIONS:
@@ -301,7 +367,7 @@ def adjustment_factor(result, edition, ambient, count, neutral_exclusion_basis, 
 
 
 def conductor_checks(
-    result, edition, phase_floors, phase_loads, neutral_required, size, neutral_size, ambient, count,
+    result, edition, pre, post, neutral_required, size, neutral_size, ambient, count,
     *, neutral_exclusion_basis, neutral_harmonics,
 ):
     """Return the phase conductor's ampacity ceiling for the protection check and whether it includes the adjusted
@@ -316,16 +382,13 @@ def conductor_checks(
         return None, False
     factor = adjustment_factor(result, edition, ambient, count, neutral_exclusion_basis, neutral_harmonics)
     phase_base, neutral_base = terminal_ampacity(size), terminal_ampacity(neutral_size)
-    pre = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
-    post = max(*phase_loads.values(), ORDINARY_SERVICE_MINIMUM_A)
     if factor is None:
         result.answer.update({
             "phase_terminal_ampacity_a": show(phase_base),
             "neutral_terminal_ampacity_a": show(neutral_base),
         })
         waits = "Waits on the conductor adjustment above."
-        result.check("Phase conductor at terminals", phase_base >= pre,
-                     "{} A compared with {} A".format(*said_pair(phase_base, pre)))
+        phase_check(result, "Phase conductor at terminals", phase_base, pre)
         result.check("Phase conductor after adjustment", False, waits, state="hold")
         result.check("Neutral conductor at terminals", neutral_base >= neutral_required,
                      "{} A compared with {} A".format(*said_pair(neutral_base, neutral_required)))
@@ -343,10 +406,8 @@ def conductor_checks(
                        else "Three phase conductors and the neutral counted for adjustment.")
         result.step("Apply the confirmed conductor count", count_basis, f"{count} current-carrying conductors")
         result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
-        result.check("Phase conductor at terminals", phase_base >= pre,
-                     "{} A compared with {} A".format(*said_pair(phase_base, pre)))
-        result.check("Phase conductor after adjustment", phase_adjusted >= post,
-                     "{} A compared with {} A".format(*said_pair(phase_adjusted, post)))
+        phase_check(result, "Phase conductor at terminals", phase_base, pre)
+        phase_check(result, "Phase conductor after adjustment", phase_adjusted, post)
         neutral_least = min(neutral_base, neutral_adjusted)
         result.check("Neutral conductor at terminals and after adjustment", neutral_least >= neutral_required,
                      "{} A compared with {} A".format(*said_pair(neutral_least, neutral_required)))
@@ -433,7 +494,12 @@ def calculate(inputs, *, edition):
     result.answer["study edition"] = f"NEC {edition}"
     if not reviewed_rules(result, edition, REQUIRED_RULES):
         return result
-    result.warn("The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.")
+    result.warn("The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two "
+                "ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current "
+                "added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the "
+                "figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses "
+                "the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are "
+                "outside this method.")
     # Each gate holds only the checks that depend on it. The fault comparison depends on none of them.
     demand_gap = demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system)
     if demand_gap:
@@ -456,6 +522,14 @@ def calculate(inputs, *, edition):
                 + continuous_weight * (raw.phase_magnitude_sums[p]["continuous"] + phase_harmonic[p])
                 for p in PHASES
             }
+            # The same phases with each class's currents added at their angles. Never above the straight sums.
+            angled_floors = {p: weighted_class_current(raw.phase[p], raw.phase_magnitude_sums[p], phase_harmonics[p])
+                             for p in PHASES}
+            angled_loads = {p: min(_exact(magnitude(raw.phase[p]["continuous"]))
+                                   + _exact(magnitude(raw.phase[p]["noncontinuous"])) + phase_harmonic[p],
+                                   phase_loads[p]) for p in PHASES}
+            pre = PhaseNeed.heaviest(angled_floors, phase_floors)
+            post = PhaseNeed.heaviest(angled_loads, phase_loads)
             neutral_upper = (raw.neutral_magnitude_sums["noncontinuous"]
                              + continuous_weight * (raw.neutral_magnitude_sums["continuous"] + Fraction(neutral_harmonics)))
             neutral = max(neutral_minimum, neutral_upper)
@@ -463,15 +537,21 @@ def calculate(inputs, *, edition):
                         "Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum",
                         f"{said(neutral_upper)} A versus {said(neutral_minimum)} A",
                         f"{said(neutral)} A")
-            result.step("Conservative phase sizing bounds",
-                        "Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.")
+            result.step("Phase currents, two ways",
+                        "With the phase angles: 1.25 x (|continuous phasor sum| + harmonic) + |noncontinuous phasor "
+                        "sum| at the terminals, and |continuous| + |noncontinuous| + harmonic after adjustment. "
+                        "Added straight: the same with every load's current magnitude summed, the safe bound.",
+                        f"phase {pre.straight_phase}: {said(pre.angled)} A with the angles, {said(pre.straight)} A "
+                        f"straight; after adjustment {said(post.angled)} A and {said(post.straight)} A")
             result.answer.update({
                 "phase_pre_adjustment_floors_a": {p: show(v, upward=True) for p, v in phase_floors.items()},
                 "phase_post_adjustment_loads_a": {p: show(v, upward=True) for p, v in phase_loads.items()},
+                "phase_pre_adjustment_with_angles_a": {p: show(_exact(v), upward=True) for p, v in angled_floors.items()},
+                "phase_post_adjustment_with_angles_a": {p: show(v, upward=True) for p, v in angled_loads.items()},
                 "conservative_neutral_requirement_a": show(neutral, upward=True),
             })
             upper, adjusted = conductor_checks(
-                result, edition, phase_floors, phase_loads, neutral, phase_size, neutral_size, ambient, count,
+                result, edition, pre, post, neutral, phase_size, neutral_size, ambient, count,
                 neutral_exclusion_basis=neutral_exclusion_basis, neutral_harmonics=neutral_harmonics,
             )
             if upper is None or not device_source or device is None or not 60 <= device <= 200 or equipment_limit is None:
@@ -483,13 +563,19 @@ def calculate(inputs, *, edition):
                 if device not in tables.lookup("standard_ocpd", "ratings"):
                     result.check("Direct service protection", False, "This method only checks standard fixed-trip ratings.", state="hold")
                 else:
-                    lower = max(*phase_floors.values(), ORDINARY_SERVICE_MINIMUM_A)
-                    fits, ceiling = direct_service_current_comparison(device, lower, upper, equipment_limit)
-                    detail = "{} A candidate, {} A conservative study lower bound, ".format(*said_pair(device, lower))
+                    ceiling = direct_service_current_comparison(device, pre.need("straight"), upper, equipment_limit)[1]
+                    state = pre.state(device, ceiling)
+                    device_text, need_text = pre.words(device, marginal=state == "marginal")
+                    detail = (f"{device_text} A candidate covers {need_text}; " if state == "marginal"
+                              else f"{device_text} A candidate; needs {need_text}; ")
+                    settles = pre.settles() if state == "marginal" else ""
                     if adjusted:
-                        result.check("Direct service protection", fits,
-                                     detail + f"{said_pair(ceiling, device)[0]} A conductor/equipment ceiling")
-                    elif not fits:
+                        detail += f"{said_pair(ceiling, device)[0]} A conductor/equipment ceiling"
+                        if state == "marginal":
+                            result.check("Direct service protection", True, "MARGINAL: " + detail + "." + settles)
+                        else:
+                            result.check("Direct service protection", state == "pass", detail)
+                    elif state == "fail":
                         # The adjusted ampacity can only lower this ceiling, so the failure stands without it.
                         result.check("Direct service protection", False,
                                      detail + f"{said_pair(ceiling, device)[0]} A terminal/equipment ceiling "

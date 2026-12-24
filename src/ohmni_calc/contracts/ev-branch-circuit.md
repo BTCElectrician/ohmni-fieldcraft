@@ -29,6 +29,7 @@ It does not do:
 | `material` | cu or al | Yes | `tables.mat` | Never assumed |
 | `only_outlet_on_circuit` | Nothing else on this circuit | Yes | yes/no | No is refused (625.40) |
 | `terminals_75c` | Breaker and charger both marked 75 C | Optional | yes/no | Unsaid, 60 C at 100 A and under (rule 15) |
+| `largest_wire_size` | The largest conductor the tool may pick | Optional | a size, 1/0 to 1000 kcmil | Unsaid, 600 kcmil (`ev_common_wire_sizes`, this pack's choice, not code). Under 1/0 or outside the table is refused, naming what is allowed |
 | `breaker_amps`, `wire_size`, `wire_sets` | What is there now | Optional | numbers, size | Checked, never used to set the answer |
 | `gfci_provided` | GFCI on the receptacle | Optional, receptacle only | yes/no | Unsaid on a receptacle: the answer says it is required |
 
@@ -37,7 +38,7 @@ It does not do:
 1. The load: the nameplate input in amps, or kVA x 1000 / (V x 1.732 for three-phase), or kW / pf the same way. A locked setting replaces it where the edition keys one.
 2. Continuous: load x 1.25 (`ev_continuous_load`).
 3. Breaker: the next standard rating at or over that (240.6(A)).
-4. Wire: the smallest at the terminal column that carries the 1.25 figure and that the breaker protects (240.4(B), the small conductor limits). Over the largest single wire, parallel sets of 1/0 and larger.
+4. Wire: the smallest at the terminal column that carries the 1.25 figure and that the breaker protects (240.4(B), the small conductor limits). From the common sizes up to `largest_wire_size` (600 kcmil unless the job allows bigger; this pack's choice, not code, the same picker as `ev-fleet-demand`): one conductor if one at or under that size does it, else the fewest parallel sets of 1/0 and larger. A step names a bigger size that would take fewer sets. Two sets or more bring a warning to check that the charger's and the breaker's lugs take that many wires.
 5. Equipment ground: Table 250.122 at the breaker.
 6. GFCI: a receptacle gets it (625.54; NEC 2017 asked it only of single-phase receptacles up to 150 V to ground and 50 A, and this calculator asks it of every EV receptacle). Hardwired listed equipment carries its own (625.22).
 7. Disconnect: over 60 A or over 150 V to ground (625.43).

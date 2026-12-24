@@ -51,7 +51,7 @@ class WireDeratingCard(unittest.TestCase):
         self.assertEqual(a["derated"], "115 x 0.913 x 0.80 = 84.0 A")
         self.assertEqual(a["terminal limit"], "100 A at 75C")
         self.assertEqual(a["usable ampacity"], "84.0 A")
-        self.assertEqual(a["the load"], "carries it on a 80 A device")
+        self.assertEqual(a["the load"], "carries it on an 80 A device")
         self.assertTrue(a["largest device"].startswith("90 A"))
 
     def test_mistakes_and_practice(self):

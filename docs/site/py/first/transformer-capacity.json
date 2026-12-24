@@ -1,0 +1,70 @@
+{
+ "inputs": {
+  "mode": "size_from_load",
+  "system": "balanced_three_phase",
+  "voltage_basis": "line_to_line",
+  "primary_voltage_v": "480",
+  "secondary_voltage_v": "208",
+  "load": {
+   "system": "balanced_three_phase",
+   "voltage_basis": "line_to_line",
+   "voltage_v": "208",
+   "basis": "current_a",
+   "value": "175"
+  },
+  "reserve_fraction": "0",
+  "candidates": {
+   "manufacturer": "Practice list, no maker named",
+   "product_family": "Common three-phase dry-type kVA sizes, for practice only",
+   "source_ref": "Practice list for the spell book card, not a catalog. Confirm the sizes and their ratings on the supplier's list for the job.",
+   "ratings_kva": [
+    "15",
+    "30",
+    "45",
+    "75",
+    "112.5",
+    "150",
+    "225",
+    "300",
+    "500"
+   ]
+  },
+  "application": {
+   "unbalanced_load": false,
+   "motor_starting": false,
+   "nonlinear_load": false,
+   "special_requirements": false
+  },
+  "scenario_id": "fictional-training-example",
+  "source_refs": [
+   "Fictional 175 A secondary load and 480 V primary for practice",
+   "Candidate sizes are a practice list of common ratings, not a manufacturer's catalog"
+  ]
+ },
+ "result": {
+  "ok": true,
+  "kind": "toolkit",
+  "title": "Transformer nameplate current, loading and capacity arithmetic; no equipment approval.",
+  "answer": {
+   "load": {
+    "apparent_power_kva": "63.046649395507",
+    "current_a": "175",
+    "real_power_kw": null
+   },
+   "required_capacity_kva": "63.046649395507",
+   "candidate_kva": "75",
+   "rated_kva": null,
+   "rated_primary_current_a": null,
+   "rated_secondary_current_a": null,
+   "loading_percent": null,
+   "capacity_exceeded": null,
+   "disposition": "capacity_candidate_only",
+   "reasons": []
+  },
+  "figure_svg": "",
+  "checks": [],
+  "warnings": [],
+  "steps": [],
+  "worksheet": "# Transformer capacity and current\n\n**Study sheet. Confirm the job values before using this calculation.**\n\n## Calculated result\n\n- Load: **63.05 kVA** at the stated voltage.\n- Load plus requested spare capacity: **63.05 kVA**.\n- Next size in the supplied transformer ratings: **75 kVA**.\n\n## Job values used\n\n- Scenario: fictional\\-training\\-example.\n- System: balanced three-phase.\n- Voltage basis: line-to-line RMS.\n- Calculation: capacity from load.\n- Primary voltage: 480 V.\n- Secondary voltage: 208 V.\n- Requested spare capacity fraction: 0 (relative to load kVA; not a code factor).\n- Load basis: RMS line current.\n- Stated load: 175 A.\n- Load voltage: 208 V.\n- Supplied power factor: unknown (not assumed).\n\n## Calculation path\n\n- Apparent power = √3 × 208 V × 175 A ÷ 1000 = 63.046649395507 kVA.\n- Line current = 63.046649395507 kVA × 1000 ÷ (√3 × 208 V) = 175 A (using unrounded intermediate kVA).\n- Capacity before candidate comparison = load kVA × (1 + supplied spare fraction 0) = 63.046649395507 kVA.\n- Candidate manufacturer: Practice list, no maker named.\n- Candidate product family: Common three\\-phase dry\\-type kVA sizes, for practice only.\n- Supplied candidate ratings: 15, 30, 45, 75, 112\\.5, 150, 225, 300, 500 kVA.\n- Candidate rating source: Practice list for the spell book card, not a catalog\\. Confirm the sizes and their ratings on the supplier's list for the job\\.\n\n### Application answers supplied\n\n- Whether the load is unbalanced: reported absent.\n- Motor starting current: reported absent.\n- Nonlinear loads: reported absent.\n- Special job requirements: reported absent.\n\n## Reported quantities\n\nThese are the exact decimal strings in the paired structured result. They are rounded arithmetic outputs, not measurement accuracy.\n\n- Load apparent power: 63.046649395507 kVA.\n- Load line current: 175 A.\n- Load real power: unknown (power factor not supplied).\n- Load plus requested spare capacity: 63.046649395507 kVA.\n- Capacity candidate: 75 kVA.\n- Disposition: capacity candidate only; equipment selection is not approved.\n\n## Information to verify\n\n- Fictional 175 A secondary load and 480 V primary for practice\n- Candidate sizes are a practice list of common ratings, not a manufacturer's catalog\n- Practice list for the spell book card, not a catalog\\. Confirm the sizes and their ratings on the supplier's list for the job\\.\n\n## Method and precision\n\n- Method: T01\\.transformer\\-capacity\\.v1.\n- Reference version: electrical\\-reference\\.v1.\n- Reference SHA-256: 16f4487f02470f735bf2265b43c57e0af7d77163af090b940261b99153d2618e; input SHA-256: c0adfc540cc1b73283e15ecb39676abeff43cc35c9785992ee6683bdfb58b0ba.\n- 80\\-digit Decimal arithmetic; sqrt\\(3\\) computed at that precision\\. Results rounded to 12 decimal places HALF\\_UP; capacity comparisons use unrounded values\\.\n- Headline quantities are shortened to two decimal places; use the reported quantities above for the full returned precision.\n- Method sources:\n  - [Reference document](https://www.se.com/us/en/faqs/FA101694/)\n  - [Reference document](https://www.se.com/us/en/faqs/FA101600/)\n  - [Reference document](https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1011-92_VOL3.pdf)\n\n## Assumptions\n\n- Supplied RMS voltage and current; supported single\\-phase or balanced three\\-phase basis\\.\n- kW is electrical input real power, not motor shaft output\\.\n- No inferred power factor, demand/diversity factor, or continuous\\-load factor\\.\n- Any reserve fraction is user\\-requested extra kVA, not a code multiplier\\.\n\n## Review state and limits\n\n**Implementation tested; qualified technical review pending. Engineering use is not approved.**\n- Technical review and native\\-host acceptance are pending; engineering use is not approved\\.\n- Inputs, source labels and candidate rating applicability are supplied, not independently verified by this tool\\.\n- No conductor, protection, grounding, code compliance, inrush, harmonic or thermal design\\.\n- Nameplate currents are nominal full\\-rating arithmetic, not predicted primary input current including losses\\.\n- Loading percent is a kVA ratio, not proof of thermal suitability or safe available capacity\\.\n\nCheck the actual equipment, load, and project requirements. These numbers do not select conductors, overcurrent protection, grounding, or installation details.\n"
+ }
+}

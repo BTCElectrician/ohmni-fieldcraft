@@ -254,6 +254,9 @@ def _typed_findings(values: dict | list, findings: dict[str, list[str]], inputs=
                 and values["exceeds_established_demand_capacity"] is None):
             reason = "Demand capacity comparison withheld. Confirm the applicable capacity limit and its source."
             findings["incomplete"].append(" / ".join((*location, reason)))
+        if values.get("limit_state") == "marginal":
+            findings["incomplete"].append("Marginal motor-start dip: the quick figure is over the supplied limit and the "
+                                          "figure with the motor's current falling is within it. A study with the real X/R decides.")
         if "estimated_load_voltage_v" in values and values["estimated_load_voltage_v"] is None:
             findings["incomplete"].append("Estimated load voltage withheld. Check the drop against the source voltage.")
         for field in ("fault_comparison_reasons", "phase_floor_reasons", "neutral_sizing_reasons"):

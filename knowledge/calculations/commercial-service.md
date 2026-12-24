@@ -1,6 +1,6 @@
 # Commercial service load
 
-<img src="../../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart: the bid needs 117 A on phase A and passes the 125 A main; the addendum with 30 kW of heat needs 165 A and fails both the 125 A main and the 150 A 1/0 copper.">
+<img src="../../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart of phase A worked two ways. The bid needs 107 A with the phase angles and 117 A added straight, under the 125 A main. The addendum with 30 kW of heat needs 149 A with the angles and 165 A added straight: over the 125 A main either way, and inside the 150 A 1/0 copper only with the angles.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -20,6 +20,18 @@ after derating.
 | 208 V load across two phases | VA ÷ 208, on **both** phases it touches |
 | Minimum for the main and the terminals | continuous × 1.25 + noncontinuous |
 | Load for the derated wire | continuous + noncontinuous, no 1.25 |
+
+**Two ways to add up a phase.** A 208 V load's current on a phase sits 30
+degrees off the 120 V loads there, and two 208 V loads that meet on one phase
+are 60 degrees apart. Added at those angles, the phase comes out lower. That's
+the figure a panel schedule shows. Added straight, as if every current were in
+line, you get a safe bound that is never too low. The check works every phase
+both ways:
+
+- **PASS**: it passes even added straight.
+- **FAIL**: it fails even with the angles.
+- **MARGINAL**: it passes with the angles but not added straight. That goes to
+  the engineer, who owns the demand figures.
 
 Three checks, and all three have to pass:
 
@@ -44,43 +56,49 @@ continuous.
 **At bid, 18 kW of heat,** 6,000 VA a bank:
 
 1. Lighting and air handling: 1,200 ÷ 120 + 1,200 ÷ 120 = 20 A
-2. Two heat banks: 2 × 6,000 ÷ 208 = 57.692 A. Adding the two banks straight
-   is a safe upper bound. They're out of step, so the real current is lower
-   (the saved worksheet shows about 90 A on phase A in all), but the check
-   uses the bound.
-3. Continuous: 20 + 57.692 = 77.692 A. Noncontinuous: 2,400 ÷ 120 = 20 A
-4. Minimum: 77.692 × 1.25 + 20 = **117.12 A**
+2. Each heat bank: 6,000 ÷ 208 = 28.846 A. Added straight, the two make
+   57.692 A. With the angles they're 60 degrees apart:
+   2 × 28.846 × 0.866 = 49.96 A.
+3. Noncontinuous: 2,400 ÷ 120 = 20 A
+4. Minimum, added straight: (20 + 57.692) × 1.25 + 20 = **117.12 A**.
+   With the angles: (20 + 49.96) × 1.25 + 20 = **107.45 A**.
 5. Main 125 A, pass. 1/0 at terminals 150 A, pass. 1/0 after derating
    (the practice job counts four current-carrying wires, neutral included):
-   170 × 0.80 = 136 A against 97.69 A, pass.
+   170 × 0.80 = 136 A against 97.69 A added straight, pass.
 
 **After the addendum, 30 kW of heat,** 10,000 VA a bank:
 
-1. Two heat banks: 2 × 10,000 ÷ 208 = 96.154 A
-2. Continuous: 20 + 96.154 = 116.154 A. Noncontinuous: still 20 A
-3. Minimum: 116.154 × 1.25 + 20 = **165.19 A**
-4. Main 125 A, **fail**. 1/0 at terminals 150 A, **fail**. After derating,
-   136 A against 136.15 A, **fail** by a hair.
+1. Each heat bank: 10,000 ÷ 208 = 48.077 A. Added straight: 96.154 A.
+   With the angles: 2 × 48.077 × 0.866 = 83.27 A. That's about what a panel
+   schedule shows: 10,000 VA on the phase ÷ 120 V.
+2. Minimum with the angles: (20 + 83.27) × 1.25 + 20 = **149.09 A**.
+   Added straight: (20 + 96.154) × 1.25 + 20 = **165.19 A**.
+3. Load for the derated wire: 123.27 A with the angles, 136.15 A added
+   straight.
+4. Main 125 A: **FAIL** either way. 1/0 at its terminals, 150 A:
+   **MARGINAL**, it covers 149.09 A but not 165.19 A. 1/0 after derating,
+   136 A: **MARGINAL**, it covers 123.27 A but not 136.15 A.
 
-All three fails use the safe upper bound. At the worksheet's real phase A
-current, about 123 A, the 1/0 would pass, barely, and only the main would
-fail. A close call like that goes to the engineer before anyone prices the
-fix.
+Only the main truly fails. The wire is the engineer's call: with the angles
+it carries the addendum, by less than an amp at its terminals.
 
-**Why a bigger main alone falls short.** The 1/0 is only good for 150 A at
-the terminals and 136 A after derating, so in this check a 175 A main
-would sit on a wire it doesn't protect. The practice job tries the fixes in
+**Why a bigger main alone falls short.** The main has to cover phase A and
+stay at or below what the wire carries after derating. On the 1/0 that's
+136 A, and phase A needs 149.09 A even with the angles. No breaker fits in
+between, so the wire has to change too. The practice job tries the fixes in
 turn:
 
-- 150 A main on 2/0 (175 A terminals, 156 A derated): the wire passes, but
-  150 A is under 165 A.
+- 150 A main on 2/0 (175 A terminals, 156 A derated): the wire passes. The
+  main covers 149.09 A with the angles but not 165.19 A added straight:
+  **MARGINAL**, a hair inside. It goes to the engineer.
 - 175 A main on 2/0: the main covers 165 A, but it's bigger than the 156 A
-  the wire can carry after derating. The next-size-up rule might allow it;
-  that's the engineer's call, not this check's.
-- 175 A main on 3/0 (200 A terminals, 180 A derated): everything passes.
+  the wire can carry after derating. **FAIL**. The next-size-up rule might
+  allow it; that's the engineer's call, not this check's.
+- 175 A main on 3/0 (200 A terminals, 180 A derated): passes either way.
 
-Under this check, the fix is a bigger main **and** bigger wire. That's a
-change order, not a breaker swap.
+So it's a bigger main **and** bigger wire, a change order, not a breaker
+swap. Price the 175 A on 3/0, which passes either way, and ask the engineer
+whether the 150 A on 2/0 will do.
 
 ### Try these
 
@@ -94,9 +112,11 @@ change order, not a breaker swap.
 
 1. 60 × 1.25 + 30 = 105 A. The wire passes (115 A). The main fails
    (100 A). They're separate checks.
-2. Heater: 12,000 ÷ 208 = 57.7 A. Continuous: 57.7 + 20 = 77.7 A. Minimum:
-   77.7 × 1.25 = 97.1 A. A 100 A main covers it, barely. Check the other
-   phases and the derated wire before you call it good.
+2. Heater: 12,000 ÷ 208 = 57.7 A. Added straight: 57.7 + 20 = 77.7 A
+   continuous, × 1.25 = 97.1 A. With the angles (the heater current sits
+   30 degrees off the lighting) it's about 94.6 A. A 100 A main covers it
+   either way, barely. Check the other phases and the derated wire before
+   you call it good.
 
 </details>
 
@@ -105,8 +125,8 @@ change order, not a breaker swap.
 - **The phases aren't the same.** Run every phase. The worst one decides.
 - **The load list came from someone else's demand figures.** This check uses
   the loads it's given. The engineer owns the demand calculation.
-- **It passes by a hair or fails by a hair.** Get the engineer's answer
-  in writing before you price around it.
+- **It reads MARGINAL, or passes or fails by a hair.** Get the engineer's
+  answer in writing before you price around it.
 - **You want the next size up.** This check doesn't take any next-size-up
   allowance for the main. Ask before you rely on one.
 - **The neutral, grounding, fault current or utility are in question.**

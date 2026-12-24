@@ -9,31 +9,33 @@
 <text x="57" y="154" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">How much of the pipe do the wires take up?</text>
 <line x1="56" y1="486" x2="920" y2="486" stroke="#b9c5c9" stroke-width="1"/>
 <text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
-<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tools: conduit-fill, conduit-fill-2023</text>
-<circle cx="250" cy="344" r="133" fill="#dfe5e7" stroke="#172d3b" stroke-width="2"/>
-<circle cx="250" cy="344" r="120" fill="white" stroke="#172d3b" stroke-width="2"/>
-<circle cx="224.3" cy="432.3" r="24.0" fill="#1d1d1d"/>
-<circle cx="224.3" cy="432.3" r="13.9" fill="#c07a3a"/>
-<circle cx="273.1" cy="434.0" r="24.0" fill="#b23a2e"/>
-<circle cx="273.1" cy="434.0" r="13.9" fill="#c07a3a"/>
-<circle cx="184.9" cy="419.4" r="12.0" fill="#8a969c"/>
-<circle cx="184.9" cy="419.4" r="7.0" fill="#c07a3a"/>
-<circle cx="311.7" cy="415.1" r="12.0" fill="#2f7d4f"/>
-<circle cx="311.7" cy="415.1" r="7.0" fill="#c07a3a"/>
-<circle cx="249.1" cy="393.7" r="12.0" fill="#2f7d4f"/>
-<circle cx="249.1" cy="393.7" r="7.0" fill="#c07a3a"/>
-<line x1="130" y1="202" x2="370" y2="202" stroke="#52636c"/>
-<line x1="130" y1="195" x2="130" y2="209" stroke="#52636c"/>
-<line x1="370" y1="195" x2="370" y2="209" stroke="#52636c"/>
-<text x="250" y="194" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="middle">1.00 in inside</text>
-<text x="480" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
-<text x="480" y="248" font-family="'Courier New', Courier, monospace" font-size="18" fill="#172d3b" font-weight="400" text-anchor="start">area of a circle = 0.7854 × d²</text>
-<text x="480" y="284" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">pipe inside     0.785 in²</text>
-<text x="480" y="312" font-family="'Courier New', Courier, monospace" font-size="18" fill="#52636c" font-weight="400" text-anchor="start">5 wires total   0.0864 in²</text>
-<text x="480" y="350" font-family="'Courier New', Courier, monospace" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">fill = 0.0864 ÷ 0.785 = 11.0%</text>
+<text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: conduit-fill</text>
+<circle cx="250" cy="332" r="133" fill="#dfe5e7" stroke="#172d3b" stroke-width="2"/>
+<circle cx="250" cy="332" r="120" fill="white" stroke="#172d3b" stroke-width="2"/>
+<circle cx="266.8" cy="321.0" r="36.2" fill="#1d1d1d" stroke="#172d3b" stroke-width="1"/>
+<circle cx="266.8" cy="321.0" r="26.1" fill="#c07a3a"/>
+<circle cx="178.8" cy="372.2" r="36.2" fill="#b23a2e" stroke="#172d3b" stroke-width="1"/>
+<circle cx="178.8" cy="372.2" r="26.1" fill="#c07a3a"/>
+<circle cx="320.2" cy="372.8" r="36.2" fill="#1f4fa3" stroke="#172d3b" stroke-width="1"/>
+<circle cx="320.2" cy="372.8" r="26.1" fill="#c07a3a"/>
+<circle cx="248.8" cy="391.4" r="36.2" fill="#f4f1ea" stroke="#172d3b" stroke-width="1"/>
+<circle cx="248.8" cy="391.4" r="26.1" fill="#c07a3a"/>
+<circle cx="211.5" cy="325.4" r="18.9" fill="#2f7d4f" stroke="#172d3b" stroke-width="1"/>
+<circle cx="211.5" cy="325.4" r="13.6" fill="#c07a3a"/>
+<line x1="130" y1="188" x2="370" y2="188" stroke="#52636c"/>
+<line x1="130" y1="181" x2="130" y2="195" stroke="#52636c"/>
+<line x1="370" y1="181" x2="370" y2="195" stroke="#52636c"/>
+<text x="250" y="180" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="700" text-anchor="middle">1.61 in inside</text>
+<text x="250" y="478" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">1-1/2 inch EMT: four 1/0 THHN, one #6 THHN ground</text>
+<text x="480" y="206" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
+<text x="480" y="238" font-family="'Courier New', Courier, monospace" font-size="17" fill="#52636c" font-weight="400" text-anchor="start">4 × 1/0 THHN   4 × 0.1855 in²</text>
+<text x="480" y="264" font-family="'Courier New', Courier, monospace" font-size="17" fill="#52636c" font-weight="400" text-anchor="start">1 × 6 THHN     1 × 0.0507 in²</text>
+<text x="480" y="290" font-family="'Courier New', Courier, monospace" font-size="17" fill="#172d3b" font-weight="400" text-anchor="start">wire total     0.7927 in²</text>
+<text x="480" y="316" font-family="'Courier New', Courier, monospace" font-size="17" fill="#52636c" font-weight="400" text-anchor="start">pipe inside    2.036 in²</text>
+<text x="480" y="352" font-family="'Courier New', Courier, monospace" font-size="20" fill="#172d3b" font-weight="700" text-anchor="start">fill = 0.7927 ÷ 2.036 = 38.9%</text>
 <rect x="480" y="402" width="420" height="22" fill="white" stroke="#172d3b" stroke-width="2"/>
-<rect x="480" y="402" width="46.2" height="22" fill="#12608a"/>
+<rect x="480" y="402" width="163.4" height="22" fill="#12608a"/>
 <line x1="648.0" y1="392" x2="648.0" y2="434" stroke="#b23a2e" stroke-width="2" stroke-dasharray="5 4"/>
 <text x="656.0" y="392" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#b23a2e" font-weight="700" text-anchor="start">40% limit, 3 or more wires</text>
-<text x="480" y="452" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Count every wire: 3 conductors, the ground and the bond.</text>
+<text x="480" y="452" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">Allowed: 0.814 in². Count every wire, the ground too.</text>
 </svg>

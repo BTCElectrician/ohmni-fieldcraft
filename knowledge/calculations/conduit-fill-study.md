@@ -1,6 +1,6 @@
 # Conduit fill
 
-<img src="../../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Cross-section of a 1.00 inch raceway holding five wires. Wire area 0.086 square inches over pipe area 0.785 is 11 percent, under the 40 percent limit for three or more wires.">
+<img src="../../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Looking into a 1-1/2 inch EMT holding four 1/0 THHN and a #6 THHN ground. 0.7927 square inches of wire in 2.036 square inches of pipe is 38.9 percent, just under the 40 percent limit.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -35,22 +35,25 @@ comes from a different table.
 
 ### Worked example
 
-A pipe with a **1.00 in** inside diameter holds five wires: two at
-**0.20 in** across, plus three at **0.10 in** across. Of the small ones, one
-is a circuit conductor, one is the equipment ground and one is a bonding
-jumper.
+A feeder in **1-1/2 inch EMT**: four **1/0 THHN** (three phases and a
+neutral) and a **#6 THHN** equipment ground. Five wires in all.
 
-1. Pipe: 0.7854 × 1.00 × 1.00 = **0.785 in²**
-2. Two big wires: 2 × 0.7854 × 0.20 × 0.20 = 0.0628 in²
-3. Three small wires: 3 × 0.7854 × 0.10 × 0.10 = 0.0236 in²
-4. All wires: 0.0628 + 0.0236 = **0.0864 in²**
-5. Fill: 0.0864 ÷ 0.785 = **11.0%**
-6. Five wires is "3 or more," so the limit is **40%**. 11% is well under it.
+1. Wire areas from Chapter 9, Table 5: one 1/0 THHN is **0.1855 in²**, one
+   #6 THHN is **0.0507 in²**.
+2. All wires: 4 × 0.1855 + 1 × 0.0507 = **0.7927 in²**
+3. Pipe: 1-1/2 inch EMT from Table 4 is **2.036 in²** inside (1.61 in
+   across).
+4. Fill: 0.7927 ÷ 2.036 = **38.9%**
+5. Five wires is "3 or more," so the limit is **40%**. Table 4's 40% column
+   for this pipe is 0.814 in², and 0.7927 is under it. It fits, with little
+   to spare.
+6. Pull one more 1/0 and the wire is 0.9782 in², **48.0%**: too full. The
+   smallest EMT that takes six is 2 inch, at 29.1%.
 
-These are practice sizes so the arithmetic stays clean. On a real job, read
-the pipe's inside area for its trade size from Chapter 9, Table 4, and each
-wire's area for its type and size from Table 5. Those tables already did the
-circle math, so add their areas instead of measuring.
+Read the pipe's inside area for its trade size and type from Table 4 and
+each wire's area for its type and size from Table 5. Those tables already did
+the circle math, so add their areas instead of measuring. The practice
+problems below use made-up diameters so you can work the circle math by hand.
 
 ### Try these
 
@@ -89,9 +92,9 @@ pipe lowers what each one can carry.
 
 ### Have your agent check you
 
-> Run conduit-fill-2023 for a 1.00 in inside-diameter pipe with two
-> 0.20 in wires and three 0.10 in wires. One of the small ones is the ground
-> and one is the bond. Show me the worksheet.
+> Run conduit-fill for four 1/0 THHN and a #6 THHN ground in 1-1/2 inch
+> EMT, standard stranding. Then tell me the smallest EMT if I add a fifth
+> 1/0. Show me the worksheet.
 
 ## Method record
 
@@ -99,7 +102,7 @@ Two tools do this check. `conduit-fill`, the everyday one on the card,
 takes trade sizes and wire types and reads the areas and limits from its
 checked tables; see its [agent page](../../src/ohmni_calc/skills/conduit-fill/SKILL.md).
 The record below is for `conduit-fill-2023`, which takes diameters you
-supply, as in the worked example above. It carries no built-in limit
+supply, as in the practice problems above. It carries no built-in limit
 percentages, so you supply the limit when you want the comparison.
 
 This slice selects the numeric count category and evaluates the supplied actual

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from . import chicago, core, pv_common, svg, tables
 from . import interconnection_common as ic
-from .core import Result, fmt, need, register, yes_no
+from .core import Result, fmt, need, register, yes_no, article
 from .display import side_by_side
 
 EXAMPLE = {
@@ -122,7 +122,7 @@ def pv_interconnection(inputs: dict) -> Result:
                 "The backfed breaker has to be at least 125 percent of the inverters' continuous output current.")
 
     if main > bus + 1e-9:
-        r.check(f"Main against the bus: a {fmt(main)} A main on a {fmt(bus)} A bus", False,
+        r.check(f"Main against the bus: {article(fmt(main))} A main on {article(fmt(bus))} A bus", False,
                 "The device protecting the bus is larger than the bus. That is a problem before any solar is added. "
                 "Read both labels again.")
 
@@ -191,7 +191,7 @@ def pv_interconnection(inputs: dict) -> Result:
                             "this settles once the edition is confirmed; on a 2017 job ask the inspector whether it "
                             "will be accepted")
         if by_sum_only and not solar_bkr:
-            held_why.append(f"it fits by the sum of the breakers only with a {dev_min} A solar breaker, the smallest "
+            held_why.append(f"it fits by the sum of the breakers only with {article(str(dev_min))} A solar breaker, the smallest "
                             "allowed; give solar_breaker_amps, the breaker you will use")
     if fits and not held_why:
         r.check("Load-side connection on this board", True, ("Fits: " + ("the 100 percent rule" if hundred else
@@ -229,7 +229,7 @@ def pv_interconnection(inputs: dict) -> Result:
         if new_main and new_main >= 15:
             small = (f" That is under half the present {fmt(main)} A main, which is rarely practical: check it "
                      "against the load first." if new_main < main / 2 else "")
-            ways.append(("Smaller main", f"a {new_main} A main or smaller on this bus fits" +
+            ways.append(("Smaller main", f"{article(str(new_main))} A main or smaller on this bus fits" +
                          (" with the solar at one end" if center_dwelling else " with the solar at the far end" if rule120_ok
                           else "") +
                          f". Needs a load calculation (or a year of demand data) showing the building's load fits "

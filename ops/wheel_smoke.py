@@ -163,7 +163,7 @@ def engine_smoke(cli: Path, python: Path, root: Path) -> None:
     for edition in ("2023", "2017"):
         lines = command([str(python), "-m", "ohmni_calc", "tables", edition], root).stdout.splitlines()
         signed = [line for line in lines if f"checked against the printed {edition} NEC on 2026-" in line]
-        if (len(lines) != 169 or len(signed) != 56
+        if (len(lines) != 170 or len(signed) != 56
                 or any("unverified" not in line for line in lines if line not in signed)):
             raise SystemExit(f"wheel engine {edition} table status mismatch")
     for name in sorted(ENGINE_TOOLS):

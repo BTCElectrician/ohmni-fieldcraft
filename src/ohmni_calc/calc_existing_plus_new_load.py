@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from . import calc_load_study  # noqa: F401  defines the load_study_* tables read here
 from . import svg, tables
-from .core import SQRT3, Result, edge_pct, fmt, line_to_line, need, phase_of, register, yes_no
+from .core import SQRT3, Result, edge_pct, fmt, line_to_line, need, phase_of, register, yes_no, article
 
 NAME = "existing-plus-new-load"
 
@@ -270,10 +270,10 @@ def existing_plus_new_load(inputs: dict) -> Result:
         in_use = _tri(inputs, "building_in_use")
         hvac = _tri(inputs, "heating_cooling_included")
         if days < LEAST_DAYS:
-            r.check("The record", False, f"A {fmt(days)} day recording is short of the {LEAST_DAYS} days the 30 day "
+            r.check("The record", False, f"{article(fmt(days), cap=True)} day recording is short of the {LEAST_DAYS} days the 30 day "
                     "way needs. Record the rest, or get a year of maximum demand data.")
         else:
-            r.check("The record", True, f"A {fmt(days)} day recording, the 30 day way: the highest 15 minute demand.")
+            r.check("The record", True, f"{article(fmt(days), cap=True)} day recording, the 30 day way: the highest 15 minute demand.")
         if highest_phase_open:
             reason = ("Get the maximum 15-minute demand recorded on the highest-loaded phase. "
                       "A phase allowance cannot establish the NEC 220.87 30-day basis.")
@@ -361,7 +361,7 @@ def existing_plus_new_load(inputs: dict) -> Result:
         if lphase == 1 and (phase == 3 or volts >= 200 or row.get("volts") not in (None, "")):
             lv = need(row, "volts", float, minimum=100, maximum=35000, positive=True)
             if lv > volts * 1.01:
-                raise ValueError(f"new_loads row {i} ({name}) is at {fmt(lv)} V on a {fmt(volts)} V system.")
+                raise ValueError(f"new_loads row {i} ({name}) is at {fmt(lv)} V on {article(fmt(volts))} V system.")
         elif row.get("volts") not in (None, ""):
             raise ValueError(f"new_loads row {i} ({name}): volts goes with a single-phase load only.")
         connected, said = _va(row, f"new_loads row {i} ({name})", 1.0 if lphase == 1 else k3, lv)

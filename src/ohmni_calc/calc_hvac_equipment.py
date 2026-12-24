@@ -10,7 +10,7 @@ import re
 from . import local_codes, methods, svg, tables
 from .calc_continuous_load import term_col, terminal_marking
 from .calc_wire_derating import _inch_words, _insulation
-from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no
+from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no, article
 from .motor_common import (_column, _hp, _min, duty_and_scope, equipment_ground, hp_shown, location,
                            site_checks, sz, wire_text)
 
@@ -397,7 +397,7 @@ def hvac_equipment(inputs: dict) -> Result:
     if inputs.get("device_amps") not in (None, ""):
         dev = need(inputs, "device_amps", float, minimum=1, maximum=6000)
         if dtype is None:
-            raise ValueError(f"You gave a {fmt(dev)} A device but not what kind. Is it a fuse, a breaker, or a "
+            raise ValueError(f"You gave {article(fmt(dev))} A device but not what kind. Is it a fuse, a breaker, or a "
                              "breaker marked HACR? Ask the user.")
     d_amps = d_hp = None
     if inputs.get("disconnect_amps") not in (None, ""):

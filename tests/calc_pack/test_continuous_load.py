@@ -100,11 +100,11 @@ class ContinuousLoad(unittest.TestCase):
         # 60 C column (80 A, unmarked): #4 Cu 70 A < 80, no. #3 Cu 85 A >= 80. So #3.
         r = ohmni_calc.run("continuous-load", {"feeds": "one load", "wiring_method": "raceway", "material": "cu", "continuous_amps": 40, "noncontinuous_amps": 30})
         self.assertEqual(r.answer["minimum device"], "80 A")
-        self.assertEqual(r.answer["wire"], "#3 Cu at 60C on a 80 A device")
+        self.assertEqual(r.answer["wire"], "#3 Cu at 60C on an 80 A device")
         # Marked 75 C: #6 Cu 65 A (65 is not standard, next up 70, short of 80), #4 Cu 85 A >= 80. So #4.
         r = ohmni_calc.run("continuous-load", {"feeds": "one load", "wiring_method": "raceway", "material": "cu", "continuous_amps": 40, "noncontinuous_amps": 30,
                                                "terminals_marked_75c": "yes"})
-        self.assertEqual(r.answer["wire"], "#4 Cu at 75C on a 80 A device")
+        self.assertEqual(r.answer["wire"], "#4 Cu at 75C on an 80 A device")
 
     def test_aluminum_small_wire_limits(self):
         # 16 A continuous aluminum: 1.25 x 16 = 20.0 A, 20 A device, 60 C column.

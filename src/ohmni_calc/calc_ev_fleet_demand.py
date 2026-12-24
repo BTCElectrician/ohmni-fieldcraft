@@ -27,14 +27,17 @@ NAME = "ev-fleet-demand"
 
 tables.TABLES["ev_fleet_energy"] = {
     "basis": "product",
-    "believed_to_match": "Not a code value: this pack's own figure. Energy into the vehicles is less than what the "
+    "believed_to_match": "Not a code value: this pack's own floor. Energy into the vehicles is less than what the "
                          "chargers take from the line: charger losses and power factor. A setpoint is taken to cover a "
                          "night's charging cleanly only when its kVA is at least this many times the kWh needed over "
-                         "the hours; between that and 1.0 it is MARGINAL until the charger maker's efficiency and "
-                         "power factor settle it.",
-    "values": {"line kVA per kW into the vehicles, heavy end": 1.10},
+                         "the hours, or more when the job's own chargers show it: the larger of this floor and the "
+                         "worst input kVA / output kW among the groups that give an output, never less than the "
+                         "floor. Between that and 1.0 it is MARGINAL until the charger maker's efficiency and power "
+                         "factor settle it. A group with no output given rests on the floor, and the charger maker's "
+                         "efficiency and power factor have to confirm it.",
+    "values": {"line kVA per kW into the vehicles, floor": 1.10},
 }
-ENERGY_X = float(tables.TABLES["ev_fleet_energy"]["values"]["line kVA per kW into the vehicles, heavy end"])
+ENERGY_X = float(tables.TABLES["ev_fleet_energy"]["values"]["line kVA per kW into the vehicles, floor"])
 
 EXAMPLE = {
     "phase": 3,
@@ -99,6 +102,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
                          "bigger wire, so it is never assumed.")
     material = tables.mat(inputs.get("material"))
     marked = yes_no(inputs.get("terminals_75c"), "terminals_75c") if ev._given(inputs, "terminals_75c") else False
+    largest, allowed = ev.largest_wire(inputs)
     if "other_load_amps" not in inputs or inputs.get("other_load_amps") in (None, ""):
         raise ValueError("Missing input: other_load_amps. Ask what else this feeder carries besides the chargers, in "
                          "amps on its heaviest line. Zero if it only feeds the chargers. Do not guess.")
@@ -125,6 +129,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
     # loads: as counted in the feeder (the 7,200 VA floor in NEC 2023). drawn: what the chargers actually take,
     # for the energy check; the floor is a counting rule, not power.
     loads, drawn, summary, total_count, behind, full_va = [], [], [], 0, [], 0.0
+    ratios, no_output = [], []      # (name, input kVA / output kW) where the output is given; names where it is not
     for i, g in enumerate(groups):
         if not isinstance(g, dict):
             raise ValueError(f"charger_groups[{i}] has to be a set of named values. Compare with the example.")
@@ -138,11 +143,14 @@ def ev_fleet_demand(inputs: dict) -> Result:
                f"{'three' if c['phase'] == 3 else 'single'}-phase, {fmt(c['volts'])} V", c["how"])
         if c["output_kw"] is not None:
             ratio = c["va"] / 1000.0 / c["output_kw"]
+            ratios.append((name, ratio))
             r.step(f"{name}: input against output", "input kVA / output kW, over 1 by the charger's losses",
                    f"{fmt(c['va'] / 1000.0, 2)} / {fmt(c['output_kw'], 2)}", f"{ratio:.3f}")
             if ratio < 1.03:
                 r.warn(f"{name}: the input is within 3 percent of the output. A charger loses more than that. Check "
                        "that the input figure is the input line off the plate.")
+        else:
+            no_output.append(name)
         amps = ev.counted_amps(r, c, f"{name}: each charger's input")
         va = ev.counted_va(r, c, amps, f"{name}: each charger")
         how = ev.placement(c, phase, volts)
@@ -208,6 +216,7 @@ def ev_fleet_demand(inputs: dict) -> Result:
     r.use_table("ampacity_" + material)
     r.use_table("terminal_temperature_rule")
     r.use_table("transformer_kva_standard")
+    r.use_table("ev_common_wire_sizes")
     sizes = tables.TABLES["transformer_kva_standard"]["values"]["three-phase" if phase == 3 else "single-phase"]
     big = []
     cases = [("no management", ev_u)] + ([("managed", ev_m)] if ev_m is not None else [])
@@ -223,11 +232,15 @@ def ev_fleet_demand(inputs: dict) -> Result:
         except ValueError:
             raise ValueError(f"The feeder, {label}, needs {_a(minimum)} A, more than the largest standard rating in "
                              "this pack's list. Split the site over more than one feeder.") from None
-        sets, size, each, col, up = ev.pick_wire(material, device, minimum, marked)
+        sets, size, each, col, up, fewer = ev.pick_wire(material, device, minimum, marked, largest)
         wire = ev.size_words(sets, size, material)
         r.step(f"Feeder, {label}: device and wire", "next standard device; the smallest wire at the terminal column "
-               "that carries the minimum and that the device protects (240.4(B))",
+               "that carries the minimum and that the device protects (240.4(B)); " + ev.wire_rule(largest, allowed),
                f"{_a(minimum)} A; {wire} carries {fmt(each * sets)} A at {col}", f"{device} A, {wire}")
+        if fewer:
+            r.step(f"Feeder, {label}: a bigger size", "a size over the limit would do it in fewer sets",
+                   f"over {ev.size_name(largest)}", f"{ev.size_words(*fewer, material)}, if you allow it with "
+                   "largest_wire_size")
         key = f"feeder, {label}"
         local_codes.uses(size=size, material=material, volts=volts, use="feeder", picked=True,
                          where=f"the feeder, {label}", circuit="power", answer_key=key)
@@ -292,17 +305,20 @@ def ev_fleet_demand(inputs: dict) -> Result:
                    "(setpoint - other load) / the chargers' highest line in full: the setpoint taken as watching the "
                    "whole feeder, so the other load comes out of it (the safe side for energy)",
                    f"{kva_t} x ({ev_t} - {other_t}) / {drawn_t}", f"{shown} kVA")
-        heavy = avg * ENERGY_X
+        x, basis, unknown = _losses(r, ratios, no_output)
+        heavy = avg * x
         if have_kva >= heavy - 1e-9:
             r.check("Energy for the night", True,
-                    f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers it with the charger losses at "
-                    f"the heavy end ({fmt(heavy, 1)} kVA).")
+                    f"{fmt(have_kva, 1)} kVA against {fmt(avg, 1)} kW needed. Covers it: {fmt(heavy, 1)} kVA with "
+                    f"the charger losses at {basis}." + (
+                        f" {', '.join(unknown)} gives no output: the charger maker's efficiency and power factor "
+                        "have to confirm it." if unknown else ""))
         elif have_kva >= avg - 1e-9:
             have_t, heavy_t = pair(have_kva, heavy)
             r.check("Energy for the night", True,
                     f"MARGINAL. {have_t} kVA against {fmt(avg, 1)} kW needed. Covers the energy into the vehicles but "
-                    f"not with the charger losses at this pack's heavy end, {heavy_t} kVA. The charger maker's "
-                    "efficiency and power factor settle it, or raise the setpoint or the hours.")
+                    f"is short of {heavy_t} kVA, the charger losses at {basis}. The charger maker's efficiency and "
+                    "power factor settle it, or raise the setpoint or the hours.")
         else:
             have_t, avg_t = pair(have_kva, avg)
             r.check("Energy for the night", False,
@@ -350,10 +366,37 @@ def ev_fleet_demand(inputs: dict) -> Result:
         r.warn("An energy management system used to size the feeder has to be the kind the code accepts "
                f"({tables.TABLES['ev_load_management']['values'][f'pointer, NEC {ed}']}, NEC {ed}), with a setpoint "
                "only qualified people can raise. Put the setpoint on the drawings.")
+    if has_e:
+        r.warn("The energy check uses average power, the kWh over the hours, as if every vehicle is plugged in the "
+               "whole time and charges at an even rate with no taper near full. Vehicles that come in late, leave "
+               "early or slow down near full need more than this.")
     r.warn("Every EV code value here is from memory and unverified: section numbers, the 1.25 and the 7,200 VA are "
            "believed to match your book. Check them.")
     r.figure_svg = _figure(out, ev_u, ev_m, other, failed, marginal)
     return r
+
+
+def _losses(r: Result, ratios: list, no_output: list) -> tuple:
+    """Line kVA per kW into the vehicles: the larger of the pack's floor and the worst ratio the job's own groups
+    give (input kVA / output kW, only where the output is given), never under the floor. Steps it and returns the
+    figure and the words for the check: which figure was used and why."""
+    floor_t = f"{ENERGY_X:.2f}"
+    worst = max(ratios, key=lambda g: g[1]) if ratios else None
+    if worst is not None and worst[1] > ENERGY_X + 1e-9:
+        x, x_t = worst[1], f"{worst[1]:.3f}"
+        basis = (f"{x_t} kVA per kW, the worst of the job's own plates ({worst[0]}: input over output), over this "
+                 f"pack's {floor_t} floor")
+    else:
+        x, x_t = ENERGY_X, floor_t
+        basis = f"{floor_t} kVA per kW, this pack's floor (" + (
+            "no plate here shows worse)" if ratios else "no group gives its output)")
+    shown = [f"{n} {v:.3f}" for n, v in ratios] + [f"{n}: no output given" for n in no_output]
+    r.step("Line kVA per kW into the vehicles", "the larger of this pack's floor and the worst input kVA / output kW "
+           "among the groups that give an output, never under the floor"
+           + ("; a group with no output given rests on the floor, and the charger maker's efficiency and power "
+              "factor have to confirm it" if no_output else ""),
+           f"floor {floor_t}; " + "; ".join(shown), x_t)
+    return x, basis, no_output
 
 
 def _figure(out, ev_u, ev_m, other, failed, marginal) -> str:

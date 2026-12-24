@@ -1,0 +1,152 @@
+{
+ "inputs": {
+  "busbar_amps": 800,
+  "main_amps": 800,
+  "sources_at_opposite_end": "yes",
+  "center_fed": "no",
+  "sources": [
+   {
+    "kind": "solar",
+    "name": "PV inverters",
+    "output_amps": 48,
+    "count": 2,
+    "breaker_amps": 60
+   },
+   {
+    "kind": "battery",
+    "name": "Battery inverter",
+    "output_amps": 60,
+    "count": 1,
+    "breaker_amps": 80
+   }
+  ]
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Solar and battery on one bus",
+  "answer": {
+   "verdict": "Does not fit on this bus as it is.",
+   "counted against the bus": "195 A: 125 percent of 156 A of inverter output",
+   "options": "100 percent: 995 A against the 800 A bus, over by 195 A; 120 percent, source breakers at the far end: 995 A against 960 A, over by 35 A; sum of breakers: not worked; give the sum of every breaker but the main",
+   "ways out": "Lower the main to 700 A, breakers at the far end, if a load calculation shows the building fits under it; A power control system holding the inverters to 128 A or less at this bus, breakers at the far end (NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it); A bus of 1000 A or more (at least 829.2 A, breakers at the far end); Tap on the supply side of the service disconnect, where the bus does not carry the sources; it has its own service checks and needs the utility's approval; If every breaker but the main adds up to 800 A or less, the sum option fits: give that sum",
+   "FAILED": "Sources on the bus"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Solar and battery on one bus\">\n<title>Solar and battery on one bus</title>\n<desc>800 A bus, 800 A main, inverters counted at 125 percent The bus, its main and the inverter breakers, and the current counted against it. Not a load calculation.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Solar and battery on one bus</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">800 A bus, 800 A main, inverters counted at 125 percent</text>\n<rect x=\"110.0\" y=\"116.0\" width=\"26.0\" height=\"330.0\" rx=\"3\" fill=\"#b5651d\" stroke=\"#16283c\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<text x=\"123.0\" y=\"104.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">800 A bus</text>\n<rect x=\"78.0\" y=\"126.0\" width=\"90.0\" height=\"34.0\" rx=\"4\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<text x=\"123.0\" y=\"148.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">main 800 A</text>\n<rect x=\"78.0\" y=\"402.0\" width=\"90.0\" height=\"32.0\" rx=\"4\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<text x=\"123.0\" y=\"422.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">solar 96 A</text>\n<rect x=\"78.0\" y=\"360.0\" width=\"90.0\" height=\"32.0\" rx=\"4\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.5\" opacity=\"1.0\"/>\n<text x=\"123.0\" y=\"380.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">battery 60 A</text>\n<text x=\"300.0\" y=\"158.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">What the bus is asked to carry</text>\n<rect x=\"300.0\" y=\"176.0\" width=\"520.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"300.0\" y=\"176.0\" width=\"387.1\" height=\"30.0\" rx=\"4\" fill=\"#16283c\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<rect x=\"687.1\" y=\"176.0\" width=\"94.4\" height=\"30.0\" rx=\"0\" fill=\"#b42318\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"687.1\" y1=\"168.0\" x2=\"687.1\" y2=\"214.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"687.1\" y=\"228.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">100% 800 A</text>\n<line x1=\"764.5\" y1=\"168.0\" x2=\"764.5\" y2=\"214.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"764.5\" y=\"248.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">120% 960 A</text>\n<rect x=\"300.0\" y=\"276.0\" width=\"12.0\" height=\"12.0\" rx=\"2\" fill=\"#16283c\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"318.0\" y=\"286.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">main breaker 800 A</text>\n<rect x=\"300.0\" y=\"296.0\" width=\"12.0\" height=\"12.0\" rx=\"2\" fill=\"#b42318\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"318.0\" y=\"306.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">inverters at 125 percent 195 A</text>\n<rect x=\"451.2\" y=\"349.0\" width=\"217.6\" height=\"27.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"560.0\" y=\"369.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">main + inverters = 995 A</text>\n<text x=\"300.0\" y=\"412.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#b42318\" text-anchor=\"start\" font-weight=\"700\">Does not fit on this bus as it is.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">The bus, its main and the inverter breakers, and the current counted against it. Not a load calculation.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "PV inverters breaker carries its inverter",
+    "passed": true,
+    "detail": "60 A is at least 1.25 x 48 A = 60 A (705.28).",
+    "state": "pass"
+   },
+   {
+    "name": "Battery inverter breaker carries its inverter",
+    "passed": true,
+    "detail": "80 A is at least 1.25 x 60 A = 75 A (705.28).",
+    "state": "pass"
+   },
+   {
+    "name": "Bus protected at its rating",
+    "passed": true,
+    "detail": "The 800 A main is at or under the 800 A bus.",
+    "state": "pass"
+   },
+   {
+    "name": "Sources on the bus",
+    "passed": false,
+    "detail": "Does not fit. 995 A against 960 A, over by 35 A. The sum option was not worked: give the sum of every breaker but the main.",
+    "state": "fail"
+   }
+  ],
+  "warnings": [
+   "The battery needs its own disconnect (706.15 in this edition): where it goes, how it is marked, and the remote control or outside switch some editions ask for. Use the battery installation checklist. Fire code limits on size and location come from the fire marshal, not this calculator.",
+   "Every backfed breaker has to be suitable for backfeed (not marked line and load). A plug-in breaker backfed from a listed interactive inverter is believed not to need the extra fastener; other backfed plug-in breakers are fastened in place (705.30(D) and (E), 408.36(D); believed to match, check your book). The 120 percent option needs a permanent label at the source breaker saying not to move it; the sum option needs a permanent label on the board.",
+   "Every bus between the inverters and the utility gets this same check: the subpanel they land in, and each board it backfeeds. Run it once for each.",
+   "A hybrid inverter's breaker in this board also carries the backup loads when the grid is up. For the sum option its breaker rating counts, not its output current.",
+   "Battery charging from the grid is a load on this bus, not a source, and is not counted here. A charger that runs three hours or more is a continuous load in the panel's load calculation.",
+   "Your city, state, fire marshal and utility can add rules for solar and batteries: interconnection limits, a visible lockable switch, a fire department shutoff, setbacks. Check them with the local rules guide before you price the job."
+  ],
+  "steps": [
+   {
+    "label": "Code edition for this run",
+    "formula": "the edition's section numbers are used on every line below",
+    "substitution": "NEC 2023",
+    "result": "load-side bus rule 705.12(B); supply side 705.11; power control system 705.13"
+   },
+   {
+    "label": "Where the sources connect",
+    "formula": "not said, so the load side (a backfed breaker on the bus) is worked: that is the check that can stop a job",
+    "substitution": "connection not given",
+    "result": "load side"
+   },
+   {
+    "label": "PV inverters (solar): rated output current",
+    "formula": "output current x how many",
+    "substitution": "48 A x 2",
+    "result": "96 A"
+   },
+   {
+    "label": "Battery inverter (battery): rated output current",
+    "formula": "output current x how many",
+    "substitution": "60 A x 1",
+    "result": "60 A"
+   },
+   {
+    "label": "Every inverter at 125 percent",
+    "formula": "1.25 x total output current (705.28)",
+    "substitution": "1.25 x 156 A",
+    "result": "195 A"
+   },
+   {
+    "label": "100 percent option (705.12(B)(1))",
+    "formula": "main + counted current against the bus",
+    "substitution": "800 + 195 against 800",
+    "result": "995 A"
+   },
+   {
+    "label": "120 percent option (705.12(B)(2))",
+    "formula": "main + counted current against 1.2 x bus",
+    "substitution": "800 + 195 against 1.2 x 800 = 960",
+    "result": "995 A"
+   },
+   {
+    "label": "A way out",
+    "formula": "worked on the inverters' full output",
+    "substitution": "",
+    "result": "Lower the main to 700 A, breakers at the far end, if a load calculation shows the building fits under it"
+   },
+   {
+    "label": "A way out",
+    "formula": "worked on the inverters' full output",
+    "substitution": "",
+    "result": "A power control system holding the inverters to 128 A or less at this bus, breakers at the far end (NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it)"
+   },
+   {
+    "label": "A way out",
+    "formula": "worked on the inverters' full output",
+    "substitution": "",
+    "result": "A bus of 1000 A or more (at least 829.2 A, breakers at the far end)"
+   },
+   {
+    "label": "A way out",
+    "formula": "worked on the inverters' full output",
+    "substitution": "",
+    "result": "Tap on the supply side of the service disconnect, where the bus does not carry the sources; it has its own service checks and needs the utility's approval"
+   },
+   {
+    "label": "A way out",
+    "formula": "worked on the inverters' full output",
+    "substitution": "",
+    "result": "If every breaker but the main adds up to 800 A or less, the sum option fits: give that sum"
+   },
+   {
+    "label": "Battery disconnect",
+    "formula": "the edition's section for the energy storage system disconnect",
+    "substitution": "NEC 2023",
+    "result": "706.15"
+   }
+  ],
+  "worksheet": "Solar and battery on one bus\n============================\n\nChecks that need attention\n  [FAIL] Sources on the bus. Does not fit. 995 A against 960 A, over by 35 A. The sum option was not worked: give the sum of every breaker but the main.\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  verdict: Does not fit on this bus as it is.\n  counted against the bus: 195 A: 125 percent of 156 A of inverter output\n  options: 100 percent: 995 A against the 800 A bus, over by 195 A; 120 percent, source breakers at the far end: 995 A against 960 A, over by 35 A; sum of breakers: not worked; give the sum of every breaker but the main\n  ways out: Lower the main to 700 A, breakers at the far end, if a load calculation shows the building fits under it; A power control system holding the inverters to 128 A or less at this bus, breakers at the far end (NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it); A bus of 1000 A or more (at least 829.2 A, breakers at the far end); Tap on the supply side of the service disconnect, where the bus does not carry the sources; it has its own service checks and needs the utility's approval; If every breaker but the main adds up to 800 A or less, the sum option fits: give that sum\n  FAILED: Sources on the bus\n\nWhat to confirm on this job\n  - Solar and battery connection code values, not yet checked. Believed to match the load-side bus rules and the sections of Articles 705, 706 and 710 named on the worksheet, NEC 2017 and 2023. 705.12 was renumbered in 2020 and again in 2023. Read each in the job's printed edition before relying on it. (interconnection_busbar_factors, interconnection_code_sections)\n  - Battery, inverter and gear data sheets. Fieldcraft's own figures stand in for the battery's usable share, efficiency, power factor, motor start and drive start when the job does not give them, and name common bus ratings. The battery, inverter and gear makers' data govern. (ess_common_bus_ratings)\n\nChecks\n  [PASS] PV inverters breaker carries its inverter. 60 A is at least 1.25 x 48 A = 60 A (705.28).\n  [PASS] Battery inverter breaker carries its inverter. 80 A is at least 1.25 x 60 A = 75 A (705.28).\n  [PASS] Bus protected at its rating. The 800 A main is at or under the 800 A bus.\n\nWatch for\n  - The battery needs its own disconnect (706.15 in this edition): where it goes, how it is marked, and the remote control or outside switch some editions ask for. Use the battery installation checklist. Fire code limits on size and location come from the fire marshal, not this calculator.\n  - Every backfed breaker has to be suitable for backfeed (not marked line and load). A plug-in breaker backfed from a listed interactive inverter is believed not to need the extra fastener; other backfed plug-in breakers are fastened in place (705.30(D) and (E), 408.36(D); believed to match, check your book). The 120 percent option needs a permanent label at the source breaker saying not to move it; the sum option needs a permanent label on the board.\n  - Every bus between the inverters and the utility gets this same check: the subpanel they land in, and each board it backfeeds. Run it once for each.\n  - A hybrid inverter's breaker in this board also carries the backup loads when the grid is up. For the sum option its breaker rating counts, not its output current.\n  - Battery charging from the grid is a load on this bus, not a source, and is not counted here. A charger that runs three hours or more is a continuous load in the panel's load calculation.\n  - Your city, state, fire marshal and utility can add rules for solar and batteries: interconnection limits, a visible lockable switch, a fire department shutoff, setbacks. Check them with the local rules guide before you price the job.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: standard_ocpd\n\nWhat you gave me\n  busbar_amps: 800\n  main_amps: 800\n  sources_at_opposite_end: yes\n  center_fed: no\n  sources: [{'kind': 'solar', 'name': 'PV inverters', 'output_amps': 48, 'count': 2, 'breaker_amps': 60}, {'kind': 'battery', 'name': 'Battery inverter', 'output_amps': 60, 'count': 1, 'breaker_amps': 80}]\n\nThe work\n  1. Code edition for this run\n     the edition's section numbers are used on every line below\n     NEC 2023\n     = load-side bus rule 705.12(B); supply side 705.11; power control system 705.13\n  2. Where the sources connect\n     not said, so the load side (a backfed breaker on the bus) is worked: that is the check that can stop a job\n     connection not given\n     = load side\n  3. PV inverters (solar): rated output current\n     output current x how many\n     48 A x 2\n     = 96 A\n  4. Battery inverter (battery): rated output current\n     output current x how many\n     60 A x 1\n     = 60 A\n  5. Every inverter at 125 percent\n     1.25 x total output current (705.28)\n     1.25 x 156 A\n     = 195 A\n  6. 100 percent option (705.12(B)(1))\n     main + counted current against the bus\n     800 + 195 against 800\n     = 995 A\n  7. 120 percent option (705.12(B)(2))\n     main + counted current against 1.2 x bus\n     800 + 195 against 1.2 x 800 = 960\n     = 995 A\n  8. A way out\n     worked on the inverters' full output\n     = Lower the main to 700 A, breakers at the far end, if a load calculation shows the building fits under it\n  9. A way out\n     worked on the inverters' full output\n     = A power control system holding the inverters to 128 A or less at this bus, breakers at the far end (NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it)\n  10. A way out\n     worked on the inverters' full output\n     = A bus of 1000 A or more (at least 829.2 A, breakers at the far end)\n  11. A way out\n     worked on the inverters' full output\n     = Tap on the supply side of the service disconnect, where the bus does not carry the sources; it has its own service checks and needs the utility's approval\n  12. A way out\n     worked on the inverters' full output\n     = If every breaker but the main adds up to 800 A or less, the sum option fits: give that sum\n  13. Battery disconnect\n     the edition's section for the energy storage system disconnect\n     NEC 2023\n     = 706.15\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

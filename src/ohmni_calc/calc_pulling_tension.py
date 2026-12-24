@@ -11,7 +11,7 @@ import re
 from . import chicago, svg, methods, tables
 from . import local_codes
 from . import insulation as ins_reader
-from .core import edge_pct, Result, fmt, need, register
+from .core import edge_pct, Result, fmt, need, register, article
 from .display import never_zero
 
 # ---------------------------------------------------------------- what it takes
@@ -312,7 +312,7 @@ def _segments(raw_segs, ts: str, bore_in: float) -> list:
             rise = need(s, "rise_ft", float, 0.0) if _given(s, "rise_ft") else 0.0
             s.get("rise_ft")
             if abs(rise) > length + 1e-9:
-                raise ValueError(f"Segment {i}: a {fmt(length)} ft straight cannot {'climb' if rise > 0 else 'drop'} "
+                raise ValueError(f"Segment {i}: {article(fmt(length))} ft straight cannot {'climb' if rise > 0 else 'drop'} "
                                  f"{fmt(abs(rise))} ft. The rise is never more than the length. A riser's rise "
                                  "equals its length. Read both back and ask.")
             rise = max(-length, min(length, rise))
@@ -734,7 +734,7 @@ def pulling_tension(inputs: dict) -> Result:
     riders_ok = rest_cm <= rider_k * big_cm + 1e-9
     ods = sorted((g["d"] for g in groups for _ in range(g["count"])), reverse=True)
     if ods[0] > D + GEO_TOL:          # certain only when wider; exactly the bore fits with no clearance
-        raise ValueError(f"A {ods[0]:.3f} in cable is wider than the {D:.3f} in pipe. It will not go in. Ask for a "
+        raise ValueError(f"{article(format(ods[0], '.3f'), cap=True)} in cable is wider than the {D:.3f} in pipe. It will not go in. Ask for a "
                          "bigger pipe.")
     if n_alike >= 3 and TRI_FIT * d > D + GEO_TOL:
         raise ValueError(f"Three {d:.3f} in cables need a pipe at least {TRI_FIT:.3f} x {d:.3f} = {TRI_FIT * d:.3f} in "
@@ -789,7 +789,7 @@ def pulling_tension(inputs: dict) -> Result:
                "metal: cmil x density x 1.02 stranding; insulation: (pi/4 x OD^2 - metal area) x 12 in x "
                f"{tables.INSULATION_DENSITY_LB_PER_IN3} lb per cu in",
                f"{fmt(g['cmil'], 0)} x {tables.DENSITY_LB_PER_CMIL_FT[g['material']]:.4g} x 1.02 = {bare:.4f}; "
-               f"insulation on a {g['d']:.3f} in cable = {g['w'] - bare:.4f}", f"{g['w']:.4f} lb/ft")
+               f"insulation on {article(format(g['d'], '.3f'))} in cable = {g['w'] - bare:.4f}", f"{g['w']:.4f} lb/ft")
     r.step("Weight of the whole bundle, every wire in the pipe", "sum of (one conductor x count)",
            " + ".join(f"{g['w']:.4f} x {g['count']}" for g in groups), f"{W:.4f} lb/ft")
 
@@ -1307,7 +1307,7 @@ def pulling_tension(inputs: dict) -> Result:
                 detail = f"At reel drag {_lb0(sw)} lb/ft exceeds {_lb0(sw_lim)} lb/ft. The lighter case lost tension."
                 need_in = _radius_to_pass(s, ti, W, mu_eff, share, sw_lim)
                 if need_in is not None:
-                    detail += f" A {need_in} in radius would bring this bend under the limit at reel drag only."
+                    detail += f" {article(str(need_in), cap=True)} in radius would bring this bend under the limit at reel drag only."
             if over:
                 # The reel-drag figure stayed continuous through this bend and is over: a failure, not a hold.
                 sw_state[k] = "fail"
@@ -1321,8 +1321,8 @@ def pulling_tension(inputs: dict) -> Result:
             detail = "Under the limit."
         else:
             need_in = _radius_to_pass(s, ti, W, mu_eff, share, sw_lim)
-            fix = (f"A {need_in} in radius there would bring it under." if need_in is not None else
-                   f"Even a {fmt(RADIUS_MAX_IN)} in radius would not bring it under. Add a pull point before this "
+            fix = (f"{article(str(need_in), cap=True)} in radius there would bring it under." if need_in is not None else
+                   f"Even {article(fmt(RADIUS_MAX_IN))} in radius would not bring it under. Add a pull point before this "
                    "bend or change the route.")
             if n == "fail":
                 detail = "Over" + still(sv, sw_lim, " lb/ft") + ". " + fix
@@ -1330,7 +1330,7 @@ def pulling_tension(inputs: dict) -> Result:
             else:
                 detail = (f"MARGINAL: {figures(n, sv, sw_lim, ' lb/ft')}, against {l_s}. "
                           f"{remedy['beyond_sw' if n == 'beyond' else n]}"
-                          + (f" A {need_in} in radius clears this bend alone at reel drag." if need_in is not None else ""))
+                          + (f" {article(str(need_in), cap=True)} in radius clears this bend alone at reel drag." if need_in is not None else ""))
                 marg.append((f"Sidewall at bend {k}", f"Sidewall {s_s} lb/ft at bend {k}", sv, sw_lim, " lb/ft", ""))
         r.check(f"Bend {k} sidewall, puller at {R['puller']}: {s_s} lb/ft against {l_s} lb/ft", n != "fail", detail)
     if sw_fail:

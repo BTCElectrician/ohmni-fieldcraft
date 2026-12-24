@@ -14,7 +14,7 @@ import textwrap
 from fractions import Fraction
 
 from . import svg, tables
-from .core import Result, fmt, inches, need, register, yes_no
+from .core import Result, fmt, inches, need, register, yes_no, article
 
 EXAMPLE = {
     "pull": "angle",
@@ -611,7 +611,7 @@ def pull_box(inputs: dict) -> Result:
             S = box_W if e["wall"] in ("west", "east") else box_L
             if e["fix"] is not None and not (e["r"] <= e["fix"] <= S - e["r"]):
                 raise ValueError(f"{e['id']} is measured at {fmt(e['fix'])} in from the {FROM[e['wall']]} wall, which "
-                                 f"puts a {e['ts']} inch pipe past the end of a {fmt(S)} in wall. Read the "
+                                 f"puts {article(str(e['ts']))} inch pipe past the end of {article(fmt(S))} in wall. Read the "
                                  "measurement back and ask.")
 
     r = Result("pull-box", "Pull box size", inputs, {})

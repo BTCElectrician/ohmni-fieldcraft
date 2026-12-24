@@ -11,32 +11,35 @@
 <text x="56" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">PRACTICE VALUES  ·  CHECK YOUR OWN JOB</text>
 <text x="920" y="508" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="400" text-anchor="end">tool: commercial-addition</text>
 <line x1="90" y1="214" x2="370" y2="214" stroke="#172d3b" stroke-width="4"/>
-<text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">FEEDER  ·  400 V, 3-PHASE</text>
+<text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">FEEDER  ·  480 V, 3-PHASE</text>
 <line x1="110" y1="214" x2="110" y2="252" stroke="#172d3b" stroke-width="2"/>
 <circle cx="110" cy="282" r="30" fill="white" stroke="#172d3b" stroke-width="3"/>
 <text x="110" y="291" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#172d3b" font-weight="700" text-anchor="middle">M</text>
-<text x="110" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="middle">20 A</text>
+<text x="110" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="middle">21 A</text>
+<text x="110" y="354" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">15 HP</text>
 <line x1="210" y1="214" x2="210" y2="252" stroke="#172d3b" stroke-width="2"/>
 <circle cx="210" cy="282" r="30" fill="white" stroke="#172d3b" stroke-width="3"/>
 <text x="210" y="291" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#172d3b" font-weight="700" text-anchor="middle">M</text>
-<text x="210" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="middle">10 A</text>
+<text x="210" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="middle">14 A</text>
+<text x="210" y="354" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="middle">10 HP</text>
 <line x1="330" y1="214" x2="330" y2="252" stroke="#172d3b" stroke-width="2"/>
 <circle cx="330" cy="282" r="30" fill="white" stroke="#b23a2e" stroke-width="3"/>
 <text x="330" y="291" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#b23a2e" font-weight="700" text-anchor="middle">M</text>
-<text x="330" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#b23a2e" font-weight="700" text-anchor="middle">30 A</text>
-<text x="330" y="354" font-family="'Courier New', Courier, monospace" font-size="12" fill="#b23a2e" font-weight="700" text-anchor="middle">NEW FAN</text>
+<text x="330" y="334" font-family="'Courier New', Courier, monospace" font-size="15" fill="#b23a2e" font-weight="700" text-anchor="middle">34 A</text>
+<text x="330" y="354" font-family="'Courier New', Courier, monospace" font-size="12" fill="#b23a2e" font-weight="700" text-anchor="middle">NEW 25 HP FAN</text>
 <text x="70" y="396" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">Biggest motor × 1.25, plus the rest:</text>
-<text x="70" y="424" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">before  20 × 1.25 + 10        = 35.0 A</text>
-<text x="70" y="450" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="700" text-anchor="start">after   30 × 1.25 + 20 + 10   = 67.5 A</text>
+<text x="70" y="424" font-family="'Courier New', Courier, monospace" font-size="16" fill="#52636c" font-weight="400" text-anchor="start">before  21 × 1.25 + 14        = 40.25 A</text>
+<text x="70" y="450" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="700" text-anchor="start">after   34 × 1.25 + 21 + 14   = 77.5 A</text>
 <text x="500" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">FEEDER DEMAND, kVA</text>
-<rect x="500" y="262" width="266.7" height="44" fill="#172d3b"/>
-<rect x="766.7" y="262" width="100.0" height="44" fill="#b23a2e"/>
-<text x="633.3333333333334" y="290" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" font-weight="700" text-anchor="middle">existing 60.0</text>
-<text x="816.6666666666667" y="290" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" font-weight="700" text-anchor="middle">+22.5</text>
-<line x1="855.6" y1="240" x2="855.6" y2="328" stroke="#172d3b" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="855.5555555555555" y="234" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">80 kVA allowed</text>
-<text x="500" y="352" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#b23a2e" font-weight="700" text-anchor="start">82.5 kVA after the new motor</text>
-<text x="500" y="380" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">Over by 2.5 kVA. Hold and ask the engineer.</text>
+<rect x="500" y="262" width="294.0" height="44" fill="#172d3b"/>
+<rect x="794.0" y="262" width="75.9" height="44" fill="#b23a2e"/>
+<text x="647.0" y="290" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" font-weight="700" text-anchor="middle">existing 120.0</text>
+<text x="832.0" y="290" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="white" font-weight="700" text-anchor="middle">+31.0</text>
+<line x1="867.5" y1="240" x2="867.5" y2="328" stroke="#172d3b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="867.5" y="234" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">150 kVA allowed</text>
+<text x="500" y="352" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#b23a2e" font-weight="700" text-anchor="start">151.0 kVA after the new motor</text>
+<text x="500" y="380" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">Over by about 1 kVA. Fails; ask the engineer.</text>
 <text x="500" y="420" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">The new motor became the biggest one,</text>
-<text x="500" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">so it carries the extra 25%.</text>
+<text x="500" y="440" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">so it carries the extra 25%. Left on the</text>
+<text x="500" y="460" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#52636c" font-weight="400" text-anchor="start">15 hp motor: 148.3 kVA, a false fit.</text>
 </svg>

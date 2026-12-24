@@ -21,6 +21,7 @@ transformer, because it will not let the site pull more than its setpoint.
 | EV load, managed | The energy management setpoint |
 | Feeder minimum | 1.25 × (EV + other continuous load) + other noncontinuous load |
 | Feeder device | The next standard size at or above the minimum |
+| Feeder wire | Carries the minimum and the device protects it. Common sizes up to 600 kcmil unless you allow bigger, in parallel sets where one wire will not do |
 | Transformer | 1.732 × volts × the highest line current ÷ 1000, then the next size up |
 | Energy check | kWh the fleet needs ÷ hours on the chargers, against the setpoint |
 
@@ -38,7 +39,10 @@ sit 10 hours. The tool ran this.
    and does not check that transformer.
 3. EV load in full: **1,034.0 A**. With the other load: 1,064.0 A.
 4. No management: 1.25 × 1,064.0 = **1,330.0 A**. A **1600 A** feeder,
-   3 sets of 1000 kcmil copper. Transformer: 1.732 × 480 × 1,064.0 ÷ 1000 =
+   4 sets of 600 kcmil copper: over 800 A the wire has to carry the device,
+   and 4 × 420 A = 1,680 A does. Three sets of 1000 kcmil would do it if the
+   job allows wire that big; the tool sticks to the common sizes unless you
+   say so. Transformer: 1.732 × 480 × 1,064.0 ÷ 1000 =
    **884.6 kVA**, so **1,000 kVA**. A 1600 A device at 480Y/277 V also
    brings ground-fault protection and arc energy reduction. The tool warns
    about both and leaves them for you to check.
@@ -49,7 +53,12 @@ sit 10 hours. The tool ran this.
    up to 859.7 kVA. If the 600 A setpoint watches the whole feeder, the
    chargers get what the 30 A of other load leaves: 859.7 × (600 − 30) ÷
    1,034.0 = **473.9 kVA**. That covers 360 kW with room for the charger
-   losses (396 kVA).
+   losses (396 kVA). The tool takes 1.10 kVA from the line for each kW
+   into the trucks, or more when the chargers' own plates show worse:
+   these say 165 kVA in for 150 kW out, exactly 1.10. That is average
+   power, as if every truck is plugged in all night and charges evenly
+   to the end. Late arrivals and the slow last part of a charge need
+   more.
 
 ### Try these
 

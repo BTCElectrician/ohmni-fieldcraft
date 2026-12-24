@@ -39,9 +39,14 @@ ampacity floor with its source. The study checks both neutral ampacity and the g
 conductor's minimum size from the applicable table. The study uses unreduced
 neutral load.
 The fundamental neutral current describes the supplied phase arrangement.
-The ampacity study also uses an absolute sum that avoids depending on load
-cancellation. Confirm local amendments and the ordinary service scope
-before using either conductor result.
+The neutral sizing uses an absolute sum that avoids depending on load
+cancellation. Each phase is worked two ways: with the phase angles, the way a
+panel schedule counts a phase, and with every load's current added straight,
+the safe bound. A phase conductor or main comparison passes only on the
+straight sum, fails when it fails even with the angles, and reads MARGINAL in
+between: the engineer's demand for that phase settles it. Read both figures
+back. Confirm local amendments and the ordinary service scope before using
+either conductor result.
 
 This first version covers one ordinary nondwelling service above two
 branch circuits, one set of 90°C insulated copper conductors in raceway,
@@ -58,7 +63,6 @@ neutral and applies the reviewed adjustment. Use reviewed sizes from #8
 through 4/0 and reviewed standard fixed-trip device ratings from 60 through
 200 A. Confirm protection conditions including equipment limits and the
 actual voltage.
-The weighted phase bound is a conservative lower limit used by this study.
 For the fault checks, supply a complete independently established maximum
 available fault value at the applicable line terminals with the device
 interrupting and equipment short-circuit ratings. Set

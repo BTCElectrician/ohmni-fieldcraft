@@ -92,6 +92,29 @@ class PvStringVoltage(unittest.TestCase):
         self.assertEqual(state(r, "Lowest working voltage"), "fail")
         self.assertIn("no length works", r.answer["modules per string"])
 
+    def test_no_length_works_names_both_fewest_counts(self):
+        # 6 in series, MPPT low end 450 V, 50 C afternoon: 85 C cells, 60 C over 25. Light 41.6 x (1 - 60 x 0.0034)
+        # = 33.11 V; heavy 41.6 x (1 - 60 x 0.0040) = 31.62 V. Fewest 450 / 31.616 = 14.23, so 15 at the heavy end;
+        # 450 / 33.1136 = 13.59, so 14 at the light end. Most is still 10, so no length works at either end.
+        r = job(modules_in_series=6, mppt_min_volts=450, hottest={"ambient_c": 50})
+        fewest = [s.result for s in r.steps if s.label == "Fewest modules per string"]
+        self.assertEqual(fewest, ["15 (14 at the light end)"])
+        self.assertEqual(state(r, "String length"), "fail")
+        self.assertIn("String length: no length works, at least 15 (14 at the light end) needed and at most 10 allowed",
+                      r.answer["FAILED"])
+        self.assertEqual(r.answer["modules per string"], "no length works: at least 15 (14 at the light end) for the "
+                         "MPPT window, at most 10 for the voltage limit")
+        # under the low end at both ends: FAILED, and the name gives the whole range, heavy end first
+        self.assertEqual(state(r, "Lowest working voltage"), "fail")
+        self.assertIn("Lowest working voltage against the MPPT low end: 189.7 to 198.7 V, low end 450 V",
+                      r.answer["FAILED"])
+        # when both ends need the same count, the words do not change
+        r = job()
+        self.assertEqual([s.result for s in r.steps if s.label == "Fewest modules per string"], ["8"])
+        r = job(mppt_min_volts=360)
+        self.assertEqual(r.answer["modules per string"],
+                         "no length works: at least 11 for the MPPT window, at most 10 for the voltage limit")
+
     def test_ground_mount_1500_volts_and_2017(self):
         common = dict(coldest={"ambient_c": -10}, inverter_max_dc_volts=1500, mounted_on="ground",
                       modules_in_series=27, mppt_min_volts=700, mppt_max_volts=1300, module_max_system_volts=1500)
@@ -110,14 +133,16 @@ class PvStringVoltage(unittest.TestCase):
         self.assertNotIn("MARGINAL", r.answer)
         self.assertNotIn("FAILED", r.answer)
         # 2017 on a building other than a dwelling is 1000 V, like 2020 and 2023: 21 x 54.17775 = 1137.7 V fails.
-        # Most 1000 / 54.17775 = 18.46, so 18; the MPPT 700 V floor needs 700 / 35.2352 = 19.87, so 20 at the light end.
+        # Most 1000 / 54.17775 = 18.46, so 18; the MPPT 700 V floor needs 700 / 34.112 = 20.52, so 21 at the heavy
+        # end, and 700 / 35.2352 = 19.87, so 20 at the light end.
         r = job(nec_edition=2017, **dict(common, mounted_on="commercial roof", modules_in_series=21))
         self.assertEqual(state(r, "Code voltage limit"), "fail")
         self.assertIn("1137.7 V of 1000 V", r.answer["FAILED"])
         self.assertNotIn("Part IX", r.answer.get("MARGINAL", ""))
         self.assertEqual(r.answer["has to stay under"], "1000 V, the code limit")
         self.assertEqual(r.answer["modules per string"],
-                         "no length works: at least 20 for the MPPT window, at most 18 for the voltage limit")
+                         "no length works: at least 21 (20 at the light end) for the MPPT window, at most 18 for the "
+                         "voltage limit")
 
     def test_optimizers_and_microinverters_are_refused(self):
         for word, why in (("optimizers", "optimizer"), ("microinverters", "no DC string")):

@@ -29,10 +29,12 @@ numbers and show you the saved worksheet. Use these for practice only.
   [unbalanced neutral](commercial-unbalanced.json).
 - **More spell book lessons.** [Motor branch circuit](../../knowledge/calculations/motor-circuit.md),
   [wire derating](../../knowledge/calculations/wire-derating.md),
-  [available fault current](../../knowledge/calculations/fault-current.md) and
-  [load study from meter data](../../knowledge/calculations/load-study.md).
+  [available fault current](../../knowledge/calculations/fault-current.md),
+  [load study from meter data](../../knowledge/calculations/load-study.md) and
+  [motor start voltage dip](../../knowledge/calculations/motor-start.md).
   Inputs: [motor](exhaust-fan-motor-circuit.json), [derating](mechanical-room-derating.json),
-  [fault current](panel-la-fault-current.json), [monthly bills](office-load-study-bills.json).
+  [fault current](panel-la-fault-current.json), [monthly bills](office-load-study-bills.json),
+  [chiller start](chiller-motor-start.json).
 - **Check a load.** Read the [lighting](../../knowledge/calculations/lighting-load.md) and
   [receptacle demand](../../knowledge/calculations/receptacle-demand.md) notes.
   Inputs: [lighting](lighting-load.json),

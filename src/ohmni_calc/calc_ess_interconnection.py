@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from . import chicago, core, svg, tables
 from . import interconnection_common as ic
-from .core import Result, fmt, need, register
+from .core import Result, fmt, need, register, article
 from .display import never_zero, side_by_side
 
 tables.TABLES.setdefault("ess_common_bus_ratings", {
@@ -323,8 +323,8 @@ def calculate(inputs: dict) -> Result:
         name = "Sources on the bus"
         by = [w for w, ok in (("100 percent", fit100), ("120 percent", fit120), ("sum of breakers", sum_fit)) if ok]
         if clean:
-            r.check(name, True, f"Fits by the {' and the '.join(by)} option. Counted {_a(code_heavy)} with a "
-                                f"{fmt(main)} A main on the {fmt(bus)} A bus.")
+            r.check(name, True, f"Fits by the {' and the '.join(by)} option. Counted {_a(code_heavy)} with "
+                                f"{article(fmt(main))} A main on the {fmt(bus)} A bus.")
             verdict = f"Fits on this bus by the {' and the '.join(by)} option."
         elif pcs_2017:
             r.check(name, True, f"MARGINAL. Fits with the PCS setting counted ({_a(heavy)} at 125 percent), but "

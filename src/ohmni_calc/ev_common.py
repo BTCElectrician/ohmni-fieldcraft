@@ -16,7 +16,7 @@ import math
 
 from . import calc_continuous_load  # noqa: F401  registers continuous_load_factor, the checked 1.25
 from . import tables
-from .core import SQRT3, fmt, line_to_line, need, phase_of, yes_no
+from .core import SQRT3, fmt, line_to_line, need, phase_of, yes_no, article
 
 # ---------------------------------------------------------------- the code values (rule tables, unverified)
 tables.TABLES["ev_continuous_load"] = {
@@ -105,6 +105,18 @@ tables.TABLES["ev_large_device_rules"] = {
 }
 
 # ---------------------------------------------------------------- the pack's own figures (product tables)
+tables.TABLES["ev_common_wire_sizes"] = {
+    "basis": "product",
+    "believed_to_match": "Not a code value: this pack's own choice. The EV tools pick feeder and circuit wire from the "
+                         "common sizes, up to 600 kcmil, run in parallel sets (1/0 and up) where one wire will not "
+                         "do, because that is what crews pull and what gear lugs take. A bigger single size is legal; "
+                         "the job can allow it with largest_wire_size, from 1/0 up to 1000 kcmil.",
+    "values": {"largest size by default": "600"},
+}
+WIRE_CAP = str(tables.TABLES["ev_common_wire_sizes"]["values"]["largest size by default"])
+SETS_MOST = 12      # the most parallel sets the picker tries; past that it is bus duct or another design
+
+
 tables.TABLES["ev_nameplate_ranges"] = {
     "basis": "product",
     "believed_to_match": "Not a code value: this pack's own lines, to catch a slip (watts for kW, output for input). "
@@ -368,17 +380,17 @@ def placement(c: dict, sys_phase: int, sys_volts: float) -> str:
     if match is not None:
         return direct
     if v > sys_volts * 1.06:
-        raise ValueError(f"A {fmt(v)} V charger cannot run on a {fmt(sys_volts)} V system. A 208/240 charger on a "
+        raise ValueError(f"{article(fmt(v), cap=True)} V charger cannot run on {article(fmt(sys_volts))} V system. A 208/240 charger on a "
                          "208 V system runs at 208: give the volts it is connected at.")
     near = [lv for lv in levels if 0.80 * lv <= v < 0.94 * lv]
     if near and xfmr is None:
-        raise ValueError(f"A {fmt(v)} V charger on a {fmt(sys_volts)} V system: is it connected straight to the "
+        raise ValueError(f"{article(fmt(v), cap=True)} V charger on {article(fmt(sys_volts))} V system: is it connected straight to the "
                          f"system, or through a transformer? If the plate is a dual rating (208/240), it runs at "
                          f"{fmt(near[0])} V here: give volts {fmt(near[0])} and the input amps at that voltage. If a "
                          "buck or step-down transformer feeds it, give behind_transformer 'yes'. Ask. Do not guess: "
                          "counted at the lower voltage the load comes out low.")
     if xfmr is False:
-        raise ValueError(f"A {fmt(v)} V charger connected straight to a {fmt(sys_volts)} V system without a "
+        raise ValueError(f"{article(fmt(v), cap=True)} V charger connected straight to {article(fmt(sys_volts))} V system without a "
                          f"transformer does not fit. Give the volts it runs at on this system, or behind_transformer "
                          "'yes'.")
     return "3phx" if c["phase"] == 3 else "llx"
@@ -386,7 +398,7 @@ def placement(c: dict, sys_phase: int, sys_volts: float) -> str:
 
 def placement_words(how: str, c: dict, sys_phase: int, sys_volts: float) -> str:
     """The 'Where it sits' line for the worksheet."""
-    system = f"a {fmt(sys_volts)} V {'three' if sys_phase == 3 else 'single'}-phase system"
+    system = f"{article(fmt(sys_volts))} V {'three' if sys_phase == 3 else 'single'}-phase system"
     base = {"3ph": "three-phase, balanced", "ll": "across two lines", "ln": "line to neutral",
             "3phx": "three-phase, balanced, through a transformer", "llx": "across two lines, through a transformer"}
     words = f"{fmt(c['volts'])} V {base[how]} on {system}"
@@ -496,20 +508,36 @@ def line_amps(sys_phase: int, sys_volts: float, loads: list) -> tuple:
 
 
 # ---------------------------------------------------------------- a wire for a device
-def pick_wire(material: str, device: float, min_amps: float, marked75: bool):
-    """The smallest conductor (and parallel sets, 1/0 and up) whose ampacity at the terminal column is at least
-    min_amps and that the device protects: the conductor at or over the device, or, at 800 A and under, the next
-    standard size up from its ampacity (believed to match 240.4(B)), and the small-wire limits (240.4(D)). One
-    conductor first, through the continuous-load calculator's own reader; then parallel sets.
-    Returns (sets, size, ampacity of one, column, leaned on the next size up)."""
+def largest_wire(inputs) -> tuple[str, bool]:
+    """The largest conductor the picker may use: the job's largest_wire_size, or this pack's 600 kcmil. Returns the
+    pack's spelling of the size and whether the job gave it."""
+    if not _given(inputs, "largest_wire_size"):
+        return WIRE_CAP, False
+    raw = inputs.get("largest_wire_size")
+    allowed = ("Input 'largest_wire_size' is {!r}. Give a size in this pack's tables from 1/0 up to 1000 kcmil, "
+               "for example 500, 600 or 750 kcmil. Under 1/0 no parallel sets are allowed, so it is not taken.")
+    key = tables.norm_wire_size(raw)
+    if key not in tables.SIZES or tables.SIZES.index(key) < tables.size_index(tables.PARALLEL_MIN_SIZE):
+        raise ValueError(allowed.format(raw))
+    return key, True
+
+
+def size_name(size: str) -> str:
+    """A size alone, the way the worksheet says it: 600 kcmil, 4/0, #2."""
+    return f"{size} kcmil" if size.isdigit() and int(size) >= 250 else (size if "/" in size else f"#{size}")
+
+
+def _pick(material: str, device: float, min_amps: float, marked75: bool, top: int):
+    """The smallest single conductor at or under SIZES[top], else the fewest parallel sets (1/0 and up, then the
+    smallest size in them) at or under it. None if nothing fits in SETS_MOST sets."""
     from .calc_continuous_load import _wire_for
     size, amp, col, up = _wire_for(tables.mat(material), device, min_amps, marked75)
-    if size is not None:
+    if size is not None and tables.size_index(size) <= top:
         return 1, size, amp, col, up
     t = tables.TABLES["ampacity_" + tables.mat(material)]
     floor = tables.size_index(tables.PARALLEL_MIN_SIZE)
-    for sets in range(2, 13):
-        for size in tables.SIZES[floor:]:
+    for sets in range(2, SETS_MOST + 1):
+        for size in tables.SIZES[floor:top + 1]:
             if size not in t["values"]:
                 continue
             col = tables.terminal_column(device, marked75, size)
@@ -521,11 +549,43 @@ def pick_wire(material: str, device: float, min_amps: float, marked75: bool):
                 return sets, size, each, col, False
             if device <= tables.next_size_up_limit() and tables.next_standard_ocpd(total, fuses=True) >= device:
                 return sets, size, each, col, True
-    raise ValueError(f"No conductor in this pack's tables carries {fmt(min_amps)} A in 12 parallel sets. That is bus "
-                     "duct or a different design.")
+    return None
+
+
+def pick_wire(material: str, device: float, min_amps: float, marked75: bool, largest: str | None = None):
+    """The conductor (and parallel sets, 1/0 and up) whose ampacity at the terminal column is at least min_amps and
+    that the device protects: the conductor at or over the device, or, at 800 A and under, the next standard size up
+    from its ampacity (believed to match 240.4(B)), and the small-wire limits (240.4(D)). One conductor first, through
+    the continuous-load calculator's own reader; then parallel sets. Only common sizes are used, up to `largest`
+    (this pack's 600 kcmil unless the job allows bigger; ev_common_wire_sizes): a pack choice, not code.
+    Returns (sets, size, ampacity of one, column, leaned on the next size up, fewer), where fewer is (sets, size)
+    of a bigger size over the cap that would do it in fewer sets, or None."""
+    largest = WIRE_CAP if largest is None else tables.norm_wire_size(largest)
+    top = tables.size_index(largest)
+    picked = _pick(material, device, min_amps, marked75, top)
+    biggest = len(tables.SIZES) - 1
+    free = _pick(material, device, min_amps, marked75, biggest) if top < biggest else picked
+    if picked is None:
+        if free is not None:
+            raise ValueError(f"No conductor up to {size_name(largest)} carries {fmt(min_amps)} A in {SETS_MOST} "
+                             f"parallel sets. {size_name(largest)} is the largest size allowed here (this pack's "
+                             "common-size choice, not code): allow bigger with largest_wire_size, up to 1000 kcmil, "
+                             "or split the load.")
+        raise ValueError(f"No conductor in this pack's tables carries {fmt(min_amps)} A in {SETS_MOST} parallel sets. "
+                         "That is bus duct or a different design.")
+    fewer = (free[0], free[1]) if free is not None and free[0] < picked[0] else None
+    return (*picked, fewer)
+
+
+def wire_rule(largest: str, allowed: bool) -> str:
+    """The words for the step: common sizes up to the cap, the pack's choice."""
+    if allowed:
+        return f"common sizes, up to {size_name(largest)}, as you allowed (largest_wire_size)"
+    return (f"common sizes, up to {size_name(largest)}, unless you allow bigger (this pack's choice, not code; "
+            "largest_wire_size)")
 
 
 def size_words(sets: int, size: str, material: str) -> str:
-    s = f"{size} kcmil" if size.isdigit() and int(size) >= 250 else (size if "/" in size else f"#{size}")
+    s = size_name(size)
     m = "copper" if tables.mat(material) == "cu" else "aluminum"
     return (f"{sets} sets of " if sets > 1 else "") + f"{s} {m}"

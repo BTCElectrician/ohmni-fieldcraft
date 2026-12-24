@@ -175,6 +175,12 @@ _VERIFICATION_GROUPS = (
         "ev_nameplate_ranges ev_fleet_energy",
     ),
     (
+        "Wire sizes the EV tools pick",
+        "Not a code value. Fieldcraft picks common sizes, up to 600 kcmil unless the job allows bigger, in parallel "
+        "sets where one wire will not do. Check that the gear's lugs take the size and the number of wires.",
+        "ev_common_wire_sizes",
+    ),
+    (
         "Solar and battery connection code values, not yet checked",
         "Believed to match the load-side bus rules and the sections of Articles 705, 706 and 710 named on the "
         "worksheet, NEC 2017 and 2023. 705.12 was renumbered in 2020 and again in 2023. Read each in the job's "

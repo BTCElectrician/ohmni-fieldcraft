@@ -11,7 +11,7 @@ import math
 
 from . import chicago, local_codes, methods, svg, tables
 from .calc_offset_bend import _Spots, _trace, _vdim, angle_input, inch_input
-from .core import Result, fmt, inches, need, register
+from .core import Result, fmt, inches, need, register, article
 from .display import gap as gap_in
 
 # Outside diameters the pack's conduit_od_in table does not carry. EMT and rigid come from that table.
@@ -350,7 +350,7 @@ def matching_bend(inputs: dict) -> Result:
                          f"the code table gives as the tightest for {ts_e} inch pipe, so it is likely misread.{hint} "
                          "Read it back and ask how it was measured.")
     if n_e not in (None, 1) and angle / n_e < 0.5:
-        raise ValueError(f"{n_e} shots on a {fmt(angle)} degree bend is under half a degree a shot. Read the shot "
+        raise ValueError(f"{n_e} shots on {article(fmt(angle))} degree bend is under half a degree a shot. Read the shot "
                          "count back.")
     r.step("Minimum bend radius, both pipes", "code table, one shot and full shoe; other bends (segment and heat)",
            f"existing {ts_e} inch: {one_e:g}, {oth_e:g}; new {ts_n} inch: {one_n:g}, {oth_n:g}",
@@ -462,6 +462,30 @@ def matching_bend(inputs: dict) -> Result:
     return r
 
 
+def _touch(x: float) -> float:
+    """A wall to wall gap within 1e-9 in of zero is zero: the walls touch. Float noise is not a hit."""
+    return 0.0 if abs(x) < 1e-9 else x
+
+
+def _gap_words(x: float) -> str:
+    """The tightest gap for a step: thousandths, the walls touching, or how far they run into each other."""
+    if x == 0:
+        return "0.000 in: the walls touch"
+    return f"{x:.3f} in" if x > 0 else f"none: {_overlap(-x)} into each other"
+
+
+def _clear(x: float) -> str:
+    """A gap as the answer gives it: 0" only when the walls touch; a gap under 1/32 inch is never rounded to 0"."""
+    if x == 0:
+        return '0"'
+    shown = inches(x)
+    return shown if shown != '0"' else 'under 1/32"'
+
+
+AIR_BENDS = "Under 1/4 inch of air in the bends. Couplings and straps there will hit. Check them."
+AIR_BEND = "Under 1/4 inch of air in the bend. Check couplings and straps there."
+
+
 def _overlap(x: float) -> str:
     """How far the pipes run into each other, never printed as 0": under 1/32 inch it is given in thousandths."""
     shown = inches(x)
@@ -510,15 +534,15 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
                    "(new_bend: shoe) and rerun to check it clears.")
         tightest = f"{inches(low)} the code table gives as the tightest {'heat bend' if pvc_n else 'bend'} for {ts_n} inch"
         if r_t > 0:
-            r.check(cname, False, f"To keep a {inches(gap)} gap on the {side} it would bend at {inches(r_t)}, under "
+            r.check(cname, False, f"To keep {article(inches(gap))} gap on the {side} it would bend at {inches(r_t)}, under "
                     f"the {tightest}. It cannot follow this bend. {fix}")
-            needs = f"the new pipe would need a {inches(r_t)} radius, under the {inches(low)} minimum for {ts_n} inch"
+            needs = f"the new pipe would need {article(inches(r_t))} radius, under the {inches(low)} minimum for {ts_n} inch"
         else:
             # the spacing is more than the existing radius: no radius at all keeps the gap (fuzzing, 2026-12-18)
-            r.check(cname, False, f"To keep a {inches(gap)} gap on the {side} the new pipe would need a radius under "
+            r.check(cname, False, f"To keep {article(inches(gap))} gap on the {side} the new pipe would need a radius under "
                     f"zero: the spacing is more than the existing radius. The code table gives {inches(low)} as the "
                     f"tightest {'heat bend' if pvc_n else 'bend'} for {ts_n} inch. It cannot follow this bend. {fix}")
-            needs = (f"no radius keeps a {inches(gap)} gap on the inside of this bend (the minimum for {ts_n} inch is "
+            needs = (f"no radius keeps {article(inches(gap))} gap on the inside of this bend (the minimum for {ts_n} inch is "
                      f"{inches(low)})")
         flags.append(("fail", "radius under the minimum"))
         r.answer = {"matching bend": f"NO, {needs}. {fix}",
@@ -666,7 +690,7 @@ def _bend(r, lay, flags, *, n_e, shots_in, method, r_s, one_n, oth_n, pvc_n, fac
         head = (f"Segment-bend it: {_shots(lay['shots'])} of {_deg(lay['per'])} degrees, {inches(lay['d'])} apart, "
                 f"centerline radius {inches(r_t)}")
     elif how == "heat":
-        head = f"Heat-bend it on a form cut to a {inches(r_t)} centerline radius"
+        head = f"Heat-bend it on a form cut to {article(inches(r_t))} centerline radius"
     elif how == "form":
         head = f"Bend it on your {inches(r_n)} form, starting at {inches(x_s)} {from_where}"
     else:
@@ -727,7 +751,7 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
     th = math.radians(angle)
     half_t = math.tan(th / 2)
     if depth < 2 * r_e * (1 - math.cos(th)) - 1e-6:
-        raise ValueError(f"A {inches(depth)} offset at {fmt(angle)} degrees cannot have bends of a {inches(r_e)} radius: "
+        raise ValueError(f"{article(inches(depth), cap=True)} offset at {fmt(angle)} degrees cannot have bends of {article(inches(r_e))} radius: "
                          f"two bends that size take {inches(2 * r_e * (1 - math.cos(th)))}. Read back the depth, the "
                          "angle and the radius.")
     csc = tables.offset_multiplier(angle)
@@ -762,7 +786,7 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
         r.step("New pipe's bend radius", "your shoe (or form), as given", f"{r_s:g}", f"{r_s:g} in")
         if pvc_n and r_s < oth_n - 1e-9:
             r.check(f"New bends at least the minimum radius for {ts_n} inch {name_n}", False,
-                    f"A {inches(r_s)} form is under the {inches(oth_n)} heat-bend minimum for {ts_n} inch.")
+                    f"{article(inches(r_s), cap=True)} form is under the {inches(oth_n)} heat-bend minimum for {ts_n} inch.")
             flags.append(("fail", "radius under the minimum"))
     else:
         lo, hi = base, round(base * fac, 4)
@@ -779,7 +803,7 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
            f"2 x {lo:g} x {cosf:.4f}" + (f"; 2 x {hi:g} x {cosf:.4f}" if hi != lo else ""),
            f"{need_lo:.3f} in" + (f" to {need_hi:.3f} in" if hi != lo else ""))
     if depth < need_lo - 1e-9:
-        r.check(oname, False, f"A {inches(depth)} offset is under the {inches(need_lo)} two bends take on the new "
+        r.check(oname, False, f"{article(inches(depth), cap=True)} offset is under the {inches(need_lo)} two bends take on the new "
                 "pipe. It cannot be bent at this angle. Use a smaller angle on both pipes.")
         flags.append(("fail", "offset too shallow for the new bends"))
     elif depth < need_hi - 1e-9:
@@ -812,32 +836,35 @@ def _offset(r, lay, flags, *, depth, r_s, one_n, oth_n, pvc_n, fac, ts_n, name_n
     for rn in trial:
         o, n_ = layout(rn, big, lead)
         c, _ = _closest(n_, o)
-        gaps.append((c - lay["od_e"] / 2 - lay["od_n"] / 2, rn))
+        gaps.append((_touch(c - lay["od_e"] / 2 - lay["od_n"] / 2), rn))
     worst, best = min(gaps), max(gaps)
     cname = "Pipes clear through both bends"
     r.step("Tightest wall to wall gap through both bends", "closest centerlines - existing OD / 2 - new OD / 2, "
            "worked along the whole offset" + (" at each end of the new radius" if lo != hi else ""),
            "; ".join(f"radius {rn:g}: {g:.3f}" for g, rn in sorted(gaps, key=lambda t: t[1])),
-           f"{worst[0]:.3f} in" if worst[0] >= 0 else f"none: {_overlap(-worst[0])} into each other")
-    if best[0] < -1e-9:
+           _gap_words(worst[0]))
+    if best[0] < 0:
         r.check(cname, False, f"The pipes hit in the bends: the closest they come is {_overlap(-best[0])} into each other "
                 "at the best radius. Open the gap and rerun.")
         flags.append(("fail", "pipes hit in the bends"))
         words = "NO, the pipes hit in the bends"
-    elif worst[0] < -1e-9:
-        r.check(cname, True, f"MARGINAL: give new_bend_radius_in. On a {inches(worst[1])} shoe the pipes hit in the "
-                f"bends; on a {inches(best[1])} shoe they clear by {inches(best[0])}.")
+    elif worst[0] < 0:
+        r.check(cname, True, f"MARGINAL: give new_bend_radius_in. On {article(inches(worst[1]))} shoe the pipes hit in the "
+                f"bends; on {article(inches(best[1]))} shoe they clear by {_clear(best[0])}.")
         flags.append(("marginal", "shoe radius needed"))
         words = "MARGINAL, give the new pipe's shoe radius"
     elif worst[0] >= lay["gap"] - 1 / 32:
-        r.check(cname, True, f"The gap holds at {inches(lay['gap'])} through both bends.")
-        words = f"yes, {inches(lay['gap'])} all the way through"
+        r.check(cname, True, f"The gap holds at {_clear(lay['gap'])} through both bends.")
+        if worst[0] == 0:
+            words = 'yes, touching: 0" gap all the way through'
+        else:
+            words = f"yes, {_clear(lay['gap'])} all the way through"
     else:
-        r.check(cname, True, f"The gap closes to {inches(worst[0])} ({worst[0]:.3f} in) at the tightest point in the "
-                f"bends, from {inches(lay['gap'])} on the straights.")
-        words = f"yes, {inches(worst[0])} at the tightest, {inches(lay['gap'])} on the straights"
-        if worst[0] < 0.25:
-            r.warn("Under 1/4 inch of air in the bends. Couplings and straps there will hit. Check them.")
+        r.check(cname, True, f"The gap closes to {_clear(worst[0])} ({worst[0]:.3f} in) at the tightest point in the "
+                f"bends, from {_clear(lay['gap'])} on the straights.")
+        words = f"yes, {_clear(worst[0])} at the tightest, {_clear(lay['gap'])} on the straights"
+    if 0 <= worst[0] < 0.25 - 1e-9:
+        r.warn(AIR_BENDS)
     rn_draw = lay["r_n"]
     lay["existing"], lay["new"] = layout(rn_draw, lead, lead)
     lay["clear_words"] = words
@@ -897,7 +924,7 @@ def _radius_checks(r, flags, *, how, r_n, r_t, r_s, one_n, oth_n, fac, ts_n, nam
             r.check(cname, True, f"{inches(r_n)} is at least the {inches(oth_n)} heat-bend minimum.")
         return
     if how == "one shot":
-        r.check(cname, True, f"One shot on a {inches(r_n)} shoe, at least the {inches(one_n)} one-shot minimum.")
+        r.check(cname, True, f"One shot on {article(inches(r_n))} shoe, at least the {inches(one_n)} one-shot minimum.")
         return
     # segment
     if r_t < oth_n - 1e-9:
@@ -922,7 +949,7 @@ def _radius_checks(r, flags, *, how, r_n, r_t, r_s, one_n, oth_n, fac, ts_n, nam
     hi = one_n * fac
     if r_t < hi - 1e-9:
         r.check(bname, True, f"MARGINAL: give new_bend_radius_in. Segment bends cannot come out tighter than the shoe, "
-                f"and a {ts_n} inch shoe runs from {inches(one_n)} to about {inches(hi)}. It works if your shoe is "
+                f"and {article(str(ts_n))} inch shoe runs from {inches(one_n)} to about {inches(hi)}. It works if your shoe is "
                 f"{inches(r_t)} or less.")
         flags.append(("marginal", "shoe radius needed"))
         r.use_table("bend_shoe_heavy_end_factor")
@@ -934,28 +961,31 @@ def _radius_checks(r, flags, *, how, r_n, r_t, r_s, one_n, oth_n, fac, ts_n, nam
 
 def _clearance(r, flags, lay, new, olds):
     c = min(_closest(new, old)[0] for old in olds)
-    tight = c - lay["od_e"] / 2 - lay["od_n"] / 2
+    tight = _touch(c - lay["od_e"] / 2 - lay["od_n"] / 2)
     gap = lay["gap"]
     r.step("Tightest wall to wall gap through the bend", "closest centerlines - existing OD / 2 - new OD / 2, worked "
            "along the whole bend" + (", with the existing start at each end of its range" if len(olds) > 1 else ""),
            f"{c:.4f} - {lay['od_e']:g} / 2 - {lay['od_n']:g} / 2",
-           f"{tight:.3f} in" if tight >= 0 else f"none: {_overlap(-tight)} into each other")
+           _gap_words(tight))
     name = "Pipes clear through the bend"
-    if tight < -1e-9:
+    if tight < 0:
         r.check(name, False, f"The pipes hit in the bend: {_overlap(-tight)} into each other at the tightest point. "
                 + ("A tight shoe on the inside cuts into a big sweep. Bend it concentric instead."
                    if lay["how"] in ("one shot", "form") else "Use more shots, or open the gap."))
         flags.append(("fail", "pipes hit in the bend"))
         lay["clear_words"] = "NO, the pipes hit in the bend"
     elif tight < gap - 1 / 32:
-        r.check(name, True, f"The gap closes to {inches(tight)} ({tight:.3f} in) at the tightest point, from "
-                f"{inches(gap)} on the straights" + (": the corners of the shots." if lay["how"] == "segment" else "."))
-        lay["clear_words"] = f"yes, {inches(tight)} at the tightest, {inches(gap)} on the straights"
-        if tight < 0.25:
-            r.warn("Under 1/4 inch of air in the bend. Check couplings and straps there.")
+        r.check(name, True, f"The gap closes to {_clear(tight)} ({tight:.3f} in) at the tightest point, from "
+                f"{_clear(gap)} on the straights" + (": the corners of the shots." if lay["how"] == "segment" else "."))
+        lay["clear_words"] = f"yes, {_clear(tight)} at the tightest, {_clear(gap)} on the straights"
     else:
-        r.check(name, True, f"The gap holds at {inches(gap)} all the way around.")
-        lay["clear_words"] = f"yes, {inches(gap)} all the way around"
+        r.check(name, True, f"The gap holds at {_clear(gap)} all the way around.")
+        if tight == 0:
+            lay["clear_words"] = 'yes, touching: 0" gap all the way around'
+        else:
+            lay["clear_words"] = f"yes, {_clear(gap)} all the way around"
+    if 0 <= tight < 0.25 - 1e-9:
+        r.warn(AIR_BEND)
     lay["tight"] = tight
 
 

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from . import ev_common as ev
 from . import local_codes, svg, tables
-from .core import Result, fmt, need, register, yes_no
+from .core import Result, fmt, need, register, yes_no, article
 from .display import half_up, pair
 
 NAME = "ev-branch-circuit"
@@ -97,6 +97,7 @@ def ev_branch_circuit(inputs: dict) -> Result:
         raise ValueError(f"Input 'wire_size' is {wire!r}, not a size in this pack's tables. Give it like 6, 4, 1/0, "
                          "or 500.")
     wire_sets = int(need(inputs, "wire_sets", int, minimum=1, maximum=12)) if ev._given(inputs, "wire_sets") else 1
+    largest, allowed = ev.largest_wire(inputs)
     if ev._given(inputs, "wire_sets") and wire is None:
         raise ValueError("Input 'wire_sets' goes with wire_size. Give the size too, or leave wire_sets off.")
 
@@ -139,7 +140,7 @@ def ev_branch_circuit(inputs: dict) -> Result:
     r.use_table("small_conductor_ocpd_limit" + ("_al" if material == "al" else ""))
     r.use_table("egc_" + material)
     if breaker is not None and breaker > device + 1e-9:
-        b_sets, b_size, _, _, _ = ev.pick_wire(material, breaker, minimum, marked)
+        b_sets, b_size, _, _, _, _ = ev.pick_wire(material, breaker, minimum, marked, largest)
         b_wire = ev.size_words(b_sets, b_size, material)
         b_egc = ev.size_words(1, tables.egc(material, breaker), material)
         r.step(f"With your {fmt(breaker)} A breaker", "the wire the breaker protects (240.4) and the ground from its "
@@ -150,12 +151,20 @@ def ev_branch_circuit(inputs: dict) -> Result:
     r.step("Terminal temperature", "100 A and under, or #1 and smaller: 60 C unless the gear is listed and marked "
            "75 C (110.14(C)(1))", "marked 75 C as you said" if marked else "not said, so 60 C where the rule allows it",
            "75 C" if marked else "60 C at 100 A and under or on #1 and smaller; 75 C over 100 A on 1/0 and up")
-    sets, size, each, col, up = ev.pick_wire(material, device, minimum, marked)
+    r.use_table("ev_common_wire_sizes")
+    sets, size, each, col, up, fewer = ev.pick_wire(material, device, minimum, marked, largest)
     wire_text = ev.size_words(sets, size, material)
     r.step("Smallest wire", "ampacity at the terminal column at least 1.25 x the load, and protected by the breaker "
-           "(210.19(A)(1)(a), 240.4(B), 240.4(D))",
+           "(210.19(A)(1)(a), 240.4(B), 240.4(D)); " + ev.wire_rule(largest, allowed),
            f"{_a(minimum)} A needed, {device} A breaker; {wire_text} carries {fmt(each * sets)} A at {col}",
            wire_text + (" (the breaker is the next standard size up from its ampacity)" if up else ""))
+    if fewer:
+        r.step("A bigger size", "a size over the limit would do it in fewer sets", f"over {ev.size_name(largest)}",
+               f"{ev.size_words(*fewer, material)}, if you allow it with largest_wire_size")
+    if sets > 1:
+        r.warn(f"The circuit is {sets} sets of {ev.size_name(size)} in parallel. Check that the charger's and the "
+               f"breaker's lugs take {sets} wires of that size on each terminal; if not, ask the maker for a lug kit, "
+               "or allow a bigger size with largest_wire_size.")
     local_codes.uses(size=size, material=material, volts=c["volts"], use="branch", picked=wire is None,
                      where="this charger's circuit", circuit="power", answer_key=("answer", "wire"))
     egc = tables.egc(material, device)
@@ -201,16 +210,16 @@ def ev_branch_circuit(inputs: dict) -> Result:
                     "Provided, as you said." if gfci else "Not provided. Every receptacle for EV charging gets GFCI "
                     "protection for personnel.")
         if used > ev.RECEPTACLE_AMPS + 1e-9:
-            r.check(f"Receptacle on a {fmt(used)} A circuit", True,
+            r.check(f"Receptacle on {article(fmt(used))} A circuit", True,
                     f"MARGINAL. Receptacle connection is for smaller chargers (believed to match 625.44; this pack "
-                    f"takes the line at {fmt(ev.RECEPTACLE_AMPS)} A). A {fmt(used)} A circuit means hardwiring it. "
+                    f"takes the line at {fmt(ev.RECEPTACLE_AMPS)} A). {article(fmt(used), cap=True)} A circuit means hardwiring it. "
                     "Check 625.44 in your book and the charger's instructions, or hardwire it.")
         if c["volts"] > ev.RECEPTACLE_VOLTS + 1e-9 or c["phase"] > ev.RECEPTACLE_PHASES:
             r.check(f"Receptacle at {fmt(c['volts'])} V {'three' if c['phase'] == 3 else 'single'}-phase", True,
                     f"MARGINAL. Receptacle connection is believed to be for 125 V and 250 V receptacles, "
                     f"single-phase (some editions also list a 250 V three-phase one), up to 50 A (625.44; this pack "
-                    f"takes the line at {fmt(ev.RECEPTACLE_VOLTS)} V, single-phase). A "
-                    f"{fmt(c['volts'])} V {'three' if c['phase'] == 3 else 'single'}-phase receptacle means "
+                    f"takes the line at {fmt(ev.RECEPTACLE_VOLTS)} V, single-phase). "
+                    f"{article(fmt(c['volts']), cap=True)} V {'three' if c['phase'] == 3 else 'single'}-phase receptacle means "
                     "hardwiring it. Check 625.44 in your book and the charger's listing, or hardwire it.")
     else:
         if gfci is not None:

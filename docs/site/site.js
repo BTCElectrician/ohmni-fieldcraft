@@ -7,7 +7,14 @@
   const IMAGES = "../assets/spellbook/";
   const HIDDEN_ANSWER_KEYS = ["method_id", "commercial_service_study_input"];
   const UNITS = { v: "V", a: "A", kva: "kVA", kw: "kW", kwh: "kWh", va: "VA", percent: "%", pct: "%", ft: "ft", in: "in",
-    c: "°C", f: "°F", lbf: "lbf", lb: "lb", deg: "degrees", hp: "hp", amps: "A", volts: "V", fc: "fc", kvah: "kVAh", in2: "in²" };
+    c: "°C", f: "°F", lbf: "lbf", lb: "lb", deg: "degrees", hp: "hp", amps: "A", volts: "V", fc: "fc", kvah: "kVAh", in2: "in²",
+    minutes: "min", hours: "h", seconds: "s" };
+  // Input names whose plain reading leaves out what they are or their unit, in the form and on the sheet.
+  const NAMES = { terminals_name: "Gear at the transformer terminals", terminals_rating: "Interrupting rating at the terminals (A)",
+    terminals_device_type: "Device type at the terminals", interrupting_rating: "Interrupting rating (A)",
+    percent_impedance: "Impedance (%)", nameplate_fla: "Nameplate FLA (A)", volts: "Voltage (V)", amps: "Current (A)",
+    lra: "Locked-rotor current (A)", min_amps_per_charger: "Least current per charger (A)", angle: "Angle (degrees)",
+    sets: "Parallel sets", phase_amps: "Phase currents (A)" };
   // How unit words and trade abbreviations are written, wherever they fall in a label.
   const WORDS = { kw: "kW", kwh: "kWh", kva: "kVA", kvah: "kVAh", kvar: "kVAR", va: "VA", kv: "kV", lra: "LRA",
     fla: "FLA", ocpd: "OCPD", mppt: "MPPT", pcs: "PCS", evse: "EVSE", ev: "EV", pv: "PV", ess: "ESS", isc: "Isc",
@@ -16,6 +23,28 @@
     emt: "EMT", hp: "HP", imc: "IMC", pvc: "PVC", thhn: "THHN", thwn: "THWN", xhhw: "XHHW", ups: "UPS", hvac: "HVAC",
     mdp: "MDP", msb: "MSB", xr: "X/R", coeff: "coefficient", ll: "line-to-line", ln: "line-to-neutral", mca: "MCA", mocp: "MOCP",
     "60c": "60°C", "75c": "75°C", "90c": "90°C" };
+  // Code sections an input name runs together (ordinary_43024_... is 430.24), written as the code book does.
+  const SECTIONS = { "11014c": "110.14(C)", "2205c": "220.5(C)", "22043": "220.43", "22061a": "220.61(A)",
+    "22061b2": "220.61(B)(2)", "22061c": "220.61(C)", "23079d": "230.79(D)", "23090a": "230.90(A)", "2403": "240.3",
+    "2404": "240.4", "2404b": "240.4(B)", "2406a": "240.6(A)", "31014": "310.14", "4306": "430.6", "43024": "430.24",
+    "430122d": "430.122(D)" };
+
+  // On a card page the calculator's worker starts now, while the page still fetches its card list and
+  // manifest, so Python downloads and starts meanwhile. It carries this script's own deploy stamp; the
+  // page hands it to connect() only when the manifest names the same deploy, and ends it otherwise.
+  const script = typeof document !== "undefined" ? document.currentScript : null;
+  const ownStamp = script ? new URL(script.src, location.href).searchParams.get("v") : null;
+  let early = null;
+  if (ownStamp && /\/card\.html$/.test(location.pathname) && typeof Worker === "function" && "noModule" in HTMLScriptElement.prototype) {
+    try { early = new Worker(new URL(`worker.mjs?v=${ownStamp}`, script.src), { type: "module" }); } catch { early = null; }
+  }
+  function takeEarly(assets) {
+    const worker = early;
+    early = null;
+    if (worker && assets === ownStamp) return worker;
+    if (worker) worker.terminate();
+    return null;
+  }
 
   // ---------- small helpers ----------
 
@@ -42,9 +71,10 @@
   }
 
   function label(key) {
+    if (Object.hasOwn(NAMES, key)) return NAMES[key];
     // A plain word the engine writes in capitals for emphasis, such as FAILED, reads as a label.
     if (/^[A-Z]{4,}$/.test(String(key)) && !WORDS[String(key).toLowerCase()]) return key.charAt(0) + key.slice(1).toLowerCase();
-    let raw = String(key).replace(/(^|_)x_r(?=_|$)/, "$1xr");
+    let raw = String(key).replace(/(^|_)x_r(?=_|$)/, "$1xr").replace(/(^|_)220_47(?=_|$)/, "$1220.47");
     let unit = "";
     const per = raw.match(/^(.+)_pct_per_c$/); // a temperature coefficient
     if (per) { raw = per[1]; unit = "% per °C"; }
@@ -53,7 +83,7 @@
     const last = parts[parts.length - 1];
     const letterName = last.length === 1 && ["phase", "end", "start", "side", "point", "leg"].includes(parts[parts.length - 2]);
     if (!unit && parts.length > 1 && UNITS[last] && !letterName) unit = UNITS[parts.pop()];
-    const words = parts.map((w) => WORDS[w] || w);
+    const words = parts.map((w) => WORDS[w] || SECTIONS[w] || w);
     if (letterName) words[words.length - 1] = last.toUpperCase(); // phase_a -> Phase A
     // A plain word or phrase starts with a capital; a unit such as kWh keeps its own case.
     if (words[0] === words[0].toLowerCase()) words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
@@ -217,7 +247,13 @@
       const start = value === undefined || value === null ? "" : JSON.stringify(typeof value === "string" && yesNo ? value.toLowerCase() : value);
       select.value = start;
       if (select.value !== start && select.options.length) select.selectedIndex = 0;
-      return { node: select, get: () => (select.value === "" ? (value === null ? null : undefined) : JSON.parse(select.value)) };
+      return { node: select, get: () => (select.value === "" ? (value === null ? null : undefined) : JSON.parse(select.value)),
+        // A value from a knob or a link that the menu does not list yet gets its own entry, never a wrong pick.
+        set: (v) => {
+          const want = v === undefined || v === null ? "" : JSON.stringify(v);
+          if (![...select.options].some((o) => o.value === want)) select.append(el("option", { value: want, text: SHOWN[v] || String(v).replace(/_/g, " ") }));
+          select.value = want;
+        } };
     }
     // A long note, such as where a value came from, wraps in a box so all of it can be read.
     const long = typeof value === "string" && value.length > 40;
@@ -231,6 +267,7 @@
     if (long) input.value = value;
     return {
       node: input,
+      set: (v) => { input.value = v === null || v === undefined ? "" : String(v); },
       get: () => {
         const text = input.value.trim();
         if (text === "") return value === null ? null : undefined;
@@ -260,6 +297,7 @@
     return {
       node: control,
       get: () => listValues(control.value, numbers),
+      set: (v) => { control.value = (Array.isArray(v) ? v : [v]).join(numbers ? ", " : "\n"); },
       hint: numbers ? "Numbers separated by commas or spaces. No thousands commas: 1200, not 1,200." : "One entry per line.",
     };
   }
@@ -273,7 +311,8 @@
     }
     if (value && typeof value === "object" && !Array.isArray(value)) {
       const group = objectControl(value, {}, ctx);
-      return { node: el("fieldset", {}, el("legend", { text: label(key) }), group.node), get: group.get, wide: true };
+      return { node: el("fieldset", {}, el("legend", { text: label(key) }), group.node), get: group.get, set: group.set,
+        at: group.at, wide: true };
     }
     let made;
     if (Array.isArray(value)) made = listControl(key, value, id);
@@ -286,7 +325,8 @@
     const node = el("div", { class: "field" },
       el("label", { for: id }, label(key), note ? el("span", { class: "hint", text: note }) : null),
       made.node);
-    return { node, get: made.get, wide: made.node.tagName === "TEXTAREA" && !made.node.classList.contains("prose") };
+    return { node, get: made.get, set: made.set, field: made.node,
+      wide: made.node.tagName === "TEXTAREA" && !made.node.classList.contains("prose") };
   }
 
   // A copied row's own names (a key named id or ending in _id) get the next free -2, -3, so an added row never
@@ -321,7 +361,7 @@
     }
     function addRow(item) {
       const group = objectControl(item, {}, ctx);
-      const entry = { get: group.get };
+      const entry = { get: group.get, set: group.set, at: group.at };
       const row = el("div", { class: "row", role: "group" },
         el("div", { class: "row-head" }, el("span"),
           el("button", { type: "button", class: "quiet small", onclick: () => {
@@ -341,6 +381,9 @@
       node: el("fieldset", {}, el("legend", { text: label(key) }), holder, el("div", { class: "actions" }, add),
         el("div", { style: "height:12px" })),
       get: () => getters.map((g) => g.get()),
+      // Row i, so a knob or a link can reach "segments.0.length_ft". Rows are not added or removed here.
+      at: (i) => getters[Number(i)],
+      set: (list) => (Array.isArray(list) ? list : []).forEach((item, i) => { if (getters[i]) getters[i].set(item); }),
       wide: true,
     };
   }
@@ -349,23 +392,43 @@
     const grid = el("div", { class: "grid" });
     const wide = el("div");
     const getters = {};
+    const made = {};
     const keys = Object.keys(example);
     for (const [key, hint] of Object.entries(fields)) if (hint.extra && !keys.includes(key)) keys.push(key);
     for (const key of keys) {
       const value = key in example ? example[key] : undefined;
-      const made = control(key, value, fields[key], ctx);
-      getters[key] = made.get;
-      (made.wide ? wide : grid).append(made.node);
+      const one = control(key, value, fields[key], ctx);
+      getters[key] = one.get;
+      made[key] = one;
+      (one.wide ? wide : grid).append(one.node);
     }
+    const at = (key) => made[key];
     return {
       node: el("div", {}, grid, wide),
       has: (key) => key in getters,
+      at,
+      // Every box this object has, from an object of values; keys it has no box for are left alone.
+      set: (values) => { for (const [key, v] of Object.entries(values || {})) if (made[key] && made[key].set) made[key].set(v); },
+      // One box by its path, "segments.0.size". Throws when the form has no such box.
+      setPath: (path, value) => {
+        const parts = String(path).split(".");
+        let node = { at };
+        for (const part of parts.slice(0, -1)) {
+          node = node.at && node.at(part);
+          if (!node) throw new Error(`The form has no box for ${path}.`);
+        }
+        const box = node.at && node.at(parts[parts.length - 1]);
+        if (!box || !box.set) throw new Error(`The form has no box for ${path}.`);
+        box.set(value);
+        return box.field || null;
+      },
       // A box the calculator's message asked for that its example does not show.
       add: (key) => {
-        const made = control(key, undefined, { optional: true, number: true }, ctx);
-        getters[key] = made.get;
-        grid.append(made.node);
-        return made.node;
+        const one = control(key, undefined, { optional: true, number: true }, ctx);
+        getters[key] = one.get;
+        made[key] = one;
+        grid.append(one.node);
+        return one.node;
       },
       get: () => {
         const out = {};
@@ -578,7 +641,9 @@
       // Inside a link address a stashed piece goes back as its plain text, never as markup.
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, (_, words, url) =>
         `<a href="${url.replace(STASHED, (__, kind, n) => escapeHtml(stash[kind][Number(n)]))}" rel="noopener">${words}</a>`)
-      .replace(STASHED, (_, kind, n) => back[kind](stash[kind][Number(n)]));
+      .replace(STASHED, (_, kind, n) => back[kind](stash[kind][Number(n)]))
+      // The fonts have no square root sign; its fallback is set a little larger so its bar clears the figure.
+      .replace(/√(?![^<]*>)/g, '<span class="root-sign">√</span>');
   }
 
   function html(tag, attrs, markup) {
@@ -638,7 +703,8 @@
     const lead = optionOnly ? `The answer stands, but ${fail === 1 ? "one option" : `${fail} options`} failed.` :
       fail ? `Hold the work: ${fail === 1 ? "a check" : `${fail} checks`} failed.` : hold ? "Open: a check is on hold." :
         marginal ? "Close to the line." : "Every check passed.";
-    return el("div", { class: `verdict ${kind}`, role: "status" }, `${lead} `,
+    return el("div", { class: `verdict ${kind}`, role: "status" },
+      el("i", { class: `st-chip st-${kind === "option" ? "hold" : kind}`, "aria-hidden": "true" }), `${lead} `,
       el("span", { style: "font-weight:normal" }, `Checks: ${parts.join(", ")}.`),
       failed.length ? el("ul", { class: "failed" }, failed.map((c) => el("li", { text: `Failed: ${c.name}` }))) : null);
   }
@@ -686,7 +752,7 @@
     if (result.checks.length) {
       out.push(el("h3", { class: "section", text: "Checks" }));
       out.push(el("ul", { class: "checks" }, result.checks.map((c) => el("li", {},
-        el("span", { class: `badge ${c.state}`, text: c.state.toUpperCase() }),
+        el("span", { class: `badge ${c.state}` }, el("i", { class: `st-chip st-${c.state}`, "aria-hidden": "true" }), c.state.toUpperCase()),
         el("div", {}, el("div", { class: "name", text: tidy(c.name) }), c.detail ? el("div", { class: "detail", text: tidy(c.detail) }) : null)))));
     }
     if (result.warnings.length) {
@@ -733,28 +799,54 @@
   const STAGES = {
     python: "Starting Python in your browser. The first visit takes a few seconds; after that it is quicker.",
     engine: "Loading the calculators…",
+    unpacked: "Loading the calculators…",
+    bytecode: "Loading the calculators…",
+    imported: "Loading the calculators…",
     toolkit: "Loading this calculator's input checker…",
     import: "Loading the calculators…",
     toolkit_import: "Loading this calculator's input checker…",
   };
 
-  async function card(page) {
+  // The card's own drawing, shown until a live picture mounts and kept for a card that has none yet.
+  function staticPicture(found) {
+    return el("a", { class: "figure-card", href: IMAGES + found.image, target: "_blank", rel: "noopener",
+      title: "Open the full-size picture" },
+      el("img", { src: IMAGES + found.image, alt: found.alt, width: 960, height: 540 }),
+      el("span", { class: "zoom", text: "Open the picture full size" }));
+  }
+
+  // Builds the card page and returns what the live picture (kit/instrument.js) needs to work with it:
+  // the form's boxes by path, the result panel, and the one worker client. `opts.connect` is live.js's
+  // connect(); the page cannot run the calculator without it (every browser that can run worker.mjs can
+  // load it).
+  async function card(page, opts = {}) {
     const params = new URLSearchParams(location.search);
     let cards, manifest;
     try {
       [cards, manifest] = await loadData();
     } catch (error) {
       page.append(el("p", { class: "needs" }, `This card could not load. ${error.message}`));
-      return;
+      takeEarly(null);
+      return null;
     }
     const found = cards.find((c) => c.number === params.get("card") || c.tool === params.get("tool"));
     const tool = found && manifest.tools[found.tool];
     if (!found || !tool) {
       page.append(el("h1", { text: "This card isn't ready yet" }),
         el("p", {}, "Go back to ", el("a", { href: "./", text: "the spell book" }), " and pick another card."));
-      return;
+      takeEarly(null);
+      return null;
     }
     document.title = `${found.number} · ${found.title} · Ohmni Fieldcraft Free`;
+
+    const question = el("p", { class: "card-q", hidden: true });
+    const band = el("header", { class: "card-band" },
+      el("div", { class: "wrap" },
+        el("a", { class: "back", href: "./", text: "← All cards" }),
+        el("p", { class: "card-num", text: `Card ${found.number}` }),
+        el("h1", { text: found.title }),
+        question));
+    page.before(band);
 
     const status = el("div", { class: "status", role: "status", "aria-live": "polite" },
       el("span", { class: "dot" }), el("span", { class: "msg", text: STAGES.python }));
@@ -763,105 +855,116 @@
     const run = el("button", { type: "submit", class: "primary", disabled: true }, "Loading the calculator…");
     // The boxes start on the card's own lesson job when the card names one, so the form matches the picture.
     const start = (manifest.inputs && manifest.inputs[found.number]) || tool.example;
-    const fresh = () => {
-      const made = objectControl(start, tool.fields || {}, { editions: tool.editions, menus: tool.menus });
+    const fresh = (source) => {
+      const made = objectControl(source, tool.fields || {}, { editions: tool.editions, menus: tool.menus });
       made.alternatives = tool.alternatives;
-      made.known = inputNames(start, new Set(Object.keys(tool.fields || {})));
+      made.known = inputNames(source, new Set(Object.keys(tool.fields || {})));
       return made;
     };
-    let built = fresh();
+    let built = fresh(start);
     let resets = 0; // a run that was under way when the form was reset is not shown over the fresh form
     const formBody = el("div", {}, built.node);
-    const reset = el("button", { type: "button", class: "quiet", onclick: () => {
+    const listeners = { run: [], reset: [], load: [] };
+    const tell = (type, detail) => listeners[type].forEach((fn) => fn(detail));
+    const load = (inputs) => {
       resets++;
-      built = fresh();
+      built = fresh(inputs);
       formBody.replaceChildren(built.node);
-      results.replaceChildren();
-      results.parentElement.hidden = true;
-    } }, "Reset to the card's example");
+    };
+    const reset = el("button", { type: "button", class: "quiet", onclick: () => {
+      load(start);
+      if (listeners.reset.length) tell("reset", { inputs: start });
+      else { results.replaceChildren(); results.parentElement.hidden = true; }
+    } }, "Reset to the card's job");
     form.append(formBody, el("div", { class: "actions" }, run, reset));
 
+    // The live picture mounts in this slot; until it does, the card's own drawing stands in.
+    const slot = el("div", { class: "instrument-slot" }, staticPicture(found));
     page.append(
-      el("header", { class: "card-head" }, el("span", { class: "num", text: `Card ${found.number}` }),
-        el("h1", { text: found.title })),
-      el("a", { class: "figure-card", href: IMAGES + found.image, target: "_blank", rel: "noopener",
-        title: "Open the full-size picture" },
-        el("img", { src: IMAGES + found.image, alt: found.alt, width: 960, height: 540 }),
-        el("span", { class: "zoom", text: "Open the picture full size" })),
+      slot,
       el("div", { class: "links" },
         el("a", { href: REPO + found.lesson, text: "Learn it yourself: the lesson" }),
         el("a", { href: REPO + found.lesson + "#worked-example", text: "Worked example" }),
         el("span", { class: "tool-name", text: found.tool })),
-      el("section", { class: "panel", "aria-labelledby": "calc-title" },
-        el("h2", { id: "calc-title", text: "Run it" }),
+      el("section", { class: "panel inputs", "aria-labelledby": "calc-title" },
+        el("h2", { id: "calc-title", text: "All the inputs" }),
         el("p", { class: "sub", text: `${tool.summary} The boxes start with ${manifest.inputs && manifest.inputs[found.number] ? "the job on this card" : "the calculator's own practice example, the job on this card"}. Change them to your job.` }),
         status,
         tool.talk && tool.talk.length ? el("details", { class: "ask" },
           el("summary", { text: "What the calculator asks you" }),
           el("ol", {}, tool.talk.map((q) => el("li", { text: q })))) : null,
         form),
-      el("section", { class: "panel", "aria-label": "Result" }, results));
+      el("section", { class: "panel result", "aria-label": "Result" }, results));
     results.parentElement.hidden = true;
 
-    const worker = new Worker(`worker.mjs?v=${manifest.assets || manifest.bundle}`, { type: "module" });
-    const waiting = new Map();
-    let nextId = 0;
-    const started = performance.now();
-    worker.onmessage = (event) => {
-      const msg = event.data;
-      if (msg.type === "progress") {
-        status.querySelector(".msg").textContent = STAGES[msg.stage] || "Loading…";
-        page.dataset[`stage_${msg.stage}`] = msg.ms; // worker clock, for timing checks
-      }
-      else if (msg.type === "ready") {
-        const seconds = ((performance.now() - started) / 1000).toFixed(1);
-        status.hidden = true;
-        run.disabled = false;
-        run.textContent = "Run the calculator";
-        page.dataset.readySeconds = seconds;
-      } else if (msg.type === "failed") {
-        status.classList.add("error");
-        status.querySelector(".msg").textContent = `The calculator could not load: ${msg.error} Check your connection and reload the page.`;
-        run.textContent = "Calculator unavailable";
-      } else if (msg.type === "result" && waiting.has(msg.id)) {
-        waiting.get(msg.id)(msg);
-        waiting.delete(msg.id);
-      }
-    };
-    // The worker itself did not load: most often Python's download (from jsDelivr) was blocked or the
-    // connection dropped, so say what to try rather than blame the browser.
-    worker.onerror = (event) => {
+    const fault = (message) => {
       status.hidden = false;
       status.classList.add("error");
-      status.querySelector(".msg").textContent = "The calculator could not load. Python comes from cdn.jsdelivr.net: " +
-        `check your connection, or that this network allows that site, and reload the page.${event.message ? ` (${event.message})` : ""}`;
+      status.querySelector(".msg").textContent = message;
       run.disabled = true;
       run.textContent = "Calculator unavailable";
     };
-    worker.postMessage({ type: "init", bundle: manifest.bundle, kind: tool.kind });
+    if (!opts.connect) {
+      takeEarly(null);
+      fault("This browser cannot run the calculator here. A current Safari, Chrome, Edge or Firefox can.");
+      return null;
+    }
+    const live = opts.connect({ bundle: manifest.bundle, assets: manifest.assets, kind: tool.kind, name: found.tool,
+      worker: takeEarly(manifest.assets) });
+    const started = performance.now();
+    live.on("progress", (msg) => {
+      status.querySelector(".msg").textContent = STAGES[msg.stage] || "Loading…";
+      page.dataset[`stage_${msg.stage}`] = msg.ms; // worker clock, for timing checks
+    });
+    live.on("ready", () => {
+      status.hidden = true;
+      run.disabled = false;
+      run.textContent = "Run the calculator";
+      page.dataset.readySeconds = ((performance.now() - started) / 1000).toFixed(1);
+    });
+    live.on("failed", (msg) => fault(`The calculator could not load: ${msg.error} Check your connection and reload the page.`));
 
+    const show = (result) => {
+      results.parentElement.hidden = false;
+      showResult(results, result, built);
+    };
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (run.disabled) return;
       run.disabled = true;
       run.textContent = "Working…";
-      const id = ++nextId;
       const asOf = resets;
-      waiting.set(id, (msg) => {
-        run.disabled = false;
-        run.textContent = "Run the calculator";
-        if (asOf !== resets) return;
+      const inputs = built.get();
+      live.call(inputs).then((out) => {
+        if (live.state === "ready") { run.disabled = false; run.textContent = "Run the calculator"; }
+        if (asOf !== resets || out.failed) return;
         results.parentElement.hidden = false;
-        if (msg.error) {
+        if (out.error) {
           results.replaceChildren(el("div", { class: "needs", role: "alert" },
-            el("h3", { text: "The calculator stopped before it finished" }), el("p", { text: msg.error })));
-        } else showResult(results, msg.result, built);
+            el("h3", { text: "The calculator stopped before it finished" }), el("p", { text: out.error })));
+        } else {
+          showResult(results, out.result, built);
+          tell("run", { inputs, result: out.result });
+        }
         results.parentElement.scrollIntoView({ behavior: "smooth", block: "start" });
       });
-      worker.postMessage({ type: "run", id, bundle: manifest.bundle, kind: tool.kind, name: found.tool, inputs: built.get() });
     });
+
+    return {
+      card: found, tool, manifest, start, slot, band, question, live,
+      form: {
+        node: form,
+        get: () => built.get(),
+        set: (path, value) => built.setPath(path, value),
+        load: (inputs) => { load(inputs); tell("load", { inputs }); },
+        known: () => built.known,
+      },
+      show,
+      plain: (message) => plain(message, built.known),
+      on: (type, fn) => listeners[type].push(fn),
+    };
   }
 
-  window.Spellbook = { index, card, plain, label, namedInputs, inputNames, tidy, parseMarkdown, inlineMd, listValues,
+  window.Spellbook = { index, card, plain, label, pathLabel, namedInputs, inputNames, tidy, parseMarkdown, inlineMd, listValues,
     freshIds };
 })();

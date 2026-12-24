@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 
 from . import chicago, pv_common, svg, tables
-from .core import Result, fmt, need, register, yes_no
+from .core import Result, fmt, need, register, yes_no, article
 from .display import side_by_side
 
 EXAMPLE = {
@@ -91,16 +91,16 @@ def _voc_coefficient(inputs: dict, voc: float):
         mv = need(inputs, key, minimum=1, maximum=2000)
         pct = mv / 1000 / voc * 100
         if pct > 0.6 or pct < 0.1:
-            raise ValueError(f"{mv:g} mV/C on a {voc:g} V module is {pct:.3f} %/C, outside what modules print "
+            raise ValueError(f"{mv:g} mV/C on {article(format(voc, 'g'))} V module is {pct:.3f} %/C, outside what modules print "
                              "(about 0.1 to 0.6 %/C). Is it per module or per cell, or in another unit? Read it back.")
         return pct, f"{mv:g} mV/C ({pct:.3f} %/C on {voc:g} V)"
     v = need(inputs, key, minimum=0.001, maximum=2000)
     pct = v / voc * 100
     if pct > 0.6:
-        raise ValueError(f"{v:g} V/C on a {voc:g} V module would be {pct:.1f} %/C. That is millivolts: "
+        raise ValueError(f"{v:g} V/C on {article(format(voc, 'g'))} V module would be {pct:.1f} %/C. That is millivolts: "
                          f"{v:g} mV/C is {v / 1000:g} V/C. Give it as voc_coeff_mv_per_c, or read it back.")
     if pct < 0.1:
-        raise ValueError(f"{v:g} V/C on a {voc:g} V module is {pct:.3f} %/C, under what modules print. Read it back.")
+        raise ValueError(f"{v:g} V/C on {article(format(voc, 'g'))} V module is {pct:.3f} %/C, under what modules print. Read it back.")
     return pct, f"{v:g} V/C ({pct:.3f} %/C on {voc:g} V)"
 
 
@@ -317,8 +317,12 @@ def pv_string_voltage(inputs: dict) -> Result:
            f"{low_light:.1f} V" + ("" if low_light == low_heavy else f" to {low_heavy:.1f} V"))
     min_n = math.ceil(mppt_lo / vmp_heavy - 1e-9)
     min_n_light = math.ceil(mppt_lo / vmp_light - 1e-9)
+    # the fewest in words: the heavy-end count, with the light end's beside it when the two differ
+    fewest = str(min_n) if min_n_light == min_n else f"{min_n} ({min_n_light} at the light end)"
     r.step("Fewest modules per string", "MPPT low end / Vmp per module on the hottest afternoon, rounded up "
-           "(at the heavy end)", f"{mppt_lo:g} / {vmp_heavy:.2f} = {mppt_lo / vmp_heavy:.3f}", str(min_n))
+           "(at the heavy end)", f"{mppt_lo:g} / {vmp_heavy:.2f} = {mppt_lo / vmp_heavy:.3f}" + (
+               "" if min_n_light == min_n else f"; light end {mppt_lo:g} / {vmp_light:.2f} = "
+               f"{mppt_lo / vmp_light:.3f}"), fewest)
     need_what = []
     if vmp_pct is None:
         need_what.append("the Vmp coefficient off the data sheet (the power coefficient was used)")
@@ -330,7 +334,9 @@ def pv_string_voltage(inputs: dict) -> Result:
         r.check(f"Lowest working voltage against the MPPT low end: {low_heavy:.1f} V, low end {mppt_lo:g} V", True,
                 f"On a {hot_said} afternoon with {heavy_rise:g} C of cell heat.")
     elif low_light < mppt_lo - 1e-9:
-        r.check(f"Lowest working voltage against the MPPT low end: {low_light:.1f} V, low end {mppt_lo:g} V", False,
+        r.check(f"Lowest working voltage against the MPPT low end: "
+                + (f"{low_heavy:.1f} V" if low_light == low_heavy else f"{low_heavy:.1f} to {low_light:.1f} V")
+                + f", low end {mppt_lo:g} V", False,
                 f"On a {hot_said} afternoon the string drops under the inverter's tracking window and loses "
                 "harvest, or drops off line. This is a design check, not a code limit.")
     else:
@@ -341,10 +347,10 @@ def pv_string_voltage(inputs: dict) -> Result:
     # the length works clean only from the heavy-end fewest; between the light and heavy fewest it is MARGINAL,
     # for the same reason the working voltage is
     if min_n_light > max_n:
-        length_name = f"String length: no length works, at least {min_n_light} needed and at most {max_n} allowed"
+        length_name = f"String length: no length works, at least {fewest} needed and at most {max_n} allowed"
         length_ok, length_detail = False, ("The hottest-day voltage needs more modules than the coldest-day voltage "
                                            "allows. Pick an inverter with a wider window or a higher input voltage.")
-        works = f"no length works: at least {min_n_light} for the MPPT window, at most {max_n} for the voltage limit"
+        works = f"no length works: at least {fewest} for the MPPT window, at most {max_n} for the voltage limit"
     else:
         span = (f"{min_n} to {max_n} work" if min_n <= max_n else
                 f"{min_n_light} to {max_n} work at the light end only")

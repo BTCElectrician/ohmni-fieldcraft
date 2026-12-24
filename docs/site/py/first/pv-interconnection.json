@@ -1,0 +1,124 @@
+{
+ "inputs": {
+  "busbar_amps": 800,
+  "main_ocpd_amps": 800,
+  "inverter_output_amps": 69.4,
+  "inverters": 4,
+  "volts": 208,
+  "phase": 3,
+  "backfeed_at_opposite_end": "yes",
+  "center_fed": "no",
+  "is_service_equipment": "yes"
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "PV interconnection, where the solar can tie in",
+  "answer": {
+   "FAILED": "Load-side connection on this board",
+   "load side on this board": "does not fit: main 800 A + 125% of 277.6 A = 1,147 A against 960 A (120% of the 800 A bus)",
+   "most solar current by the bus rule": "128 A, about 46.11 kW at 208 V",
+   "way out 1": "Smaller main: a 600 A main or smaller on this bus fits with the solar at the far end. Needs a load calculation (or a year of demand data) showing the building's load fits on 600 A, and a main that fits the board.",
+   "way out 2": "Supply-side connection at this board: fits (the worksheet shows the sum). Needs: every power source already on the service counted in that sum, the utility's approval and its rules for where a tap may go (many do not allow one in the meter enclosure), gear listed or approved for the tap, a fused disconnect for the solar close to the tap, conductor sizing and bonding at the tap.",
+   "way out 3": "Power control system: a listed power control system holding the solar to 128 A or less at this board, about 46.11 kW at 208 V makes it fit by the 100 or 120 percent rule. Needs: a system listed for the job (UL 1741 power control, believed), its setting locked and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 job ask the inspector first. It does not shrink the solar breaker.",
+   "way out 4": "Another tie-in point: this board takes 128 A, about 46.11 kW at 208 V. Tie the rest in at a board or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split the inverters across boards.",
+   "way out 5": "Sum of the breakers: give the total of the load breakers and the solar breaker to try it: it works on a lightly loaded board."
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"PV interconnection, load side\">\n<title>PV interconnection, load side</title>\n<desc>800 A bus, 800 A main, 277.6 A of solar One board's bus against the load-side rules. Not fault current or the utility's own rules.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">PV interconnection, load side</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">800 A bus, 800 A main, 277.6 A of solar</text>\n<text x=\"60.0\" y=\"138.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">What the bus sees</text>\n<rect x=\"60.0\" y=\"190.0\" width=\"485.7\" height=\"40.0\" rx=\"3\" fill=\"#16283c\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"302.9\" y=\"216.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#ffffff\" text-anchor=\"middle\" font-weight=\"700\">main 800 A</text>\n<rect x=\"545.7\" y=\"190.0\" width=\"210.7\" height=\"40.0\" rx=\"3\" fill=\"#b42318\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"651.1\" y=\"216.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#ffffff\" text-anchor=\"middle\" font-weight=\"700\">125% solar 347 A</text>\n<line x1=\"545.7\" y1=\"164.0\" x2=\"545.7\" y2=\"256.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"545.7\" y=\"274.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">bus 800 A (100%)</text>\n<line x1=\"642.9\" y1=\"164.0\" x2=\"642.9\" y2=\"256.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"6 4\"/>\n<text x=\"642.9\" y=\"158.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">120% 960 A</text>\n<text x=\"60.0\" y=\"320.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">Total 1,147 A. This board takes up to 128 A of solar, about 46.11 kW at 208 V.</text>\n<rect x=\"28.0\" y=\"384.0\" width=\"431.5\" height=\"26.0\" rx=\"5\" fill=\"#fef3f2\" stroke=\"#b42318\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"243.8\" y=\"403.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#b42318\" text-anchor=\"middle\" font-weight=\"600\">FAIL  does not fit on the load side. See the ways out</text>\n<text x=\"28.0\" y=\"450.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Ways out: a smaller main, a supply-side tap, a power control system, another tie-in point.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">One board's bus against the load-side rules. Not fault current or the utility's own rules.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Load-side connection on this board",
+    "passed": false,
+    "detail": "Does not fit: main 800 A + 125% of 277.6 A = 1,147 A against 960 A (120% of the 800 A bus).",
+    "state": "fail"
+   }
+  ],
+  "warnings": [
+   "The utility has its own interconnection rules: an application and approval before the solar runs, size limits, a meter, sometimes a visible disconnect. Those can stop a job that the code allows.",
+   "Backfed breakers have to be suitable for backfeed and fastened in place when they are not marked line and load (believed to match 705.30(D) and (E), 408.36(D); check your book).",
+   "Which code applies: Load-side connections. NEC 2017: 705.12(B): feeders (B)(2)(1), taps (B)(2)(2), busbars (B)(2)(3)(a) to (c), the center-fed dwelling rule at (B)(2)(3)(d), engineering supervision at (B)(2)(3)(e). NEC 2020: 705.12(B): feeders (B)(1), taps (B)(2), six busbar methods (B)(3)(1) to (6), the 120 percent rule at (B)(3)(2), the center-fed dwelling rule at (B)(3)(4). NEC 2023: 705.12: feeders and taps (A), six busbar methods (B)(1) to (6), the 120 percent rule at (B)(2), the center-fed dwelling rule at (B)(4). Believed to match; check your book. Supply-side connections. NEC 2017: 705.12(A): the source devices no more than the service rating; 230.82(6). NEC 2020: 705.11: the sources' continuous current no more than the service conductors; 230.82(6). NEC 2023: 705.11, as in 2020; 230.82(6). Believed to match; check your book. Power control systems. NEC 2017: not in this edition. NEC 2020: 705.13. NEC 2023: 705.13. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it, and your utility has its own rules; check both.",
+   "This works one board's bus. Fault current, the backfed breaker's interrupting rating and the inverter's own listing are separate checks."
+  ],
+  "steps": [
+   {
+    "label": "Inverter continuous output current, inverter output",
+    "formula": "inverters x continuous output current rating off the data sheet",
+    "substitution": "4 x 69.4 A",
+    "result": "277.6 A"
+   },
+   {
+    "label": "125 percent of the solar current",
+    "formula": "solar continuous output current x 1.25",
+    "substitution": "277.6 A x 1.25",
+    "result": "347 A"
+   },
+   {
+    "label": "Smallest solar breaker",
+    "formula": "the inverters' own continuous output current x 1.25, next standard size up; a power control system does not shrink it (believed to match 705.30, 690.9(B) in 2017)",
+    "substitution": "277.6 A x 1.25 = 347 A",
+    "result": "350 A"
+   },
+   {
+    "label": "100 percent rule",
+    "formula": "main + 125% of solar <= bus rating",
+    "substitution": "800 + 347 = 1,147 A against 800 A",
+    "result": "does not fit"
+   },
+   {
+    "label": "120 percent rule",
+    "formula": "main + 125% of solar <= 1.2 x bus, solar breaker at the far end from the main",
+    "substitution": "800 + 347 = 1,147 A against 800 x 1.2 = 960 A",
+    "result": "does not fit"
+   },
+   {
+    "label": "Most solar current this board takes on the load side",
+    "formula": "(1.2 x bus - main) / 1.25",
+    "substitution": "(960 - 800) / 1.25",
+    "result": "128 A"
+   },
+   {
+    "label": "The same as power",
+    "formula": "amps x volts x 1.732 / 1000",
+    "substitution": "128 x 208 x 1.732",
+    "result": "46.11 kW"
+   },
+   {
+    "label": "Supply side, NEC 2020 and 2023",
+    "formula": "the continuous output current of every power source on the service <= the service conductors' ampacity; a source held by a power control system is left out in 2020 and counted at its setting in 2023, and this counts the setting, the safe side (believed to match 705.11)",
+    "substitution": "277.6 A of this solar against service conductors of at least 700 A (read their size: they can be under the 800 A main); add any source already on the service",
+    "result": "fits"
+   },
+   {
+    "label": "Way out 1: Smaller main",
+    "formula": "a 600 A main or smaller on this bus fits with the solar at the far end. Needs a load calculation (or a year of demand data) showing the building's load fits on 600 A, and a main that fits the board.",
+    "substitution": "",
+    "result": ""
+   },
+   {
+    "label": "Way out 2: Supply-side connection at this board",
+    "formula": "fits (the worksheet shows the sum). Needs: every power source already on the service counted in that sum, the utility's approval and its rules for where a tap may go (many do not allow one in the meter enclosure), gear listed or approved for the tap, a fused disconnect for the solar close to the tap, conductor sizing and bonding at the tap.",
+    "substitution": "",
+    "result": ""
+   },
+   {
+    "label": "Way out 3: Power control system",
+    "formula": "a listed power control system holding the solar to 128 A or less at this board, about 46.11 kW at 208 V makes it fit by the 100 or 120 percent rule. Needs: a system listed for the job (UL 1741 power control, believed), its setting locked and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 job ask the inspector first. It does not shrink the solar breaker.",
+    "substitution": "",
+    "result": ""
+   },
+   {
+    "label": "Way out 4: Another tie-in point",
+    "formula": "this board takes 128 A, about 46.11 kW at 208 V. Tie the rest in at a board or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split the inverters across boards.",
+    "substitution": "",
+    "result": ""
+   },
+   {
+    "label": "Way out 5: Sum of the breakers",
+    "formula": "give the total of the load breakers and the solar breaker to try it: it works on a lightly loaded board.",
+    "substitution": "",
+    "result": ""
+   }
+  ],
+  "worksheet": "PV interconnection, where the solar can tie in\n==============================================\n\nChecks that need attention\n  [FAIL] Load-side connection on this board. Does not fit: main 800 A + 125% of 277.6 A = 1,147 A against 960 A (120% of the 800 A bus).\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  FAILED: Load-side connection on this board\n  load side on this board: does not fit: main 800 A + 125% of 277.6 A = 1,147 A against 960 A (120% of the 800 A bus)\n  most solar current by the bus rule: 128 A, about 46.11 kW at 208 V\n  way out 1: Smaller main: a 600 A main or smaller on this bus fits with the solar at the far end. Needs a load calculation (or a year of demand data) showing the building's load fits on 600 A, and a main that fits the board.\n  way out 2: Supply-side connection at this board: fits (the worksheet shows the sum). Needs: every power source already on the service counted in that sum, the utility's approval and its rules for where a tap may go (many do not allow one in the meter enclosure), gear listed or approved for the tap, a fused disconnect for the solar close to the tap, conductor sizing and bonding at the tap.\n  way out 3: Power control system: a listed power control system holding the solar to 128 A or less at this board, about 46.11 kW at 208 V makes it fit by the 100 or 120 percent rule. Needs: a system listed for the job (UL 1741 power control, believed), its setting locked and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 job ask the inspector first. It does not shrink the solar breaker.\n  way out 4: Another tie-in point: this board takes 128 A, about 46.11 kW at 208 V. Tie the rest in at a board or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split the inverters across boards.\n  way out 5: Sum of the breakers: give the total of the load breakers and the solar breaker to try it: it works on a lightly loaded board.\n\nWhat to confirm on this job\n  - Solar and battery connection code values, not yet checked. Believed to match the load-side bus rules and the sections of Articles 705, 706 and 710 named on the worksheet, NEC 2017 and 2023. 705.12 was renumbered in 2020 and again in 2023. Read each in the job's printed edition before relying on it. (interconnection_busbar_factors, interconnection_code_sections)\n\nWatch for\n  - The utility has its own interconnection rules: an application and approval before the solar runs, size limits, a meter, sometimes a visible disconnect. Those can stop a job that the code allows.\n  - Backfed breakers have to be suitable for backfeed and fastened in place when they are not marked line and load (believed to match 705.30(D) and (E), 408.36(D); check your book).\n  - Which code applies: Load-side connections. NEC 2017: 705.12(B): feeders (B)(2)(1), taps (B)(2)(2), busbars (B)(2)(3)(a) to (c), the center-fed dwelling rule at (B)(2)(3)(d), engineering supervision at (B)(2)(3)(e). NEC 2020: 705.12(B): feeders (B)(1), taps (B)(2), six busbar methods (B)(3)(1) to (6), the 120 percent rule at (B)(3)(2), the center-fed dwelling rule at (B)(3)(4). NEC 2023: 705.12: feeders and taps (A), six busbar methods (B)(1) to (6), the 120 percent rule at (B)(2), the center-fed dwelling rule at (B)(4). Believed to match; check your book. Supply-side connections. NEC 2017: 705.12(A): the source devices no more than the service rating; 230.82(6). NEC 2020: 705.11: the sources' continuous current no more than the service conductors; 230.82(6). NEC 2023: 705.11, as in 2020; 230.82(6). Believed to match; check your book. Power control systems. NEC 2017: not in this edition. NEC 2020: 705.13. NEC 2023: 705.13. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it, and your utility has its own rules; check both.\n  - This works one board's bus. Fault current, the backfed breaker's interrupting rating and the inverter's own listing are separate checks.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: standard_ocpd\n\nWhat you gave me\n  busbar_amps: 800\n  main_ocpd_amps: 800\n  inverter_output_amps: 69.4\n  inverters: 4\n  volts: 208\n  phase: 3\n  backfeed_at_opposite_end: yes\n  center_fed: no\n  is_service_equipment: yes\n\nThe work\n  1. Inverter continuous output current, inverter output\n     inverters x continuous output current rating off the data sheet\n     4 x 69.4 A\n     = 277.6 A\n  2. 125 percent of the solar current\n     solar continuous output current x 1.25\n     277.6 A x 1.25\n     = 347 A\n  3. Smallest solar breaker\n     the inverters' own continuous output current x 1.25, next standard size up; a power control system does not shrink it (believed to match 705.30, 690.9(B) in 2017)\n     277.6 A x 1.25 = 347 A\n     = 350 A\n  4. 100 percent rule\n     main + 125% of solar <= bus rating\n     800 + 347 = 1,147 A against 800 A\n     = does not fit\n  5. 120 percent rule\n     main + 125% of solar <= 1.2 x bus, solar breaker at the far end from the main\n     800 + 347 = 1,147 A against 800 x 1.2 = 960 A\n     = does not fit\n  6. Most solar current this board takes on the load side\n     (1.2 x bus - main) / 1.25\n     (960 - 800) / 1.25\n     = 128 A\n  7. The same as power\n     amps x volts x 1.732 / 1000\n     128 x 208 x 1.732\n     = 46.11 kW\n  8. Supply side, NEC 2020 and 2023\n     the continuous output current of every power source on the service <= the service conductors' ampacity; a source held by a power control system is left out in 2020 and counted at its setting in 2023, and this counts the setting, the safe side (believed to match 705.11)\n     277.6 A of this solar against service conductors of at least 700 A (read their size: they can be under the 800 A main); add any source already on the service\n     = fits\n  9. Way out 1: Smaller main\n     a 600 A main or smaller on this bus fits with the solar at the far end. Needs a load calculation (or a year of demand data) showing the building's load fits on 600 A, and a main that fits the board.\n  10. Way out 2: Supply-side connection at this board\n     fits (the worksheet shows the sum). Needs: every power source already on the service counted in that sum, the utility's approval and its rules for where a tap may go (many do not allow one in the meter enclosure), gear listed or approved for the tap, a fused disconnect for the solar close to the tap, conductor sizing and bonding at the tap.\n  11. Way out 3: Power control system\n     a listed power control system holding the solar to 128 A or less at this board, about 46.11 kW at 208 V makes it fit by the 100 or 120 percent rule. Needs: a system listed for the job (UL 1741 power control, believed), its setting locked and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 job ask the inspector first. It does not shrink the solar breaker.\n  12. Way out 4: Another tie-in point\n     this board takes 128 A, about 46.11 kW at 208 V. Tie the rest in at a board or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split the inverters across boards.\n  13. Way out 5: Sum of the breakers\n     give the total of the load breakers and the solar breaker to try it: it works on a lightly loaded board.\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

@@ -21,7 +21,7 @@ The charger counts as continuous load: its input times 1.25 (believed to match 6
    - `material`: copper or aluminum. Never assumed.
    - `only_outlet_on_circuit`: yes. A circuit shared with anything else is refused.
    - `terminals_75c`: yes only if the breaker and the charger are both marked 75 C. Unsaid, 60 C is used at 100 A and under.
-   - Optional: `breaker_amps`, `wire_size`, `wire_sets` they already have, and `gfci_provided` for a receptacle.
+   - Optional: `breaker_amps`, `wire_size`, `wire_sets` they already have, and `gfci_provided` for a receptacle. `largest_wire_size` only if the job allows wire bigger than 600 kcmil (up to 1000 kcmil); unsaid, a big DC fast charger gets parallel sets of the common sizes, the same pick as `ev-fleet-demand`.
 3. **Read the inputs back and get a yes.**
 4. Write the inputs to a JSON file and run the calculator.
 
@@ -31,7 +31,7 @@ The charger counts as continuous load: its input times 1.25 (believed to match 6
 
    `uv run fieldcraft tools ev-branch-circuit` includes a sample input in `example`.
 5. Give the answer first: "60 amp breaker, number 6 copper." Then the ground, GFCI and disconnect lines.
-6. Show the picture. Say every warning, especially the maker's instructions: the installation manual names the breaker it wants, and that wins if it is bigger.
+6. Show the picture. Say every warning, especially the maker's instructions and, for two sets or more, whether the charger's and the breaker's lugs take that many wires: the installation manual names the breaker it wants, and that wins if it is bigger.
 7. Offer what-ifs: aluminum, 60 C terminals, the setting turned down.
 
 ## If they want to know why
@@ -58,4 +58,4 @@ Pass `jurisdiction`. The town's wire, aluminum and wiring method rules are check
 
 ## Tables it uses
 
-From `calc_continuous_load.py`: `continuous_load_factor` (the 1.25, checked). From `ev_common.py`: `ev_continuous_load`, `ev_branch_rules`, `ev_adjustable_setting`, `ev_nameplate_ranges`. From `tables.py`: standard breakers, ampacity, terminal temperature, small conductor limits and equipment grounds. Every EV table is unverified.
+From `calc_continuous_load.py`: `continuous_load_factor` (the 1.25, checked). From `ev_common.py`: `ev_continuous_load`, `ev_common_wire_sizes` (a pack choice, not code), `ev_branch_rules`, `ev_adjustable_setting`, `ev_nameplate_ranges`. From `tables.py`: standard breakers, ampacity, terminal temperature, small conductor limits and equipment grounds. Every EV table is unverified.

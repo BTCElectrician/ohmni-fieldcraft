@@ -7,7 +7,7 @@ from . import chicago, local_codes, pv_common, svg, tables
 from . import insulation as ins_reader
 from .calc_continuous_load import term_col, terminal_marking   # shared terminal reader
 from .calc_wire_derating import _largest_device, _lower         # one implementation of the device-for-wire rule
-from .core import Result, fmt, need, register, yes_no
+from .core import Result, fmt, need, register, yes_no, article
 
 EXAMPLE = {
     "circuit": "source",
@@ -264,7 +264,7 @@ def pv_circuit(inputs: dict) -> Result:
             if fuse_needed:
                 fits = dev_min <= max_fuse + 1e-9
                 if fits:
-                    why = f"A {dev_min} A fuse fits."
+                    why = f"{article(str(dev_min), cap=True)} A fuse fits."
                 elif strings > 1:
                     why = (f"These {strings} strings are paralleled ahead of one fuse. That fuse has to be at least "
                            f"{dev_min} A for the wire, and each module string needs protection at no more than "

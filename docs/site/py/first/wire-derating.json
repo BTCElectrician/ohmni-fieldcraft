@@ -1,0 +1,141 @@
+{
+ "inputs": {
+  "material": "cu",
+  "size": "3",
+  "insulation": "THHN",
+  "ambient_c": 40,
+  "ccc": 6,
+  "nipple": "no",
+  "rooftop_in_sun": "no",
+  "wet_location": "no",
+  "terminals_marked_75c": "yes",
+  "continuous_amps": 0,
+  "noncontinuous_amps": 80
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Wire derating",
+  "answer": {
+   "the load": "carries it on an 80 A device",
+   "usable ampacity": "84.0 A",
+   "largest device": "90 A (80 A on a multi-outlet receptacle circuit)",
+   "derated": "115 x 0.913 x 0.80 = 84.0 A",
+   "terminal limit": "100 A at 75C",
+   "sized load": "80.0 A (1.25 x 0 + 80)"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Wire derating\">\n<title>Wire derating</title>\n<desc>#3 Cu, 90C insulation, 40 C, 6 current-carrying Each bar is the ampacity after one more step. The shortest one governs.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Wire derating</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">#3 Cu, 90C insulation, 40 C, 6 current-carrying</text>\n<text x=\"40.0\" y=\"131.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"500\">Table, 90C column</text>\n<rect x=\"330.0\" y=\"110.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"110.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#5b6d7f\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"742.0\" y=\"131.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">115.0 A</text>\n<text x=\"40.0\" y=\"183.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"500\">x 0.913 for 40 C ambient</text>\n<rect x=\"330.0\" y=\"162.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"162.0\" width=\"365.1\" height=\"30.0\" rx=\"4\" fill=\"#97a3b0\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"742.0\" y=\"183.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">105.0 A</text>\n<text x=\"40.0\" y=\"235.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"500\">x 0.80 for 6 wires together</text>\n<rect x=\"330.0\" y=\"214.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"214.0\" width=\"292.1\" height=\"30.0\" rx=\"4\" fill=\"#97a3b0\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"742.0\" y=\"235.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">84.0 A</text>\n<text x=\"40.0\" y=\"287.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"500\">Terminal limit, 75C column</text>\n<rect x=\"330.0\" y=\"266.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"266.0\" width=\"347.8\" height=\"30.0\" rx=\"4\" fill=\"#8a97a5\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"742.0\" y=\"287.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">100.0 A</text>\n<text x=\"40.0\" y=\"339.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">Usable</text>\n<rect x=\"330.0\" y=\"318.0\" width=\"400.0\" height=\"30.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"318.0\" width=\"292.1\" height=\"30.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"742.0\" y=\"339.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#1570EF\" text-anchor=\"start\" font-weight=\"700\">84.0 A</text>\n<line x1=\"643.0\" y1=\"104.0\" x2=\"643.0\" y2=\"354.0\" stroke=\"#16283c\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"5 4\"/>\n<text x=\"649.0\" y=\"372.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">largest this wire allows: 90 A</text>\n<rect x=\"40.0\" y=\"419.0\" width=\"310.0\" height=\"27.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"195.0\" y=\"439.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Usable 84.0 A   Largest device 90 A</text>\n<rect x=\"40.0\" y=\"460.0\" width=\"368.8\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"224.4\" y=\"479.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#067647\" text-anchor=\"middle\" font-weight=\"600\">PASS  carries the 80 A load on an 80 A device</text>\n<text x=\"40.0\" y=\"508.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Sized for the device: 80.0 A against 100 A at the 75C lug. Actual 80 A against 84.0 A derated.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Each bar is the ampacity after one more step. The shortest one governs.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Condition 1: 1.25 x continuous + non-continuous against the 75C limit",
+    "passed": true,
+    "detail": "80.0 A against 100 A, before derating. Good.",
+    "state": "pass"
+   },
+   {
+    "name": "Condition 2: the actual load against the derated ampacity",
+    "passed": true,
+    "detail": "80 A against 84.0 A. Good.",
+    "state": "pass"
+   },
+   {
+    "name": "The wire is protected by the 80 A device",
+    "passed": true,
+    "detail": "This wire allows 90 A at most.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Count every wire that carries current, and count the spares too: the table's count includes spare wires (believed to match the note to Table 310.15(C)(1)). A neutral that carries only the unbalance does not count, and neither do wires that can never be on at the same time. A neutral does count when the circuit is two phase wires and a neutral off a three-phase wye (believed to match 310.15(E)(2)), and when most of the load is computers or LED drivers on a wye (believed to match 310.15(E)(3)). The count moves the answer the most.",
+   "Only the air temperature you gave is counted. A run past a boiler, a steam line, or an oven runs hotter: use the hottest temperature along the run.",
+   "This is ampacity only. Voltage drop is a separate check. Run voltage-drop on long runs."
+  ],
+  "steps": [
+   {
+    "label": "Insulation column",
+    "formula": "the column the insulation is rated for where it runs (believed to match Table 310.4(1))",
+    "substitution": "THHN is 90C dry, not for wet; you said dry or damp",
+    "result": "90C column"
+   },
+   {
+    "label": "Short raceway",
+    "formula": "conductors in a raceway 24 in or shorter take no bundling adjustment (believed to match 310.15(C)(1)(b))",
+    "substitution": "you said it is not",
+    "result": "adjustment applies"
+   },
+   {
+    "label": "Start from the insulation column",
+    "formula": "table ampacity, 90C column, 30 C, 3 or fewer wires",
+    "substitution": "#3 Cu",
+    "result": "115 A"
+   },
+   {
+    "label": "Ambient correction",
+    "formula": "square root of ((insulation C - ambient C) / (insulation C - 30)), the equation the code allows in place of its table (believed to match 310.15(B)(1))",
+    "substitution": "sqrt((90 - 40.0) / (90 - 30))",
+    "result": "0.913"
+   },
+   {
+    "label": "Bundling adjustment",
+    "formula": "factor for this many current-carrying wires (believed to match Table 310.15(C)(1))",
+    "substitution": "6 wires",
+    "result": "0.80"
+   },
+   {
+    "label": "Derated ampacity",
+    "formula": "table x ambient x bundling",
+    "substitution": "115 x 0.913 x 0.80",
+    "result": "84.0 A"
+   },
+   {
+    "label": "Load sized for the device",
+    "formula": "1.25 x continuous + non-continuous (believed to match 210.19(A)(1) and 215.2(A)(1))",
+    "substitution": "1.25 x 0 + 80",
+    "result": "80.00 A"
+   },
+   {
+    "label": "Smallest standard device for the load",
+    "formula": "next standard rating at or above the sized load",
+    "substitution": "80.00 A",
+    "result": "80 A"
+   },
+   {
+    "label": "Terminal column",
+    "formula": "100 A and under, or #1 and smaller wire on any circuit: 60 C unless the breaker and the gear are listed and marked 75 C. Over 100 A on 1/0 and up: 75 C. A lug marked 60 C only is 60 C on any circuit (believed to match 110.14(C)(1))",
+    "substitution": "80 A device, marked 75 C",
+    "result": "75C column"
+   },
+   {
+    "label": "Column the wire is held to",
+    "formula": "the cooler of the insulation column and the terminal column",
+    "substitution": "lower of 90C and 75C",
+    "result": "75C column"
+   },
+   {
+    "label": "Terminal limit",
+    "formula": "the same wire in the 75C column",
+    "substitution": "#3 Cu at 75C",
+    "result": "100 A"
+   },
+   {
+    "label": "Usable ampacity",
+    "formula": "the smaller of derated and terminal limit",
+    "substitution": "min(84.0, 100)",
+    "result": "84.0 A"
+   },
+   {
+    "label": "Largest standard device at or under the usable ampacity",
+    "formula": "round down, fuse-only ratings counted (believed to match 240.6(A))",
+    "substitution": "84.0 A",
+    "result": "80 A"
+   },
+   {
+    "label": "Next size up allowed",
+    "formula": "when the ampacity is not a standard rating, 800 A or less, and not a multi-outlet receptacle circuit (believed to match 240.4(B))",
+    "substitution": "84.0 A",
+    "result": "90 A"
+   }
+  ],
+  "worksheet": "Wire derating\n=============\n\nThe answer\n  the load: carries it on an 80 A device\n  usable ampacity: 84.0 A\n  largest device: 90 A (80 A on a multi-outlet receptacle circuit)\n  derated: 115 x 0.913 x 0.80 = 84.0 A\n  terminal limit: 100 A at 75C\n  sized load: 80.0 A (1.25 x 0 + 80)\n\nChecks\n  [PASS] Condition 1: 1.25 x continuous + non-continuous against the 75C limit. 80.0 A against 100 A, before derating. Good.\n  [PASS] Condition 2: the actual load against the derated ampacity. 80 A against 84.0 A. Good.\n  [PASS] The wire is protected by the 80 A device. This wire allows 90 A at most.\n\nWatch for\n  - Count every wire that carries current, and count the spares too: the table's count includes spare wires (believed to match the note to Table 310.15(C)(1)). A neutral that carries only the unbalance does not count, and neither do wires that can never be on at the same time. A neutral does count when the circuit is two phase wires and a neutral off a three-phase wye (believed to match 310.15(E)(2)), and when most of the load is computers or LED drivers on a wye (believed to match 310.15(E)(3)). The count moves the answer the most.\n  - Only the air temperature you gave is counted. A run past a boiler, a steam line, or an oven runs hotter: use the hottest temperature along the run.\n  - This is ampacity only. Voltage drop is a separate check. Run voltage-drop on long runs.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: ampacity_cu, bundling_adjustment, standard_ocpd, standard_fuse_only_ratings, small_conductor_ocpd_limit, terminal_temperature_rule, terminal_60c_wire_sizes, next_size_up_rule, continuous_load_factor, insulation_temperature_column, insulation_wet_column, short_raceway_no_bundling\n\nWhat you gave me\n  material: cu\n  size: 3\n  insulation: THHN\n  ambient_c: 40\n  ccc: 6\n  nipple: no\n  rooftop_in_sun: no\n  wet_location: no\n  terminals_marked_75c: yes\n  continuous_amps: 0\n  noncontinuous_amps: 80\n\nThe work\n  1. Insulation column\n     the column the insulation is rated for where it runs (believed to match Table 310.4(1))\n     THHN is 90C dry, not for wet; you said dry or damp\n     = 90C column\n  2. Short raceway\n     conductors in a raceway 24 in or shorter take no bundling adjustment (believed to match 310.15(C)(1)(b))\n     you said it is not\n     = adjustment applies\n  3. Start from the insulation column\n     table ampacity, 90C column, 30 C, 3 or fewer wires\n     #3 Cu\n     = 115 A\n  4. Ambient correction\n     square root of ((insulation C - ambient C) / (insulation C - 30)), the equation the code allows in place of its table (believed to match 310.15(B)(1))\n     sqrt((90 - 40.0) / (90 - 30))\n     = 0.913\n  5. Bundling adjustment\n     factor for this many current-carrying wires (believed to match Table 310.15(C)(1))\n     6 wires\n     = 0.80\n  6. Derated ampacity\n     table x ambient x bundling\n     115 x 0.913 x 0.80\n     = 84.0 A\n  7. Load sized for the device\n     1.25 x continuous + non-continuous (believed to match 210.19(A)(1) and 215.2(A)(1))\n     1.25 x 0 + 80\n     = 80.00 A\n  8. Smallest standard device for the load\n     next standard rating at or above the sized load\n     80.00 A\n     = 80 A\n  9. Terminal column\n     100 A and under, or #1 and smaller wire on any circuit: 60 C unless the breaker and the gear are listed and marked 75 C. Over 100 A on 1/0 and up: 75 C. A lug marked 60 C only is 60 C on any circuit (believed to match 110.14(C)(1))\n     80 A device, marked 75 C\n     = 75C column\n  10. Column the wire is held to\n     the cooler of the insulation column and the terminal column\n     lower of 90C and 75C\n     = 75C column\n  11. Terminal limit\n     the same wire in the 75C column\n     #3 Cu at 75C\n     = 100 A\n  12. Usable ampacity\n     the smaller of derated and terminal limit\n     min(84.0, 100)\n     = 84.0 A\n  13. Largest standard device at or under the usable ampacity\n     round down, fuse-only ratings counted (believed to match 240.6(A))\n     84.0 A\n     = 80 A\n  14. Next size up allowed\n     when the ampacity is not a standard rating, 800 A or less, and not a multi-outlet receptacle circuit (believed to match 240.4(B))\n     84.0 A\n     = 90 A\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

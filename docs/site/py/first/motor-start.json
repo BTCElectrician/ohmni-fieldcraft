@@ -1,0 +1,29 @@
+{
+ "inputs": {
+  "scenario_id": "practice-chiller-motor-start",
+  "locked_rotor_current_a": "600",
+  "transformer_secondary_rated_current_a": "250",
+  "transformer_impedance_percent": "5",
+  "locked_rotor_source_ref": "Practice job, not a real building: the chiller motor's locked-rotor current from its motor data",
+  "transformer_source_ref": "Practice job: the transformer nameplate, 250 A rated secondary current at 5% impedance",
+  "limit_percent": "10",
+  "limit_source_ref": "Practice job's own number: the engineer allows a 10% dip at the transformer while the chiller starts; not a code limit"
+ },
+ "result": {
+  "ok": true,
+  "kind": "toolkit",
+  "title": "Preliminary transformer-only motor-start voltage dip, two high-side figures, from supplied currents and impedance.",
+  "answer": {
+   "estimated_drop_percent": "12",
+   "motor_current_falling_drop_percent": "10.714285714286",
+   "estimate_at_least_100_percent": false,
+   "limit_state": "fail",
+   "exceeds_supplied_limit": true
+  },
+  "figure_svg": "",
+  "checks": [],
+  "warnings": [],
+  "steps": [],
+  "worksheet": "# Transformer motor-start voltage estimate\n\n**Study estimate; confirm inputs. This does not approve a motor start.**\n\n- Scenario: practice\\-chiller\\-motor\\-start.\n- Supplied motor locked-rotor current: 600 A; Practice job, not a real building: the chiller motor's locked\\-rotor current from its motor data.\n- Transformer secondary rated current: 250 A; impedance: 5%; Practice job: the transformer nameplate, 250 A rated secondary current at 5% impedance.\n- Supplied limit: 10%; Practice job's own number: the engineer allows a 10% dip at the transformer while the chiller starts; not a code limit.\n\n## Calculation\n\n- Quick figure (the maker's) = locked-rotor current ÷ transformer rated secondary current × transformer impedance = 600 ÷ 250 × 5% = 12%.\n- With the motor's current falling as the voltage falls = locked-rotor current × impedance ÷ (rated current + locked-rotor current × impedance) = 600 × 5% ÷ (250 + 600 × 5%) = 10.714285714286%. This is the most a motor that behaves as a fixed impedance gives on this transformer, whatever the X/R; a different X/R for the motor and the transformer makes the real figure lower still.\n- Not in either figure: the utility, the wire to the motor and other motors running.\n- Both figures are over the supplied limit: does not pass this estimate; a study with the real X/R can come out lower.\n\n## Method and limits\n\n- Method: motor-start.transformer-dip.v2; quick figure from the [Schneider Electric FAQ](https://www.se.com/ca/en/faqs/FA102209/), accessed 2026-11-08.\n- FAQ last modified 2025-12-15; checked 2026-11-08.\n- Second figure: Motor as a fixed impedance: dip = 1 - |Zm| / |Zt + Zm| <= d / (1 + d), equal only when the motor and the transformer have the same X/R (triangle inequality); d is the quick figure.\n- 80-digit Decimal HALF_EVEN, results rounded to 12 decimal places HALF_UP; limit comparisons use the unrounded figures.\n- Input SHA-256: 17c3ce7b2aaee1ee0caf7b1c3fbd5ed46e171752c67d42736e32d7994af8e7c6.\n- Preliminary transformer-only estimates, not a complete motor-start or voltage study.\n- Locked-rotor current, rated current, impedance and any limit are supplied; their applicability is not verified.\n- No upstream or conductor impedance, other loads, motor torque, starter behavior or starting sequence is modeled.\n- No code, equipment, transformer or starting approval. Qualified technical review and host acceptance are pending.\n"
+ }
+}

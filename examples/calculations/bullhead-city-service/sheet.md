@@ -9,6 +9,8 @@ National study. A local service decision requires the job jurisdiction.
 - **neutral fundamental (A)** 24.292164088675
 - **phase pre adjustment floors (A)** {'A': '99.10576923077', 'B': '59.954727564103', 'C': '70.146955128206'}
 - **phase post adjustment loads (A)** {'A': '86.684615384616', 'B': '54.797115384616', 'C': '61.150897435898'}
+- **phase pre adjustment with angles (A)** {'A': '97.528113481333', 'B': '59.304348327686', 'C': '65.298607237476'}
+- **phase post adjustment with angles (A)** {'A': '85.422490785067', 'B': '54.276811995482', 'C': '57.272219123314'}
 - **conservative neutral requirement (A)** 123.90625
 - **current carrying conductors** 3
 - **phase terminal ampacity (A)** 200
@@ -19,18 +21,18 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks
 
-- [PASS] Phase conductor at terminals. 200 A compared with 99.11 A
-- [PASS] Phase conductor after adjustment. 225 A compared with 86.68 A
+- [PASS] Phase conductor at terminals. 200 A compared with 97.53 A with the phase angles and 99.11 A added straight (phase A)
+- [PASS] Phase conductor after adjustment. 225 A compared with 85.42 A with the phase angles and 86.68 A added straight (phase A)
 - [PASS] Neutral conductor at terminals and after adjustment. 200 A compared with 123.91 A
 - [PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)
-- [PASS] Direct service protection. 200 A candidate, 99.11 A conservative study lower bound, 200 A conductor/equipment ceiling
+- [PASS] Direct service protection. 200 A candidate; needs 97.53 A with the phase angles and 99.11 A added straight (phase A); 200 A conductor/equipment ceiling
 - [PASS] Device interrupting rating. 200000 A versus 13900 A
 - [PASS] Equipment SCCR threshold. 42000 A versus 13900 A
 
 ## Watch for
 
 - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.
-- The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.
+- The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method.
 
 NEC 2017 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
 - Printed 70-87 and 70-90. https://link.nfpa.org/free-access/publications/70/2017
@@ -66,7 +68,7 @@ Selected NEC 2017 reference for standard\_ocpd: https://link.nfpa.org/free-acces
 - Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98
 - Selected entries checked against the printed 2017 NEC on 2026-11-20
 
-method\_id: commercial-service-study-v5
+method\_id: commercial-service-study-v6
 
 ## What you gave me
 
@@ -101,8 +103,9 @@ method\_id: commercial-service-study-v5
   Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
   123.91 A versus 57.25 A
   \= 123.91 A
-- 2\. Conservative phase sizing bounds
-  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.
+- 2\. Phase currents, two ways
+  With the phase angles: 1.25 x (\|continuous phasor sum\| + harmonic) + \|noncontinuous phasor sum\| at the terminals, and \|continuous\| + \|noncontinuous\| + harmonic after adjustment. Added straight: the same with every load's current magnitude summed, the safe bound.
+  phase A: 97.53 A with the angles, 99.11 A straight; after adjustment 85.42 A and 86.68 A
 - 3\. Apply the confirmed conductor count
   Three phase conductors with source-confirmed eligibility to exclude the neutral.
   3 current-carrying conductors

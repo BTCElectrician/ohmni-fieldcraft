@@ -1,0 +1,292 @@
+/* The spell book home page: the night surface, the riser drawing and the grouped card list.
+   Colours, type and the two fonts come from site.css's tokens; only the home page's own are here. */
+body.hm {
+  --line-night: #34598a;
+  margin: 0;
+  color: var(--night-ink);
+  font: 400 17px/1.55 var(--text);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--night);
+  background-image:
+    linear-gradient(rgba(120, 165, 225, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 165, 225, 0.075) 1px, transparent 1px),
+    linear-gradient(rgba(120, 165, 225, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 165, 225, 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+body.hm a { color: #9cc4ff; text-underline-offset: 3px; }
+body.hm a:hover { color: #ffffff; }
+body.hm :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+body.hm h1, body.hm h2, body.hm h3 { font-family: var(--title); font-weight: 600; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+
+.hm-wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+.hm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.hm-skip { position: absolute; left: 12px; top: -60px; z-index: 30; background: var(--amber); color: var(--night) !important; padding: 10px 14px; font-weight: 600; }
+.hm-skip:focus { top: 10px; }
+
+/* Header */
+.hm-top { border-bottom: 1px solid var(--line-night); background: rgba(6, 22, 48, 0.85); }
+.hm-top .hm-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
+body.hm .hm-brand { font: 500 17px var(--title); color: var(--night-ink); text-decoration: none; letter-spacing: 0.01em; }
+.hm-brand b { font-weight: 700; }
+.hm-gh { font-size: 15px; padding: 12px 0; }
+
+/* Hero: the name, one sentence and one way in on a single band, then the drawing at full width */
+.hm-hero { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); padding-top: 22px; padding-bottom: 8px; }
+.hm-intro { max-width: 640px; }
+.hm-hero h1 { font-size: clamp(34px, 5.2vw, 52px); font-weight: 600; white-space: nowrap; }
+.hm-lede { font-size: clamp(17px, 1.7vw, 19px); line-height: 1.45; color: var(--night-ink); margin: 12px 0 18px; max-width: 34em; }
+body.hm .hm-go {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 3px; white-space: nowrap;
+  background: var(--amber); color: var(--night); font: 600 17px var(--title); text-decoration: none;
+}
+body.hm .hm-go:hover { background: #ffd47f; color: var(--night); }
+.hm-hint { color: var(--night-ink-2); font-size: 15px; margin: 10px 0 0; }
+@media (min-width: 900px) {
+  .hm-intro { max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 36px; align-items: center; }
+  .hm-hero h1 { font-size: 40px; grid-row: 1 / span 2; }
+  .hm-lede { margin: 0; font-size: 17px; max-width: 46em; }
+  .hm-hint { margin: 0; grid-column: 2; grid-row: 2; }
+  .hm-go { grid-column: 3; grid-row: 1 / span 2; }
+}
+@media (min-width: 1180px) {
+  .hm-hero { padding-top: 24px; }
+  .hm-hero h1 { font-size: 50px; }
+  .hm-lede { font-size: 18px; }
+}
+
+/* The drawing */
+.hm-figure { margin: 0; position: relative; min-width: 0; }
+.hm-figure[hidden] { display: none; }
+.hm-stage { position: relative; border: 1px solid var(--line-night); background: rgba(8, 28, 58, 0.55); }
+.hm-svg { display: block; width: 100%; height: auto; }
+.hm-svg text { font-family: var(--text); fill: #cddcf0; }
+.hm-svg .lbl .name { font: 600 13.5px var(--text); fill: #e8eff9; }
+.hm-svg .lbl .sub { font: 400 12px var(--text); fill: #aec1da; }
+.hm-svg .lbl.tiny .name { font: 400 12px var(--text); fill: #aec1da; }
+.hm-svg .room { font: 400 12px var(--text); fill: #8fa9d1; letter-spacing: 0.01em; }
+/* A halo in the night colour keeps labels readable where a lit room or light cone sits behind them. */
+.hm-svg .room, .hm-svg .lbl { paint-order: stroke; stroke: var(--night); stroke-width: 3.5px; stroke-linejoin: round; stroke-opacity: 0.9; }
+.hm-svg .in { font: 600 11px var(--text); fill: #e3ecf8; text-anchor: middle; }
+.hm-svg .in.small { font-size: 8px; }
+
+/* The building: fine blueprint linework, quieter than the one-line */
+.hm-svg .area { stroke: none; }
+.hm-svg .earth { fill: #061229; }
+.hm-svg .skyline { fill: #091d3d; opacity: 0.85; }
+.hm-svg .inside { fill: #08204280; }
+.hm-svg .bubble { fill: #061630; stroke: #3f6798; stroke-width: 1.2; }
+.hm-svg .bubble-t { font: 500 13px var(--title); fill: #7895c0; }
+.hm-svg .gridline { fill: none; stroke: #2b4d7b; stroke-width: 1; stroke-dasharray: 18 4 3 4; }
+.hm-svg .wall { fill: #0f2c55; stroke: #5c86bb; stroke-width: 1.2; }
+.hm-svg .coping, .hm-svg .slab { fill: #0e2b52; stroke: #4c76ab; stroke-width: 1.1; }
+.hm-svg .footing { fill: #08203f; stroke: #3d6496; stroke-width: 1; }
+.hm-svg .membrane { fill: none; stroke: #3d6496; stroke-width: 1; }
+.hm-svg .joist { fill: none; stroke: #2f5688; stroke-width: 0.9; }
+.hm-svg .column { fill: #0c2648; stroke: #3d6496; stroke-width: 1; }
+.hm-svg .partition { fill: none; stroke: #355d90; stroke-width: 1; }
+.hm-svg .ceiling { fill: none; stroke: #355d90; stroke-width: 1; stroke-dasharray: 6 3; }
+.hm-svg .datum { fill: none; stroke: #4c76ab; stroke-width: 1.1; }
+.hm-svg .rod { stroke: #45699c; stroke-width: 1.1; fill: none; }
+.hm-svg .strut { fill: #193b68; stroke: #6f93c4; stroke-width: 1; }
+.hm-svg .gear { fill: none; stroke: #33598a; stroke-width: 1; }
+.hm-svg .curb, .hm-svg .housing { fill: none; stroke: #5c86bb; stroke-width: 1.3; }
+.hm-svg .fixture { fill: #0c2648; stroke: #5c86bb; stroke-width: 1; }
+.hm-svg .frame { fill: #071a38; stroke: #4c76ab; stroke-width: 1; }
+.hm-svg .mullion { fill: none; stroke: #4c76ab; stroke-width: 0.8; }
+.hm-svg .fan-ring { fill: #0b2547; stroke: #9db8dc; stroke-width: 1.2; }
+.hm-svg .veh { fill: #0b2547; stroke: #9db8dc; stroke-width: 1.2; stroke-linejoin: round; }
+.hm-svg .veh-glass { fill: #12305a; stroke: #9db8dc; stroke-width: 0.9; }
+.hm-svg .veh-bat { fill: #071a38; stroke: #9db8dc; stroke-width: 0.9; }
+.hm-svg .cord { fill: none; stroke: #9db8dc; stroke-width: 1.4; }
+
+/* What comes alive where power arrives: warm light, turning fans, a charging car */
+.hm-svg .room-glow { fill: #ffc24d; opacity: 0.075; }
+.hm-svg .cone { fill: url(#hm-cone); }
+.hm-svg .lens { fill: #ffe2a3; }
+.hm-svg .pane { fill: #ffcf73; opacity: 0.78; }
+.hm-svg .blade { fill: none; stroke: #ffd27a; stroke-width: 1.6; stroke-linecap: round; }
+.hm-svg .hub { fill: #ffd27a; }
+.hm-svg .charge-bar { fill: var(--amber); transform-box: fill-box; transform-origin: left center; }
+.hm-svg .spin { transform-box: fill-box; transform-origin: center; }
+@keyframes hm-spin { to { transform: rotate(360deg); } }
+@keyframes hm-charge { 0% { transform: scaleX(0.25); } 80%, 100% { transform: scaleX(1); } }
+.hm-figure.is-awake:not(.is-energizing) .spin { animation: hm-spin 1.4s linear infinite; }
+.hm-figure.is-awake:not(.is-energizing) .charge-bar { animation: hm-charge 3.2s ease-in-out infinite; }
+
+/* One-line linework: thin before power, then each run in its system's common colours on a pale casing */
+.hm-svg .wire { fill: none; stroke: #6f93c4; stroke-width: 1.6; stroke-linejoin: round; }
+.hm-svg .lead-dash { fill: none; stroke: #8fb0dc; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.hm-svg .run path { fill: none; stroke-linejoin: round; stroke-linecap: butt; }
+.hm-svg .run .case { stroke: #e7eef8; stroke-width: 10.5; }
+.hm-svg .run .strand { stroke-width: 2.3; }
+.hm-svg .run.sys-dc .case { stroke-width: 7; }
+.hm-svg .run.sys-mv .case { stroke-width: 4; stroke: #c9d6e8; }
+.hm-svg .sym { fill: none; stroke: #d5e2f3; stroke-width: 1.8; stroke-linejoin: round; }
+.hm-svg .sym.thin { stroke-width: 1.3; }
+.hm-svg .sym.mark { stroke-width: 1.25; stroke-linecap: round; }
+.hm-svg .sym.fill { fill: #0b2547; }
+.hm-svg .cut { fill: #0a2244; }
+.hm-svg .dot { fill: #d5e2f3; }
+.hm-svg .bus { fill: var(--amber); stroke: #fff1cc; stroke-width: 0.8; filter: drop-shadow(0 0 4px rgba(255, 194, 77, 0.45)); }
+.hm-svg .leader { stroke: #9cc4ff; stroke-width: 1.2; opacity: 0.75; }
+.hm-svg .leader-dot { fill: #9cc4ff; }
+.hm-svg .leader.is-on { stroke: var(--amber); opacity: 1; stroke-width: 2; }
+.hm-svg .leader-dot.is-on { fill: var(--amber); }
+
+/* A selected tag lights its feed from the utility; the rest of the system dims */
+.hm-svg .run, .hm-svg .eq, .hm-svg .bus, .hm-svg .life, .hm-svg .leader, .hm-svg .leader-dot { transition: opacity 0.2s ease; }
+.is-trace .hm-svg .run:not(.is-path), .is-trace .hm-svg .eq:not(.is-path), .is-trace .hm-svg .bus:not(.is-path) { opacity: 0.2; }
+.is-trace .hm-svg .life:not(.is-path) { opacity: 0.15; }
+.is-trace .hm-svg .leader:not(.is-on), .is-trace .hm-svg .leader-dot:not(.is-on) { opacity: 0.25; }
+.is-trace .hm-svg .bus.is-path { filter: drop-shadow(0 0 6px rgba(255, 194, 77, 0.8)); }
+
+/* Energizing once, from the utility down, in about three seconds */
+.is-energizing .hm-svg .run path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: hm-draw 0.42s ease-out forwards; animation-delay: calc(var(--d) * 190ms + 300ms); }
+.is-energizing .hm-svg .bus { opacity: 0.25; filter: none; animation: hm-bus 0.3s ease-out forwards; animation-delay: calc(var(--d) * 190ms + 380ms); }
+.is-energizing .hm-svg .eq { opacity: 0.45; animation: hm-lit 0.3s ease-out forwards; animation-delay: calc(var(--d) * 190ms + 380ms); }
+.is-energizing .hm-svg .life { opacity: 0; animation: hm-lit 0.7s ease-out forwards; animation-delay: calc(var(--d) * 190ms + 520ms); }
+.is-energizing .hm-tag { opacity: 0; animation: hm-lit 0.35s ease-out forwards; animation-delay: 2.1s; }
+@keyframes hm-draw { to { stroke-dashoffset: 0; } }
+@keyframes hm-lit { to { opacity: 1; } }
+@keyframes hm-bus { to { opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 194, 77, 0.45)); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-energizing .hm-svg .run path, .is-energizing .hm-svg .bus, .is-energizing .hm-svg .eq, .is-energizing .hm-svg .life, .is-energizing .hm-tag { animation: none; opacity: 1; stroke-dashoffset: 0; stroke-dasharray: none; }
+  .hm-figure .spin, .hm-figure .charge-bar { animation: none !important; }
+  .hm-svg .run, .hm-svg .eq, .hm-svg .bus, .hm-svg .life { transition: none; }
+}
+
+/* Tags: keynote hexagons, real links, at least 44 px to touch */
+.hm-tags { position: absolute; inset: 0; pointer-events: none; }
+body.hm .hm-tag {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; text-decoration: none;
+}
+.hm-tag span {
+  position: relative; display: block; padding: 5px 11px; min-width: 22px; text-align: center; white-space: nowrap;
+  font: 600 12.5px/1.2 var(--title); color: var(--night-ink); background: #9cc4ff;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+}
+.hm-tag span::before {
+  content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--night-2);
+  clip-path: polygon(7.4px 0, calc(100% - 7.4px) 0, 100% 50%, calc(100% - 7.4px) 100%, 7.4px 100%, 0 50%);
+}
+body.hm .hm-tag:hover span, body.hm .hm-tag.is-on span, body.hm .hm-tag:focus-visible span { background: #fff3d1; color: var(--night); }
+body.hm .hm-tag:hover span::before, body.hm .hm-tag.is-on span::before, body.hm .hm-tag:focus-visible span::before { background: var(--amber); }
+body.hm .hm-tag:focus-visible { outline: 3px solid var(--amber); outline-offset: -2px; border-radius: 4px; }
+.hm-tag.is-dim { opacity: 0.28; }
+
+/* The readout: question, figure and the way in */
+.hm-readout {
+  position: absolute; z-index: 5; width: 300px; box-sizing: border-box; padding: 14px 16px 16px;
+  background: var(--sheet); color: var(--ink); border: 1px solid #bcd0e8; border-left: 4px solid var(--amber);
+  box-shadow: 0 10px 30px rgba(2, 10, 24, 0.45);
+}
+.hm-readout[hidden] { display: none; }
+.hm-readout p { margin: 0; }
+.hm-r-head { font-size: 13px; color: var(--ink-2); }
+.hm-readout .hm-num { font: 600 13px var(--title); color: var(--blue); }
+.hm-r-q { font: 600 19px/1.25 var(--title); color: var(--ink); margin-top: 4px !important; }
+.hm-r-fig { margin-top: 10px !important; }
+.hm-r-fig span { font: 600 34px/1 var(--title); color: var(--ink); letter-spacing: -0.01em; }
+.hm-r-note { font-size: 14px; line-height: 1.45; color: var(--ink-2); margin-top: 8px !important; }
+.hm-r-job { font-size: 12.5px; color: var(--ink-2); margin-top: 8px !important; padding-top: 8px; border-top: 1px solid #c8d6e8; }
+body.hm .hm-r-open {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 16px; border-radius: 3px;
+  background: var(--blue); color: #fff; font: 600 16px var(--title); text-decoration: none;
+}
+body.hm .hm-r-open:hover { background: #0a4fae; color: #fff; }
+.hm-r-close { min-height: 44px; margin: 10px 0 0 10px; padding: 0 14px; font: 500 15px var(--text); background: transparent; color: var(--ink); border: 1px solid #9fb3cc; border-radius: 3px; cursor: pointer; }
+.hm-readout[data-mode="sheet"] {
+  position: fixed; left: 0; right: 0; bottom: 0; width: auto; top: auto; z-index: 40; border-left: 0; border-top: 4px solid var(--amber);
+  padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+}
+
+/* Legend */
+.hm-legend { font-size: 14px; color: var(--night-ink-2); padding: 10px 2px 0; display: grid; gap: 6px; }
+.hm-legend p { margin: 0; }
+.hm-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--night-ink); }
+.hm-key li { display: flex; align-items: center; gap: 8px; }
+.hm-swatch { width: 34px; height: 10px; background: #e7eef8; position: relative; flex: none; }
+.hm-swatch::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 6px;
+  background: linear-gradient(var(--a) 0 2px, transparent 2px 2px) 0 0 / 100% 6px no-repeat,
+    linear-gradient(transparent 2px, var(--b) 2px 4px, var(--c) 4px 6px); }
+.hm-swatch.s480 { --a: var(--p480-a); --b: var(--p480-b); --c: var(--p480-c); }
+.hm-swatch.s208 { --a: var(--p208-a); --b: var(--p208-b); --c: var(--p208-c); }
+.hm-swatch.sdc { --a: var(--dc-pos); --b: var(--dc-neg); --c: var(--dc-neg); height: 8px; }
+.hm-swatch.sdc::before { top: 2px; height: 4px; background: linear-gradient(var(--dc-pos) 0 2px, var(--dc-neg) 2px 4px); }
+.hm-key-note { font-size: 13px; }
+
+/* Riser on narrower screens: tall drawing, with the readout beside it when there is room */
+.hm-figure[data-layout="tall"] { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 680px) {
+  .hm-figure[data-layout="tall"] { grid-template-columns: minmax(0, 430px) minmax(240px, 1fr); gap: 0 20px; align-items: start; }
+  .hm-figure[data-layout="tall"] .hm-readout { position: sticky; top: 16px; width: auto; grid-column: 2; grid-row: 1; }
+  .hm-figure[data-layout="tall"] .hm-legend { grid-column: 1 / -1; }
+}
+.hm-figure[data-layout="tall"] .hm-tag span { font-size: 14px; padding: 6px 11px; }
+.hm-figure[data-layout="tall"] .hm-svg .lbl .name { font-size: 13.5px; }
+.hm-figure[data-layout="tall"] .hm-svg .lbl .sub, .hm-figure[data-layout="tall"] .hm-svg .lbl.tiny .name { font-size: 12px; }
+
+/* Cards */
+.hm-cards { padding-top: 46px; padding-bottom: 20px; }
+.hm-cards:focus { outline: none; }
+.hm-cards-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 30px; padding-bottom: 14px; border-bottom: 1px solid var(--line-night); }
+.hm-cards-head h2 { font-size: clamp(26px, 3.2vw, 34px); }
+.hm-find { display: grid; gap: 4px; min-width: min(100%, 360px); }
+.hm-find label { font-size: 14px; color: var(--night-ink-2); }
+.hm-find input {
+  font: 400 17px var(--text); min-height: 48px; padding: 0 14px; box-sizing: border-box; width: 100%;
+  background: var(--night-2); color: var(--night-ink); border: 1px solid #4f78ad; border-radius: 3px;
+}
+.hm-find input::placeholder { color: #7d97bc; }
+.hm-find input:focus { outline: 3px solid var(--amber); outline-offset: 1px; border-color: var(--amber); }
+.hm-count { margin: 0; font-size: 13px; color: var(--night-ink-2); min-height: 1.2em; }
+.hm-list .cards { list-style: none; padding: 0; }
+.hm-groups { display: grid; gap: 0; }
+.hm-group { display: grid; grid-template-columns: 1fr; gap: 10px 28px; padding: 22px 0; border-bottom: 1px solid rgba(52, 89, 138, 0.6); }
+.hm-group[hidden] { display: none; }
+.hm-group h3 { font-size: 20px; color: var(--night-ink); }
+.hm-group-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+@media (min-width: 1180px) {
+  .hm-group { grid-template-columns: 190px minmax(0, 1fr); }
+  .hm-group h3 { padding-top: 6px; }
+  .hm-group-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.hm-item { display: grid; grid-template-rows: auto auto; border: 1px solid #284b78; background: rgba(12, 39, 72, 0.7); }
+.hm-item[hidden] { display: none; }
+body.hm .hm-item-link { display: grid; color: inherit; text-decoration: none; }
+.hm-thumb { aspect-ratio: 16 / 9; background: var(--sheet); overflow: hidden; border-bottom: 1px solid #284b78; }
+.hm-thumb img, .hm-thumb .hm-thumb-scene { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The waiting frame and the finished picture share the sheet and the figure's place (kit/thumb.js). */
+.hm-thumb .hm-wait-sheet { fill: var(--sheet); }
+.hm-thumb .tb-fig { fill: var(--ink); }
+.hm-offline .fc-offline[hidden] { display: none; }
+.hm-item-text { display: grid; gap: 3px; padding: 10px 12px 4px; }
+.hm-item .hm-num { font: 600 13px var(--title); color: var(--amber); }
+.hm-item-q { font: 600 17px/1.3 var(--title); color: var(--night-ink); }
+.hm-item-title { font-size: 14px; color: var(--night-ink-2); }
+body.hm .hm-item-link:hover .hm-item-q { text-decoration: underline; text-underline-offset: 3px; }
+body.hm .hm-item:hover { border-color: #6f9ad3; }
+body.hm .hm-item-lesson { justify-self: start; font-size: 14px; padding: 6px 12px 10px; min-height: 28px; }
+@media (max-width: 599px) {
+  .hm-group-cards { grid-template-columns: 1fr; gap: 10px; }
+  .hm-item { grid-template-columns: 1fr; }
+  /* 160 px across keeps the picture's figure at 15 px or more. The sheet runs the card's full height with the
+     picture centred in it (the svg's own fit), the waiting frame the same, so nothing moves when it draws. */
+  .hm-item { position: relative; min-height: 92px; }
+  body.hm .hm-item-link { grid-template-columns: minmax(0, 1fr); padding-left: 161px; }
+  .hm-thumb { position: absolute; left: 0; top: 0; bottom: 0; width: 160px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid #284b78; }
+  .hm-item-text { padding: 8px 10px 2px; }
+  .hm-item-q { font-size: 16px; }
+  body.hm .hm-item-lesson { padding: 10px 12px; min-height: 24px; justify-self: end; margin-top: -6px; }
+}
+.hm-empty { color: var(--night-ink); padding: 18px 0; margin: 0; }
+
+/* The honest strip and footer */
+.hm-honest ul { list-style: none; margin: 26px auto 0; padding: 22px 0 6px; display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-top: 1px solid var(--line-night); }
+.hm-honest li { font-size: 15px; color: var(--night-ink-2); line-height: 1.5; }
+.hm-honest b { display: block; color: var(--night-ink); font: 600 16px var(--title); margin-bottom: 3px; }
+.hm-foot { margin-top: 26px; border-top: 1px solid var(--line-night); font-size: 14px; color: var(--night-ink-2); }
+.hm-foot p { margin: 0; padding: 18px 0 28px; }
+html:not([data-home]) .hm-find { display: none; } /* the filter needs the home script */

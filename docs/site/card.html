@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spell card · Ohmni Fieldcraft Free</title>
-<link rel="stylesheet" href="site.css?v=13c60d974e8ac187">
+<link rel="stylesheet" href="site.css?v=5fd7932aac6f6f95">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <header class="masthead">
@@ -15,7 +17,6 @@
   </div>
 </header>
 <main class="wrap" id="page">
-  <a class="back" href="./">← All cards</a>
   <noscript><p>This page needs JavaScript turned on to run the calculator.</p></noscript>
 </main>
 <footer class="foot">
@@ -25,7 +26,42 @@
       Numbers on the cards are practice values.</p>
   </div>
 </footer>
-<script src="site.js?v=13c60d974e8ac187"></script>
-<script>Spellbook.card(document.getElementById("page"));</script>
+<script src="site.js?v=5fd7932aac6f6f95"></script>
+<!-- The build writes this map: every module under kit/ and scenes/ with this deploy's stamp. -->
+<script type="importmap">
+{"imports": {
+  "./kit/instrument.js": "./kit/instrument.js?v=5fd7932aac6f6f95",
+  "./kit/live.js": "./kit/live.js?v=5fd7932aac6f6f95",
+  "./kit/offline.js": "./kit/offline.js?v=5fd7932aac6f6f95",
+  "./kit/qr.js": "./kit/qr.js?v=5fd7932aac6f6f95",
+  "./kit/share.js": "./kit/share.js?v=5fd7932aac6f6f95",
+  "./kit/sheet.js": "./kit/sheet.js?v=5fd7932aac6f6f95",
+  "./kit/stage.js": "./kit/stage.js?v=5fd7932aac6f6f95",
+  "./kit/thumb.js": "./kit/thumb.js?v=5fd7932aac6f6f95",
+  "./scenes/commercial-addition.js": "./scenes/commercial-addition.js?v=5fd7932aac6f6f95",
+  "./scenes/commercial-service-study.js": "./scenes/commercial-service-study.js?v=5fd7932aac6f6f95",
+  "./scenes/conduit-fill.js": "./scenes/conduit-fill.js?v=5fd7932aac6f6f95",
+  "./scenes/ess-backup.js": "./scenes/ess-backup.js?v=5fd7932aac6f6f95",
+  "./scenes/ess-interconnection.js": "./scenes/ess-interconnection.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-branch-circuit.js": "./scenes/ev-branch-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-fleet-demand.js": "./scenes/ev-fleet-demand.js?v=5fd7932aac6f6f95",
+  "./scenes/ev-service-capacity.js": "./scenes/ev-service-capacity.js?v=5fd7932aac6f6f95",
+  "./scenes/fault-current.js": "./scenes/fault-current.js?v=5fd7932aac6f6f95",
+  "./scenes/load-study.js": "./scenes/load-study.js?v=5fd7932aac6f6f95",
+  "./scenes/matching-bend.js": "./scenes/matching-bend.js?v=5fd7932aac6f6f95",
+  "./scenes/motor-circuit.js": "./scenes/motor-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/motor-start.js": "./scenes/motor-start.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-circuit.js": "./scenes/pv-circuit.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-interconnection.js": "./scenes/pv-interconnection.js?v=5fd7932aac6f6f95",
+  "./scenes/pv-string-voltage.js": "./scenes/pv-string-voltage.js?v=5fd7932aac6f6f95",
+  "./scenes/transformer-capacity.js": "./scenes/transformer-capacity.js?v=5fd7932aac6f6f95",
+  "./scenes/wire-derating.js": "./scenes/wire-derating.js?v=5fd7932aac6f6f95"
+}}
+</script>
+<script type="module">
+import { boot } from "./kit/instrument.js";
+boot(document.getElementById("page"));
+</script>
+<script nomodule>Spellbook.card(document.getElementById("page"));</script>
 </body>
 </html>

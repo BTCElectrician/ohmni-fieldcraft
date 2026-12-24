@@ -12,7 +12,7 @@ import itertools
 import math
 
 from . import core, svg, tables
-from .core import Result, fmt, need, register
+from .core import Result, fmt, need, register, article
 from .display import side_by_side
 
 tables.TABLES.setdefault("ess_code_letter_kva_per_hp", {
@@ -320,7 +320,7 @@ def _line_setup(r, rows, sys_volts, sys_phase):
             if sys_phase != 3:
                 raise ValueError(f"{tag} is three-phase, but the backup side is single-phase. Read both back and ask.")
             if not _near(rv, v):
-                raise ValueError(f"{tag} is {fmt(rv)} V three-phase on a {fmt(v)} V backup side. Read both back.")
+                raise ValueError(f"{tag} is {fmt(rv)} V three-phase on {article(fmt(v))} V backup side. Read both back.")
             m["div"], m["options"] = math.sqrt(3) * v, [lines]
         elif _near(rv, v):
             m["div"] = rv

@@ -1,0 +1,42 @@
+{
+  "mode": "size_from_load",
+  "system": "balanced_three_phase",
+  "voltage_basis": "line_to_line",
+  "primary_voltage_v": "480",
+  "secondary_voltage_v": "208",
+  "load": {
+    "system": "balanced_three_phase",
+    "voltage_basis": "line_to_line",
+    "voltage_v": "208",
+    "basis": "current_a",
+    "value": "175"
+  },
+  "reserve_fraction": "0",
+  "candidates": {
+    "manufacturer": "Practice list, no maker named",
+    "product_family": "Common three-phase dry-type kVA sizes, for practice only",
+    "source_ref": "Practice list for the spell book card, not a catalog. Confirm the sizes and their ratings on the supplier's list for the job.",
+    "ratings_kva": [
+      "15",
+      "30",
+      "45",
+      "75",
+      "112.5",
+      "150",
+      "225",
+      "300",
+      "500"
+    ]
+  },
+  "application": {
+    "unbalanced_load": false,
+    "motor_starting": false,
+    "nonlinear_load": false,
+    "special_requirements": false
+  },
+  "scenario_id": "fictional-training-example",
+  "source_refs": [
+    "Fictional 175 A secondary load and 480 V primary for practice",
+    "Candidate sizes are a practice list of common ratings, not a manufacturer's catalog"
+  ]
+}

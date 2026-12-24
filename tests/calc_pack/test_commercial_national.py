@@ -104,9 +104,9 @@ def test_a_ceiling_a_hair_under_the_candidate_never_prints_equal_to_it():
         r = ohmni_calc.run(NAME, dict(REGISTRY[NAME]["example"], service_equipment_limit_a=limit))
         return next((c.state, c.detail) for c in r.checks if c.name == "Direct service protection")
 
-    assert direct("69.996") == ("fail", "70 A candidate, 60 A conservative study lower bound, "
+    assert direct("69.996") == ("fail", "70 A candidate; needs the 60 A ordinary service minimum; "
                                         "69.996 A conductor/equipment ceiling")
-    assert direct("70") == ("pass", "70 A candidate, 60 A conservative study lower bound, "
+    assert direct("70") == ("pass", "70 A candidate; needs the 60 A ordinary service minimum; "
                                     "70 A conductor/equipment ceiling")
 
 

@@ -1,0 +1,158 @@
+{
+ "inputs": {
+  "voc_volts": 49.5,
+  "vmp_volts": 41.6,
+  "voc_coeff_pct_per_c": 0.27,
+  "pmax_coeff_pct_per_c": 0.34,
+  "modules_in_series": 10,
+  "coldest": {
+   "ambient_c": -23
+  },
+  "hottest": {
+   "ambient_c": 35
+  },
+  "inverter_max_dc_volts": 600,
+  "mppt_min_volts": 250,
+  "mppt_max_volts": 550,
+  "mounted_on": "one- or two-family dwelling",
+  "module_max_system_volts": 1000
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "PV string voltage, coldest and hottest",
+  "answer": {
+   "highest string voltage": "559.2 V (10 x 55.92 V on a -23 C morning)",
+   "has to stay under": "600 V, the inverter's maximum input",
+   "modules per string": "8 to 10 work; you have 10",
+   "lowest working voltage": "341.1 to 352.4 V on a 35 C afternoon",
+   "method": "the module maker's temperature coefficient"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"PV string voltage\">\n<title>PV string voltage</title>\n<desc>10 modules in series, coldest morning and hottest afternoon String voltage against the inverter and code limits. Not current, wire size, fuses or the tie-in.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">PV string voltage</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">10 modules in series, coldest morning and hottest afternoon</text>\n<rect x=\"28.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"88.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"148.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"208.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"268.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"328.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"388.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"448.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"508.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<rect x=\"568.0\" y=\"92.0\" width=\"56.0\" height=\"34.0\" rx=\"2\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<text x=\"28.0\" y=\"146.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">10 modules in series, 55.92 V each on the coldest morning</text>\n<rect x=\"60.0\" y=\"286.0\" width=\"760.0\" height=\"28.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"235.9\" y=\"286.0\" width=\"211.1\" height=\"28.0\" rx=\"0\" fill=\"#ecfdf3\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"341.5\" y=\"305.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#067647\" text-anchor=\"middle\" font-weight=\"600\">MPPT window</text>\n<line x1=\"60.0\" y1=\"314.0\" x2=\"60.0\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"60.0\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">0</text>\n<line x1=\"130.4\" y1=\"314.0\" x2=\"130.4\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"130.4\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">100</text>\n<line x1=\"200.7\" y1=\"314.0\" x2=\"200.7\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"200.7\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">200</text>\n<line x1=\"271.1\" y1=\"314.0\" x2=\"271.1\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"271.1\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">300</text>\n<line x1=\"341.5\" y1=\"314.0\" x2=\"341.5\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"341.5\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">400</text>\n<line x1=\"411.9\" y1=\"314.0\" x2=\"411.9\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"411.9\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">500</text>\n<line x1=\"482.2\" y1=\"314.0\" x2=\"482.2\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"482.2\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">600</text>\n<line x1=\"552.6\" y1=\"314.0\" x2=\"552.6\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"552.6\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">700</text>\n<line x1=\"623.0\" y1=\"314.0\" x2=\"623.0\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"623.0\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">800</text>\n<line x1=\"693.3\" y1=\"314.0\" x2=\"693.3\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"693.3\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">900</text>\n<line x1=\"763.7\" y1=\"314.0\" x2=\"763.7\" y2=\"320.0\" stroke=\"#97a3b0\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"763.7\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">1000</text>\n<text x=\"60.0\" y=\"352.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">volts</text>\n<line x1=\"482.2\" y1=\"230.0\" x2=\"482.2\" y2=\"314.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"482.2\" y=\"224.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">inverter max and code limit 600 V</text>\n<line x1=\"763.7\" y1=\"230.0\" x2=\"763.7\" y2=\"314.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"763.7\" y=\"208.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">module rating 1000 V</text>\n<line x1=\"453.5\" y1=\"286.0\" x2=\"453.5\" y2=\"370.0\" stroke=\"#1570EF\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"453.5\" y=\"388.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#1570EF\" text-anchor=\"middle\" font-weight=\"700\">cold 559.2 V</text>\n<line x1=\"300.0\" y1=\"286.0\" x2=\"300.0\" y2=\"370.0\" stroke=\"#1570EF\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n<text x=\"300.0\" y=\"408.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#1570EF\" text-anchor=\"middle\" font-weight=\"700\">hot 341 to 352 V</text>\n<line x1=\"235.9\" y1=\"286.0\" x2=\"235.9\" y2=\"314.0\" stroke=\"#067647\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<rect x=\"28.0\" y=\"448.0\" width=\"462.9\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"259.4\" y=\"467.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#067647\" text-anchor=\"middle\" font-weight=\"600\">PASS  10 modules: 559.2 V cold, 341.1 V hot. 8 to 10 work</text>\n<text x=\"28.0\" y=\"440.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Coldest morning -23 C. Hottest afternoon 35 C.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">String voltage against the inverter and code limits. Not current, wire size, fuses or the tie-in.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Highest string voltage against the inverter's maximum input: 559.2 V of 600 V",
+    "passed": true,
+    "detail": "10 modules x 55.92 V on a -23 C morning.",
+    "state": "pass"
+   },
+   {
+    "name": "Code voltage limit: 559.2 V of 600 V on a one- or two-family dwelling",
+    "passed": true,
+    "detail": "Believed to match 690.7 in NEC 2023; check your book.",
+    "state": "pass"
+   },
+   {
+    "name": "Module maximum system voltage: 559.2 V of 1000 V",
+    "passed": true,
+    "detail": "The module's listing sets the most voltage it may sit in.",
+    "state": "pass"
+   },
+   {
+    "name": "Lowest working voltage against the MPPT low end: 341.1 V, low end 250 V",
+    "passed": true,
+    "detail": "On a 35 C afternoon with 35 C of cell heat.",
+    "state": "pass"
+   },
+   {
+    "name": "String length: 10 modules, where 8 to 10 work",
+    "passed": true,
+    "detail": "",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "The cold design temperature is the site's, not a guess: the code's note points at the ASHRAE extreme annual mean minimum design dry bulb temperature for the nearest weather station. Look up your own site.",
+   "At 100 kW or greater, the code also allows a documented, stamped engineering method for the voltage (believed to match 690.7(A)(3)). This calculator works the coefficient and table methods only.",
+   "Which code applies: Voltage correction methods. NEC 2017: 690.7(A)(1) the maker's coefficient, 690.7(A)(2) Table 690.7(A) for crystalline silicon, 690.7(A)(3) engineering at 100 kW or greater. NEC 2020: the same numbers. NEC 2023: the same numbers. Believed to match; check your book. Voltage limits. NEC 2017: 600 V dwellings, 1000 V other buildings, 1500 V off buildings; over 1000 V also takes Part IX. NEC 2020: 600 V dwellings, 1000 V other buildings, 1500 V off buildings. NEC 2023: 600 V dwellings, 1000 V other buildings, 1500 V off buildings; new 690.31(G) lets dc circuits over 1000 V on the outside of a building other than a dwelling under conditions, not worked here. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it; check your local rules.",
+   "This works one string's voltage. Current, wire and fuses are pv-circuit; where the solar ties in is pv-interconnection."
+  ],
+  "steps": [
+   {
+    "label": "String electronics",
+    "formula": "none given",
+    "substitution": "worked as a plain series string",
+    "result": ""
+   },
+   {
+    "label": "Voc per module on the coldest morning (the maker's coefficient method)",
+    "formula": "Voc x (1 + (25 - coldest C) x coefficient / 100); cells sit at the air temperature before sunrise",
+    "substitution": "49.5 x (1 + (25 - (-23.0)) x 0.27 / 100)",
+    "result": "55.92 V"
+   },
+   {
+    "label": "Where the coefficient comes from",
+    "formula": "0.27 %/C",
+    "substitution": "the module's own data sheet",
+    "result": ""
+   },
+   {
+    "label": "For comparison, the code's table method (crystalline silicon only)",
+    "formula": "Voc x the table factor for -21 to -25 C",
+    "substitution": "49.5 x 1.20",
+    "result": "59.40 V per module, 594.0 V for 10 in series"
+   },
+   {
+    "label": "Highest string voltage",
+    "formula": "Voc per module on the coldest morning x modules in series",
+    "substitution": "55.92 x 10",
+    "result": "559.2 V"
+   },
+   {
+    "label": "Code limit for where the array sits",
+    "formula": "maximum PV system voltage on a one- or two-family dwelling",
+    "substitution": "NEC 2023 (believed to match 690.7)",
+    "result": "600 V"
+   },
+   {
+    "label": "Limit the string has to stay under",
+    "formula": "the lowest of the inverter's maximum input 600 V, the code limit 600 V, the module's maximum system voltage 1000 V",
+    "substitution": "",
+    "result": "600 V, the inverter's maximum input"
+   },
+   {
+    "label": "Most modules per string",
+    "formula": "limit / Voc per module on the coldest morning, rounded down",
+    "substitution": "600 / 55.92 = 10.731",
+    "result": "10"
+   },
+   {
+    "label": "Working voltage coefficient, from the power coefficient (worked both ends)",
+    "formula": "light end: the Pmax coefficient; heavy end: Pmax coefficient + the pack's 0.06 %/C for the part the current takes",
+    "substitution": "0.34 and 0.34 + 0.06",
+    "result": "0.34 %/C to 0.4 %/C"
+   },
+   {
+    "label": "Cell heat over the air",
+    "formula": "the pack's default, the heavy end for modules close to a roof",
+    "substitution": "",
+    "result": "35 C"
+   },
+   {
+    "label": "Vmp per module on the hottest afternoon",
+    "formula": "Vmp x (1 - (air C + cell rise - 25) x coefficient / 100)",
+    "substitution": "41.6 x (1 - (35.0 + 35 - 25) x 0.34 / 100); heavy end 41.6 x (1 - (35.0 + 35 - 25) x 0.4 / 100)",
+    "result": "35.24 V to 34.11 V"
+   },
+   {
+    "label": "Lowest working string voltage",
+    "formula": "Vmp per module on the hottest afternoon x modules in series",
+    "substitution": "35.24 x 10 and 34.11 x 10",
+    "result": "352.4 V to 341.1 V"
+   },
+   {
+    "label": "Fewest modules per string",
+    "formula": "MPPT low end / Vmp per module on the hottest afternoon, rounded up (at the heavy end)",
+    "substitution": "250 / 34.11 = 7.329",
+    "result": "8"
+   },
+   {
+    "label": "Working voltage on the coldest morning, a bound",
+    "formula": "Vmp x (1 + (25 - coldest C) x coefficient / 100) x modules; cells in sun run warmer than the air, so the real figure is lower",
+    "substitution": "41.6 x (1 + (25 - (-23.0)) x 0.4 / 100) x 10",
+    "result": "495.9 V"
+   }
+  ],
+  "worksheet": "PV string voltage, coldest and hottest\n======================================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  highest string voltage: 559.2 V (10 x 55.92 V on a -23 C morning)\n  has to stay under: 600 V, the inverter's maximum input\n  modules per string: 8 to 10 work; you have 10\n  lowest working voltage: 341.1 to 352.4 V on a 35 C afternoon\n  method: the module maker's temperature coefficient\n\nWhat to confirm on this job\n  - NEC Articles 690 and 705, solar (not yet checked against the printed book). These solar values are believed to match the code and are not yet signed. Compare each one with Article 690 or 705 in the edition the job uses, and check your city's amendments and the utility's rules. (pv_voltage_temperature_factors, pv_max_system_voltage)\n  - Module and inverter data sheets. Not a code value. Check cell temperature, the module's coefficients and the inverter's maximum continuous output current on the actual data sheets. (pv_design_figures)\n\nChecks\n  [PASS] Highest string voltage against the inverter's maximum input: 559.2 V of 600 V. 10 modules x 55.92 V on a -23 C morning.\n  [PASS] Code voltage limit: 559.2 V of 600 V on a one- or two-family dwelling. Believed to match 690.7 in NEC 2023; check your book.\n  [PASS] Module maximum system voltage: 559.2 V of 1000 V. The module's listing sets the most voltage it may sit in.\n  [PASS] Lowest working voltage against the MPPT low end: 341.1 V, low end 250 V. On a 35 C afternoon with 35 C of cell heat.\n  [PASS] String length: 10 modules, where 8 to 10 work.\n\nWatch for\n  - The cold design temperature is the site's, not a guess: the code's note points at the ASHRAE extreme annual mean minimum design dry bulb temperature for the nearest weather station. Look up your own site.\n  - At 100 kW or greater, the code also allows a documented, stamped engineering method for the voltage (believed to match 690.7(A)(3)). This calculator works the coefficient and table methods only.\n  - Which code applies: Voltage correction methods. NEC 2017: 690.7(A)(1) the maker's coefficient, 690.7(A)(2) Table 690.7(A) for crystalline silicon, 690.7(A)(3) engineering at 100 kW or greater. NEC 2020: the same numbers. NEC 2023: the same numbers. Believed to match; check your book. Voltage limits. NEC 2017: 600 V dwellings, 1000 V other buildings, 1500 V off buildings; over 1000 V also takes Part IX. NEC 2020: 600 V dwellings, 1000 V other buildings, 1500 V off buildings. NEC 2023: 600 V dwellings, 1000 V other buildings, 1500 V off buildings; new 690.31(G) lets dc circuits over 1000 V on the outside of a building other than a dwelling under conditions, not worked here. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it; check your local rules.\n  - This works one string's voltage. Current, wire and fuses are pv-circuit; where the solar ties in is pv-interconnection.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nWhat you gave me\n  voc_volts: 49.5\n  vmp_volts: 41.6\n  voc_coeff_pct_per_c: 0.27\n  pmax_coeff_pct_per_c: 0.34\n  modules_in_series: 10\n  coldest: {'ambient_c': -23}\n  hottest: {'ambient_c': 35}\n  inverter_max_dc_volts: 600\n  mppt_min_volts: 250\n  mppt_max_volts: 550\n  mounted_on: one- or two-family dwelling\n  module_max_system_volts: 1000\n\nThe work\n  1. String electronics\n     none given\n     worked as a plain series string\n  2. Voc per module on the coldest morning (the maker's coefficient method)\n     Voc x (1 + (25 - coldest C) x coefficient / 100); cells sit at the air temperature before sunrise\n     49.5 x (1 + (25 - (-23.0)) x 0.27 / 100)\n     = 55.92 V\n  3. Where the coefficient comes from\n     0.27 %/C\n     the module's own data sheet\n  4. For comparison, the code's table method (crystalline silicon only)\n     Voc x the table factor for -21 to -25 C\n     49.5 x 1.20\n     = 59.40 V per module, 594.0 V for 10 in series\n  5. Highest string voltage\n     Voc per module on the coldest morning x modules in series\n     55.92 x 10\n     = 559.2 V\n  6. Code limit for where the array sits\n     maximum PV system voltage on a one- or two-family dwelling\n     NEC 2023 (believed to match 690.7)\n     = 600 V\n  7. Limit the string has to stay under\n     the lowest of the inverter's maximum input 600 V, the code limit 600 V, the module's maximum system voltage 1000 V\n     = 600 V, the inverter's maximum input\n  8. Most modules per string\n     limit / Voc per module on the coldest morning, rounded down\n     600 / 55.92 = 10.731\n     = 10\n  9. Working voltage coefficient, from the power coefficient (worked both ends)\n     light end: the Pmax coefficient; heavy end: Pmax coefficient + the pack's 0.06 %/C for the part the current takes\n     0.34 and 0.34 + 0.06\n     = 0.34 %/C to 0.4 %/C\n  10. Cell heat over the air\n     the pack's default, the heavy end for modules close to a roof\n     = 35 C\n  11. Vmp per module on the hottest afternoon\n     Vmp x (1 - (air C + cell rise - 25) x coefficient / 100)\n     41.6 x (1 - (35.0 + 35 - 25) x 0.34 / 100); heavy end 41.6 x (1 - (35.0 + 35 - 25) x 0.4 / 100)\n     = 35.24 V to 34.11 V\n  12. Lowest working string voltage\n     Vmp per module on the hottest afternoon x modules in series\n     35.24 x 10 and 34.11 x 10\n     = 352.4 V to 341.1 V\n  13. Fewest modules per string\n     MPPT low end / Vmp per module on the hottest afternoon, rounded up (at the heavy end)\n     250 / 34.11 = 7.329\n     = 8\n  14. Working voltage on the coldest morning, a bound\n     Vmp x (1 + (25 - coldest C) x coefficient / 100) x modules; cells in sun run warmer than the air, so the real figure is lower\n     41.6 x (1 + (25 - (-23.0)) x 0.4 / 100) x 10\n     = 495.9 V\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

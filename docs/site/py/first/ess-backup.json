@@ -1,0 +1,211 @@
+{
+ "inputs": {
+  "battery_kwh": 120,
+  "kwh_basis": "usable",
+  "charge_at_outage_percent": 100,
+  "inverter_kva": 30,
+  "surge_kva": 50,
+  "surge_seconds": 10,
+  "backup_volts": 208,
+  "backup_phase": 3,
+  "loads": [
+   {
+    "name": "Lights and receptacles",
+    "running_kw": 8,
+    "power_factor": 0.95,
+    "hours_per_day": 12
+   },
+   {
+    "name": "Walk-in cooler",
+    "amps": 14,
+    "power_factor": 0.85,
+    "hours_per_day": 16,
+    "motor": "yes",
+    "lra": 91
+   },
+   {
+    "name": "IT rack and security",
+    "running_kw": 2,
+    "power_factor": 0.95,
+    "hours_per_day": 24
+   },
+   {
+    "name": "Sump pump",
+    "amps": 7.5,
+    "hours_per_day": 2,
+    "motor": "yes",
+    "hp": 2,
+    "code_letter": "K"
+   }
+  ],
+  "target_hours": 8
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Battery backup runtime and starting",
+  "answer": {
+   "runtime": "About 11.9 h at the hours you gave; 6.4 h with every load running at once. No solar recharge counted.",
+   "energy": "108 kWh delivered as AC from 120 kWh (usable), 100 percent charged",
+   "running load": "18.27 kVA of 30 kVA continuous",
+   "hardest start": "Walk-in cooler: 46 kVA with the others running, against 50 kVA"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Battery backup runtime and starting\">\n<title>Battery backup runtime and starting</title>\n<desc>108 kWh delivered as AC, 30 kVA inverter Hours of battery at the loads given, and the inverter against the running load and the hardest motor start. No solar counted.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Battery backup runtime and starting</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">108 kWh delivered as AC, 30 kVA inverter</text>\n<text x=\"40.0\" y=\"104.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">Runtime</text>\n<text x=\"40.0\" y=\"134.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">every load running</text>\n<rect x=\"250.0\" y=\"116.0\" width=\"440.0\" height=\"24.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"250.0\" y=\"116.0\" width=\"204.6\" height=\"24.0\" rx=\"4\" fill=\"#16283c\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"700.0\" y=\"133.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">6.4 h</text>\n<text x=\"40.0\" y=\"178.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">at the hours given</text>\n<rect x=\"250.0\" y=\"160.0\" width=\"440.0\" height=\"24.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"250.0\" y=\"160.0\" width=\"382.6\" height=\"24.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"700.0\" y=\"177.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">11.9 h</text>\n<line x1=\"507.4\" y1=\"110.0\" x2=\"507.4\" y2=\"190.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"5 4\"/>\n<text x=\"507.4\" y=\"206.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">target 8 h</text>\n<text x=\"40.0\" y=\"244.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">Inverter</text>\n<text x=\"40.0\" y=\"274.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">running load</text>\n<rect x=\"250.0\" y=\"256.0\" width=\"440.0\" height=\"24.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"250.0\" y=\"256.0\" width=\"214.4\" height=\"24.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"602.0\" y1=\"250.0\" x2=\"602.0\" y2=\"286.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"700.0\" y=\"273.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">18.27 of 30 kVA</text>\n<text x=\"40.0\" y=\"318.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">hardest start</text>\n<rect x=\"250.0\" y=\"300.0\" width=\"440.0\" height=\"24.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"250.0\" y=\"300.0\" width=\"323.9\" height=\"24.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"602.0\" y1=\"294.0\" x2=\"602.0\" y2=\"330.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"700.0\" y=\"317.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">46 of 50 kVA</text>\n<text x=\"40.0\" y=\"338.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Walk-in cooler</text>\n<rect x=\"311.8\" y=\"389.0\" width=\"276.4\" height=\"27.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"450.0\" y=\"409.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">about 11.9 h at the hours given</text>\n<text x=\"40.0\" y=\"452.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">Runs and starts every load given.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Hours of battery at the loads given, and the inverter against the running load and the hardest motor start. No solar counted.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Inverter carries the running load",
+    "passed": true,
+    "detail": "18.27 kVA against the 30 kVA continuous rating (61 percent).",
+    "state": "pass"
+   },
+   {
+    "name": "Start Walk-in cooler with the others running",
+    "passed": true,
+    "detail": "46 kVA against the surge rating, 50 kVA.",
+    "state": "pass"
+   },
+   {
+    "name": "Start Sump pump with the others running",
+    "passed": true,
+    "detail": "33.6 kVA against the surge rating, 50 kVA.",
+    "state": "pass"
+   },
+   {
+    "name": "Runtime meets the target",
+    "passed": true,
+    "detail": "About 11.9 h at the hours given, against 8 h. No solar counted.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Loads with no phase given are taken as spread evenly across the three lines. A single-phase load loads one or two lines only: give its phase and volts so each line is checked.",
+   "Runtime is an estimate. Cold shortens it, an aging battery holds less, and the inverter draws its own power while idle, which is not counted. A lithium battery may not charge below freezing.",
+   "Starting kVA is added straight to the running kVA, the upper bound: a motor starts at a low power factor, so the real peak is a little less. The inverter maker's own motor-start figure (often in LRA it can start) is the better number if they publish one.",
+   "If this battery is an emergency or legally required source, the code sets a minimum runtime at full load (Articles 700 and 701, believed 1.5 hours; check your book) and much more besides. This calculator studies optional standby backup (Article 702).",
+   "Where the battery may go, its disconnect, working space and fire code limits: use the battery installation checklist. Fire code limits come from the fire marshal and the adopted fire code, and vary a lot by place."
+  ],
+  "steps": [
+   {
+    "label": "Usable energy",
+    "formula": "the usable figure given",
+    "substitution": "120 kWh",
+    "result": "120 kWh"
+   },
+   {
+    "label": "Battery to AC efficiency",
+    "formula": "not given; the pack's heavy figure",
+    "substitution": "",
+    "result": "90 percent"
+   },
+   {
+    "label": "Energy when the power goes out",
+    "formula": "usable kWh x charge at the outage, the charge read as percent of the usable energy",
+    "substitution": "120 x 100 percent",
+    "result": "120 kWh"
+   },
+   {
+    "label": "Energy delivered as AC",
+    "formula": "that x efficiency",
+    "substitution": "120 x 90 percent",
+    "result": "108 kWh"
+   },
+   {
+    "label": "Lights and receptacles: running",
+    "formula": "kVA for the inverter, kW for the battery",
+    "substitution": "8 kW / power factor 0.95",
+    "result": "8.42 kVA, 8 kW, 12 h a day"
+   },
+   {
+    "label": "Walk-in cooler: running",
+    "formula": "kVA for the inverter, kW for the battery",
+    "substitution": "14 A at 208 V three-phase",
+    "result": "5.04 kVA, 4.29 kW, 16 h a day"
+   },
+   {
+    "label": "IT rack and security: running",
+    "formula": "kVA for the inverter, kW for the battery",
+    "substitution": "2 kW / power factor 0.95",
+    "result": "2.11 kVA, 2 kW, 24 h a day"
+   },
+   {
+    "label": "Sump pump: running",
+    "formula": "kVA for the inverter, kW for the battery",
+    "substitution": "7.5 A at 208 V three-phase",
+    "result": "2.7 kVA, 2.7 kW, 2 h a day"
+   },
+   {
+    "label": "Running load on the inverter",
+    "formula": "sum of running kVA (added straight: the upper bound)",
+    "substitution": "8.42 + 5.04 + 2.11 + 2.7",
+    "result": "18.27 kVA of 30 kVA"
+   },
+   {
+    "label": "Walk-in cooler: how it starts",
+    "formula": "not said, so across the line: the hardest start",
+    "substitution": "",
+    "result": "across the line"
+   },
+   {
+    "label": "Walk-in cooler: locked-rotor kVA",
+    "formula": "the largest figure given (more information never lowers the start)",
+    "substitution": "1.732 x 208 V x 91 LRA / 1000",
+    "result": "32.8 kVA"
+   },
+   {
+    "label": "Walk-in cooler starting with the others running",
+    "formula": "its starting kVA + the others' running kVA (added straight: the upper bound)",
+    "substitution": "32.8 + 13.23",
+    "result": "46 kVA"
+   },
+   {
+    "label": "Sump pump: how it starts",
+    "formula": "not said, so across the line: the hardest start",
+    "substitution": "",
+    "result": "across the line"
+   },
+   {
+    "label": "Sump pump: locked-rotor kVA",
+    "formula": "the largest figure given (more information never lowers the start)",
+    "substitution": "2 hp x 8.99 kVA per hp (letter K, top of its range)",
+    "result": "18 kVA"
+   },
+   {
+    "label": "Sump pump starting with the others running",
+    "formula": "its starting kVA + the others' running kVA (added straight: the upper bound)",
+    "substitution": "18 + 15.57",
+    "result": "33.6 kVA"
+   },
+   {
+    "label": "Every load running at once",
+    "formula": "sum of running kW",
+    "substitution": "8 + 4.29 + 2 + 2.7",
+    "result": "16.99 kW"
+   },
+   {
+    "label": "Runtime with every load running",
+    "formula": "AC kWh / kW",
+    "substitution": "108 / 16.99",
+    "result": "6.4 h"
+   },
+   {
+    "label": "Energy in a day at the hours given",
+    "formula": "sum of kW x hours a day",
+    "substitution": "8 x 12 + 4.29 x 16 + 2 x 24 + 2.7 x 2",
+    "result": "218 kWh a day"
+   },
+   {
+    "label": "Runtime at the hours given",
+    "formula": "AC kWh / (kWh a day / 24)",
+    "substitution": "108 / 9.08 kW average",
+    "result": "11.9 h"
+   },
+   {
+    "label": "Solar recharge",
+    "formula": "none counted unless it is given",
+    "substitution": "solar_kwh_per_day not given",
+    "result": "none"
+   }
+  ],
+  "worksheet": "Battery backup runtime and starting\n===================================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  runtime: About 11.9 h at the hours you gave; 6.4 h with every load running at once. No solar recharge counted.\n  energy: 108 kWh delivered as AC from 120 kWh (usable), 100 percent charged\n  running load: 18.27 kVA of 30 kVA continuous\n  hardest start: Walk-in cooler: 46 kVA with the others running, against 50 kVA\n\nWhat to confirm on this job\n  - Battery, inverter and gear data sheets. Fieldcraft's own figures stand in for the battery's usable share, efficiency, power factor, motor start and drive start when the job does not give them, and name common bus ratings. The battery, inverter and gear makers' data govern. (ess_backup_defaults)\n  - Battery storage code values, not yet checked. Believed to match Table 430.7(B) in NEC 2017 and 2023. Read it in the job's printed edition before relying on it. (ess_code_letter_kva_per_hp)\n\nChecks\n  [PASS] Inverter carries the running load. 18.27 kVA against the 30 kVA continuous rating (61 percent).\n  [PASS] Start Walk-in cooler with the others running. 46 kVA against the surge rating, 50 kVA.\n  [PASS] Start Sump pump with the others running. 33.6 kVA against the surge rating, 50 kVA.\n  [PASS] Runtime meets the target. About 11.9 h at the hours given, against 8 h. No solar counted.\n\nWatch for\n  - Loads with no phase given are taken as spread evenly across the three lines. A single-phase load loads one or two lines only: give its phase and volts so each line is checked.\n  - Runtime is an estimate. Cold shortens it, an aging battery holds less, and the inverter draws its own power while idle, which is not counted. A lithium battery may not charge below freezing.\n  - Starting kVA is added straight to the running kVA, the upper bound: a motor starts at a low power factor, so the real peak is a little less. The inverter maker's own motor-start figure (often in LRA it can start) is the better number if they publish one.\n  - If this battery is an emergency or legally required source, the code sets a minimum runtime at full load (Articles 700 and 701, believed 1.5 hours; check your book) and much more besides. This calculator studies optional standby backup (Article 702).\n  - Where the battery may go, its disconnect, working space and fire code limits: use the battery installation checklist. Fire code limits come from the fire marshal and the adopted fire code, and vary a lot by place.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nWhat you gave me\n  battery_kwh: 120\n  kwh_basis: usable\n  charge_at_outage_percent: 100\n  inverter_kva: 30\n  surge_kva: 50\n  surge_seconds: 10\n  backup_volts: 208\n  backup_phase: 3\n  loads: [{'name': 'Lights and receptacles', 'running_kw': 8, 'power_factor': 0.95, 'hours_per_day': 12}, {'name': 'Walk-in cooler', 'amps': 14, 'power_factor': 0.85, 'hours_per_day': 16, 'motor': 'yes', 'lra': 91}, {'name': 'IT rack and security', 'running_kw': 2, 'power_factor': 0.95, 'hours_per_day': 24}, {'name': 'Sump pump', 'amps': 7.5, 'hours_per_day': 2, 'motor': 'yes', 'hp': 2, 'code_letter': 'K'}]\n  target_hours: 8\n\nThe work\n  1. Usable energy\n     the usable figure given\n     120 kWh\n     = 120 kWh\n  2. Battery to AC efficiency\n     not given; the pack's heavy figure\n     = 90 percent\n  3. Energy when the power goes out\n     usable kWh x charge at the outage, the charge read as percent of the usable energy\n     120 x 100 percent\n     = 120 kWh\n  4. Energy delivered as AC\n     that x efficiency\n     120 x 90 percent\n     = 108 kWh\n  5. Lights and receptacles: running\n     kVA for the inverter, kW for the battery\n     8 kW / power factor 0.95\n     = 8.42 kVA, 8 kW, 12 h a day\n  6. Walk-in cooler: running\n     kVA for the inverter, kW for the battery\n     14 A at 208 V three-phase\n     = 5.04 kVA, 4.29 kW, 16 h a day\n  7. IT rack and security: running\n     kVA for the inverter, kW for the battery\n     2 kW / power factor 0.95\n     = 2.11 kVA, 2 kW, 24 h a day\n  8. Sump pump: running\n     kVA for the inverter, kW for the battery\n     7.5 A at 208 V three-phase\n     = 2.7 kVA, 2.7 kW, 2 h a day\n  9. Running load on the inverter\n     sum of running kVA (added straight: the upper bound)\n     8.42 + 5.04 + 2.11 + 2.7\n     = 18.27 kVA of 30 kVA\n  10. Walk-in cooler: how it starts\n     not said, so across the line: the hardest start\n     = across the line\n  11. Walk-in cooler: locked-rotor kVA\n     the largest figure given (more information never lowers the start)\n     1.732 x 208 V x 91 LRA / 1000\n     = 32.8 kVA\n  12. Walk-in cooler starting with the others running\n     its starting kVA + the others' running kVA (added straight: the upper bound)\n     32.8 + 13.23\n     = 46 kVA\n  13. Sump pump: how it starts\n     not said, so across the line: the hardest start\n     = across the line\n  14. Sump pump: locked-rotor kVA\n     the largest figure given (more information never lowers the start)\n     2 hp x 8.99 kVA per hp (letter K, top of its range)\n     = 18 kVA\n  15. Sump pump starting with the others running\n     its starting kVA + the others' running kVA (added straight: the upper bound)\n     18 + 15.57\n     = 33.6 kVA\n  16. Every load running at once\n     sum of running kW\n     8 + 4.29 + 2 + 2.7\n     = 16.99 kW\n  17. Runtime with every load running\n     AC kWh / kW\n     108 / 16.99\n     = 6.4 h\n  18. Energy in a day at the hours given\n     sum of kW x hours a day\n     8 x 12 + 4.29 x 16 + 2 x 24 + 2.7 x 2\n     = 218 kWh a day\n  19. Runtime at the hours given\n     AC kWh / (kWh a day / 24)\n     108 / 9.08 kW average\n     = 11.9 h\n  20. Solar recharge\n     none counted unless it is given\n     solar_kwh_per_day not given\n     = none\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

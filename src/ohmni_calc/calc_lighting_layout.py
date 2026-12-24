@@ -5,7 +5,7 @@ import math
 
 from . import svg, tables
 from .calc_offset_bend import _Spots, _hdim, _vdim
-from .core import Result, feet_inches, fmt, need, register
+from .core import Result, feet_inches, fmt, need, register, article
 
 # This pack's own warning line for a light loss factor. Not from a code or a standard, and not checked against one.
 tables.TABLES.setdefault("lighting_llf_bounds", {
@@ -244,7 +244,7 @@ def lighting_layout(inputs: dict) -> Result:
     lim_w = ((sc_w if sc_w is not None else LAYOUT_GUIDE_SC) * mh, sc_w is not None)
     along_l, along_w = (f_wid, f_len) if across else (f_len, f_wid)
     if math.ceil(width / lim_w[0] - 1e-9) * math.ceil(length / lim_l[0] - 1e-9) > MAX_FIXTURES:
-        raise ValueError(f"Holding the spacing limit in a {fmt(length)} by {fmt(width)} ft room takes more than "
+        raise ValueError(f"Holding the spacing limit in {article(fmt(length))} by {fmt(width)} ft room takes more than "
                          f"{MAX_FIXTURES:,} fixtures. One of the inputs is off. Read back the room size, the mounting "
                          "height, and the spacing criterion, and ask. If the room really is that big, run it in "
                          "sections.")
@@ -278,7 +278,7 @@ def lighting_layout(inputs: dict) -> Result:
     r.step("Foot-candles this layout delivers", "fixtures x lumens x CU x LLF / area",
            f"{total} x {fmt(per)} / {fmt(area)}", f"{fc:.1f} fc average")
     reasons = []
-    r.check(f"Average {fc:.1f} fc against a {fmt(target)} fc target", fc >= target - 1e-9,
+    r.check(f"Average {fc:.1f} fc against {article(fmt(target))} fc target", fc >= target - 1e-9,
             "Meets it." if fc >= target - 1e-9 else "Short. Add fixtures or use brighter ones.")
 
     over = []

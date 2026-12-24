@@ -1,6 +1,6 @@
 # Adding a motor
 
-<img src="../../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 400 V feeder, 20 A, 10 A and a new 30 A fan motor. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">
+<img src="../../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 480 V feeder: 15 hp at 21 A, 10 hp at 14 A and a new 25 hp fan at 34 A. The new fan takes the extra 25%, so the motor group goes from 40.25 A to 77.5 A and feeder demand from 120 to 151 kVA, over the 150 kVA allowed.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -29,38 +29,42 @@ voltage (430.6), not from the nameplate.
 
 ### Worked example
 
-A feeder has two motors, **20 A** and **10 A**. A new exhaust fan with a
-**30 A** motor goes on it. Existing demand is **60.0 kVA**, the ceiling is **80 kVA**, and
-the feeder is 400 V. That's a practice voltage that keeps the numbers round;
-real jobs are usually 208 or 480.
+This is a practice job, not a real building. A 480 V feeder to a motor
+control center already serves a **15 hp** motor and a **10 hp** motor. A new
+**25 hp** exhaust fan goes on it. At 480 V you read the 460 V column of Table
+430.250: **21 A**, **14 A** and **34 A**. The engineer's load calculation puts
+the feeder's demand today at **120.0 kVA** and allows at most **150 kVA**.
 
-1. Before: 20 × 1.25 + 10 = **35 A**
-2. After: the 30 A unit is now the biggest. 30 × 1.25 + 20 + 10 = **67.5 A**
-3. Amps added: 67.5 − 35 = 32.5 A
-4. kVA added: 1.732 × 400 × 32.5 ÷ 1000 = **22.5 kVA**
-5. New demand: 60.0 + 22.5 = **82.5 kVA**. The ceiling is 80 kVA, so it's
-   **over by 2.5 kVA**. Hold and ask the engineer.
+1. Before: 21 × 1.25 + 14 = **40.25 A**
+2. After: the 34 A fan is now the biggest. 34 × 1.25 + 21 + 14 = **77.5 A**
+3. Amps added: 77.5 − 40.25 = 37.25 A
+4. kVA added: 1.732 × 480 × 37.25 ÷ 1000 = **31.0 kVA**
+5. New demand: 120.0 + 31.0 = **151.0 kVA**. The ceiling is 150 kVA, so it's
+   **over by about 1 kVA**. It fails; ask the engineer.
 
-The common mistake is leaving the 25% on the old 20 A motor:
-20 × 1.25 + 10 + 30 = 65 A. That's 2.5 A low. When the biggest motor
-changes, refigure the whole group.
+The common mistake is leaving the 25% on the old 15 hp motor:
+21 × 1.25 + 14 + 34 = 74.25 A. That's 3.25 A low, and it counts a rise of
+only 34 A: 1.732 × 480 × 34 ÷ 1000 = 28.3 kVA, so 148.3 kVA, which looks
+like it fits. Here the mistake turns a fail into a pass. When the biggest
+motor changes, refigure the whole group.
 
 ### Try these
 
-1. A feeder has two 15 A motors. You add a 10 A motor. How many amps does
-   the group go up?
-2. A 480 V feeder has 12 A and 8 A motors. You add a 24 A motor. Existing
-   demand is 100 kVA and the ceiling is 125 kVA. Does it fit?
+1. A 480 V feeder has two 15 hp motors, 21 A each. You add a 7.5 hp motor,
+   11 A. How many amps does the group go up?
+2. A 480 V feeder has a 7.5 hp motor (11 A) and a 5 hp motor (7.6 A). You
+   add a 20 hp motor (27 A). Existing demand is 95 kVA and the ceiling is
+   125 kVA. Does it fit?
 
 <details>
 <summary>Answers</summary>
 
-1. Before: 15 × 1.25 + 15 = 33.75 A. After: 15 × 1.25 + 15 + 10 = 43.75 A.
-   It goes up 10 A. The biggest motor didn't change, so the new one adds
+1. Before: 21 × 1.25 + 21 = 47.25 A. After: 21 × 1.25 + 21 + 11 = 58.25 A.
+   It goes up 11 A. The biggest motor didn't change, so the new one adds
    just its own amps.
-2. Before: 12 × 1.25 + 8 = 23 A. After: 24 × 1.25 + 12 + 8 = 50 A. Added:
-   27 A. kVA: 1.732 × 480 × 27 ÷ 1000 = 22.4 kVA. New demand: 122.4 kVA,
-   under 125 kVA. It fits, with 2.6 kVA to spare.
+2. Before: 11 × 1.25 + 7.6 = 21.35 A. After: 27 × 1.25 + 11 + 7.6 =
+   52.35 A. Added: 31 A. kVA: 1.732 × 480 × 31 ÷ 1000 = 25.8 kVA. New
+   demand: 120.8 kVA, under 125 kVA. It fits, with 4.2 kVA to spare.
 
 </details>
 
@@ -82,9 +86,9 @@ Fault current, the neutral and the breaker are separate checks.
 
 ### Have your agent check you
 
-> Run commercial-addition. Motors on the feeder are 20 A and 10 A, and
-> we're adding a 30 A exhaust fan motor. The feeder is 400 V, demand is 60 kVA
-> and the ceiling is 80 kVA. Show me the worksheet.
+> Run commercial-addition. The 480 V feeder has a 15 hp motor (21 A) and a
+> 10 hp motor (14 A), and we're adding a 25 hp exhaust fan (34 A). Demand is
+> 120 kVA and the ceiling is 150 kVA. Show me the worksheet.
 
 ## Method record
 
@@ -164,6 +168,10 @@ it does not prove existing neutral adequacy or absence of harmonic effects.
   the group to67.5A, a32.5A increase. At400V balanced this is
   22,516.6604983954VA. Adding a second10A instead changes35A to45A, a10A increase.
   These are authored numerical exercises, not published job examples.
+- The spell book card's practice job, by hand: 15 hp (21 A) and 10 hp (14 A)
+  give 40.25 A; adding 25 hp (34 A) gives 77.5 A, a 37.25 A increase, about
+  30,969.07 VA at 480 V balanced. 120,000 VA becomes about 150,969.07 VA,
+  over a 150,000 VA ceiling. Currents are Table 430.250's 460 V column.
 
 Calculations use80-digit Decimal arithmetic and unrounded comparisons. Display
 rounding is not source accuracy. Qualified technical review, governing adoption

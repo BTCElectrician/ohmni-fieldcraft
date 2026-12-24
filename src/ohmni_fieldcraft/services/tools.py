@@ -297,7 +297,7 @@ TOOLS: dict[str, Tool] = {
          "geometry_source_ref": "fictional bend geometry", "source_refs": ["Fictional example"]},
     ),
     "motor-start": Tool(
-        "Preliminary transformer-only motor-start voltage dip from supplied currents and impedance.",
+        "Preliminary transformer-only motor-start voltage dip, two high-side figures, from supplied currents and impedance.",
         MotorStartInput, MotorStartOutput, motor_start,
         {"scenario_id": "fictional-motor", "locked_rotor_current_a": "600",
          "transformer_secondary_rated_current_a": "250", "transformer_impedance_percent": "5",

@@ -1,0 +1,188 @@
+{
+ "inputs": {
+  "data_source": "utility",
+  "monthly_demands": [
+   252,
+   248,
+   266,
+   291,
+   334,
+   362,
+   380,
+   376,
+   341,
+   297,
+   262,
+   255
+  ],
+  "demand_interval_minutes": 15,
+  "units": "kW",
+  "power_factor": 0.92,
+  "phase": 3,
+  "volts": 480,
+  "service_or_feeder": "service",
+  "rating_amps": 800,
+  "phase_amps": [
+   470,
+   455,
+   440
+  ],
+  "onsite_generation_or_peak_shaving": "no",
+  "new_load_amps": 100,
+  "new_load_continuous": "yes"
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Load study from meter data",
+  "answer": {
+   "answer": "fits",
+   "total against the limit": "766.5 A against the 800 A service rating (96%)",
+   "peak": "496.8 A on the average phase (380 kW at 0.92 power factor), in month 7 of 12",
+   "next two highest months": "month 8: 376 kW; month 6: 362 kW",
+   "highest phase": "513.2 A, measured from the clamps, 3.3 percent over the average",
+   "existing x 1.25": "641.5 A",
+   "new load counted": "125.0 A (100.0 A continuous x 1.25)",
+   "scale": "a utility revenue meter, taken as right",
+   "recording": "12 months, by the monthly bills",
+   "largest new load that fits": "158.5 A as counted (126.8 A of continuous load before the 1.25)",
+   "not checked": "It compares one number with one limit. It does not size the overcurrent device, the conductors, or the bus, and it does not check the fault current for the new total. The code also wants the feeder protected and the service given overload protection, and that is not checked here. Every load on this service has to pass through the point where the meter or recorder sat; a recorder on the load side of part of the load reads low. A new load that replaces an old one gets no credit for the load coming out. The neutral is not checked. A utility's export is taken at face value: if the bill shows a meter multiplier, the export has to have it applied. With on-site generation, a reading under zero is the building sending power out, and it is a reading; the generation's full rating is added back. A zero is a reading unless it could hide the peak: a zero in the busy hours at a time this building does not usually read zero, a zero like that beside a window near the peak, a stretch at zero over 7 days, and a day or more at zero to the end of the recording with such a zero in it are holes. The 1.25 on the existing peak is the code's; the 1.25 on a continuous new load is this pack's reading of the feeder and service rules."
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Load study\">\n<title>Load study</title>\n<desc>a year by the bills, monthly bills, 15 minute demand. Highest phase against the 800 A limit Recorded demand on the highest phase, the 1.25 line, the new total, and the limit. Not a sizing study.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Load study</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">a year by the bills, monthly bills, 15 minute demand. Highest phase against the 800 A limit</text>\n<rect x=\"28.0\" y=\"88.0\" width=\"337.2\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<text x=\"36.0\" y=\"107.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#067647\" text-anchor=\"start\" font-weight=\"700\">FITS  766.5 A of the 800 A limit, 96%</text>\n<text x=\"96.0\" y=\"140.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#1570EF\" text-anchor=\"start\" font-weight=\"600\">Blue curve: the demand on the highest phase, in amps</text>\n<line x1=\"96.0\" y1=\"166.0\" x2=\"96.0\" y2=\"436.0\" stroke=\"#16283c\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"96.0\" y1=\"436.0\" x2=\"630.0\" y2=\"436.0\" stroke=\"#16283c\" stroke-width=\"1.2\" stroke-linecap=\"round\"/>\n<line x1=\"91.0\" y1=\"436.0\" x2=\"96.0\" y2=\"436.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"440.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">0 A</text>\n<line x1=\"91.0\" y1=\"382.0\" x2=\"96.0\" y2=\"382.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"386.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">200 A</text>\n<line x1=\"91.0\" y1=\"328.0\" x2=\"96.0\" y2=\"328.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"332.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">400 A</text>\n<line x1=\"91.0\" y1=\"274.0\" x2=\"96.0\" y2=\"274.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"278.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">600 A</text>\n<line x1=\"91.0\" y1=\"220.0\" x2=\"96.0\" y2=\"220.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"224.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">800 A</text>\n<line x1=\"91.0\" y1=\"166.0\" x2=\"96.0\" y2=\"166.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"87.0\" y=\"170.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"400\">1,000 A</text>\n<line x1=\"96.0\" y1=\"436.0\" x2=\"96.0\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"96.0\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">1</text>\n<line x1=\"144.5\" y1=\"436.0\" x2=\"144.5\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"144.5\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">2</text>\n<line x1=\"193.1\" y1=\"436.0\" x2=\"193.1\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"193.1\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">3</text>\n<line x1=\"241.6\" y1=\"436.0\" x2=\"241.6\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"241.6\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">4</text>\n<line x1=\"290.2\" y1=\"436.0\" x2=\"290.2\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"290.2\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">5</text>\n<line x1=\"338.7\" y1=\"436.0\" x2=\"338.7\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"338.7\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">6</text>\n<line x1=\"387.3\" y1=\"436.0\" x2=\"387.3\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"387.3\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">7</text>\n<line x1=\"435.8\" y1=\"436.0\" x2=\"435.8\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"435.8\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">8</text>\n<line x1=\"484.4\" y1=\"436.0\" x2=\"484.4\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"484.4\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">9</text>\n<line x1=\"532.9\" y1=\"436.0\" x2=\"532.9\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"532.9\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">10</text>\n<line x1=\"581.5\" y1=\"436.0\" x2=\"581.5\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"581.5\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">11</text>\n<line x1=\"630.0\" y1=\"436.0\" x2=\"630.0\" y2=\"441.0\" stroke=\"#16283c\" stroke-width=\"1\" stroke-linecap=\"round\"/>\n<text x=\"630.0\" y=\"456.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"400\">12</text>\n<polygon points=\"96.0,436.0 96.0,344.1 144.5,345.6 193.1,339.0 241.6,329.9 290.2,314.2 338.7,304.0 387.3,297.4 435.8,298.9 484.4,311.7 532.9,327.7 581.5,340.5 630.0,343.0 630.0,436.0\" fill=\"#EFF4FF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<polyline points=\"96.0,344.1 144.5,345.6 193.1,339.0 241.6,329.9 290.2,314.2 338.7,304.0 387.3,297.4 435.8,298.9 484.4,311.7 532.9,327.7 581.5,340.5 630.0,343.0\" fill=\"none\" stroke=\"#1570EF\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n<line x1=\"96.0\" y1=\"220.0\" x2=\"630.0\" y2=\"220.0\" stroke=\"#16283c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n<line x1=\"96.0\" y1=\"229.0\" x2=\"630.0\" y2=\"229.0\" stroke=\"#067647\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n<line x1=\"96.0\" y1=\"262.8\" x2=\"630.0\" y2=\"262.8\" stroke=\"#16283c\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-dasharray=\"6 4\"/>\n<line x1=\"96.0\" y1=\"297.4\" x2=\"630.0\" y2=\"297.4\" stroke=\"#1570EF\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-dasharray=\"2 3\"/>\n<text x=\"642.0\" y=\"224.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">limit 800 A, rating</text>\n<text x=\"642.0\" y=\"242.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#067647\" text-anchor=\"start\" font-weight=\"600\">total 766.5 A</text>\n<text x=\"642.0\" y=\"266.8\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"600\">existing x 1.25: 641.5 A</text>\n<text x=\"642.0\" y=\"301.4\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#1570EF\" text-anchor=\"start\" font-weight=\"600\">highest phase 513.2 A</text>\n<circle cx=\"387.3\" cy=\"297.4\" r=\"4.5\" fill=\"#1570EF\" stroke=\"#16283c\" stroke-width=\"1.2\" opacity=\"1.0\"/>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Recorded demand on the highest phase, the 1.25 line, the new total, and the limit. Not a sizing study.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Total against the limit: 766.5 A against the 800 A service rating",
+    "passed": true,
+    "detail": "33.5 A under. 96 percent.",
+    "state": "pass"
+   },
+   {
+    "name": "Recording: 12 months of billing demand",
+    "passed": true,
+    "detail": "12 or more, the monthly bills.",
+    "state": "pass"
+   },
+   {
+    "name": "The scale: a utility revenue meter, taken as right",
+    "passed": true,
+    "detail": "Taken as right.",
+    "state": "pass"
+   },
+   {
+    "name": "On-site generation or peak shaving: no",
+    "passed": true,
+    "detail": "None ran, as you said.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Use the highest demand at any hour on each bill, not the on-peak figure.",
+   "It compares one number with one limit. It does not size the overcurrent device, the conductors, or the bus, and it does not check the fault current for the new total. The code also wants the feeder protected and the service given overload protection, and that is not checked here. Every load on this service has to pass through the point where the meter or recorder sat; a recorder on the load side of part of the load reads low. A new load that replaces an old one gets no credit for the load coming out. The neutral is not checked. A utility's export is taken at face value: if the bill shows a meter multiplier, the export has to have it applied. With on-site generation, a reading under zero is the building sending power out, and it is a reading; the generation's full rating is added back. A zero is a reading unless it could hide the peak: a zero in the busy hours at a time this building does not usually read zero, a zero like that beside a window near the peak, a stretch at zero over 7 days, and a day or more at zero to the end of the recording with such a zero in it are holes. The 1.25 on the existing peak is the code's; the 1.25 on a continuous new load is this pack's reading of the feeder and service rules."
+  ],
+  "steps": [
+   {
+    "label": "Meter data",
+    "formula": "the utility's billing demand, the highest at any hour each month",
+    "substitution": "12 months, on a 15 minute demand interval",
+    "result": "12 months, kW"
+   },
+   {
+    "label": "By the monthly bills",
+    "formula": "12 months or more of billing demand is a year by the bills; under 12 is a preview",
+    "substitution": "12 months",
+    "result": "the monthly bills"
+   },
+   {
+    "label": "Highest monthly demand",
+    "formula": "largest month",
+    "substitution": "in month 7 of 12",
+    "result": "380 kW"
+   },
+   {
+    "label": "Whose meter",
+    "formula": "as you said",
+    "substitution": "",
+    "result": "the utility's revenue meter"
+   },
+   {
+    "label": "Rating",
+    "formula": "the service rating, as you gave it, read back",
+    "substitution": "",
+    "result": "800 A"
+   },
+   {
+    "label": "The limit",
+    "formula": "the rating, or the conductor ampacity when it is lower",
+    "substitution": "800, no conductor ampacity given",
+    "result": "800 A, the service rating"
+   },
+   {
+    "label": "Power factor",
+    "formula": "as given",
+    "substitution": "0.92 given",
+    "result": "0.92"
+   },
+   {
+    "label": "Peak on the average phase",
+    "formula": "kW x 1000 / (1.732 x V x power factor)",
+    "substitution": "380 x 1000 / 764.87",
+    "result": "496.8 A"
+   },
+   {
+    "label": "Phase allowance, measured",
+    "formula": "the highest clamp over the average of the clamps, less 1",
+    "substitution": "470 / 455 - 1",
+    "result": "3.3%"
+   },
+   {
+    "label": "Highest phase",
+    "formula": "peak on the average phase x (1 + allowance / 100)",
+    "substitution": "496.8 x (1 + 3.3 / 100)",
+    "result": "513.2 A"
+   },
+   {
+    "label": "Load not running",
+    "formula": "not given, so none added. On a year the recording caught every season",
+    "substitution": "",
+    "result": "0 A"
+   },
+   {
+    "label": "New load",
+    "formula": "as given, the amps it adds to the highest phase",
+    "substitution": "",
+    "result": "100.0 A"
+   },
+   {
+    "label": "New load counted",
+    "formula": "continuous, so x 1.25, this pack's reading of the feeder and service rules",
+    "substitution": "100.0 x 1.25",
+    "result": "125.0 A"
+   },
+   {
+    "label": "Existing load",
+    "formula": "(highest phase + what the meter did not see) x 1.25",
+    "substitution": "513.2 x 1.25",
+    "result": "641.5 A"
+   },
+   {
+    "label": "Total",
+    "formula": "existing + new load as counted",
+    "substitution": "641.5 + 125.0",
+    "result": "766.5 A"
+   },
+   {
+    "label": "Against the limit",
+    "formula": "total / limit x 100",
+    "substitution": "766.5 / 800 x 100",
+    "result": "96%"
+   },
+   {
+    "label": "Largest new load that fits",
+    "formula": "limit - existing, as counted",
+    "substitution": "800 - 641.5",
+    "result": "158.5 A"
+   }
+  ],
+  "worksheet": "Load study from meter data\n==========================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  answer: fits\n  total against the limit: 766.5 A against the 800 A service rating (96%)\n  peak: 496.8 A on the average phase (380 kW at 0.92 power factor), in month 7 of 12\n  next two highest months: month 8: 376 kW; month 6: 362 kW\n  highest phase: 513.2 A, measured from the clamps, 3.3 percent over the average\n  existing x 1.25: 641.5 A\n  new load counted: 125.0 A (100.0 A continuous x 1.25)\n  scale: a utility revenue meter, taken as right\n  recording: 12 months, by the monthly bills\n  largest new load that fits: 158.5 A as counted (126.8 A of continuous load before the 1.25)\n  not checked: It compares one number with one limit. It does not size the overcurrent device, the conductors, or the bus, and it does not check the fault current for the new total. The code also wants the feeder protected and the service given overload protection, and that is not checked here. Every load on this service has to pass through the point where the meter or recorder sat; a recorder on the load side of part of the load reads low. A new load that replaces an old one gets no credit for the load coming out. The neutral is not checked. A utility's export is taken at face value: if the bill shows a meter multiplier, the export has to have it applied. With on-site generation, a reading under zero is the building sending power out, and it is a reading; the generation's full rating is added back. A zero is a reading unless it could hide the peak: a zero in the busy hours at a time this building does not usually read zero, a zero like that beside a window near the peak, a stretch at zero over 7 days, and a day or more at zero to the end of the recording with such a zero in it are holes. The 1.25 on the existing peak is the code's; the 1.25 on a continuous new load is this pack's reading of the feeder and service rules.\n\nWhat to confirm on this job\n  - Meter records and job loads. Check intervals, gaps and coverage in the original records. Confirm scale, phase balance, power factor, and new load duty against job measurements and the applicable load-study method. (load_study_power_factor, load_study_scale_check, load_study_phase_allowance, load_study_continuous_new_load)\n\nChecks\n  [PASS] Total against the limit: 766.5 A against the 800 A service rating. 33.5 A under. 96 percent.\n  [PASS] Recording: 12 months of billing demand. 12 or more, the monthly bills.\n  [PASS] The scale: a utility revenue meter, taken as right. Taken as right.\n  [PASS] On-site generation or peak shaving: no. None ran, as you said.\n\nWatch for\n  - Use the highest demand at any hour on each bill, not the on-peak figure.\n  - It compares one number with one limit. It does not size the overcurrent device, the conductors, or the bus, and it does not check the fault current for the new total. The code also wants the feeder protected and the service given overload protection, and that is not checked here. Every load on this service has to pass through the point where the meter or recorder sat; a recorder on the load side of part of the load reads low. A new load that replaces an old one gets no credit for the load coming out. The neutral is not checked. A utility's export is taken at face value: if the bill shows a meter multiplier, the export has to have it applied. With on-site generation, a reading under zero is the building sending power out, and it is a reading; the generation's full rating is added back. A zero is a reading unless it could hide the peak: a zero in the busy hours at a time this building does not usually read zero, a zero like that beside a window near the peak, a stretch at zero over 7 days, and a day or more at zero to the end of the recording with such a zero in it are holes. The 1.25 on the existing peak is the code's; the 1.25 on a continuous new load is this pack's reading of the feeder and service rules.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: load_study_rule\n\nWhat you gave me\n  data_source: utility\n  monthly_demands: [252, 248, 266, 291, 334, 362, 380, 376, 341, 297, 262, 255]\n  demand_interval_minutes: 15\n  units: kW\n  power_factor: 0.92\n  phase: 3\n  volts: 480\n  service_or_feeder: service\n  rating_amps: 800\n  phase_amps: [470, 455, 440]\n  onsite_generation_or_peak_shaving: no\n  new_load_amps: 100\n  new_load_continuous: yes\n\nThe work\n  1. Meter data\n     the utility's billing demand, the highest at any hour each month\n     12 months, on a 15 minute demand interval\n     = 12 months, kW\n  2. By the monthly bills\n     12 months or more of billing demand is a year by the bills; under 12 is a preview\n     12 months\n     = the monthly bills\n  3. Highest monthly demand\n     largest month\n     in month 7 of 12\n     = 380 kW\n  4. Whose meter\n     as you said\n     = the utility's revenue meter\n  5. Rating\n     the service rating, as you gave it, read back\n     = 800 A\n  6. The limit\n     the rating, or the conductor ampacity when it is lower\n     800, no conductor ampacity given\n     = 800 A, the service rating\n  7. Power factor\n     as given\n     0.92 given\n     = 0.92\n  8. Peak on the average phase\n     kW x 1000 / (1.732 x V x power factor)\n     380 x 1000 / 764.87\n     = 496.8 A\n  9. Phase allowance, measured\n     the highest clamp over the average of the clamps, less 1\n     470 / 455 - 1\n     = 3.3%\n  10. Highest phase\n     peak on the average phase x (1 + allowance / 100)\n     496.8 x (1 + 3.3 / 100)\n     = 513.2 A\n  11. Load not running\n     not given, so none added. On a year the recording caught every season\n     = 0 A\n  12. New load\n     as given, the amps it adds to the highest phase\n     = 100.0 A\n  13. New load counted\n     continuous, so x 1.25, this pack's reading of the feeder and service rules\n     100.0 x 1.25\n     = 125.0 A\n  14. Existing load\n     (highest phase + what the meter did not see) x 1.25\n     513.2 x 1.25\n     = 641.5 A\n  15. Total\n     existing + new load as counted\n     641.5 + 125.0\n     = 766.5 A\n  16. Against the limit\n     total / limit x 100\n     766.5 / 800 x 100\n     = 96%\n  17. Largest new load that fits\n     limit - existing, as counted\n     800 - 641.5\n     = 158.5 A\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

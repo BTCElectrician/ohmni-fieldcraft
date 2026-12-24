@@ -6,7 +6,7 @@ import math
 from . import chicago, methods, svg, tables
 from . import local_codes
 from .calc_offset_bend import _Spots, _hdim, _vdim, inch_input
-from .core import Result, fmt, inches, need, number_from_text, register
+from .core import Result, fmt, inches, need, number_from_text, register, article
 
 # Plausible ranges, inches. Outside one is almost always feet typed as inches or the reverse.
 RANGES = {"spacing": (0.5, 48), "first_mark": (0, 240), "offset_depth": (0.25, 120), "inner_radius": (1, 240),
@@ -451,22 +451,22 @@ def parallel_rack(inputs: dict) -> Result:
                             break
                     tip = (f" Go to {_deg(deeper)} degrees, or make the offset deeper." if deeper else
                            " Make the offset deeper or use a smaller angle.")
-                    r.check(oname, False, f"A {inches(depth)} offset is under the {_up(need_lo)} two "
+                    r.check(oname, False, f"{article(inches(depth), cap=True)} offset is under the {_up(need_lo)} two "
                                           f"{fmt(angle)} degree bends take at {how}. It cannot be bent.{tip}")
                     flags.append(("fail", "offset too shallow for the bends"))
-                    radius_ans = f"NO, a {inches(depth)} offset is under the {_up(need_lo)} two bends take"
+                    radius_ans = f"NO, {article(inches(depth))} offset is under the {_up(need_lo)} two bends take"
                 elif depth < need_hi:
                     r.check(oname, True, f"MARGINAL: give shoe_radius_in, the centerline radius off your bender's "
                                          f"shoe or its chart. {inches(depth)} fits at the {inches(r_lo)} code minimum "
-                                         f"(needs {_down(need_lo)}) but not at a {inches(r_hi)} shoe (needs "
+                                         f"(needs {_down(need_lo)}) but not at {article(inches(r_hi))} shoe (needs "
                                          f"{_up(need_hi)}). The offset fits if 2 x shoe radius x "
                                          f"(1 - cos {fmt(angle)}) is {inches(depth)} or less.")
                     flags.append(("marginal", "shoe radius needed"))
-                    radius_ans = (f"MARGINAL, give the shoe's radius: a {inches(depth)} offset needs a shoe of "
+                    radius_ans = (f"MARGINAL, give the shoe's radius: {article(inches(depth))} offset needs a shoe of "
                                   f"{depth / (2 * cosf):.2f} in or less")
                 else:
                     r.check(oname, True, f"{inches(depth)} is at least the {_down(need_hi)} two bends take at "
-                            + (how if r_hi == r_lo else f"a {inches(r_hi)} shoe, the pack's heavy end") + ".")
+                            + (how if r_hi == r_lo else f"{article(inches(r_hi))} shoe, the pack's heavy end") + ".")
             if inner_r is not None and r_one:
                 r.use_table("bend_radius_other_in")
                 low = r_oth if pvc else r_one

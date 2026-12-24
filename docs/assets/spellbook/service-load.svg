@@ -21,12 +21,16 @@
 <line x1="120" y1="214.0" x2="500" y2="214.0" stroke="#e4e8e9" stroke-width="1"/>
 <text x="110" y="219.0" font-family="'Courier New', Courier, monospace" font-size="13" fill="#52636c" font-weight="400" text-anchor="end">200</text>
 <text x="70" y="200" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">MINIMUM RATING, PHASE A (AMPS)</text>
-<rect x="160" y="301.0" width="110" height="123.0" fill="#12608a"/>
-<text x="215" y="351.024" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">117 A</text>
+<rect x="160" y="301.0" width="110" height="10.2" fill="#12608a" fill-opacity="0.28" stroke="#12608a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="160" y="311.2" width="110" height="112.8" fill="#12608a"/>
+<text x="215" y="366.2" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">107 A</text>
+<text x="215" y="284.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">117 A straight</text>
 <text x="215" y="446" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">BID</text>
 <text x="215" y="463" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">18 kW heat</text>
-<rect x="330" y="250.6" width="110" height="173.4" fill="#b23a2e"/>
-<text x="385" y="360" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">165 A</text>
+<rect x="330" y="250.6" width="110" height="16.9" fill="#b23a2e" fill-opacity="0.28" stroke="#b23a2e" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="330" y="267.5" width="110" height="156.5" fill="#b23a2e"/>
+<text x="385" y="337.5" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="white" font-weight="700" text-anchor="middle">149 A</text>
+<text x="385" y="242.6" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">165 A straight</text>
 <text x="385" y="446" font-family="'Courier New', Courier, monospace" font-size="13" fill="#172d3b" font-weight="700" text-anchor="middle">ADDENDUM</text>
 <text x="385" y="463" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="middle">30 kW heat</text>
 <line x1="120" y1="292.8" x2="500" y2="292.8" stroke="#172d3b" stroke-width="2" stroke-dasharray="6 4"/>
@@ -34,11 +38,13 @@
 <line x1="120" y1="266.5" x2="500" y2="266.5" stroke="#172d3b" stroke-width="2" stroke-dasharray="2 4"/>
 <text x="504" y="271.5" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#172d3b" font-weight="700" text-anchor="start">150 A, 1/0 Cu at terminals</text>
 <text x="700" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE ANSWER</text>
-<text x="700" y="252" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2f7d4f" font-weight="700" text-anchor="start">Bid: PASS</text>
-<text x="700" y="276" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">117 A fits under the 125 A main.</text>
-<text x="700" y="324" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#b23a2e" font-weight="700" text-anchor="start">Addendum: FAIL</text>
-<text x="700" y="348" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">165 A is over the main</text>
-<text x="700" y="368" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">and over the wire.</text>
-<text x="700" y="414" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">A bigger main alone</text>
-<text x="700" y="434" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">still falls short.</text>
+<text x="700" y="240" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">Solid: with the phase angles.</text>
+<text x="700" y="256" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#52636c" font-weight="400" text-anchor="start">Dashed: every current added straight.</text>
+<text x="700" y="290" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2f7d4f" font-weight="700" text-anchor="start">Bid: PASS</text>
+<text x="700" y="312" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">Under the 125 A main either way.</text>
+<text x="700" y="350" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#b23a2e" font-weight="700" text-anchor="start">Addendum main: FAIL</text>
+<text x="700" y="372" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">149 A is over the 125 A main.</text>
+<text x="700" y="408" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#9a6a00" font-weight="700" text-anchor="start">The 1/0: MARGINAL</text>
+<text x="700" y="430" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#52636c" font-weight="400" text-anchor="start">Its 150 A covers 149 A, not 165 A.</text>
+<text x="700" y="452" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">The engineer decides.</text>
 </svg>

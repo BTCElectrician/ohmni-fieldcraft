@@ -6,7 +6,7 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks that need attention
 
-- [FAIL] Direct service protection. 200 A candidate, 113.92 A conservative study lower bound, 180 A conductor/equipment ceiling
+- [FAIL] Direct service protection. 200 A candidate; needs 112.34 A with the phase angles and 113.92 A added straight (phase A); 180 A conductor/equipment ceiling
 
 ## The answer
 
@@ -15,6 +15,8 @@ National study. A local service decision requires the job jurisdiction.
 - **neutral fundamental (A)** 24.292164088675
 - **phase pre adjustment floors (A)** {'A': '113.91826923077', 'B': '64.657852564103', 'C': '74.309455128206'}
 - **phase post adjustment loads (A)** {'A': '98.534615384616', 'B': '58.559615384616', 'C': '64.480897435898'}
+- **phase pre adjustment with angles (A)** {'A': '112.340613481333', 'B': '64.007473327686', 'C': '69.461107237476'}
+- **phase post adjustment with angles (A)** {'A': '97.272490785067', 'B': '58.039311995482', 'C': '60.602219123314'}
 - **conservative neutral requirement (A)** 171.275
 - **current carrying conductors** 4
 - **phase terminal ampacity (A)** 200
@@ -25,8 +27,8 @@ National study. A local service decision requires the job jurisdiction.
 
 ## Checks
 
-- [PASS] Phase conductor at terminals. 200 A compared with 113.92 A
-- [PASS] Phase conductor after adjustment. 180 A compared with 98.53 A
+- [PASS] Phase conductor at terminals. 200 A compared with 112.34 A with the phase angles and 113.92 A added straight (phase A)
+- [PASS] Phase conductor after adjustment. 180 A compared with 97.27 A with the phase angles and 98.53 A added straight (phase A)
 - [PASS] Neutral conductor at terminals and after adjustment. 180 A compared with 171.28 A
 - [PASS] Grounded conductor minimum size. 3/0 AWG copper compared with 4 AWG copper minimum from Table 250.102(C)(1)
 - [PASS] Device interrupting rating. 200000 A versus 13900 A
@@ -35,7 +37,7 @@ National study. A local service decision requires the job jurisdiction.
 ## Watch for
 
 - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.
-- The Article 220 demands and neutral minimum are independently supplied. Sizing uses conservative magnitude bounds and does not take credit for phasor cancellation or allowed neutral reductions. Next-size and series-rating exceptions are outside this method.
+- The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method.
 
 NEC 2017 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
 - Printed 70-87 and 70-90. https://link.nfpa.org/free-access/publications/70/2017
@@ -75,7 +77,7 @@ Selected NEC 2017 reference for standard\_ocpd: https://link.nfpa.org/free-acces
 - Table 240.6(A), fixed-trip ratings from 60 through 200 A, NFPA viewer p. 98
 - Selected entries checked against the printed 2017 NEC on 2026-11-20
 
-method\_id: commercial-service-study-v5
+method\_id: commercial-service-study-v6
 
 ## What you gave me
 
@@ -109,8 +111,9 @@ method\_id: commercial-service-study-v5
   Sum line-to-neutral current magnitudes with continuous and harmonic allowances, then compare with the sourced minimum
   171.28 A versus 57.25 A
   \= 171.28 A
-- 2\. Conservative phase sizing bounds
-  Sum applicable branch magnitudes without relying on phasor cancellation. Compare the continuous load floor at the terminals and maximum load after adjustment.
+- 2\. Phase currents, two ways
+  With the phase angles: 1.25 x (\|continuous phasor sum\| + harmonic) + \|noncontinuous phasor sum\| at the terminals, and \|continuous\| + \|noncontinuous\| + harmonic after adjustment. Added straight: the same with every load's current magnitude summed, the safe bound.
+  phase A: 112.34 A with the angles, 113.92 A straight; after adjustment 97.27 A and 98.53 A
 - 3\. Apply the confirmed conductor count
   Three phase conductors and the neutral counted for adjustment.
   4 current-carrying conductors

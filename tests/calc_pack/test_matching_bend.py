@@ -337,5 +337,67 @@ class FuzzFindings20261218(unittest.TestCase):
         self.assertNotIn("-0", step(r, "Existing bend's start of bend").result)
 
 
+class TouchingWalls20261223(unittest.TestCase):
+    """A zero gap worked out to -6e-15 in: the step said "none: 0.000 in into each other" while the answer said
+    the pipes clear. Within 1e-9 in of zero is zero: the walls touch, it passes, and the thin-gap warning fires."""
+
+    def test_a_single_bend_at_zero_gap_touches(self):
+        # s = 3.5/2 + 0 + 2.197/2 = 2.8485; R = 13 + 2.8485 = 15.8485, concentric: the walls touch all the way.
+        r = run(existing_centerline_radius_in=13, new_trade_size="2", side="outside", gap_in=0)
+        self.assertEqual(step(r, "Tightest wall to wall gap through the bend").result, "0.000 in: the walls touch")
+        self.assertTrue(check(r, "Pipes clear").passed)
+        self.assertEqual(r.answer["pipes clear"], 'yes, touching: 0" gap all the way around')
+        self.assertIn("Under 1/4 inch of air in the bend", " ".join(r.warnings))
+
+    def test_an_offset_at_zero_gap_touches(self):
+        # The 14 in shoe opens both bends (see the offset that does not pinch), so the tightest is the 0 on the
+        # straights.
+        r = run(angle=30, offset_depth_in=12, new_bend_radius_in=14, gap_in=0)
+        self.assertEqual(step(r, "Tightest wall to wall gap through both bends").result, "0.000 in: the walls touch")
+        self.assertTrue(check(r, "Pipes clear").passed)
+        self.assertEqual(r.answer["pipes clear"], 'yes, touching: 0" gap all the way through')
+        self.assertIn("Under 1/4 inch of air in the bends", " ".join(r.warnings))
+
+    def test_a_real_small_overlap_still_fails(self):
+        # R 330, ten 9 degree shots: each corner sags about 1.010 in, 0.010 in past the 1 in gap.
+        r = run(existing_centerline_radius_in=330)
+        self.assertFalse(check(r, "Pipes clear").passed)
+        self.assertEqual(step(r, "Tightest wall to wall gap through the bend").result, "none: 0.010 in into each other")
+        self.assertEqual(r.answer["pipes clear"], "NO, the pipes hit in the bend")
+
+
+class ThinGaps20261223(unittest.TestCase):
+    """A fresh review found the thin-gap warning only where the gap closed in the bend, and a 0.01 in gap shown as
+    0". Any passing gap under 1/4 in warns, and a gap that is not zero is never printed as 0"."""
+
+    def test_a_hundredth_held_all_the_way_is_under_a_32nd_not_0(self):
+        r = run(existing_centerline_radius_in=13, new_trade_size="2", side="outside", gap_in=0.01)
+        self.assertTrue(check(r, "Pipes clear").passed)
+        self.assertEqual(r.answer["pipes clear"], 'yes, under 1/32" all the way around')
+        self.assertIn("Under 1/4 inch of air in the bend", " ".join(r.warnings))
+
+    def test_a_sixteenth_and_an_eighth_that_hold_warn(self):
+        for gap, shown in ((0.0625, '1/16"'), (0.125, '1/8"')):
+            with self.subTest(gap=gap):
+                r = run(existing_centerline_radius_in=13, new_trade_size="2", side="outside", gap_in=gap)
+                self.assertEqual(r.answer["pipes clear"], f"yes, {shown} all the way around")
+                self.assertIn("Under 1/4 inch of air in the bend", " ".join(r.warnings))
+
+    def test_a_quarter_that_holds_does_not_warn(self):
+        r = run(existing_centerline_radius_in=13, new_trade_size="2", side="outside", gap_in=0.25)
+        self.assertEqual(r.answer["pipes clear"], 'yes, 1/4" all the way around')
+        self.assertNotIn("Under 1/4 inch of air", " ".join(r.warnings))
+
+    def test_an_offset_that_holds_an_eighth_warns(self):
+        r = run(angle=30, offset_depth_in=12, new_bend_radius_in=14, gap_in=0.125)
+        self.assertEqual(r.answer["pipes clear"], 'yes, 1/8" all the way through')
+        self.assertIn("Under 1/4 inch of air in the bends", " ".join(r.warnings))
+
+    def test_an_offset_held_at_a_hundredth_is_under_a_32nd(self):
+        r = run(angle=30, offset_depth_in=12, new_bend_radius_in=14, gap_in=0.01)
+        self.assertEqual(r.answer["pipes clear"], 'yes, under 1/32" all the way through')
+        self.assertIn("Under 1/4 inch of air in the bends", " ".join(r.warnings))
+
+
 if __name__ == "__main__":
     unittest.main()

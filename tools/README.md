@@ -23,16 +23,16 @@ Turn a load in amps or kW into kVA and find the next size up.
 
 ### 02 · Conduit fill
 
-[<img src="../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Cross-section of a 1.00 inch raceway holding five wires. Wire area 0.086 square inches over pipe area 0.785 is 11 percent, under the 40 percent limit for three or more wires.">](../knowledge/calculations/conduit-fill-study.md)
+[<img src="../docs/assets/spellbook/conduit-fill.svg" width="100%" alt="Looking into a 1-1/2 inch EMT holding four 1/0 THHN and a #6 THHN ground. 0.7927 square inches of wire in 2.036 square inches of pipe is 38.9 percent, just under the 40 percent limit.">](../knowledge/calculations/conduit-fill-study.md)
 
-Add up the wire areas, divide by the pipe, compare with the limit for that count.
+Count every wire, ground too. Add up their areas from the table, divide by the pipe's, compare with the limit for that count.
 
-**Ask your agent:** “Will four 1/0 THHN and a #6 ground fit in 2-inch EMT?”<br>
-[Learn it yourself](../knowledge/calculations/conduit-fill-study.md) · [See it drawn](../examples/visuals/building-wire.md) · `conduit-fill`
+**Ask your agent:** “Will four 1/0 THHN and a #6 ground fit in 1-1/2 inch EMT?”<br>
+[Learn it yourself](../knowledge/calculations/conduit-fill-study.md) · [Worked example](../knowledge/calculations/conduit-fill-study.md#worked-example) · [See it drawn](../examples/visuals/building-wire.md) · `conduit-fill`
 
 ### 03 · Commercial service load
 
-[<img src="../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart: the bid needs 117 A on phase A and passes the 125 A main; the addendum with 30 kW of heat needs 165 A and fails both the 125 A main and the 150 A 1/0 copper.">](../examples/calculations/northline/README.md)
+[<img src="../docs/assets/spellbook/service-load.svg" width="100%" alt="Bar chart of phase A worked two ways. The bid needs 107 A with the phase angles and 117 A added straight, under the 125 A main. The addendum with 30 kW of heat needs 149 A with the angles and 165 A added straight: over the 125 A main either way, and inside the 150 A 1/0 copper only with the angles.">](../examples/calculations/northline/README.md)
 
 Mechanical changed the heat after bid. Find out if the service you priced still works.
 
@@ -41,7 +41,7 @@ Mechanical changed the heat after bid. Find out if the service you priced still 
 
 ### 04 · Adding a motor
 
-[<img src="../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 400 V feeder, 20 A, 10 A and a new 30 A fan motor. The motor group goes from 35 A to 67.5 A and feeder demand from 60 to 82.5 kVA, over the 80 kVA allowed.">](../knowledge/calculations/commercial-addition.md)
+[<img src="../docs/assets/spellbook/adding-a-motor.svg" width="100%" alt="Three motors on a 480 V feeder: 15 hp at 21 A, 10 hp at 14 A and a new 25 hp fan at 34 A. The new fan takes the extra 25%, so the motor group goes from 40.25 A to 77.5 A and feeder demand from 120 to 151 kVA, over the 150 kVA allowed.">](../knowledge/calculations/commercial-addition.md)
 
 Add a motor to a feeder that already has motors. The biggest one sets the extra 25%.
 
@@ -50,7 +50,7 @@ Add a motor to a feeder that already has motors. The biggest one sets the extra 
 
 ### 05 · Motor start voltage dip
 
-[<img src="../docs/assets/spellbook/motor-start.svg" width="100%" alt="Voltage at the transformer drops 12 percent when the motor starts, then recovers. 600 A starting current over 250 A transformer current times 5 percent impedance is 12 percent.">](../knowledge/calculations/motor-start.md)
+[<img src="../docs/assets/spellbook/motor-start.svg" width="100%" alt="At the transformer, 600 A starting current on a 250 A transformer at 5 percent impedance. The maker's quick figure is a 12 percent dip; with the motor's current falling as the voltage falls it is at most 10.71 percent. Both are over the job's own 10 percent limit, so it does not pass this estimate. Transformer only.">](../knowledge/calculations/motor-start.md)
 
 Estimate how far the voltage sags at the transformer when a big motor starts.
 

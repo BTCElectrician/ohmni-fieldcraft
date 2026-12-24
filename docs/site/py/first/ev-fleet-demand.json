@@ -1,0 +1,217 @@
+{
+ "inputs": {
+  "phase": 3,
+  "volts": 480,
+  "charger_groups": [
+   {
+    "name": "DC fast, depot lane",
+    "count": 4,
+    "kind": "dc fast",
+    "phase": 3,
+    "volts": 480,
+    "nameplate_input_kva": 165,
+    "output_kw": 150
+   },
+   {
+    "name": "Level 2, overnight",
+    "count": 24,
+    "kind": "level 2",
+    "phase": 1,
+    "volts": 208,
+    "nameplate_input_amps": 40
+   }
+  ],
+  "other_load_amps": 30,
+  "other_load_continuous": "yes",
+  "management": {
+   "setpoint_amps": 600
+  },
+  "material": "cu",
+  "terminals_75c": "yes",
+  "energy_needed_kwh": 3600,
+  "charging_window_hours": 10
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "EV fleet and fast charging site",
+  "answer": {
+   "answer": "No management: 1600 A feeder, 884.6 kVA. Managed: 800 A feeder, 523.8 kVA",
+   "feeder, no management": "1600 A device, 4 sets of 600 kcmil copper at 75C (1,330.0 A minimum)",
+   "transformer, no management": "884.6 kVA of load, so the next standard size, 1,000 kVA (88% loaded)",
+   "feeder, managed": "800 A device, 2 sets of 600 kcmil copper at 75C (787.5 A minimum)",
+   "transformer, managed": "523.8 kVA of load, so the next standard size, 750 kVA (70% loaded)",
+   "chargers": "28 in all: 4 x DC fast, depot lane at 165,000 VA; 24 x Level 2, overnight at 8,320 VA",
+   "EV load": "1,034.0 A on the highest line in full, 600.0 A managed",
+   "demand factor": "none: without an energy management system every charger counts in full. The setpoint is the only diversity taken.",
+   "not checked": "Voltage drop, ambient and bundling (wire-derating), fault current, each charger's branch circuit (ev-branch-circuit), the utility's service rules, and harmonics from the chargers; ground-fault protection of equipment on the 1600 A feeder, no management (215.10); arc energy reduction on the 1600 A feeder, no management (240.87)."
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"EV fleet and fast charging site\">\n<title>EV fleet and fast charging site</title>\n<desc>Feeder device and transformer size, without and with an energy management system Feeder minimum on the highest line with the device over it; transformer load in kVA below. Not to scale with the transformer.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">EV fleet and fast charging site</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">Feeder device and transformer size, without and with an energy management system</text>\n<rect x=\"150.0\" y=\"219.7\" width=\"90.0\" height=\"180.3\" rx=\"0\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<rect x=\"150.0\" y=\"214.4\" width=\"90.0\" height=\"5.2\" rx=\"0\" fill=\"#8a97a5\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"130.0\" y1=\"176.8\" x2=\"260.0\" y2=\"176.8\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"6 4\"/>\n<text x=\"268.0\" y=\"181.8\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">1600 A device</text>\n<text x=\"195.0\" y=\"238.4\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"white\" text-anchor=\"middle\" font-weight=\"700\">1,330.0 A</text>\n<text x=\"195.0\" y=\"424.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">NO MANAGEMENT</text>\n<text x=\"195.0\" y=\"444.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">4 sets of 600 kcmil copper</text>\n<rect x=\"154.2\" y=\"461.0\" width=\"81.5\" height=\"25.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"195.0\" y=\"479.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">884.6 kVA</text>\n<rect x=\"450.0\" y=\"295.4\" width=\"90.0\" height=\"104.6\" rx=\"0\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<rect x=\"450.0\" y=\"290.1\" width=\"90.0\" height=\"5.2\" rx=\"0\" fill=\"#8a97a5\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"430.0\" y1=\"288.4\" x2=\"560.0\" y2=\"288.4\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"6 4\"/>\n<text x=\"568.0\" y=\"293.4\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">800 A device</text>\n<text x=\"495.0\" y=\"314.1\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"white\" text-anchor=\"middle\" font-weight=\"700\">787.5 A</text>\n<text x=\"495.0\" y=\"424.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">MANAGED</text>\n<text x=\"495.0\" y=\"444.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">2 sets of 600 kcmil copper</text>\n<rect x=\"454.2\" y=\"461.0\" width=\"81.5\" height=\"25.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"495.0\" y=\"479.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">523.8 kVA</text>\n<line x1=\"120.0\" y1=\"400.0\" x2=\"800.0\" y2=\"400.0\" stroke=\"#16283c\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>\n<rect x=\"720.0\" y=\"120.0\" width=\"12.0\" height=\"12.0\" rx=\"2\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"738.0\" y=\"130.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">chargers x 1.25</text>\n<rect x=\"720.0\" y=\"140.0\" width=\"12.0\" height=\"12.0\" rx=\"2\" fill=\"#8a97a5\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"738.0\" y=\"150.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">other load</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Feeder minimum on the highest line with the device over it; transformer load in kVA below. Not to scale with the transformer.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Energy for the night",
+    "passed": true,
+    "detail": "473.9 kVA against 360 kW needed. Covers it: 396 kVA with the charger losses at 1.10 kVA per kW, this pack's floor (no plate here shows worse). Level 2, overnight gives no output: the charger maker's efficiency and power factor have to confirm it.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "A transformer is assumed between the system and Level 2, overnight: the charger's voltage is not one of the system's. Its size, losses, protection and the conductors on its secondary are not checked here. Size it with the transformer calculator, and if there is no transformer, give the volts the charger actually runs at.",
+   "The 1600 A feeder, no management: on a solidly grounded wye system (480Y/277 V) a disconnect of 1000 A or more needs ground-fault protection of equipment (believed to match 215.10; check your book). Not checked here.",
+   "The 1600 A feeder, no management: a circuit breaker with a trip setting of 1200 A or more needs arc energy reduction, such as a maintenance switch or zone interlocking (believed to match 240.87; check your book). Not checked here.",
+   "No demand factor was taken. Fleet charging runs many chargers at full output for hours together, and without an energy management system the code counts each one in full.",
+   "The transformer is sized to the load the way the transformer tools size it. Hours of charging at full output keep it hot: ask the engineer and the utility what margin to carry, and whether the chargers' harmonics call for a K-rated unit.",
+   "The feeder and transformer take the setpoint as the chargers alone, with the other load added on top. If the energy management system watches the whole feeder, that counts the other load twice, the safe side for sizing. The energy check takes it the other way, the setpoint watching the whole feeder so the chargers get only what the other load leaves, the safe side for charging. Ask which it watches.",
+   "An energy management system used to size the feeder has to be the kind the code accepts (625.42(A), 750.30, 220.70, NEC 2023), with a setpoint only qualified people can raise. Put the setpoint on the drawings.",
+   "The energy check uses average power, the kWh over the hours, as if every vehicle is plugged in the whole time and charges at an even rate with no taper near full. Vehicles that come in late, leave early or slow down near full need more than this.",
+   "Every EV code value here is from memory and unverified: section numbers, the 1.25 and the 7,200 VA are believed to match your book. Check them."
+  ],
+  "steps": [
+   {
+    "label": "Which code this run uses",
+    "formula": "the tables of the NEC edition the job is on (2017 or 2023 keyed here)",
+    "substitution": "NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); an automatic load management system sets the EV load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.; NEC 2020: as 2017, plus a restricted-access amp setting on fixed-in-place equipment may set the load (625.42). This pack keys no 2020 tables: a 2020 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds.; NEC 2023: 220.57 counts each charger at the larger of 7,200 VA or its nameplate in a feeder or service calculation; 625.42(A) lets an energy management system meeting 750.30 set the EV load, and 220.70 lets its setpoint stand as one value; 625.42(B) keeps the adjustable setting. 625.40 asks a circuit of its own only over 16 A or 120 V, with an exception for chargers sharing a circuit under management.; NEC 2026: not keyed in this pack. Like 2020, a 2026 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds until the rule is checked in the 2026 book.",
+    "result": "NEC 2023 tables"
+   },
+   {
+    "label": "DC fast, depot lane: the charger",
+    "formula": "as you gave it",
+    "substitution": "4 x dc fast, three-phase, 480 V",
+    "result": "165 kVA"
+   },
+   {
+    "label": "DC fast, depot lane: input against output",
+    "formula": "input kVA / output kW, over 1 by the charger's losses",
+    "substitution": "165 / 150",
+    "result": "1.100"
+   },
+   {
+    "label": "DC fast, depot lane: each charger's input",
+    "formula": "the input current off the plate",
+    "substitution": "165 kVA",
+    "result": "198.46 A"
+   },
+   {
+    "label": "DC fast, depot lane: each charger: counted in the feeder or service",
+    "formula": "the larger of 7,200 VA or the nameplate (220.57, NEC 2023)",
+    "substitution": "larger of 7,200 and 165,000",
+    "result": "165,000 VA"
+   },
+   {
+    "label": "DC fast, depot lane: where it sits",
+    "formula": "on the feeder's lines",
+    "substitution": "480 V three-phase, balanced on a 480 V three-phase system",
+    "result": "3ph"
+   },
+   {
+    "label": "Level 2, overnight: the charger",
+    "formula": "as you gave it",
+    "substitution": "24 x level 2, single-phase, 208 V",
+    "result": "40 A input x 208 V"
+   },
+   {
+    "label": "Level 2, overnight: each charger's input",
+    "formula": "the input current off the plate",
+    "substitution": "",
+    "result": "40 A"
+   },
+   {
+    "label": "Level 2, overnight: each charger: counted in the feeder or service",
+    "formula": "the larger of 7,200 VA or the nameplate (220.57, NEC 2023)",
+    "substitution": "larger of 7,200 and 8,320",
+    "result": "8,320 VA"
+   },
+   {
+    "label": "Level 2, overnight: where it sits",
+    "formula": "on the feeder's lines",
+    "substitution": "208 V across two lines, through a transformer on a 480 V three-phase system (the transformer is assumed and not checked; its losses are not counted)",
+    "result": "llx"
+   },
+   {
+    "label": "EV load, no management",
+    "formula": "every charger in full (no demand factor without an energy management system), single-phase ones spread over the lines, currents added as phasors; the highest line",
+    "substitution": "line to line VA on AB, BC, CA: 66,560, 66,560, 66,560; three-phase VA: 660,000; through a single-phase transformer, lines A, B, C: 1,034, 1,034, 1,034 A; through a delta-wye transformer: 1,034, 1,034, 1,034 A; the higher is kept, since the transformer is not known",
+    "result": "1,034.0 A"
+   },
+   {
+    "label": "EV load, managed",
+    "formula": "the energy management system's setpoint stands as the EV load (625.42(A), 750.30, 220.70, NEC 2023)",
+    "substitution": "600 A as given",
+    "result": "600.0 A"
+   },
+   {
+    "label": "Feeder, no management: least device and wire ampacity",
+    "formula": "1.25 x the continuous load + the rest (215.2(A)(1), 215.3)",
+    "substitution": "1.25 x 1,064.0 + 0.0",
+    "result": "1,330.0 A"
+   },
+   {
+    "label": "Feeder, no management: device and wire",
+    "formula": "next standard device; the smallest wire at the terminal column that carries the minimum and that the device protects (240.4(B)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)",
+    "substitution": "1,330.0 A; 4 sets of 600 kcmil copper carries 1,680 A at 75C",
+    "result": "1600 A, 4 sets of 600 kcmil copper"
+   },
+   {
+    "label": "Feeder, no management: a bigger size",
+    "formula": "a size over the limit would do it in fewer sets",
+    "substitution": "over 600 kcmil",
+    "result": "3 sets of 1000 kcmil copper, if you allow it with largest_wire_size"
+   },
+   {
+    "label": "Transformer, no management: the load",
+    "formula": "1.732 x V x the highest line current / 1000",
+    "substitution": "1.732 x 480 x 1,064.0 / 1000",
+    "result": "884.6 kVA"
+   },
+   {
+    "label": "Transformer, no management: next standard size",
+    "formula": "the first size in the list at or over the load",
+    "substitution": "884.6 kVA",
+    "result": "1,000 kVA, 88% loaded"
+   },
+   {
+    "label": "Feeder, managed: least device and wire ampacity",
+    "formula": "1.25 x the continuous load + the rest (215.2(A)(1), 215.3)",
+    "substitution": "1.25 x 630.0 + 0.0",
+    "result": "787.5 A"
+   },
+   {
+    "label": "Feeder, managed: device and wire",
+    "formula": "next standard device; the smallest wire at the terminal column that carries the minimum and that the device protects (240.4(B)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)",
+    "substitution": "787.5 A; 2 sets of 600 kcmil copper carries 840 A at 75C",
+    "result": "800 A, 2 sets of 600 kcmil copper"
+   },
+   {
+    "label": "Transformer, managed: the load",
+    "formula": "1.732 x V x the highest line current / 1000",
+    "substitution": "1.732 x 480 x 630.0 / 1000",
+    "result": "523.8 kVA"
+   },
+   {
+    "label": "Transformer, managed: next standard size",
+    "formula": "the first size in the list at or over the load",
+    "substitution": "523.8 kVA",
+    "result": "750 kVA, 70% loaded"
+   },
+   {
+    "label": "Average power the fleet needs",
+    "formula": "kWh into the vehicles / hours on the chargers",
+    "substitution": "3,600 / 10",
+    "result": "360 kW"
+   },
+   {
+    "label": "What the chargers can take",
+    "formula": "the chargers in full at their own input, cut back in proportion to (setpoint - other load) / the chargers' highest line in full: the setpoint taken as watching the whole feeder, so the other load comes out of it (the safe side for energy)",
+    "substitution": "859.7 x (600.0 - 30.0) / 1,034.0",
+    "result": "473.9 kVA"
+   },
+   {
+    "label": "Line kVA per kW into the vehicles",
+    "formula": "the larger of this pack's floor and the worst input kVA / output kW among the groups that give an output, never under the floor; a group with no output given rests on the floor, and the charger maker's efficiency and power factor have to confirm it",
+    "substitution": "floor 1.10; DC fast, depot lane 1.100; Level 2, overnight: no output given",
+    "result": "1.10"
+   }
+  ],
+  "worksheet": "EV fleet and fast charging site\n===============================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  answer: No management: 1600 A feeder, 884.6 kVA. Managed: 800 A feeder, 523.8 kVA\n  feeder, no management: 1600 A device, 4 sets of 600 kcmil copper at 75C (1,330.0 A minimum)\n  transformer, no management: 884.6 kVA of load, so the next standard size, 1,000 kVA (88% loaded)\n  feeder, managed: 800 A device, 2 sets of 600 kcmil copper at 75C (787.5 A minimum)\n  transformer, managed: 523.8 kVA of load, so the next standard size, 750 kVA (70% loaded)\n  chargers: 28 in all: 4 x DC fast, depot lane at 165,000 VA; 24 x Level 2, overnight at 8,320 VA\n  EV load: 1,034.0 A on the highest line in full, 600.0 A managed\n  demand factor: none: without an energy management system every charger counts in full. The setpoint is the only diversity taken.\n  not checked: Voltage drop, ambient and bundling (wire-derating), fault current, each charger's branch circuit (ev-branch-circuit), the utility's service rules, and harmonics from the chargers; ground-fault protection of equipment on the 1600 A feeder, no management (215.10); arc energy reduction on the 1600 A feeder, no management (240.87).\n\nWhat to confirm on this job\n  - EV charging articles of the job's NEC. Check each value in the edition the job is on: 625.40, 625.41, 625.42, 625.43, 625.44, 625.54, 625.22, and in NEC 2023 also 220.57, 220.70 and 750.30. Ask the city or state for amendments and the utility for its rules on added load. (ev_continuous_load, ev_load_management, ev_evse_load_minimum_va)\n  - Transformer catalog and listing. Match the catalog kVA or K-factor to the selected model and voltage. (transformer_kva_standard)\n  - Wire sizes the EV tools pick. Not a code value. Fieldcraft picks common sizes, up to 600 kcmil unless the job allows bigger, in parallel sets where one wire will not do. Check that the gear's lugs take the size and the number of wires. (ev_common_wire_sizes)\n  - Large service and feeder disconnects. Check 230.95 and 215.10 (ground-fault protection of equipment) and 240.87 (arc energy reduction) in the edition the job is on, where a service or feeder device reaches 1000 A or 1200 A. (ev_large_device_rules)\n  - Charger and fleet data. Read the input line off the charger's plate or spec sheet, and the charger maker's efficiency and power factor for a fleet's energy check. (ev_fleet_energy)\n\nChecks\n  [PASS] Energy for the night. 473.9 kVA against 360 kW needed. Covers it: 396 kVA with the charger losses at 1.10 kVA per kW, this pack's floor (no plate here shows worse). Level 2, overnight gives no output: the charger maker's efficiency and power factor have to confirm it.\n\nWatch for\n  - A transformer is assumed between the system and Level 2, overnight: the charger's voltage is not one of the system's. Its size, losses, protection and the conductors on its secondary are not checked here. Size it with the transformer calculator, and if there is no transformer, give the volts the charger actually runs at.\n  - The 1600 A feeder, no management: on a solidly grounded wye system (480Y/277 V) a disconnect of 1000 A or more needs ground-fault protection of equipment (believed to match 215.10; check your book). Not checked here.\n  - The 1600 A feeder, no management: a circuit breaker with a trip setting of 1200 A or more needs arc energy reduction, such as a maintenance switch or zone interlocking (believed to match 240.87; check your book). Not checked here.\n  - No demand factor was taken. Fleet charging runs many chargers at full output for hours together, and without an energy management system the code counts each one in full.\n  - The transformer is sized to the load the way the transformer tools size it. Hours of charging at full output keep it hot: ask the engineer and the utility what margin to carry, and whether the chargers' harmonics call for a K-rated unit.\n  - The feeder and transformer take the setpoint as the chargers alone, with the other load added on top. If the energy management system watches the whole feeder, that counts the other load twice, the safe side for sizing. The energy check takes it the other way, the setpoint watching the whole feeder so the chargers get only what the other load leaves, the safe side for charging. Ask which it watches.\n  - An energy management system used to size the feeder has to be the kind the code accepts (625.42(A), 750.30, 220.70, NEC 2023), with a setpoint only qualified people can raise. Put the setpoint on the drawings.\n  - The energy check uses average power, the kWh over the hours, as if every vehicle is plugged in the whole time and charges at an even rate with no taper near full. Vehicles that come in late, leave early or slow down near full need more than this.\n  - Every EV code value here is from memory and unverified: section numbers, the 1.25 and the 7,200 VA are believed to match your book. Check them.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: continuous_load_factor, standard_ocpd, ampacity_cu, terminal_temperature_rule\n\nWhat you gave me\n  phase: 3\n  volts: 480\n  charger_groups: [{'name': 'DC fast, depot lane', 'count': 4, 'kind': 'dc fast', 'phase': 3, 'volts': 480, 'nameplate_input_kva': 165, 'output_kw': 150}, {'name': 'Level 2, overnight', 'count': 24, 'kind': 'level 2', 'phase': 1, 'volts': 208, 'nameplate_input_amps': 40}]\n  other_load_amps: 30\n  other_load_continuous: yes\n  management: {'setpoint_amps': 600}\n  material: cu\n  terminals_75c: yes\n  energy_needed_kwh: 3600\n  charging_window_hours: 10\n\nThe work\n  1. Which code this run uses\n     the tables of the NEC edition the job is on (2017 or 2023 keyed here)\n     NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); an automatic load management system sets the EV load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.; NEC 2020: as 2017, plus a restricted-access amp setting on fixed-in-place equipment may set the load (625.42). This pack keys no 2020 tables: a 2020 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds.; NEC 2023: 220.57 counts each charger at the larger of 7,200 VA or its nameplate in a feeder or service calculation; 625.42(A) lets an energy management system meeting 750.30 set the EV load, and 220.70 lets its setpoint stand as one value; 625.42(B) keeps the adjustable setting. 625.40 asks a circuit of its own only over 16 A or 120 V, with an exception for chargers sharing a circuit under management.; NEC 2026: not keyed in this pack. Like 2020, a 2026 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds until the rule is checked in the 2026 book.\n     = NEC 2023 tables\n  2. DC fast, depot lane: the charger\n     as you gave it\n     4 x dc fast, three-phase, 480 V\n     = 165 kVA\n  3. DC fast, depot lane: input against output\n     input kVA / output kW, over 1 by the charger's losses\n     165 / 150\n     = 1.100\n  4. DC fast, depot lane: each charger's input\n     the input current off the plate\n     165 kVA\n     = 198.46 A\n  5. DC fast, depot lane: each charger: counted in the feeder or service\n     the larger of 7,200 VA or the nameplate (220.57, NEC 2023)\n     larger of 7,200 and 165,000\n     = 165,000 VA\n  6. DC fast, depot lane: where it sits\n     on the feeder's lines\n     480 V three-phase, balanced on a 480 V three-phase system\n     = 3ph\n  7. Level 2, overnight: the charger\n     as you gave it\n     24 x level 2, single-phase, 208 V\n     = 40 A input x 208 V\n  8. Level 2, overnight: each charger's input\n     the input current off the plate\n     = 40 A\n  9. Level 2, overnight: each charger: counted in the feeder or service\n     the larger of 7,200 VA or the nameplate (220.57, NEC 2023)\n     larger of 7,200 and 8,320\n     = 8,320 VA\n  10. Level 2, overnight: where it sits\n     on the feeder's lines\n     208 V across two lines, through a transformer on a 480 V three-phase system (the transformer is assumed and not checked; its losses are not counted)\n     = llx\n  11. EV load, no management\n     every charger in full (no demand factor without an energy management system), single-phase ones spread over the lines, currents added as phasors; the highest line\n     line to line VA on AB, BC, CA: 66,560, 66,560, 66,560; three-phase VA: 660,000; through a single-phase transformer, lines A, B, C: 1,034, 1,034, 1,034 A; through a delta-wye transformer: 1,034, 1,034, 1,034 A; the higher is kept, since the transformer is not known\n     = 1,034.0 A\n  12. EV load, managed\n     the energy management system's setpoint stands as the EV load (625.42(A), 750.30, 220.70, NEC 2023)\n     600 A as given\n     = 600.0 A\n  13. Feeder, no management: least device and wire ampacity\n     1.25 x the continuous load + the rest (215.2(A)(1), 215.3)\n     1.25 x 1,064.0 + 0.0\n     = 1,330.0 A\n  14. Feeder, no management: device and wire\n     next standard device; the smallest wire at the terminal column that carries the minimum and that the device protects (240.4(B)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)\n     1,330.0 A; 4 sets of 600 kcmil copper carries 1,680 A at 75C\n     = 1600 A, 4 sets of 600 kcmil copper\n  15. Feeder, no management: a bigger size\n     a size over the limit would do it in fewer sets\n     over 600 kcmil\n     = 3 sets of 1000 kcmil copper, if you allow it with largest_wire_size\n  16. Transformer, no management: the load\n     1.732 x V x the highest line current / 1000\n     1.732 x 480 x 1,064.0 / 1000\n     = 884.6 kVA\n  17. Transformer, no management: next standard size\n     the first size in the list at or over the load\n     884.6 kVA\n     = 1,000 kVA, 88% loaded\n  18. Feeder, managed: least device and wire ampacity\n     1.25 x the continuous load + the rest (215.2(A)(1), 215.3)\n     1.25 x 630.0 + 0.0\n     = 787.5 A\n  19. Feeder, managed: device and wire\n     next standard device; the smallest wire at the terminal column that carries the minimum and that the device protects (240.4(B)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)\n     787.5 A; 2 sets of 600 kcmil copper carries 840 A at 75C\n     = 800 A, 2 sets of 600 kcmil copper\n  20. Transformer, managed: the load\n     1.732 x V x the highest line current / 1000\n     1.732 x 480 x 630.0 / 1000\n     = 523.8 kVA\n  21. Transformer, managed: next standard size\n     the first size in the list at or over the load\n     523.8 kVA\n     = 750 kVA, 70% loaded\n  22. Average power the fleet needs\n     kWh into the vehicles / hours on the chargers\n     3,600 / 10\n     = 360 kW\n  23. What the chargers can take\n     the chargers in full at their own input, cut back in proportion to (setpoint - other load) / the chargers' highest line in full: the setpoint taken as watching the whole feeder, so the other load comes out of it (the safe side for energy)\n     859.7 x (600.0 - 30.0) / 1,034.0\n     = 473.9 kVA\n  24. Line kVA per kW into the vehicles\n     the larger of this pack's floor and the worst input kVA / output kW among the groups that give an output, never under the floor; a group with no output given rests on the floor, and the charger maker's efficiency and power factor have to confirm it\n     floor 1.10; DC fast, depot lane 1.100; Level 2, overnight: no output given\n     = 1.10\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

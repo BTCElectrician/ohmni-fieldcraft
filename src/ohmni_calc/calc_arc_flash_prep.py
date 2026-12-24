@@ -6,7 +6,7 @@ import re
 from datetime import date
 
 from . import svg, tables
-from .core import Result, fmt, line_to_line, need, phase_of, register
+from .core import Result, fmt, line_to_line, need, phase_of, register, article
 
 tables.TABLES.setdefault("arc_flash_model_range", {
     "basis": "rule",
@@ -342,7 +342,7 @@ def arc_flash_prep(inputs: dict) -> Result:
             return abs(a - b) <= max(0.001, 0.01 * max(a, b)) + 1e-12
         if not agree(from_cyc, sec):
             other = 50.0 if hz == 60.0 else 60.0
-            hint = (f" They would agree on a {fmt(other, 0)} hertz system ({fmt(cyc)} / {fmt(other, 0)} = "
+            hint = (f" They would agree on {article(fmt(other, 0))} hertz system ({fmt(cyc)} / {fmt(other, 0)} = "
                     f"{_sec(cyc / other)} s): if that is this system, give frequency_hz {fmt(other, 0)}."
                     if agree(cyc / other, sec) else "")
             raise ValueError(f"Clearing time was given two ways that do not agree: {fmt(cyc)} cycles is "

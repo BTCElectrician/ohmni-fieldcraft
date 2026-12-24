@@ -1,0 +1,240 @@
+{
+ "inputs": {
+  "phase": 3,
+  "three_phase_source": "single_grounded_wye",
+  "transformer_kva": 300,
+  "secondary_volts": 208,
+  "percent_impedance": 3.5,
+  "main_amps": 1000,
+  "terminals_name": "MSB",
+  "terminals_rating": 42000,
+  "terminals_device_type": "molded case",
+  "segments": [
+   {
+    "name": "Panel LA",
+    "length_ft": 40,
+    "material": "copper",
+    "size": "3/0",
+    "conduit": "EMT",
+    "sets": 1,
+    "interrupting_rating": 10000,
+    "device_type": "molded case"
+   }
+  ],
+  "motors_hp": [
+   10,
+   7.5
+  ]
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Available fault current",
+  "answer": {
+   "result": "Panel LA is over the interrupting rating. 2 of 2 points checked against a rating. Worked for one source only.",
+   "fault current at MSB, three-phase bolted, high figure": "26,655 A",
+   "fault current at MSB, three-phase bolted, lower figure": "23,792 A",
+   "fault current at MSB, line-to-ground, high figure, used for the check": "28,047 A",
+   "fault current at MSB, line-to-ground, lower figure": "23,792 A",
+   "fault that governs at MSB": "line-to-ground",
+   "duty checked at MSB": "28,047 A (line-to-ground high figure, X/R 4.00 at or under the test value, no factor) against 42,000 A, 67%",
+   "fault current at Panel LA, three-phase bolted, high figure": "16,245 A",
+   "fault current at Panel LA, three-phase bolted, lower figure": "14,574 A",
+   "fault current at Panel LA, line-to-ground, high figure, used for the check": "16,726 A",
+   "fault current at Panel LA, line-to-ground, lower figure": "14,574 A",
+   "fault that governs at Panel LA": "line-to-ground",
+   "duty checked at Panel LA": "16,726 A (line-to-ground high figure, X/R 1.70 at or under the test value, no factor) against 10,000 A, 167%, FAIL; Panel LA, fed from MSB",
+   "points checked against a rating": "2 of 2",
+   "over their rating": "Panel LA",
+   "marginal, engineer to confirm": "none",
+   "failed checks": "Panel LA: 16,726 A line-to-ground high figure against a 10,000 A interrupting rating",
+   "what leaned high": "the impedance taken 10 percent low (3.5 x 0.9), the wire cold at 25 C, the motors feeding 220 A in at every point, no utility figure, so an infinite bus, and line to ground worked as a grounded wye",
+   "not counted": "worked for one source only: a closed tie, a second transformer in parallel, or a generator that can run in parallel needs its own study. Voltage is taken at nominal. A service running 5 percent high can increase duty beyond the study estimate; a current-limiting fuse upstream and the primary feeder's own impedance not counted; a wye-wye bank with a delta tertiary not covered",
+   "feeder lengths": "one-way, from the board above; read every length back digit by digit",
+   "transformer full-load amps": "832.7 A, three-phase, main 1,000 A",
+   "motor load counted": "55 A x 4, at full value at every point"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Available fault current\">\n<title>Available fault current</title>\n<desc>300 kVA, 208 V three-phase, 3.5% Z nameplate, X/R 4, main 1,000 A, infinite bus Bolted fault, high figure for the checks, one source. Lengths one-way. Not an arc-flash study.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Available fault current</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">300 kVA, 208 V three-phase, 3.5% Z nameplate, X/R 4, main 1,000 A, infinite bus</text>\n<text x=\"28.0\" y=\"86.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">High figure: Z 3.5% x 0.9, 25 C wire, motors 220 A at every point. Tag: high figure. Bar: duty.</text>\n<circle cx=\"230.0\" cy=\"112.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<circle cx=\"230.0\" cy=\"132.0\" r=\"12.0\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"256.0\" y=\"118.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">300 kVA transformer</text>\n<text x=\"256.0\" y=\"136.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">FLA 833 A</text>\n<line x1=\"230.0\" y1=\"144.0\" x2=\"230.0\" y2=\"310.0\" stroke=\"#16283c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n<rect x=\"470.0\" y=\"106.0\" width=\"290.4\" height=\"26.0\" rx=\"5\" fill=\"#fef3f2\" stroke=\"#b42318\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"615.2\" y=\"125.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#b42318\" text-anchor=\"middle\" font-weight=\"600\">FAIL  1 over rating, 2 of 2 checked</text>\n<text x=\"470.0\" y=\"164.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"600\">Duty against the gear rating (dashed line is 85%)</text>\n<text x=\"172.0\" y=\"203.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"700\">MSB</text>\n<text x=\"172.0\" y=\"220.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\" font-weight=\"400\">L-G governs</text>\n<line x1=\"185.0\" y1=\"198.0\" x2=\"275.0\" y2=\"198.0\" stroke=\"#16283c\" stroke-width=\"5\" stroke-linecap=\"butt\"/>\n<rect x=\"300.0\" y=\"186.0\" width=\"78.7\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"339.4\" y=\"205.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">28,047 A</text>\n<rect x=\"470.0\" y=\"191.0\" width=\"250.0\" height=\"14.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"470.0\" y=\"191.0\" width=\"154.6\" height=\"14.0\" rx=\"4\" fill=\"#067647\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"701.5\" y1=\"185.0\" x2=\"701.5\" y2=\"211.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<line x1=\"666.8\" y1=\"187.0\" x2=\"666.8\" y2=\"209.0\" stroke=\"#16283c\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-dasharray=\"3 2\"/>\n<text x=\"732.0\" y=\"203.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"600\">rated 42.0 kA</text>\n<text x=\"732.0\" y=\"224.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">X/R 4.0</text>\n<text x=\"470.0\" y=\"224.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">lower 23,792 A</text>\n<text x=\"172.0\" y=\"315.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#b42318\" text-anchor=\"end\" font-weight=\"700\">Panel LA</text>\n<text x=\"172.0\" y=\"332.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\" font-weight=\"400\">L-G governs</text>\n<line x1=\"185.0\" y1=\"310.0\" x2=\"275.0\" y2=\"310.0\" stroke=\"#b42318\" stroke-width=\"5\" stroke-linecap=\"butt\"/>\n<rect x=\"300.0\" y=\"298.0\" width=\"78.7\" height=\"26.0\" rx=\"5\" fill=\"#fef3f2\" stroke=\"#b42318\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"339.4\" y=\"317.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">16,726 A</text>\n<rect x=\"470.0\" y=\"303.0\" width=\"250.0\" height=\"14.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"470.0\" y=\"303.0\" width=\"92.2\" height=\"14.0\" rx=\"4\" fill=\"#b42318\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<line x1=\"525.1\" y1=\"297.0\" x2=\"525.1\" y2=\"323.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<line x1=\"516.8\" y1=\"299.0\" x2=\"516.8\" y2=\"321.0\" stroke=\"#16283c\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-dasharray=\"3 2\"/>\n<text x=\"732.0\" y=\"315.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#b42318\" text-anchor=\"start\" font-weight=\"600\">OVER 10.0 kA</text>\n<text x=\"732.0\" y=\"336.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">X/R 1.7</text>\n<text x=\"470.0\" y=\"336.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">lower 14,574 A</text>\n<text x=\"244.0\" y=\"258.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11.5\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"600\">40 ft, 3/0 Cu, steel</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Bolted fault, high figure for the checks, one source. Lengths one-way. Not an arc-flash study.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "MSB: 28,047 A line-to-ground high figure against a 42,000 A interrupting rating",
+    "passed": true,
+    "detail": "67 percent of the rating, at or under the 85 percent line.",
+    "state": "pass"
+   },
+   {
+    "name": "Panel LA: 16,726 A line-to-ground high figure against a 10,000 A interrupting rating",
+    "passed": false,
+    "detail": "Over the rating (167 percent). That gear cannot be counted on to clear this fault. Higher-rated gear, a listed series rating, or a current-limiting device upstream has to be looked at by the engineer.",
+    "state": "fail"
+   }
+  ],
+  "warnings": [
+   "The high figure is the one every interrupting check uses. It leans high on purpose: the impedance taken 10 percent low (3.5 x 0.9), the wire cold at 25 C, the motors feeding 220 A in at every point, no utility figure, so an infinite bus, and line to ground worked as a grounded wye. The lower figure is the nameplate impedance, warm wire at 75 C, and no motors, on an infinite bus. It is not the lowest the fault can be. A real utility, impedance at the top of its tolerance, and the arc itself all pull it lower. For arc flash the engineer needs both figures.",
+   "Not counted here: worked for one source only: a closed tie, a second transformer in parallel, or a generator that can run in parallel needs its own study. Voltage is taken at nominal. A service running 5 percent high can increase duty beyond the study estimate; a current-limiting fuse upstream and the primary feeder's own impedance not counted; a wye-wye bank with a delta tertiary not covered.",
+   "Feeder length and wire size lower the figure, and nothing here can check them. Read every length and every wire size back digit by digit.",
+   "Line to ground is worked at every point as a grounded wye: I_LG = 3 x Vln / |2 x Z1 + Z0|, with the transformer's zero-sequence at 0.85 of its impedance for the high figure and the feeder's equal to its positive-sequence. Delta and bank sources are outside the model. An unbalanced fault governed at: MSB, Panel LA.",
+   "I read the transformer as 300 kVA, 832.7 A full-load at 208 V three-phase, with a 1,000 A main. Read the kVA and the impedance back digit by digit. A bank of three entered as one unit puts every figure about three times low, and a dropped zero ten.",
+   "This is not an arc-flash study and gives no PPE level. A lower fault can mean a slower trip and more energy. Run arc-flash-prep to gather what the engineer needs."
+  ],
+  "steps": [
+   {
+    "label": "Transformer full-load amps, three-phase",
+    "formula": "FLA = kVA x 1000 / (V x 1.732)",
+    "substitution": "300 x 1000 / (208 x 1.732)",
+    "result": "832.7 A"
+   },
+   {
+    "label": "Main against the transformer (the kVA doubt)",
+    "formula": "main amps / transformer full-load; over 2.5 times every check is MARGINAL at best unless the secondary letter and nameplate impedance rule out a three-times bank under the utility floor. The study refuses a ratio over 10.",
+    "substitution": "1,000 / 832.7",
+    "result": "1.2 times"
+   },
+   {
+    "label": "Transformer X/R",
+    "formula": "assumed by size for this study. Confirm X/R from the transformer test report",
+    "substitution": "over 75 through 300 kVA",
+    "result": "4"
+   },
+   {
+    "label": "Impedance for the high figure",
+    "formula": "nameplate x 0.9: always taken 10 percent low, the side that gives more fault current",
+    "substitution": "3.5 x 0.9",
+    "result": "3.1500%"
+   },
+   {
+    "label": "Impedance against the line for its phase (the impedance doubt)",
+    "formula": "over 8 percent on three-phase is in doubt: a slipped decimal cuts the transformer-only infinite-bus current tenfold (this pack's own line)",
+    "substitution": "3.5 against 8",
+    "result": "at or under"
+   },
+   {
+    "label": "Secondary worked as a grounded wye",
+    "formula": "the line-to-ground fault of a grounded wye is worked at every point. Delta secondaries and banks require a separate study.",
+    "substitution": "",
+    "result": "single grounded wye supplied"
+   },
+   {
+    "label": "Lower figure at the terminals, nameplate impedance, infinite bus",
+    "formula": "Isc = FLA / (Z% / 100)",
+    "substitution": "832.7 / (3.5 / 100)",
+    "result": "23,792 A"
+   },
+   {
+    "label": "High figure at the terminals from the transformer, infinite bus",
+    "formula": "Isc = FLA / (Z% / 100)",
+    "substitution": "832.7 / (3.1500 / 100)",
+    "result": "26,435 A"
+   },
+   {
+    "label": "Transformer impedance in ohms (one conductor to neutral)",
+    "formula": "Z = Vbase / Isc, R = Z / square root of (1 + X/R squared), X = R x X/R",
+    "substitution": "(208 / 1.732) / 23,792 and (208 / 1.732) / 26,435, X/R 4",
+    "result": "lower R 0.001224, X 0.004897; high R 0.001102, X 0.004407 ohms"
+   },
+   {
+    "label": "Utility (none given)",
+    "formula": "primary taken as an infinite bus: no utility impedance, the most fault current this transformer can deliver",
+    "substitution": "",
+    "result": "0 ohms"
+   },
+   {
+    "label": "Motors on the transformer, from horsepower",
+    "formula": "full-load amps from the three-phase motor table, 208 V column, added up",
+    "substitution": "10 hp 30.8 A + 7.5 hp 24.2 A",
+    "result": "55 A"
+   },
+   {
+    "label": "Motor contribution, added at full value at every point (not reduced by the feeders)",
+    "formula": "motors = multiplier x motor full-load amps",
+    "substitution": "4 x 55",
+    "result": "220 A"
+   },
+   {
+    "label": "Zero-sequence at the terminals, for line to ground",
+    "formula": "Z0 = k x transformer impedance; the utility's zero-sequence is left out, an upper bound",
+    "substitution": "high: 0.85 x (R 0.001102, X 0.004407); lower: 1 x (R 0.001224, X 0.004897)",
+    "result": "high R 0.000937, X 0.003746; lower R 0.001224, X 0.004897 ohms"
+   },
+   {
+    "label": "Fault current at MSB, three-phase",
+    "formula": "Isc = Vbase / square root of (R total squared + X total squared); the high figure adds the motors",
+    "substitution": "lower: (208 / 1.732) / square root of (0.001224^2 + 0.004897^2); high: (208 / 1.732) / square root of (0.001102^2 + 0.004407^2) + 220",
+    "result": "lower 23,792 A, high 26,655 A"
+   },
+   {
+    "label": "Line-to-ground fault at MSB",
+    "formula": "I_LG = 3 x Vln / |2 x Z1 + Z0|, Z1 = source + feeders, Z0 = k x transformer + feeders; high adds motors",
+    "substitution": "lower: 3 x (208 / 1.732) / square root of (0.003673^2 + 0.014690^2); high: 3 x (208 / 1.732) / square root of (0.003140^2 + 0.012560^2) + 220",
+    "result": "lower 23,792 A, high 28,047 A"
+   },
+   {
+    "label": "X/R and duty at MSB, three-phase, against the test X/R (molded case, over 20 kA)",
+    "formula": "X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF",
+    "substitution": "X/R 4.00 against 4.9; 26,655 x 1.000",
+    "result": "MF 1.000 (at or under the test value, no factor), duty 26,655 A"
+   },
+   {
+    "label": "X/R and duty at MSB, line-to-ground, against the test X/R (molded case, over 20 kA)",
+    "formula": "X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF",
+    "substitution": "X/R 4.00 against 4.9; 28,047 x 1.000",
+    "result": "MF 1.000 (at or under the test value, no factor), duty 28,047 A"
+   },
+   {
+    "label": "Largest duty at MSB",
+    "formula": "the check uses the largest duty: each fault's high figure times its own multiplying factor; a bound is kept apart from the worked faults",
+    "substitution": "three-phase 26,655 A against line-to-ground 28,047 A",
+    "result": "line-to-ground governs, duty 28,047 A"
+   },
+   {
+    "label": "Feeder to Panel LA against the transformer (the kVA doubt)",
+    "formula": "75 C ampacity x sets / transformer full-load; over 5 times every check is MARGINAL at best unless a secondary letter was given, over 10 is refused (this pack's own lines)",
+    "substitution": "200 x 1 / 832.7",
+    "result": "0.2 times"
+   },
+   {
+    "label": "Raceway for the feeder to Panel LA",
+    "formula": "\"EMT\" is steel raceway, so the steel column",
+    "substitution": "steel: R 0.079, X 0.052 per 1000 ft",
+    "result": "steel column for the fault"
+   },
+   {
+    "label": "Feeder to Panel LA: 40 ft one way, 3/0 Cu, steel column",
+    "formula": "R = R per 1000 ft x L / 1000 / sets, R at 75 C for the lower figure and 25 C for the high one; X the same way. Length and wire size lower the figure and nothing here can check them: read them back",
+    "substitution": "R75 0.079 x 40 / 1000 / 1, R25 0.0662 x 40 / 1000 / 1, X 0.052 x 40 / 1000 / 1",
+    "result": "R75 0.003160, R25 0.002649, X 0.002080 ohms"
+   },
+   {
+    "label": "Fault current at Panel LA, fed from MSB",
+    "formula": "Isc = Vbase / square root of (R total squared + X total squared); the high figure adds the motors",
+    "substitution": "lower: (208 / 1.732) / square root of (0.004384^2 + 0.006977^2); high: (208 / 1.732) / square root of (0.003751^2 + 0.006487^2) + 220",
+    "result": "lower 14,574 A, high 16,245 A"
+   },
+   {
+    "label": "Line-to-ground fault at Panel LA",
+    "formula": "I_LG = 3 x Vln / |2 x Z1 + Z0|, Z1 = source + feeders, Z0 = k x transformer + feeders; high adds motors",
+    "substitution": "lower: 3 x (208 / 1.732) / square root of (0.013153^2 + 0.020930^2); high: 3 x (208 / 1.732) / square root of (0.011089^2 + 0.018800^2) + 220",
+    "result": "lower 14,574 A, high 16,726 A"
+   },
+   {
+    "label": "X/R and duty at Panel LA, three-phase, against the test X/R (molded case, 10 kA and under)",
+    "formula": "X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF",
+    "substitution": "X/R 1.73 against 1.73; 16,245 x 1.000",
+    "result": "MF 1.000 (at or under the test value, no factor), duty 16,245 A"
+   },
+   {
+    "label": "X/R and duty at Panel LA, line-to-ground, against the test X/R (molded case, 10 kA and under)",
+    "formula": "X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF",
+    "substitution": "X/R 1.70 against 1.73; 16,726 x 1.000",
+    "result": "MF 1.000 (at or under the test value, no factor), duty 16,726 A"
+   },
+   {
+    "label": "Largest duty at Panel LA",
+    "formula": "the check uses the largest duty: each fault's high figure times its own multiplying factor; a bound is kept apart from the worked faults",
+    "substitution": "three-phase 16,245 A against line-to-ground 16,726 A",
+    "result": "line-to-ground governs, duty 16,726 A"
+   }
+  ],
+  "worksheet": "Available fault current\n=======================\n\nChecks that need attention\n  [FAIL] Panel LA: 16,726 A line-to-ground high figure against a 10,000 A interrupting rating. Over the rating (167 percent). That gear cannot be counted on to clear this fault. Higher-rated gear, a listed series rating, or a current-limiting device upstream has to be looked at by the engineer.\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  result: Panel LA is over the interrupting rating. 2 of 2 points checked against a rating. Worked for one source only.\n  fault current at MSB, three-phase bolted, high figure: 26,655 A\n  fault current at MSB, three-phase bolted, lower figure: 23,792 A\n  fault current at MSB, line-to-ground, high figure, used for the check: 28,047 A\n  fault current at MSB, line-to-ground, lower figure: 23,792 A\n  fault that governs at MSB: line-to-ground\n  duty checked at MSB: 28,047 A (line-to-ground high figure, X/R 4.00 at or under the test value, no factor) against 42,000 A, 67%\n  fault current at Panel LA, three-phase bolted, high figure: 16,245 A\n  fault current at Panel LA, three-phase bolted, lower figure: 14,574 A\n  fault current at Panel LA, line-to-ground, high figure, used for the check: 16,726 A\n  fault current at Panel LA, line-to-ground, lower figure: 14,574 A\n  fault that governs at Panel LA: line-to-ground\n  duty checked at Panel LA: 16,726 A (line-to-ground high figure, X/R 1.70 at or under the test value, no factor) against 10,000 A, 167%, FAIL; Panel LA, fed from MSB\n  points checked against a rating: 2 of 2\n  over their rating: Panel LA\n  marginal, engineer to confirm: none\n  failed checks: Panel LA: 16,726 A line-to-ground high figure against a 10,000 A interrupting rating\n  what leaned high: the impedance taken 10 percent low (3.5 x 0.9), the wire cold at 25 C, the motors feeding 220 A in at every point, no utility figure, so an infinite bus, and line to ground worked as a grounded wye\n  not counted: worked for one source only: a closed tie, a second transformer in parallel, or a generator that can run in parallel needs its own study. Voltage is taken at nominal. A service running 5 percent high can increase duty beyond the study estimate; a current-limiting fuse upstream and the primary feeder's own impedance not counted; a wye-wye bank with a delta tertiary not covered\n  feeder lengths: one-way, from the board above; read every length back digit by digit\n  transformer full-load amps: 832.7 A, three-phase, main 1,000 A\n  motor load counted: 55 A x 4, at full value at every point\n\nWhat to confirm on this job\n  - Source and one-line. Fieldcraft checks the inputs for possible entry errors. Match the source, main and feeders to the one-line and confirm the utility contribution. (fault_kva_doubt, fault_impedance_doubt)\n  - Transformer test report. The study estimates X/R from kVA. Get the actual ratio from the manufacturer. An estimate can raise or lower the result. (typical_transformer_x_r)\n  - Transformer impedance. The high-current case uses 90% of nameplate impedance. Eaton AN 10367 covers listed UL 1561 units from 25 kVA. Check this unit’s tolerance and service voltage. (transformer_impedance_tolerance)\n  - Running motors. Eaton gives a 4 to 6 times full-load current estimate. Check which motors run together and their actual short-circuit contributions. (motor_contribution_multiplier)\n  - Ground fault path. The 0.85 estimate assumes a grounded wye secondary with a delta primary. Confirm winding, grounding and zero-sequence impedance with the manufacturer. (transformer_zero_sequence_ratio)\n  - Equipment interrupting rating. Compare the marked rating at the system voltage and the device’s test X/R with the study. The rating list only flags possible entry errors. (common_interrupting_ratings, breaker_test_x_r)\n  - Fault duty. Fieldcraft flags duty above 85% of the rating for review. This is a warning threshold. (fault_check_line)\n\nChecks\n  [PASS] MSB: 28,047 A line-to-ground high figure against a 42,000 A interrupting rating. 67 percent of the rating, at or under the 85 percent line.\n\nWatch for\n  - The high figure is the one every interrupting check uses. It leans high on purpose: the impedance taken 10 percent low (3.5 x 0.9), the wire cold at 25 C, the motors feeding 220 A in at every point, no utility figure, so an infinite bus, and line to ground worked as a grounded wye. The lower figure is the nameplate impedance, warm wire at 75 C, and no motors, on an infinite bus. It is not the lowest the fault can be. A real utility, impedance at the top of its tolerance, and the arc itself all pull it lower. For arc flash the engineer needs both figures.\n  - Not counted here: worked for one source only: a closed tie, a second transformer in parallel, or a generator that can run in parallel needs its own study. Voltage is taken at nominal. A service running 5 percent high can increase duty beyond the study estimate; a current-limiting fuse upstream and the primary feeder's own impedance not counted; a wye-wye bank with a delta tertiary not covered.\n  - Feeder length and wire size lower the figure, and nothing here can check them. Read every length and every wire size back digit by digit.\n  - Line to ground is worked at every point as a grounded wye: I_LG = 3 x Vln / |2 x Z1 + Z0|, with the transformer's zero-sequence at 0.85 of its impedance for the high figure and the feeder's equal to its positive-sequence. Delta and bank sources are outside the model. An unbalanced fault governed at: MSB, Panel LA.\n  - I read the transformer as 300 kVA, 832.7 A full-load at 208 V three-phase, with a 1,000 A main. Read the kVA and the impedance back digit by digit. A bank of three entered as one unit puts every figure about three times low, and a dropped zero ten.\n  - This is not an arc-flash study and gives no PPE level. A lower fault can mean a slower trip and more energy. Run arc-flash-prep to gather what the engineer needs.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: motor_flc_3ph, ampacity_cu, impedance_cu\n\nWhat you gave me\n  phase: 3\n  three_phase_source: single_grounded_wye\n  transformer_kva: 300\n  secondary_volts: 208\n  percent_impedance: 3.5\n  main_amps: 1000\n  terminals_name: MSB\n  terminals_rating: 42000\n  terminals_device_type: molded case\n  segments: [{'name': 'Panel LA', 'length_ft': 40, 'material': 'copper', 'size': '3/0', 'conduit': 'EMT', 'sets': 1, 'interrupting_rating': 10000, 'device_type': 'molded case'}]\n  motors_hp: [10, 7.5]\n\nThe work\n  1. Transformer full-load amps, three-phase\n     FLA = kVA x 1000 / (V x 1.732)\n     300 x 1000 / (208 x 1.732)\n     = 832.7 A\n  2. Main against the transformer (the kVA doubt)\n     main amps / transformer full-load; over 2.5 times every check is MARGINAL at best unless the secondary letter and nameplate impedance rule out a three-times bank under the utility floor. The study refuses a ratio over 10.\n     1,000 / 832.7\n     = 1.2 times\n  3. Transformer X/R\n     assumed by size for this study. Confirm X/R from the transformer test report\n     over 75 through 300 kVA\n     = 4\n  4. Impedance for the high figure\n     nameplate x 0.9: always taken 10 percent low, the side that gives more fault current\n     3.5 x 0.9\n     = 3.1500%\n  5. Impedance against the line for its phase (the impedance doubt)\n     over 8 percent on three-phase is in doubt: a slipped decimal cuts the transformer-only infinite-bus current tenfold (this pack's own line)\n     3.5 against 8\n     = at or under\n  6. Secondary worked as a grounded wye\n     the line-to-ground fault of a grounded wye is worked at every point. Delta secondaries and banks require a separate study.\n     = single grounded wye supplied\n  7. Lower figure at the terminals, nameplate impedance, infinite bus\n     Isc = FLA / (Z% / 100)\n     832.7 / (3.5 / 100)\n     = 23,792 A\n  8. High figure at the terminals from the transformer, infinite bus\n     Isc = FLA / (Z% / 100)\n     832.7 / (3.1500 / 100)\n     = 26,435 A\n  9. Transformer impedance in ohms (one conductor to neutral)\n     Z = Vbase / Isc, R = Z / square root of (1 + X/R squared), X = R x X/R\n     (208 / 1.732) / 23,792 and (208 / 1.732) / 26,435, X/R 4\n     = lower R 0.001224, X 0.004897; high R 0.001102, X 0.004407 ohms\n  10. Utility (none given)\n     primary taken as an infinite bus: no utility impedance, the most fault current this transformer can deliver\n     = 0 ohms\n  11. Motors on the transformer, from horsepower\n     full-load amps from the three-phase motor table, 208 V column, added up\n     10 hp 30.8 A + 7.5 hp 24.2 A\n     = 55 A\n  12. Motor contribution, added at full value at every point (not reduced by the feeders)\n     motors = multiplier x motor full-load amps\n     4 x 55\n     = 220 A\n  13. Zero-sequence at the terminals, for line to ground\n     Z0 = k x transformer impedance; the utility's zero-sequence is left out, an upper bound\n     high: 0.85 x (R 0.001102, X 0.004407); lower: 1 x (R 0.001224, X 0.004897)\n     = high R 0.000937, X 0.003746; lower R 0.001224, X 0.004897 ohms\n  14. Fault current at MSB, three-phase\n     Isc = Vbase / square root of (R total squared + X total squared); the high figure adds the motors\n     lower: (208 / 1.732) / square root of (0.001224^2 + 0.004897^2); high: (208 / 1.732) / square root of (0.001102^2 + 0.004407^2) + 220\n     = lower 23,792 A, high 26,655 A\n  15. Line-to-ground fault at MSB\n     I_LG = 3 x Vln / |2 x Z1 + Z0|, Z1 = source + feeders, Z0 = k x transformer + feeders; high adds motors\n     lower: 3 x (208 / 1.732) / square root of (0.003673^2 + 0.014690^2); high: 3 x (208 / 1.732) / square root of (0.003140^2 + 0.012560^2) + 220\n     = lower 23,792 A, high 28,047 A\n  16. X/R and duty at MSB, three-phase, against the test X/R (molded case, over 20 kA)\n     X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF\n     X/R 4.00 against 4.9; 26,655 x 1.000\n     = MF 1.000 (at or under the test value, no factor), duty 26,655 A\n  17. X/R and duty at MSB, line-to-ground, against the test X/R (molded case, over 20 kA)\n     X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF\n     X/R 4.00 against 4.9; 28,047 x 1.000\n     = MF 1.000 (at or under the test value, no factor), duty 28,047 A\n  18. Largest duty at MSB\n     the check uses the largest duty: each fault's high figure times its own multiplying factor; a bound is kept apart from the worked faults\n     three-phase 26,655 A against line-to-ground 28,047 A\n     = line-to-ground governs, duty 28,047 A\n  19. Feeder to Panel LA against the transformer (the kVA doubt)\n     75 C ampacity x sets / transformer full-load; over 5 times every check is MARGINAL at best unless a secondary letter was given, over 10 is refused (this pack's own lines)\n     200 x 1 / 832.7\n     = 0.2 times\n  20. Raceway for the feeder to Panel LA\n     \"EMT\" is steel raceway, so the steel column\n     steel: R 0.079, X 0.052 per 1000 ft\n     = steel column for the fault\n  21. Feeder to Panel LA: 40 ft one way, 3/0 Cu, steel column\n     R = R per 1000 ft x L / 1000 / sets, R at 75 C for the lower figure and 25 C for the high one; X the same way. Length and wire size lower the figure and nothing here can check them: read them back\n     R75 0.079 x 40 / 1000 / 1, R25 0.0662 x 40 / 1000 / 1, X 0.052 x 40 / 1000 / 1\n     = R75 0.003160, R25 0.002649, X 0.002080 ohms\n  22. Fault current at Panel LA, fed from MSB\n     Isc = Vbase / square root of (R total squared + X total squared); the high figure adds the motors\n     lower: (208 / 1.732) / square root of (0.004384^2 + 0.006977^2); high: (208 / 1.732) / square root of (0.003751^2 + 0.006487^2) + 220\n     = lower 14,574 A, high 16,245 A\n  23. Line-to-ground fault at Panel LA\n     I_LG = 3 x Vln / |2 x Z1 + Z0|, Z1 = source + feeders, Z0 = k x transformer + feeders; high adds motors\n     lower: 3 x (208 / 1.732) / square root of (0.013153^2 + 0.020930^2); high: 3 x (208 / 1.732) / square root of (0.011089^2 + 0.018800^2) + 220\n     = lower 14,574 A, high 16,726 A\n  24. X/R and duty at Panel LA, three-phase, against the test X/R (molded case, 10 kA and under)\n     X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF\n     X/R 1.73 against 1.73; 16,245 x 1.000\n     = MF 1.000 (at or under the test value, no factor), duty 16,245 A\n  25. X/R and duty at Panel LA, line-to-ground, against the test X/R (molded case, 10 kA and under)\n     X/R = X total / R total on the high figure. MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1. Duty = high figure x MF\n     X/R 1.70 against 1.73; 16,726 x 1.000\n     = MF 1.000 (at or under the test value, no factor), duty 16,726 A\n  26. Largest duty at Panel LA\n     the check uses the largest duty: each fault's high figure times its own multiplying factor; a bound is kept apart from the worked faults\n     three-phase 16,245 A against line-to-ground 16,726 A\n     = line-to-ground governs, duty 16,726 A\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

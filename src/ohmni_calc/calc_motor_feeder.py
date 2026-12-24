@@ -12,7 +12,7 @@ from . import local_codes, svg, tables
 from .calc_continuous_load import term_col, terminal_marking
 from .calc_hvac_equipment import ROUNDING_AMPS, _amps_list
 from .calc_motor_circuit import PLATE_HIGH, PLATE_HIGH_SLOW, PLATE_LOW, SLOW_RPM, _class_cc
-from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no
+from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no, article
 from .motor_common import (CC, CC_MAX_AMPS, DRIVE_WORDS, _column, _hp, _min, _motor_type, _num, _row, duty_and_scope,
                            equipment_ground, hp_shown, location, site_checks, sz, wire_text)
 
@@ -207,7 +207,7 @@ def _row_supply(row, label, phase, volts, col):
         if mcol != col and not (col == "208V" and mcol == "200V"):
             hint = (" A plate marked 208-230 V is rated for 208: give 208." if col == "208V" and mcol == "230V"
                     else "")
-            raise ValueError(f"{label}: a {fmt(mv)} V motor does not belong on a {fmt(volts)} V feeder. "
+            raise ValueError(f"{label}: {article(fmt(mv))} V motor does not belong on {article(fmt(volts))} V feeder. "
                              f"{VOLTS_RULE}.{hint} Ask the user to read the voltage off the nameplate.")
         return 3, mv, "motor_flc_3ph", mcol, False, frozenset(LINE_NAMES)
     # single-phase
@@ -217,10 +217,10 @@ def _row_supply(row, label, phase, volts, col):
             return 1, volts, "motor_flc_1ph", _col_1ph(volts), False, None
         mcol, fcol = _col_1ph(mv), _col_1ph(volts)
         if mcol == "115V" and fcol != "115V":
-            raise ValueError(f"{label}: a {fmt(mv)} V motor on a {fmt(volts)} V single-phase feeder is connected line "
+            raise ValueError(f"{label}: {article(fmt(mv))} V motor on {article(fmt(volts))} V single-phase feeder is connected line "
                              "to neutral. That is not built for a single-phase feeder. Tell the user.")
         if mcol != fcol and not (fcol == "208V" and mcol == "200V"):
-            raise ValueError(f"{label}: a {fmt(mv)} V motor does not belong on a {fmt(volts)} V feeder. "
+            raise ValueError(f"{label}: {article(fmt(mv))} V motor does not belong on {article(fmt(volts))} V feeder. "
                              f"{VOLTS_RULE}. Ask the user to read the voltage off the nameplate.")
         return 1, mv, "motor_flc_1ph", mcol, False, None
     ln = (mv is not None and mv <= 120) or (mv is None and ln_said is True)
@@ -230,27 +230,27 @@ def _row_supply(row, label, phase, volts, col):
         if col not in ("200V", "208V"):
             why = ("a 240 V three-phase feeder is a delta, with no 120 V line to neutral on every line, and a "
                    "high-leg delta is not worked here" if col == "230V" else
-                   f"line to neutral on a {fmt(volts)} V wye is {fmt(round(volts / 3 ** 0.5))} V, and Table 430.248 "
+                   f"line to neutral on {article(fmt(volts))} V wye is {fmt(round(volts / 3 ** 0.5))} V, and Table 430.248 "
                    "reads only 115, 200, 208 and 230 V")
             raise ValueError(f"{label} is a single-phase motor connected line to neutral: {why}. Tell the user.")
         if ln_said is False:
-            raise ValueError(f"{label} is a {fmt(mv)} V motor, line to neutral, and its lines say "
+            raise ValueError(f"{label} is {article(fmt(mv))} V motor, line to neutral, and its lines say "
                              f"{row['lines']!r}, line to line. One of the two was misread. Ask the user.")
         return 1, (mv if mv is not None else 115.0), "motor_flc_1ph", "115V", True, lines
     lv = mv if mv is not None else volts
     try:
         mcol = _col_1ph(lv)
     except ValueError:
-        raise ValueError(f"{label} is single-phase on a {fmt(volts)} V three-phase feeder. In a mix of single-phase "
+        raise ValueError(f"{label} is single-phase on {article(fmt(volts))} V three-phase feeder. In a mix of single-phase "
                          "and three-phase motors a single-phase row reads Table 430.248 at its own voltage, and that "
                          f"table reads 115, 200, 208 and 230 V, not {fmt(lv)} V. Ask the user to read the voltage off the "
                          "nameplate.") from None
     allowed = {"200V": ("200V",), "208V": ("200V", "208V"), "230V": ("230V",)}.get(col, ())
     if mcol not in allowed:
-        raise ValueError(f"{label}: a {fmt(lv)} V single-phase motor does not belong line to line on a {fmt(volts)} "
+        raise ValueError(f"{label}: {article(fmt(lv))} V single-phase motor does not belong line to line on {article(fmt(volts))} "
                          f"V feeder. {VOLTS_RULE}. Ask the user to read the voltage off the nameplate.")
     if ln_said is True:
-        raise ValueError(f"{label} is a {fmt(lv)} V motor, line to line, and its lines say {row['lines']!r}, line to "
+        raise ValueError(f"{label} is {article(fmt(lv))} V motor, line to line, and its lines say {row['lines']!r}, line to "
                          "neutral. One of the two was misread. Ask the user.")
     return 1, lv, "motor_flc_1ph", mcol, False, lines
 

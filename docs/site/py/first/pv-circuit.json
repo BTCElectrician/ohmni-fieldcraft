@@ -1,0 +1,117 @@
+{
+ "inputs": {
+  "circuit": "source",
+  "isc_amps": 10.4,
+  "strings": 1,
+  "material": "cu",
+  "size": "10",
+  "insulation": "PV wire",
+  "wet_location": "yes",
+  "ambient_c": 35,
+  "rooftop_in_sun": "yes",
+  "height_above_roof_in": 0.5,
+  "ccc": 4
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "PV circuit current, wire and device",
+  "answer": {
+   "maximum circuit current": "13 A",
+   "wire has to carry": "16.25 A at the terminals, and 13 A after heat and bundling",
+   "wire": "#10 Cu PV wire works: 30 A at 60C, 19.38 A after heat and bundling",
+   "overcurrent device": "20 A minimum, 20 A largest on this wire"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"PV circuit: the double 125 percent\">\n<title>PV circuit: the double 125 percent</title>\n<desc>PV source circuit, #10 Cu PV wire Current, wire and device for one PV circuit. Not voltage drop, the ground wire, or conduit fill.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">PV circuit: the double 125 percent</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">PV source circuit, #10 Cu PV wire</text>\n<text x=\"318.0\" y=\"126.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">Maximum circuit current</text>\n<rect x=\"330.0\" y=\"110.0\" width=\"440.0\" height=\"22.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"110.0\" width=\"165.8\" height=\"22.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"503.8\" y=\"126.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">13 A</text>\n<text x=\"318.0\" y=\"178.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">x 1.25 at the terminals</text>\n<rect x=\"330.0\" y=\"162.0\" width=\"440.0\" height=\"22.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"162.0\" width=\"207.2\" height=\"22.0\" rx=\"4\" fill=\"#1570EF\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"545.2\" y=\"178.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">16.25 A</text>\n<text x=\"318.0\" y=\"230.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">Smallest device</text>\n<rect x=\"330.0\" y=\"214.0\" width=\"440.0\" height=\"22.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"214.0\" width=\"255.1\" height=\"22.0\" rx=\"4\" fill=\"#16283c\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"593.1\" y=\"230.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">20 A</text>\n<text x=\"318.0\" y=\"282.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">Wire at 60C terminals</text>\n<rect x=\"330.0\" y=\"266.0\" width=\"440.0\" height=\"22.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"266.0\" width=\"382.6\" height=\"22.0\" rx=\"4\" fill=\"#067647\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"720.6\" y=\"282.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">30 A</text>\n<text x=\"318.0\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"end\" font-weight=\"600\">After heat and bundling</text>\n<rect x=\"330.0\" y=\"318.0\" width=\"440.0\" height=\"22.0\" rx=\"4\" fill=\"#f7f9fc\" stroke=\"#d9e0e7\" stroke-width=\"1\" opacity=\"1.0\"/>\n<rect x=\"330.0\" y=\"318.0\" width=\"247.1\" height=\"22.0\" rx=\"4\" fill=\"#067647\" stroke=\"none\" stroke-width=\"0\" opacity=\"1.0\"/>\n<text x=\"585.1\" y=\"334.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"start\" font-weight=\"700\">19.38 A</text>\n<rect x=\"28.0\" y=\"404.0\" width=\"408.0\" height=\"26.0\" rx=\"5\" fill=\"#ecfdf3\" stroke=\"#067647\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"232.0\" y=\"423.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#067647\" text-anchor=\"middle\" font-weight=\"600\">PASS  #10 Cu carries 16.25 A and 13 A. Device 20 A</text>\n<text x=\"28.0\" y=\"378.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Heat and bundling: 68 C at the wire, 4 current-carrying wires in the pipe.</text>\n<text x=\"28.0\" y=\"470.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"start\" font-weight=\"400\">Two 125 percents: one for sun brighter than the test, one so the wire and device run cool.</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">Current, wire and device for one PV circuit. Not voltage drop, the ground wire, or conduit fill.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [
+   {
+    "name": "Wire at the terminals: #10 Cu at 60C, 30 A of 16.25 A needed",
+    "passed": true,
+    "detail": "Maximum current x 1.25, no heat or bundling, read in the terminal column.",
+    "state": "pass"
+   },
+   {
+    "name": "Wire after heat and bundling: 19.38 A of 13 A needed",
+    "passed": true,
+    "detail": "68.0 C and 4 current-carrying wires.",
+    "state": "pass"
+   },
+   {
+    "name": "Device protects the wire: #10 Cu allows up to 20 A, 20 A needed",
+    "passed": true,
+    "detail": "The device has to be at least 125 percent of the maximum current, and no larger than the wire allows (believed to match 240.4, with the next size up where the ampacity is not a standard rating). Small-wire limit 30 A.",
+    "state": "pass"
+   }
+  ],
+  "warnings": [
+   "Wire in free air under the modules is worked with the raceway table here. The free-air table runs higher, so this leans safe.",
+   "Whether this string needs a fuse depends on how many strings share the combiner or inverter input and the module's maximum series fuse rating. Give both to settle it.",
+   "The equipment grounding conductor is sized from the device by the grounding table (believed to match 690.45 and 250.122); run the grounding calculator for it.",
+   "At 100 kW or greater, the code allows a documented, stamped engineering method for the maximum current (believed to match 690.8(A)(1) in 2017, where it sits beside the 125 percent rule, and the second method of 690.8(A)(1) in 2020 and 2023). This works the 125 percent method.",
+   "Which code applies: PV source and output circuit current. NEC 2017: 690.8(A)(1). NEC 2020: 690.8(A)(1), first method. NEC 2023: 690.8(A)(1), first method. Believed to match; check your book. Inverter output circuit current. NEC 2017: 690.8(A)(3). NEC 2020: 690.8(A)(1)(e) and 705.28(A). NEC 2023: 705.28(A). Believed to match; check your book. Roof sun adder. NEC 2017: 33 C under 7/8 in. NEC 2020: 33 C under 7/8 in, not keyed: a 2020 job is worked on both keyed editions and the 2017 run matches. NEC 2023: 33 C under 3/4 in. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it; check your local rules."
+  ],
+  "steps": [
+   {
+    "label": "Maximum circuit current",
+    "formula": "strings x module short-circuit current x 1.25 (believed to match 690.8(A)(1); the 1.25 covers sunlight brighter than the test standard)",
+    "substitution": "1 x 10.4 A x 1.25",
+    "result": "13 A"
+   },
+   {
+    "label": "Wire at the terminals, before heat and bundling",
+    "formula": "maximum circuit current x 1.25 (believed to match 690.8(B)(1); this is the second 125 percent)",
+    "substitution": "13 A x 1.25",
+    "result": "16.25 A"
+   },
+   {
+    "label": "Smallest overcurrent device",
+    "formula": "maximum circuit current x 1.25, then the next standard rating (believed to match 690.9(B) and 240.6(A))",
+    "substitution": "13 A x 1.25 = 16.25 A",
+    "result": "20 A"
+   },
+   {
+    "label": "Roof sun",
+    "formula": "under 0.75 in above the roof adds 33 C to the air (believed to match 310.15(B)(2))",
+    "substitution": "0.5 in is under 0.75 in",
+    "result": "+33 C"
+   },
+   {
+    "label": "Temperature the wire sees",
+    "formula": "design air + roof sun adder",
+    "substitution": "35 C + 33 C",
+    "result": "68.0 C"
+   },
+   {
+    "label": "Correction for heat",
+    "formula": "square root of (90 - 68.0) / (90 - 30), the formula the ampacity correction table is built from (believed to match 310.15(B)(1))",
+    "substitution": "",
+    "result": "0.6055"
+   },
+   {
+    "label": "Adjustment for bundling",
+    "formula": "more than 3 current-carrying wires in a raceway (believed to match 310.15(C)(1))",
+    "substitution": "4 wires",
+    "result": "0.8"
+   },
+   {
+    "label": "Is a string fuse needed",
+    "formula": "not worked: strings_on_combiner was not given",
+    "substitution": "the wire is sized as if a fuse protects it, the heavy end",
+    "result": "taken as needed"
+   },
+   {
+    "label": "#10 Cu PV wire at the terminals",
+    "formula": "the 60C column (the cooler of the terminals and the insulation)",
+    "substitution": "30 A against 16.25 A",
+    "result": "carries it"
+   },
+   {
+    "label": "#10 Cu after heat and bundling",
+    "formula": "90C column x 0.6055 x 0.8",
+    "substitution": "40 A x 0.6055 x 0.8 = 19.38 A against 13 A",
+    "result": "carries it"
+   }
+  ],
+  "worksheet": "PV circuit current, wire and device\n===================================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  maximum circuit current: 13 A\n  wire has to carry: 16.25 A at the terminals, and 13 A after heat and bundling\n  wire: #10 Cu PV wire works: 30 A at 60C, 19.38 A after heat and bundling\n  overcurrent device: 20 A minimum, 20 A largest on this wire\n\nWhat to confirm on this job\n  - NEC Articles 690 and 705, solar (not yet checked against the printed book). These solar values are believed to match the code and are not yet signed. Compare each one with Article 690 or 705 in the edition the job uses, and check your city's amendments and the utility's rules. (pv_circuit_current_rules, pv_source_fuse_rule)\n\nChecks\n  [PASS] Wire at the terminals: #10 Cu at 60C, 30 A of 16.25 A needed. Maximum current x 1.25, no heat or bundling, read in the terminal column.\n  [PASS] Wire after heat and bundling: 19.38 A of 13 A needed. 68.0 C and 4 current-carrying wires.\n  [PASS] Device protects the wire: #10 Cu allows up to 20 A, 20 A needed. The device has to be at least 125 percent of the maximum current, and no larger than the wire allows (believed to match 240.4, with the next size up where the ampacity is not a standard rating). Small-wire limit 30 A.\n\nWatch for\n  - Wire in free air under the modules is worked with the raceway table here. The free-air table runs higher, so this leans safe.\n  - Whether this string needs a fuse depends on how many strings share the combiner or inverter input and the module's maximum series fuse rating. Give both to settle it.\n  - The equipment grounding conductor is sized from the device by the grounding table (believed to match 690.45 and 250.122); run the grounding calculator for it.\n  - At 100 kW or greater, the code allows a documented, stamped engineering method for the maximum current (believed to match 690.8(A)(1) in 2017, where it sits beside the 125 percent rule, and the second method of 690.8(A)(1) in 2020 and 2023). This works the 125 percent method.\n  - Which code applies: PV source and output circuit current. NEC 2017: 690.8(A)(1). NEC 2020: 690.8(A)(1), first method. NEC 2023: 690.8(A)(1), first method. Believed to match; check your book. Inverter output circuit current. NEC 2017: 690.8(A)(3). NEC 2020: 690.8(A)(1)(e) and 705.28(A). NEC 2023: 705.28(A). Believed to match; check your book. Roof sun adder. NEC 2017: 33 C under 7/8 in. NEC 2020: 33 C under 7/8 in, not keyed: a 2020 job is worked on both keyed editions and the 2017 run matches. NEC 2023: 33 C under 3/4 in. Believed to match; check your book. This pack keys NEC 2017 and 2023. NEC 2020 is described here but has no tables of its own: a 2020 job is held and worked on both keyed editions. NEC 2026 is not keyed. Your city or state may amend it; check your local rules.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: standard_ocpd, insulation_wet_column, rooftop_sun_adder, terminal_temperature_rule, bundling_adjustment, ampacity_cu\n\nWhat you gave me\n  circuit: source\n  isc_amps: 10.4\n  strings: 1\n  material: cu\n  size: 10\n  insulation: PV wire\n  wet_location: yes\n  ambient_c: 35\n  rooftop_in_sun: yes\n  height_above_roof_in: 0.5\n  ccc: 4\n\nThe work\n  1. Maximum circuit current\n     strings x module short-circuit current x 1.25 (believed to match 690.8(A)(1); the 1.25 covers sunlight brighter than the test standard)\n     1 x 10.4 A x 1.25\n     = 13 A\n  2. Wire at the terminals, before heat and bundling\n     maximum circuit current x 1.25 (believed to match 690.8(B)(1); this is the second 125 percent)\n     13 A x 1.25\n     = 16.25 A\n  3. Smallest overcurrent device\n     maximum circuit current x 1.25, then the next standard rating (believed to match 690.9(B) and 240.6(A))\n     13 A x 1.25 = 16.25 A\n     = 20 A\n  4. Roof sun\n     under 0.75 in above the roof adds 33 C to the air (believed to match 310.15(B)(2))\n     0.5 in is under 0.75 in\n     = +33 C\n  5. Temperature the wire sees\n     design air + roof sun adder\n     35 C + 33 C\n     = 68.0 C\n  6. Correction for heat\n     square root of (90 - 68.0) / (90 - 30), the formula the ampacity correction table is built from (believed to match 310.15(B)(1))\n     = 0.6055\n  7. Adjustment for bundling\n     more than 3 current-carrying wires in a raceway (believed to match 310.15(C)(1))\n     4 wires\n     = 0.8\n  8. Is a string fuse needed\n     not worked: strings_on_combiner was not given\n     the wire is sized as if a fuse protects it, the heavy end\n     = taken as needed\n  9. #10 Cu PV wire at the terminals\n     the 60C column (the cooler of the terminals and the insulation)\n     30 A against 16.25 A\n     = carries it\n  10. #10 Cu after heat and bundling\n     90C column x 0.6055 x 0.8\n     40 A x 0.6055 x 0.8 = 19.38 A against 13 A\n     = carries it\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

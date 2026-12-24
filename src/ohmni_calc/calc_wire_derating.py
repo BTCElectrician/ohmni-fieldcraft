@@ -6,7 +6,7 @@ from . import local_codes
 from . import insulation as ins_reader
 from .calc_continuous_load import (TERMINAL_RULE, UF_USES, chicago_uf_use, factor,  # registers its tables
                                    term_col, terminal_marking)
-from .core import Result, fmt, need, register, yes_no
+from .core import Result, fmt, need, register, yes_no, article
 from .display import half_up, places_apart
 
 EXAMPLE = {
@@ -778,7 +778,7 @@ def wire_derating(inputs: dict) -> Result:
                       "may have") + ". Ask if this feeds more than one receptacle and run it again with "
                    "multi_outlet_receptacle_circuit yes or no.")
     if allowed is not None and _fuse_only(allowed):
-        r.warn(f"The largest device this wire allows is a {_dname(allowed)}. "
+        r.warn(f"The largest device this wire allows is {article(_dname(allowed))}. "
                + ("No standard breaker is that small; the smallest is 15 A, and a 15 A breaker does not protect "
                   "this wire." if allowed < 15 else f"{fmt(allowed)} A is a fuse rating only; no standard breaker "
                                                     f"is {fmt(allowed)} A.")
@@ -814,7 +814,7 @@ def wire_derating(inputs: dict) -> Result:
                else None)
     if rec_bad:
         r.use_table("multi_outlet_branch_ratings")
-        rec_name = f"A {fmt(dev)} A device on a multi-outlet receptacle circuit"
+        rec_name = f"{article(fmt(dev), cap=True)} A device on a multi-outlet receptacle circuit"
         if receptacle:
             own["rec_rating"] = ("fail", [])
             r.check(rec_name, False, rec_bad + " No wire fixes that: use a device rated for it.")
@@ -971,10 +971,10 @@ def wire_derating(inputs: dict) -> Result:
                      if "receptacle" in open_qs else "every number passes, and Chicago allows UF only for four uses")
     if have_load:
         if carries:
-            r.answer["the load"] = f"carries it on a {_dname(dev)}" + ("" if _fuse_only(dev) else " device")
+            r.answer["the load"] = f"carries it on {article(_dname(dev))}" + ("" if _fuse_only(dev) else " device")
         elif state == "marginal":
-            r.answer["the load"] = (f"MARGINAL. {ask} As worked, {as_worked}. If {good}, it would carry it on a "
-                                    f"{_dname(dev)}" + ("" if _fuse_only(dev) else " device")
+            r.answer["the load"] = (f"MARGINAL. {ask} As worked, {as_worked}. If {good}, it would carry it on "
+                                    f"{article(_dname(dev))}" + ("" if _fuse_only(dev) else " device")
                                     + (f". Smallest wire that passes every way is {_sz(smallest)} {mat}"
                                        if smallest else ""))
         else:
@@ -1049,7 +1049,7 @@ def wire_derating(inputs: dict) -> Result:
     elif ch_block:
         verdict = ("fail", failures[0][2] + (f", and {len(failures) - 1} more" if len(failures) > 1 else ""))
     elif have_load and carries:
-        verdict = ("pass", f"carries the {fmt(actual)} A load on a {_dname(dev)}"
+        verdict = ("pass", f"carries the {fmt(actual)} A load on {article(_dname(dev))}"
                    + ("" if _fuse_only(dev) else " device"))
     elif dev is not None and not have_load and protected:
         verdict = ("pass", f"{fmt(dev)} A device is within the {_dname(allowed)} this wire allows")

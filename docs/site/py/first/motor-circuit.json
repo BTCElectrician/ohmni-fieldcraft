@@ -1,0 +1,152 @@
+{
+ "inputs": {
+  "hp": 10,
+  "volts": 208,
+  "phase": 3,
+  "motor_type": "squirrel cage",
+  "nameplate_fla": 28,
+  "service_factor": 1.15,
+  "low_speed_or_high_torque": "no",
+  "design_letter": "B",
+  "terminals_marked_75c": "yes",
+  "material": "cu"
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "Motor branch circuit",
+  "answer": {
+   "breaker": "80 A maximum inverse-time breaker",
+   "fuse": "60 A maximum dual-element fuse",
+   "non-time-delay fuse": "100 A maximum",
+   "instantaneous-trip breaker": "set at or under 246.4 A",
+   "branch wire": "#8 Cu at 75C (50 A, needs 38.5 A). Table ampacity at 30 C with three or fewer current-carrying wires, before any correction for heat or bundling. Run wire-derating for that.",
+   "overload": "must trip at or under 35.0 A (125% of 28 A nameplate), for overloads in the line leads of a full-voltage starter. Set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.",
+   "disconnect": "at least 35.5 A, and horsepower rated",
+   "full-load current": "30.8 A from the table (208V column), 28 A nameplate",
+   "wire and disconnect from": "30.8 A, from the table",
+   "breaker and fuses from": "30.8 A, the table, because you said it is an ordinary motor",
+   "motor type": "squirrel cage"
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"Motor branch circuit\">\n<title>Motor branch circuit</title>\n<desc>10 hp, 208 V, three-phase The branch from breaker to motor, each device sized. Not the feeder, a drive, or a compressor.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">Motor branch circuit</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">10 hp, 208 V, three-phase</text>\n<rect x=\"40.0\" y=\"96.0\" width=\"745.1\" height=\"26.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"412.6\" y=\"115.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Breaker 80 A max   Dual-element 60 A max   Wire #8 Cu 75C   Overload trips at or under 35.0 A</text>\n<line x1=\"40.0\" y1=\"230.0\" x2=\"130.0\" y2=\"230.0\" stroke=\"#16283c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n<text x=\"40.0\" y=\"218.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#97a3b0\" text-anchor=\"start\" font-weight=\"400\">source</text>\n<rect x=\"130.0\" y=\"208.0\" width=\"60.0\" height=\"44.0\" rx=\"4\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"160.0\" y=\"235.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">CB</text>\n<line x1=\"190.0\" y1=\"230.0\" x2=\"470.0\" y2=\"230.0\" stroke=\"#1570EF\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<text x=\"330.0\" y=\"216.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#1570EF\" text-anchor=\"middle\" font-weight=\"600\">#8 Cu branch wire</text>\n<rect x=\"470.0\" y=\"208.0\" width=\"70.0\" height=\"44.0\" rx=\"4\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"505.0\" y=\"235.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">OL</text>\n<line x1=\"540.0\" y1=\"230.0\" x2=\"650.0\" y2=\"230.0\" stroke=\"#1570EF\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n<circle cx=\"700.0\" cy=\"230.0\" r=\"50.0\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"2.5\" opacity=\"1.0\"/>\n<text x=\"700.0\" y=\"237.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"22\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">M</text>\n<text x=\"160.0\" y=\"318.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">Breaker or fuse</text>\n<text x=\"160.0\" y=\"342.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">from 30.8 A</text>\n<text x=\"160.0\" y=\"366.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">Breaker 250%: 77 A</text>\n<text x=\"160.0\" y=\"390.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Use up to 80 A</text>\n<text x=\"160.0\" y=\"414.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">Dual 175%: 53.9 A</text>\n<text x=\"160.0\" y=\"438.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Maximum 60 A</text>\n<text x=\"338.0\" y=\"318.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">Branch wire</text>\n<text x=\"338.0\" y=\"342.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">125% x 30.8 A</text>\n<text x=\"338.0\" y=\"366.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">= 38.5 A</text>\n<text x=\"338.0\" y=\"390.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">#8 Cu 75C</text>\n<text x=\"338.0\" y=\"414.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">carries 50 A</text>\n<text x=\"515.0\" y=\"318.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">Overload</text>\n<text x=\"515.0\" y=\"342.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">125% x 28 A</text>\n<text x=\"515.0\" y=\"366.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">trips at or under 35.0 A</text>\n<text x=\"515.0\" y=\"390.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">line leads only</text>\n<text x=\"700.0\" y=\"318.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">Motor</text>\n<text x=\"700.0\" y=\"342.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">10 hp at 208 V</text>\n<text x=\"700.0\" y=\"366.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Table 30.8 A</text>\n<text x=\"700.0\" y=\"390.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">Nameplate 28 A</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">The branch from breaker to motor, each device sized. Not the feeder, a drive, or a compressor.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [],
+  "warnings": [
+   "It is not for a hermetic refrigerant compressor, like an air conditioner or a chiller: run hvac-equipment, which sizes from the nameplate MCA and MOCP, or from the rated-load current and branch-circuit selection current. It is not for a motor fed from a drive: the wire to a drive is sized from the drive's input current. It does not do more than one motor on a feeder: run motor-feeder. It does not do the control circuit. It is not for a multispeed motor. It is not for a motor in other than continuous duty, like a hoist or a crane: those take a different percent for the wire. It is not for a wye-delta or part-winding starter: there the overloads sit in the winding leads and are set lower than the figure here.",
+   "Three currents do three jobs here. The wire and the disconnect use the larger of the table and the nameplate. The breaker and fuse maximums use the table on an ordinary motor, the nameplate on a low-speed or high-torque motor, and the smaller when you did not say. The overload uses the nameplate alone.",
+   "An instantaneous-trip breaker is a setting, not a rating. It is allowed only as part of a listed combination starter, set from the maker's table (believed to match 430.52(C)(3)).",
+   "The disconnect also has to carry a horsepower rating at least the motor's. Check the switch label.",
+   "Long run? Run voltage-drop. Starting current drops the voltage much more than running current."
+  ],
+  "steps": [
+   {
+    "label": "Motor table column",
+    "formula": "200 reads 200, 208 reads 208, 220 to 240 reads 230, 440 to 480 reads 460, 550 to 600 reads 575",
+    "substitution": "208 V",
+    "result": "208V column"
+   },
+   {
+    "label": "Full-load current from the motor table",
+    "formula": "the table value for this horsepower and voltage (believed to match Table 430.250)",
+    "substitution": "10 hp, 208V column, three-phase",
+    "result": "30.8 A"
+   },
+   {
+    "label": "Nameplate full-load amps",
+    "formula": "off the nameplate, at the voltage you run",
+    "substitution": "you gave it",
+    "result": "28 A"
+   },
+   {
+    "label": "Power in against power out",
+    "formula": "a motor cannot put out more than it takes in: hp x 746 at most 1.732 x volts x nameplate amps",
+    "substitution": "7,460 W out, 10,087 W in",
+    "result": "possible"
+   },
+   {
+    "label": "Nameplate amps against the table",
+    "formula": "nameplate / table, has to be 0.5 to 1.3 times",
+    "substitution": "28 / 30.8",
+    "result": "0.91"
+   },
+   {
+    "label": "Current the wire and the disconnect are sized from",
+    "formula": "the larger of the table and the nameplate, so the wire never comes out smaller than either one",
+    "substitution": "larger of 30.8 A table and 28 A nameplate",
+    "result": "30.8 A, from the table"
+   },
+   {
+    "label": "Current the breaker and fuse maximums are sized from",
+    "formula": "ordinary motor: the table. Low-speed or high-torque: the nameplate (believed to match 430.6(A)(1)). Not said: the smaller, because a larger current allows a larger breaker",
+    "substitution": "30.8 A table, 28 A nameplate",
+    "result": "30.8 A, the table, because you said it is an ordinary motor"
+   },
+   {
+    "label": "Branch wire must carry",
+    "formula": "125% of the larger current (believed to match 430.22)",
+    "substitution": "30.8 x 1.25",
+    "result": "38.5 A"
+   },
+   {
+    "label": "Terminal column for the motor wire",
+    "formula": "the wire is held to the coolest end it lands on. The circuit is 100 A or under when the wire amps are, or when the breaker or fuse you gave is. Over 100 A on 1/0 and up: 75 C, unless a lug is marked 60 C only. 100 A or under, or #1 and smaller on any circuit (its terminal is made for #14 through #1): 75 C when every lug is marked 75 C (equipment listed and identified for it), or when the motor is marked design B, C, or D; either is enough. Otherwise 60 C (believed to match 110.14(C)(1))",
+    "substitution": "38.5 A is 100 A or under, and every lug is marked 75 C",
+    "result": "75C column"
+   },
+   {
+    "label": "Smallest wire that does it",
+    "formula": "first size at or above 38.5 A in its own column, 75C Cu for this one. Table ampacity at 30 C with three or fewer current-carrying wires, before any correction for heat or bundling. Run wire-derating for that",
+    "substitution": "#8 Cu carries 50 A",
+    "result": "#8 Cu"
+   },
+   {
+    "label": "Motor type for the short-circuit device",
+    "formula": "the row of the device table for this kind of motor (believed to match Table 430.52(C)(1))",
+    "substitution": "squirrel cage",
+    "result": "non-time-delay fuse 300%, dual-element fuse 175%, instantaneous-trip breaker 800%, inverse-time breaker 250%"
+   },
+   {
+    "label": "Short-circuit device, non-time-delay fuse",
+    "formula": "not over 300% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))",
+    "substitution": "30.8 x 3.00 = 92.4 A",
+    "result": "100 A maximum"
+   },
+   {
+    "label": "Short-circuit device, dual-element fuse",
+    "formula": "not over 175% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))",
+    "substitution": "30.8 x 1.75 = 53.9 A",
+    "result": "60 A maximum"
+   },
+   {
+    "label": "Short-circuit device, instantaneous-trip breaker",
+    "formula": "a setting not over 800% of the breaker current, no next size up (believed to match 430.52(C)(3))",
+    "substitution": "30.8 x 8.00",
+    "result": "set at or under 246.4 A"
+   },
+   {
+    "label": "Short-circuit device, inverse-time breaker",
+    "formula": "not over 250% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))",
+    "substitution": "30.8 x 2.50 = 77 A",
+    "result": "80 A maximum"
+   },
+   {
+    "label": "Overload percent",
+    "formula": "125 when the service factor is marked 1.15 or more, 125 when the temperature rise is marked 40 C or less, else 115; not given is the smaller figure (believed to match 430.32(A)(1)). The rise is the figure next to RISE on the plate, not the ambient",
+    "substitution": "service factor 1.15, no temperature rise given",
+    "result": "125%"
+   },
+   {
+    "label": "Overload",
+    "formula": "125% of the nameplate amps alone, rounded down, is the most it may trip at (believed to match 430.6(A)(2) and 430.32). For overloads in the line leads of a full-voltage starter. Set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.",
+    "substitution": "28 x 1.25 = 35 A",
+    "result": "must trip at or under 35.0 A (125% of 28 A nameplate)"
+   },
+   {
+    "label": "Disconnect ampere rating, at least",
+    "formula": "115% of the larger current, and horsepower rated (believed to match 430.110). The code minimum uses the table current on an ordinary motor",
+    "substitution": "30.8 x 1.15",
+    "result": "at least 35.5 A, and horsepower rated"
+   }
+  ],
+  "worksheet": "Motor branch circuit\n====================\n\nThe answer\n  breaker: 80 A maximum inverse-time breaker\n  fuse: 60 A maximum dual-element fuse\n  non-time-delay fuse: 100 A maximum\n  instantaneous-trip breaker: set at or under 246.4 A\n  branch wire: #8 Cu at 75C (50 A, needs 38.5 A). Table ampacity at 30 C with three or fewer current-carrying wires, before any correction for heat or bundling. Run wire-derating for that.\n  overload: must trip at or under 35.0 A (125% of 28 A nameplate), for overloads in the line leads of a full-voltage starter. Set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.\n  disconnect: at least 35.5 A, and horsepower rated\n  full-load current: 30.8 A from the table (208V column), 28 A nameplate\n  wire and disconnect from: 30.8 A, from the table\n  breaker and fuses from: 30.8 A, the table, because you said it is an ordinary motor\n  motor type: squirrel cage\n\nWatch for\n  - It is not for a hermetic refrigerant compressor, like an air conditioner or a chiller: run hvac-equipment, which sizes from the nameplate MCA and MOCP, or from the rated-load current and branch-circuit selection current. It is not for a motor fed from a drive: the wire to a drive is sized from the drive's input current. It does not do more than one motor on a feeder: run motor-feeder. It does not do the control circuit. It is not for a multispeed motor. It is not for a motor in other than continuous duty, like a hoist or a crane: those take a different percent for the wire. It is not for a wye-delta or part-winding starter: there the overloads sit in the winding leads and are set lower than the figure here.\n  - Three currents do three jobs here. The wire and the disconnect use the larger of the table and the nameplate. The breaker and fuse maximums use the table on an ordinary motor, the nameplate on a low-speed or high-torque motor, and the smaller when you did not say. The overload uses the nameplate alone.\n  - An instantaneous-trip breaker is a setting, not a rating. It is allowed only as part of a listed combination starter, set from the maker's table (believed to match 430.52(C)(3)).\n  - The disconnect also has to carry a horsepower rating at least the motor's. Check the switch label.\n  - Long run? Run voltage-drop. Starting current drops the voltage much more than running current.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: motor_flc_3ph, motor_branch_percent, motor_short_circuit_percent, standard_ocpd, standard_fuse_only_ratings, ampacity_cu, terminal_temperature_rule\n\nWhat you gave me\n  hp: 10\n  volts: 208\n  phase: 3\n  motor_type: squirrel cage\n  nameplate_fla: 28\n  service_factor: 1.15\n  low_speed_or_high_torque: no\n  design_letter: B\n  terminals_marked_75c: yes\n  material: cu\n\nThe work\n  1. Motor table column\n     200 reads 200, 208 reads 208, 220 to 240 reads 230, 440 to 480 reads 460, 550 to 600 reads 575\n     208 V\n     = 208V column\n  2. Full-load current from the motor table\n     the table value for this horsepower and voltage (believed to match Table 430.250)\n     10 hp, 208V column, three-phase\n     = 30.8 A\n  3. Nameplate full-load amps\n     off the nameplate, at the voltage you run\n     you gave it\n     = 28 A\n  4. Power in against power out\n     a motor cannot put out more than it takes in: hp x 746 at most 1.732 x volts x nameplate amps\n     7,460 W out, 10,087 W in\n     = possible\n  5. Nameplate amps against the table\n     nameplate / table, has to be 0.5 to 1.3 times\n     28 / 30.8\n     = 0.91\n  6. Current the wire and the disconnect are sized from\n     the larger of the table and the nameplate, so the wire never comes out smaller than either one\n     larger of 30.8 A table and 28 A nameplate\n     = 30.8 A, from the table\n  7. Current the breaker and fuse maximums are sized from\n     ordinary motor: the table. Low-speed or high-torque: the nameplate (believed to match 430.6(A)(1)). Not said: the smaller, because a larger current allows a larger breaker\n     30.8 A table, 28 A nameplate\n     = 30.8 A, the table, because you said it is an ordinary motor\n  8. Branch wire must carry\n     125% of the larger current (believed to match 430.22)\n     30.8 x 1.25\n     = 38.5 A\n  9. Terminal column for the motor wire\n     the wire is held to the coolest end it lands on. The circuit is 100 A or under when the wire amps are, or when the breaker or fuse you gave is. Over 100 A on 1/0 and up: 75 C, unless a lug is marked 60 C only. 100 A or under, or #1 and smaller on any circuit (its terminal is made for #14 through #1): 75 C when every lug is marked 75 C (equipment listed and identified for it), or when the motor is marked design B, C, or D; either is enough. Otherwise 60 C (believed to match 110.14(C)(1))\n     38.5 A is 100 A or under, and every lug is marked 75 C\n     = 75C column\n  10. Smallest wire that does it\n     first size at or above 38.5 A in its own column, 75C Cu for this one. Table ampacity at 30 C with three or fewer current-carrying wires, before any correction for heat or bundling. Run wire-derating for that\n     #8 Cu carries 50 A\n     = #8 Cu\n  11. Motor type for the short-circuit device\n     the row of the device table for this kind of motor (believed to match Table 430.52(C)(1))\n     squirrel cage\n     = non-time-delay fuse 300%, dual-element fuse 175%, instantaneous-trip breaker 800%, inverse-time breaker 250%\n  12. Short-circuit device, non-time-delay fuse\n     not over 300% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))\n     30.8 x 3.00 = 92.4 A\n     = 100 A maximum\n  13. Short-circuit device, dual-element fuse\n     not over 175% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))\n     30.8 x 1.75 = 53.9 A\n     = 60 A maximum\n  14. Short-circuit device, instantaneous-trip breaker\n     a setting not over 800% of the breaker current, no next size up (believed to match 430.52(C)(3))\n     30.8 x 8.00\n     = set at or under 246.4 A\n  15. Short-circuit device, inverse-time breaker\n     not over 250% of the breaker current, next standard size up allowed (believed to match 430.52(C)(1)(a))\n     30.8 x 2.50 = 77 A\n     = 80 A maximum\n  16. Overload percent\n     125 when the service factor is marked 1.15 or more, 125 when the temperature rise is marked 40 C or less, else 115; not given is the smaller figure (believed to match 430.32(A)(1)). The rise is the figure next to RISE on the plate, not the ambient\n     service factor 1.15, no temperature rise given\n     = 125%\n  17. Overload\n     125% of the nameplate amps alone, rounded down, is the most it may trip at (believed to match 430.6(A)(2) and 430.32). For overloads in the line leads of a full-voltage starter. Set an adjustable relay, or pick heaters, by the nameplate amps and the maker's instructions. Dialing a relay to this figure sets it too high.\n     28 x 1.25 = 35 A\n     = must trip at or under 35.0 A (125% of 28 A nameplate)\n  18. Disconnect ampere rating, at least\n     115% of the larger current, and horsepower rated (believed to match 430.110). The code minimum uses the table current on an ordinary motor\n     30.8 x 1.15\n     = at least 35.5 A, and horsepower rated\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

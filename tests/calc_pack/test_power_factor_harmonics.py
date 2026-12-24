@@ -277,7 +277,7 @@ class PowerFactorHarmonics(unittest.TestCase):
         self.assertIn("25.38%", str(cm.exception))
         # Neutral heavy end: 3rd 30 on 100 A, meter 31.6. Remainder sqrt(998.56 - 900) = 9.93%, r^2 = 0.00986.
         # Fundamental 100 / sqrt(1.09 + 0.00986) = 95.35 A. Listed: 3 x 0.30 x 95.35 = 85.8 A. Heavy:
-        # 3 x sqrt(0.09 + 0.00986) x 95.35 = 3 x 0.3160 x 95.35 = 90.4 A. A 88 A neutral sits between: MARGINAL.
+        # 3 x sqrt(0.09 + 0.00986) x 95.35 = 3 x 0.3160 x 95.35 = 90.4 A. An 88 A neutral sits between: MARGINAL.
         n = {"tool": "harmonics", "nonlinear_share": "yes", "phase_amps": 100, "neutral_ampacity_amps": 88,
              "thd_measured_percent": 31.6, "harmonics": zeros((3, 30))}
         r = run(n)

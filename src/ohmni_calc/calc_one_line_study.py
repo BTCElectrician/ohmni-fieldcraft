@@ -45,7 +45,7 @@ from .calc_fault_current import (MotorAmps, amps, checked_count, common_warnings
                                  fault_figures, feeder, figure_basis, given, judge, kA, leans_high, motor_amps,
                                  motor_answer, point, rating, refuse_reserved, source, source_label, source_phase,
                                  status_colors, unique_names, _volts, _words, _has)
-from .core import edge_pct, SQRT3, Result, fmt, need, phase_of, register
+from .core import edge_pct, SQRT3, Result, fmt, need, phase_of, register, article
 
 # ---------------------------------------------------------------- what it takes
 TOP_KEYS = ("source", "buses")
@@ -558,7 +558,7 @@ def _breaker_checks(r: Result, n: dict) -> list:
         base = st
         st, words, marked = _silent_mark(st, words, st_hi, f"{fmt(n['i'])} A", f"{fmt(n['i_hi'])} A", n["sil"],
                                          n["sil_unb"])
-        name = f"{n['name']} load on its breaker: {fmt(n['i'])} A on a {fmt(brk)} A breaker ({pct_txt(pct)}%)"
+        name = f"{n['name']} load on its breaker: {fmt(n['i'])} A on {article(fmt(brk))} A breaker ({pct_txt(pct)}%)"
         states.append(st)
         r.check(name, st != "fail", words)
         if st == "marginal":
@@ -583,7 +583,7 @@ def _breaker_checks(r: Result, n: dict) -> list:
     lim = tables.small_limit(f["m"], f["s"]) if f["sets"] == 1 else None
     if lim is not None:
         r.use_table("small_conductor_ocpd_limit" + ("_al" if f["m"] == "al" else ""))
-    cname = f"{n['name']} feeder protected by its breaker: {fmt(amp)} A feeder at {col_txt} on a {fmt(brk)} A breaker"
+    cname = f"{n['name']} feeder protected by its breaker: {fmt(amp)} A feeder at {col_txt} on {article(fmt(brk))} A breaker"
     def over(words: str) -> None:
         if n["m_through"] > 0:
             # A motor feeder's device has a limit too: 3 x the largest motor's full-load amps (the largest column of
@@ -607,7 +607,7 @@ def _breaker_checks(r: Result, n: dict) -> list:
                    "100 A or less (430.52(C)(1) Exception 2). A coarse bound: run motor-feeder for the exact figure",
                    f"3 x {fmt(big)} + {fmt(n['i'] - big)}",
                    f"{fmt(bound)} A" + (f", {fmt(bound4)} A at 4 times" if bound4 else "") +
-                   f" against a {fmt(brk)} A breaker")
+                   f" against {article(fmt(brk))} A breaker")
             silent = n["silent_below"]  # the motor bound with an unknown load below is a lower limit
             if brk > bound + 1e-9 and silent:
                 states.append("marginal")
@@ -1295,7 +1295,7 @@ def one_line_study(inputs: dict) -> Result:
                                                 job_sil, job_unb)
         m_marked = m_marked and m_base == "ok"
         r.step("Main loading", "whole load / main amps", f"{fmt(total)} / {fmt(main)}", f"{pct_txt(m_pct)}%")
-        r.check(f"Main: {fmt(total)} A on a {fmt(main)} A main ({pct_txt(m_pct)}%)", m_state != "fail", words)
+        r.check(f"Main: {fmt(total)} A on {article(fmt(main))} A main ({pct_txt(m_pct)}%)", m_state != "fail", words)
         r.step("Transformer loading", "whole load / transformer nameplate full-load amps; at or under nameplate passes, "
                "over it follows the rule for a sum", f"{fmt(total)} / {src['fla']:.1f}", f"{pct_txt(t_pct)}%")
         t_state, words = _band(t_pct, job_sum, low_band=False, single=(job_max[0] / src["fla"] * 100.0, job_max[1]))

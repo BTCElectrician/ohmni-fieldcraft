@@ -1,0 +1,41 @@
+{
+  "battery_kwh": 120,
+  "kwh_basis": "usable",
+  "charge_at_outage_percent": 100,
+  "inverter_kva": 30,
+  "surge_kva": 50,
+  "surge_seconds": 10,
+  "backup_volts": 208,
+  "backup_phase": 3,
+  "loads": [
+    {
+      "name": "Lights and receptacles",
+      "running_kw": 8,
+      "power_factor": 0.95,
+      "hours_per_day": 12
+    },
+    {
+      "name": "Walk-in cooler",
+      "amps": 14,
+      "power_factor": 0.85,
+      "hours_per_day": 16,
+      "motor": "yes",
+      "lra": 91
+    },
+    {
+      "name": "IT rack and security",
+      "running_kw": 2,
+      "power_factor": 0.95,
+      "hours_per_day": 24
+    },
+    {
+      "name": "Sump pump",
+      "amps": 7.5,
+      "hours_per_day": 2,
+      "motor": "yes",
+      "hp": 2,
+      "code_letter": "K"
+    }
+  ],
+  "target_hours": 8
+}

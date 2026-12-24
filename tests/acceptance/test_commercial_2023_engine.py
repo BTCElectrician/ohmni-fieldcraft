@@ -36,7 +36,7 @@ def test_verified_2023_service_study_saves_original_and_what_if(tmp_path):
     request = example()
     original = call(tmp_path, NAME, request)
     assert original["data"]["edition_basis"]["calculation_edition"] == 2023
-    assert original["data"]["answer"]["method_id"] == "commercial-service-study-v5"
+    assert original["data"]["answer"]["method_id"] == "commercial-service-study-v6"
     assert original["data"]["answer"]["phase_pre_adjustment_floors_a"] == {"A": "47.5", "B": "20", "C": "10"}
     assert original["data"]["answer"]["conservative_neutral_requirement_a"] == "57.5"
     assert original["data"]["answer"]["phase_adjusted_ampacity_a"] == "76"
@@ -418,7 +418,7 @@ def test_missing_fault_source_keeps_established_checks_and_overall_open(tmp_path
     sheet = saved(packet, "sheet.md").read_text(encoding="utf-8")
     assert sheet == data["markdown"]
     assert "OVERALL CONCLUSION OPEN" in sheet and "CODE CHECK ON HOLD" not in sheet
-    assert "[PASS] Phase conductor after adjustment. 76 A compared with 60 A" in sheet
+    assert "[PASS] Phase conductor after adjustment. 76 A compared with the 60 A ordinary service minimum" in sheet
     assert "Provisional comparison" not in sheet
     assert json.loads(saved(packet, "result.json").read_text(encoding="utf-8"))["checks"] == data["checks"]
 
@@ -560,9 +560,9 @@ def test_an_open_ambient_holds_only_what_depends_on_it(ambient):
     assert checks["Phase conductor at terminals"] == at_30["Phase conductor at terminals"]
     assert checks["Grounded conductor minimum size"] == at_30["Grounded conductor minimum size"]
     assert checks["Phase conductor after adjustment"][0] == checks["Neutral conductor after adjustment"][0] == "hold"
-    # The 70 A device is under the 85 A lower bound: that failure does not depend on the ambient either.
+    # The 70 A device is under the 85 A it needs: that failure does not depend on the ambient either.
     assert checks["Direct service protection"] == ("fail", (
-        "70 A candidate, 85 A conservative study lower bound, "
+        "70 A candidate; needs 85 A on phase A, the same with the phase angles or added straight; "
         "85 A terminal/equipment ceiling before any conductor adjustment"))
     assert "phase_adjusted_ampacity_a" not in result.answer
     assert result.answer["neutral_terminal_ampacity_a"] == "65"
@@ -572,7 +572,8 @@ def test_an_open_ambient_holds_a_protection_check_that_fits_at_the_terminals():
     result = calculate(NAME, dict(example(), ambient_c=45))
     protection = next(c for c in result.checks if c.name == "Direct service protection")
     assert protection.state == "hold"
-    assert protection.detail.startswith("70 A candidate, 60 A conservative study lower bound, 85 A terminal/equipment")
+    assert protection.detail.startswith(
+        "70 A candidate; needs the 60 A ordinary service minimum; 85 A terminal/equipment")
     assert "waits on the conductor adjustment" in protection.detail
     assert not [c.name for c in result.checks if c.state == "fail"]
 

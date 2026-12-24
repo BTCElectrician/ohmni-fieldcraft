@@ -166,3 +166,44 @@ def test_ground_fault_warning_is_for_a_wye_system_only():
                              "nameplate_input_amps": 80}])
     assert not any("ground-fault protection of equipment" in w for w in r.warnings)
     assert any("arc energy reduction" in w for w in r.warnings)
+
+
+def _dc(**changes):
+    groups = copy.deepcopy(ohmni_calc.REGISTRY[NAME]["example"]["charger_groups"])
+    groups[0].update(changes)
+    return groups
+
+
+def test_energy_check_uses_the_jobs_own_ratio_when_it_is_worse_than_the_pack_floor():
+    # DC fast at 180 kVA in for 150 kW out is 1.200 kVA per kW, worse than the pack's 1.10. The chargers in full:
+    # 4 x 180,000 + 24 x 8,320 = 919,680 VA; DC fast 720,000 / (1.732 x 480) = 866.0 A + 240.2 = 1,106.2 A in full.
+    # At 600 A they get 919.7 x (600 - 30) / 1,106.2 = 473.9 kVA. 4,100 kWh / 10 h = 410 kW. At 1.10 that is
+    # 451 kVA and would pass; at the job's own 1.200 it is 492 kVA, so 473.9 is over 410 but short of 492: MARGINAL.
+    r = run(charger_groups=_dc(nameplate_input_kva=180), energy_needed_kwh=4100)
+    assert states(r)["Energy for the night"] == "marginal"
+    detail = next(c.detail for c in r.checks if c.name == "Energy for the night")
+    assert "short of 492.0 kVA" in detail and "DC fast, depot lane" in detail and "1.200" in detail
+    ratio = next(s for s in r.steps if s.label == "Line kVA per kW into the vehicles")
+    assert ratio.result == "1.200"
+    assert "DC fast, depot lane" in ratio.substitution
+    # the Level 2 group gives no output, so its losses rest on the floor and the charger maker has to confirm it
+    assert "Level 2, overnight" in ratio.formula + ratio.substitution
+    assert "charger maker" in ratio.formula + ratio.substitution
+
+
+def test_energy_check_never_goes_under_the_pack_floor():
+    # 160 kVA in for 150 kW out is 1.067, better than 1.10: the floor stands. The card's own job, 165 / 150, is
+    # exactly 1.10 and keeps its answer, 473.9 kVA over 396.
+    r = run(charger_groups=_dc(nameplate_input_kva=160))
+    ratio = next(s for s in r.steps if s.label == "Line kVA per kW into the vehicles")
+    assert ratio.result == "1.10"
+    card = run()
+    assert states(card)["Energy for the night"] == "pass"
+    detail = next(c.detail for c in card.checks if c.name == "Energy for the night")
+    assert detail.startswith("473.9 kVA against 360 kW needed. Covers it: 396 kVA with the charger losses at 1.10")
+    assert next(s.result for s in card.steps if s.label == "Line kVA per kW into the vehicles") == "1.10"
+
+
+def test_energy_check_warns_that_average_power_assumes_every_vehicle_plugged_in_without_taper():
+    r = run()
+    assert any("plugged in the whole time" in w and "taper" in w for w in r.warnings)

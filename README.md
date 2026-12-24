@@ -34,11 +34,13 @@ The electrical plan is blank. We’ve got the architectural layout, the mechanic
 Fieldcraft Free study | Bid | Addendum 1
 ---|---|---
 Heaviest phase before allowances | 89.96 A | 123.27 A
-Conservative sizing check | 117.12 A | 165.19 A
-First passing package tested | 125 A · 1/0 Cu | 175 A · 3/0 Cu
+Sizing check with the phase angles | 107.45 A | 149.09 A
+Sizing check added straight, the safe bound | 117.12 A | 165.19 A
+First package that passes either way | 125 A · 1/0 Cu | 175 A · 3/0 Cu
+MARGINAL, the engineer's call | | 150 A · 2/0 Cu
 Service allowance | $5,860 | $8,100
 
-**Carry another $2,240 for the service alone.** We still need the heater submittal to price the branch circuit and disconnect. Hold the order until the design and utility requirements are confirmed.
+**Carry another $2,240 for the service alone.** If the engineer accepts the 150 A main on 2/0, a hair inside on the figure with the angles, the difference drops to $1,020. We still need the heater submittal to price the branch circuit and disconnect. Hold the order until the design and utility requirements are confirmed.
 
 That 123.27 A is worth a second look. It’s below 125 A. Why doesn’t the original service pass?
 

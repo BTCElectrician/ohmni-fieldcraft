@@ -1044,6 +1044,20 @@ def fmt(x: float, places: int = 2) -> str:
     return f"{x:,.{places}f}".rstrip("0").rstrip(".") if places else f"{x:,.0f}"
 
 
+def article(said, cap: bool = False) -> str:
+    """The words with 'a' or 'an' in front, by how a figure is read aloud: an 8, an 11, an 18, an 80, an 800,
+    an 8,000, an 11,000, an 8-1/2"; a 1/0, a 0.8, a #8, a 110. Words only: what follows is unchanged."""
+    words = str(said)
+    lead = re.match(r"\d[\d,]*", words)
+    an = False
+    if lead:
+        digits = lead.group(0)
+        groups = digits.split(",") if "," in digits else [digits[:len(digits) % 3 or 3]]
+        an = groups[0].startswith("8") or groups[0] in ("11", "18")
+    word = "an" if an else "a"
+    return f"{word.capitalize() if cap else word} {words}"
+
+
 def inches(x: float, denom: int = 16) -> str:
     """Inches as a tape reads: 20.536 -> 20-9/16\"."""
     sign = "-" if x < 0 else ""

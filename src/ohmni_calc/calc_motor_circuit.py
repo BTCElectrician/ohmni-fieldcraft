@@ -10,7 +10,7 @@ import re
 from . import svg, tables
 from . import local_codes
 from .calc_continuous_load import term_col, terminal_marking
-from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no
+from .core import Result, fmt, line_to_line, need, phase_of, register, yes_no, article
 from .motor_common import (CC, CC_MAX_AMPS, DRIVE, MULTISPEED, _column, _fuse_type, _hp, _min, _motor_type,  # noqa: F401
                            _num, _row)
 
@@ -226,7 +226,7 @@ def motor_circuit(inputs: dict) -> Result:
             raise ValueError(f"A Class CC fuse rated {fmt(fuse)} A does not exist: Class CC stops at "
                              f"{CC_MAX_AMPS} A. Ask the user to read the class and the amps off the fuse again.")
         if ftype is None:
-            raise ValueError(f"You gave a {fmt(fuse)} A fuse but not what kind. A dual-element fuse and a non time "
+            raise ValueError(f"You gave {article(fmt(fuse))} A fuse but not what kind. A dual-element fuse and a non time "
                              "delay fuse have different limits. Ask the user: dual element (time delay) or non time delay?")
 
     r = Result("motor-circuit", "Motor branch circuit", inputs, {})

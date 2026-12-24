@@ -1,0 +1,10 @@
+{
+  "scenario_id": "practice-chiller-motor-start",
+  "locked_rotor_current_a": "600",
+  "transformer_secondary_rated_current_a": "250",
+  "transformer_impedance_percent": "5",
+  "locked_rotor_source_ref": "Practice job, not a real building: the chiller motor's locked-rotor current from its motor data",
+  "transformer_source_ref": "Practice job: the transformer nameplate, 250 A rated secondary current at 5% impedance",
+  "limit_percent": "10",
+  "limit_source_ref": "Practice job's own number: the engineer allows a 10% dip at the transformer while the chiller starts; not a code limit"
+}

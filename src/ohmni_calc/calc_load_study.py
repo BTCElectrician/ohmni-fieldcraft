@@ -38,7 +38,7 @@ from pathlib import Path
 
 from . import chicago, svg, tables
 from . import local_codes
-from .core import edge_pct, SQRT3, Check, Result, fmt, line_to_line, need, number_from_text, phase_of, register, yes_no
+from .core import edge_pct, SQRT3, Check, Result, fmt, line_to_line, need, number_from_text, phase_of, register, yes_no, article
 from .display import gap, half_up, operands, pair
 from .meter_csv import MeterCsvCapture
 
@@ -1379,8 +1379,8 @@ def _monthly(r: Result, d, units: str, onsite: bool) -> dict:
                              f"sit together as one run and {SEASON_LIVE} or more months are live; this is not that. Ask for the "
                              "highest demand at any hour off that bill.")
     way = "monthly" if n >= MONTHS else "preview"
-    r.step("Meter data", "the utility's billing demand, the highest at any hour each month", f"{n} months, on a "
-           f"{fmt(iv)} minute demand interval", f"{n} months, {_SHOW[units]}")
+    r.step("Meter data", "the utility's billing demand, the highest at any hour each month", f"{n} months, on "
+           f"{article(fmt(iv))} minute demand interval", f"{n} months, {_SHOW[units]}")
     r.step("By the monthly bills" if way == "monthly" else "Not enough recording",
            f"{MONTHS} months or more of billing demand is a year by the bills; under {MONTHS} is a preview",
            f"{n} months", "the monthly bills" if way == "monthly" else "a preview")
@@ -2457,7 +2457,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                    "by Chicago); over 1,200 A is a special service (408.11(A))", f"{fmt(rating)} A against "
                    f"{fmt(cap)} A", "over, FAIL" if big else "within")
             if big:
-                add("Chicago service size", "fail", f"FAIL. A {fmt(rating)} A service is over the {fmt(cap)} A "
+                add("Chicago service size", "fail", f"FAIL. {article(fmt(rating), cap=True)} A service is over the {fmt(cap)} A "
                     f"Chicago allows. {chicago.requirement('service size')}.")
                 headline = (f"the load fits on the arithmetic, but the service fails in Chicago: {fmt(rating)} A is "
                             f"over the {fmt(cap)} A Chicago allows" if state == "pass" else
@@ -2502,7 +2502,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         r.warn("Each reading is taken as the average over its own interval. A logger that stores a snapshot every few "
                "minutes can miss the peak between snapshots. Ask what the recorder stores.")
     if d["way"] == "30 day":
-        r.warn(f"The code allows a {fmt(DAYS_30)} day recording only when a year of data is not to be had. Ask the "
+        r.warn(f"The code allows {article(fmt(DAYS_30))} day recording only when a year of data is not to be had. Ask the "
                "utility first.")
     if forms[0] != "new_load_amps" and nph == 1 and phase == 3:
         r.warn("The single-phase new load was put all on the highest phase.")

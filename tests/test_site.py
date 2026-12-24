@@ -1,9 +1,11 @@
 """The spell book website runs the repository's own calculators; its built files must match them."""
 
 import copy
+import decimal
 import importlib.util
 import io
 import json
+import random
 import re
 import shutil
 import subprocess
@@ -197,6 +199,7 @@ for (const [key, job] of Object.entries(input)) {
   else if (job.op === "named") out[key] = S.namedInputs(job.text);
   else if (job.op === "names") out[key] = [...S.inputNames(job.value, new Set())];
   else if (job.op === "fresh") out[key] = S.freshIds(job.item, job.rows);
+  else if (job.op === "label") out[key] = S.label(job.text);
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -209,6 +212,38 @@ def _site_js(jobs):
     done = subprocess.run([node, "-e", _SITE_JS, str(SITE / "site.js")], input=json.dumps(jobs),
                           capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
     return json.loads(done.stdout)
+
+
+def test_input_names_write_code_sections_the_way_the_code_book_does():
+    expected = {
+        "ordinary_43024_same_voltage_balanced_group_confirmed": "Ordinary 430.24 same voltage balanced group confirmed",
+        "complete_group_currents_and_4306_or_430122d_basis_confirmed":
+            "Complete group currents and 430.6 or 430.122(D) basis confirmed",
+        "neutral_reduction_22061b2_a": "Neutral reduction 220.61(B)(2) (A)",
+        "service_terminal_basis_11014c_confirmed": "Service terminal basis 110.14(C) confirmed",
+        "ordinary_table_220_47_path_selected": "Ordinary table 220.47 path selected",
+        "selected_2023_service_minimum_confirmed": "Selected 2023 service minimum confirmed",
+    }
+    got = _site_js({key: {"op": "label", "text": key} for key in expected})
+    assert got == expected
+    # No input any card's form shows reads as a run of section digits, such as 43024 for 430.24.
+    keys = set()
+
+    def walk(value):
+        if isinstance(value, dict):
+            keys.update(value)
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    manifest = _manifest()
+    for card in _cards():
+        walk(manifest["inputs"].get(card["number"], manifest["tools"][card["tool"]]["example"]))
+    labels = _site_js({key: {"op": "label", "text": key} for key in keys})
+    glued = {key: text for key, text in labels.items() if re.search(r"\b(?!20\d\d\b)\d{4,}[a-z]?\d?\b", text)}
+    assert not glued, glued
 
 
 def test_page_rounds_long_decimals_for_display_only():
@@ -388,8 +423,8 @@ def test_a_field_with_one_fixed_word_is_a_menu():
 
 def test_an_added_row_gets_its_own_id():
     # Card 02's "Add another" copied row 1 with its group ID, and the run was refused "Group IDs must be unique".
-    card = next(card for card in _cards() if card["number"] == "02")
-    inputs = copy.deepcopy(_manifest()["inputs"][card["number"]])
+    # Card 02 now runs conduit-fill; the study tool with group IDs keeps the check, on its own example file.
+    inputs = json.loads((ROOT / "examples/calculations/conduit-fill-mixed-study.json").read_text(encoding="utf-8"))
     groups = inputs["conductor_groups"]
     first = groups[0]
     got = _site_js({
@@ -403,7 +438,1061 @@ def test_an_added_row_gets_its_own_id():
     assert got["kept"] == {"id": "A", "tag_id": "", "name": "x"}
     assert got["plain"] == {"id": "A-2", "loads_id": "L-2", "count": 2}
     # The form with the added row runs instead of being refused for a repeated ID.
-    tool = _manifest()["tools"][card["tool"]]
     groups.append(got["second"])
-    outcome = _run(tool["kind"], card["tool"], inputs)
+    outcome = _run(build_site.tool_entry("conduit-fill-2023")["kind"], "conduit-fill-2023", inputs)
     assert outcome["ok"], outcome
+
+
+# ---------- live pictures (scenes) ----------
+# Each scene in docs/site/scenes/ runs under Node against a tiny stand-in for the browser's SVG elements,
+# fed real calculator results: the card's first result and runs with each knob at both ends and the middle.
+# The check is that it draws without error in both layouts, that every knob and the sweep point at real
+# inputs, and that every number with a unit on the picture is one the calculator or the inputs gave.
+
+_SCENE_JS = r"""
+const fs = require("fs"), path = require("path"), url = require("url");
+class El {
+  constructor(tag) { this.tagName = tag; this.attrs = new Map(); this.kids = []; this.parentNode = null;
+    this.dataset = {}; this.style = { setProperty() {} }; this.text = ""; }
+  setAttribute(k, v) { this.attrs.set(k, String(v)); }
+  getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
+  removeAttribute(k) { this.attrs.delete(k); }
+  append(...nodes) { for (const n of nodes) { const c = typeof n === "string" ? doc.createTextNode(n) : n;
+    c.remove(); c.parentNode = this; this.kids.push(c); } }
+  prepend(...nodes) { [...nodes].reverse().forEach((n) => { n.remove(); n.parentNode = this; this.kids.unshift(n); }); }
+  appendChild(n) { this.append(n); return n; }
+  remove() { if (this.parentNode) { const a = this.parentNode.kids; a.splice(a.indexOf(this), 1); this.parentNode = null; } }
+  get firstChild() { return this.kids[0] || null; }
+  get children() { return this.kids.filter((k) => k.tagName !== "#text"); }
+  get isConnected() { return false; }
+  get textContent() { return this.tagName === "#text" ? this.text : this.kids.map((k) => k.textContent).join(""); }
+  set textContent(v) { this.kids = []; if (this.tagName === "#text") this.text = String(v);
+    else if (String(v) !== "") this.append(doc.createTextNode(String(v))); }
+  all() { return [this, ...this.children.flatMap((k) => k.all())]; }
+  querySelectorAll(sel) { return sel === "text[data-max]" ? this.all().filter((n) => n.tagName === "text" && "max" in n.dataset) : []; }
+}
+const doc = { createElementNS: (ns, tag) => new El(tag), createElement: (tag) => new El(tag),
+  createTextNode: (t) => { const n = new El("#text"); n.text = String(t); return n; } };
+globalThis.document = doc;
+const at = (obj, p) => p.split(".").reduce((o, k) => (o == null ? undefined : o[/^\d+$/.test(k) ? Number(k) : k]), obj);
+// Hidden words (visibility, display, opacity or the hidden attribute, on the word or a group it is in) are
+// not on the picture, so they are not read for numbers.
+const shown = (n) => { for (let e = n; e; e = e.parentNode) {
+  const a = (k) => e.getAttribute(k);
+  if (a("hidden") !== null || a("visibility") === "hidden" || a("display") === "none" || a("opacity") === "0") return false; }
+  return true; };
+(async () => {
+  const job = JSON.parse(fs.readFileSync(0, "utf8"));
+  const kit = await import(url.pathToFileURL(path.resolve("docs/site/kit/stage.js")).href);
+  const out = {};
+  // A knob at both ends and the middle, set the way the page sets it: the kit's own setter keeps a field's
+  // type (text stays text), and a get/set pair is the scene's own.
+  const knobValues = (k) => {
+    if (k.options) { const o = k.options.map(kit.optionOf).map((x) => x.value); return [o[0], o[Math.floor(o.length / 2)], o[o.length - 1]]; }
+    return [k.min, Math.round(((k.min + k.max) / 2) * 1e6) / 1e6, k.max];
+  };
+  for (const [file, start] of Object.entries(job.prepare || {})) {
+    const scene = (await import(url.pathToFileURL(path.resolve(file)).href)).default;
+    out[file] = { prepared: scene.knobs.flatMap((k) => knobValues(k).map((v) => {
+      const inputs = JSON.parse(JSON.stringify(start));
+      return (typeof k.path === "object" ? k.path.set(inputs, v) : kit.setInput(inputs, k.path, v)) || inputs;
+    })) };
+  }
+  for (const [file, cases] of Object.entries(job.scenes || {})) {
+    const scene = (await import(url.pathToFileURL(path.resolve(file)).href)).default;
+    const spec = { tool: scene.tool, knobs: scene.knobs.map((k) => ({ path: typeof k.path === "object" ? null : k.path, label: k.label })),
+      sweep: scene.sweep ? { path: typeof scene.sweep.path === "object" ? null : scene.sweep.path, min: scene.sweep.min, max: scene.sweep.max } : null };
+    if (!cases) { out[file] = { spec }; continue; }
+    const missing = [];
+    for (const k of [...scene.knobs, ...(scene.sweep ? [scene.sweep] : [])]) {
+      if (typeof k.path !== "object") { if (at(cases[0].inputs, k.path) === undefined) missing.push(k.path); continue; }
+      try { if (k.path.get(cases[0].inputs) === undefined) missing.push(k.label); } catch { missing.push(k.label); }
+    }
+    const pictures = [];
+    // Wide, tall, and the home page's thumbnail (wide, drawn with thumb: true).
+    for (const [layout, thumb] of [["wide", false], ["tall", false], ["wide", true]]) {
+      const [w, h] = layout === "tall" && scene.tall ? scene.tall : scene.size;
+      const root = new El("g");
+      const update = scene.build({ svg: new El("svg"), root, layout, w, h, thumb });
+      let previous = null;
+      for (const c of cases) {
+        const frame = { inputs: c.inputs, result: c.result, previous, thumb, moving: false, layout, sweep: null };
+        update(frame);
+        const head = scene.headline(frame);
+        const words = [root.all().filter((n) => n.tagName === "text" && shown(n)).map((n) => n.textContent).join("\n"),
+          scene.caption ? scene.caption(frame) : "", head.value + " " + (head.unit || ""), head.says, scene.describe(frame)].join("\n");
+        if (scene.sweep) {
+          for (const f of ["y", "limit", "state", "band"]) if (scene.sweep[f]) {
+            const v = scene.sweep[f](frame);
+            if ((f === "y" || f === "limit") && !Number.isFinite(v)) throw new Error(`sweep.${f} gave ${v}`);
+            if (f === "band" && !(typeof v === "string" && v.trim())) throw new Error(`sweep.band gave ${v}`);
+          }
+        }
+        const figure = root.all().find((n) => n.tagName === "text" && /\btb-fig\b/.test(n.getAttribute("class") || ""));
+        pictures.push({ layout: thumb ? "thumbnail" : layout, words, state: head.state, shown: kit.headlineState(head, c.result).state,
+          figure: figure ? figure.textContent : null });
+        previous = frame;
+      }
+    }
+    out[file] = { spec, missing, pictures };
+  }
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
+"""
+
+_SCENES = sorted((SITE / "scenes").glob("*.js"))
+
+
+def _scene_js(scenes, top=False):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the live pictures are checked where it is.")
+    done = subprocess.run([node, "-e", _SCENE_JS], input=json.dumps(scenes if top else {"scenes": scenes}), cwd=str(ROOT),
+                          capture_output=True, text=True, encoding="utf-8", timeout=120, check=False)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def _norm(number):
+    """16,726 is 16726 and 3.1500 is 3.15: the same figure however it is written."""
+    plain = number.replace(",", "")
+    return plain.rstrip("0").rstrip(".") if "." in plain else plain
+
+
+def _numbers(text):
+    return {_norm(n) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
+def _raw_numbers(text):
+    """Every figure in the text. A checksum is not a figure: 46e171752 inside one would read as a huge number."""
+    text = re.sub(r"\b[0-9a-f]{32,}\b", " ", text)
+    return {n for n in re.findall(r"\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", text)}
+
+
+def _rounds_to(shown, raw):
+    """True when `shown` is one of the `raw` figures rounded to the places shown (160.192307692308 as
+    160.19 or 160), half up or half to even. Nothing looser: 160.2 is not 160.19 shown at one place."""
+    plain = shown.replace(",", "")
+    places = len(plain.split(".")[1]) if "." in plain else 0
+    target, quantum = decimal.Decimal(plain), decimal.Decimal(1).scaleb(-places)
+    for figure in raw:
+        value = decimal.Decimal(figure)
+        if abs(value - target) > quantum:
+            continue
+        if any(value.quantize(quantum, rounding=mode) == target for mode in (decimal.ROUND_HALF_UP, decimal.ROUND_HALF_EVEN)):
+            return True
+    return False
+
+
+def test_first_results_are_what_the_calculator_gives():
+    manifest = _manifest()
+    for card in _cards():
+        if not card.get("tool") or card["tool"] not in manifest.get("first", {}):
+            continue
+        saved = json.loads((SITE / "py" / "first" / f"{card['tool']}.json").read_text(encoding="utf-8"))
+        tool = manifest["tools"][card["tool"]]
+        assert saved["inputs"] == manifest["inputs"].get(card["number"], tool["example"])
+        assert saved["result"] == _card_run(card), f"py/first/{card['tool']}.json is stale; rebuild with: {build_site.REBUILD}"
+
+
+def test_motor_currents_in_scenes_are_the_packs_table_values():
+    """A knob that offers motors by horsepower uses Table 430.250 as the calculator pack keys it."""
+    from ohmni_calc import tables
+
+    table = tables.TABLES["motor_flc_3ph"]
+    column = table["columns"].index("460V")
+    source = (SITE / "scenes" / "commercial-addition.js").read_text(encoding="utf-8")
+    pairs = re.findall(r'\["([\d.]+)", "([\d.]+)"\]', source[source.index("const HP_460V"):source.index("const byHp")])
+    assert len(pairs) >= 5
+    for hp, amps in pairs:
+        assert float(amps) == table["values"][hp][column], f"{hp} hp at 460 V is {table['values'][hp][column]} A, not {amps} A"
+
+
+def test_scenes_do_no_electrical_math():
+    for file in [*_SCENES, *sorted((SITE / "kit").glob("*.js"))]:
+        source = file.read_text(encoding="utf-8")
+        for pattern in (r"1\.73\d*", r"Math\.sqrt\(\s*3\s*\)", r"\*\*\s*0?\.5", r"√3", r"Math\.SQRT"):
+            assert not re.search(pattern, source), f"{file.name} works out a number ({pattern}); read it from the result"
+
+
+def test_every_scene_draws_real_results_in_both_layouts():
+    if not _SCENES:
+        pytest.skip("No live pictures yet.")
+    files = [str(f.relative_to(ROOT)) for f in _SCENES]
+    specs = _scene_js({f: None for f in files})
+    manifest = _manifest()
+    by_tool = {c["tool"]: c for c in _cards() if c.get("tool")}
+    jobs, seen = {}, {}
+    for file in files:
+        spec = specs[file]["spec"]
+        card = by_tool[spec["tool"]]
+        tool = manifest["tools"][spec["tool"]]
+        start = copy.deepcopy(manifest["inputs"].get(card["number"], tool["example"]))
+        first = json.loads((SITE / "py" / "first" / f"{spec['tool']}.json").read_text(encoding="utf-8"))
+        assert first["inputs"] == start
+        cases = [{"inputs": start, "result": first["result"]}]
+        for inputs in _scene_js({"prepare": {file: start}}, top=True)[file]["prepared"]:
+            result = _run(tool["kind"], spec["tool"], inputs)
+            if result.get("ok"):
+                cases.append({"inputs": inputs, "result": result})
+        jobs[file] = cases
+        seen[file] = len(cases)
+    drawn = _scene_js(jobs)
+    for file in files:
+        report = drawn[file]
+        assert not report["missing"], f"{file}: knobs or sweep point at inputs the card does not have: {report['missing']}"
+        assert len(report["pictures"]) == 3 * seen[file]  # wide, tall and the thumbnail
+        for n, picture in enumerate(report["pictures"]):
+            case = jobs[file][n % seen[file]]
+            given = json.dumps(case["result"], ensure_ascii=False) + json.dumps(case["inputs"])
+            known, raw = _numbers(given), _raw_numbers(given)
+            words = re.sub(r"\d+Y/\d+ V", "", picture["words"])  # system names such as 208Y/120 V are fixed words
+            shown = re.findall(r"\d[\d,]*(?:\.\d+)?(?= ?(?:A|kVA|V|ft|hp|%))", words)
+            invented = sorted({s for s in shown if _norm(s) not in known and not _rounds_to(s, raw)})
+            assert not invented, f"{file} ({picture['layout']}) shows numbers the calculator did not give: {invented}"
+            assert picture["state"] in {"pass", "marginal", "hold", "fail", "none", "sized"}
+
+
+def test_each_thumbnail_shows_the_figure_its_waiting_frame_shows():
+    """The home page holds each card's place with its figure (home.js PLACES) until the picture draws; the picture's
+    own figure is the same text in the same spot, so the swap only adds the drawing."""
+    if not _SCENES:
+        pytest.skip("No live pictures yet.")
+    files = [str(f.relative_to(ROOT)) for f in _SCENES]
+    by_tool = {c["tool"]: c for c in _cards() if c.get("tool")}
+    specs = _scene_js({f: None for f in files})
+    jobs = {}
+    for file in files:
+        tool = specs[file]["spec"]["tool"]
+        first = json.loads((SITE / "py" / "first" / f"{tool}.json").read_text(encoding="utf-8"))
+        jobs[file] = [{"inputs": first["inputs"], "result": first["result"]}]
+    drawn = _scene_js(jobs)
+    places = _home_js()["places"]
+    home = (SITE / "home.js").read_text(encoding="utf-8")
+    assert "export const thumbFigure = (fig) => String(fig).replace(/ percent$/, \"%\").replace(/ hours$/, \" h\");" in home
+    for file in files:
+        number = by_tool[specs[file]["spec"]["tool"]]["number"]
+        waiting = re.sub(r" hours$", " h", re.sub(r" percent$", "%", places[number]["fig"]))
+        thumb = [p for p in drawn[file]["pictures"] if p["layout"] == "thumbnail"]
+        assert thumb and thumb[0]["figure"] == waiting, f"{file}: thumbnail shows {thumb[0]['figure']!r}, its waiting frame {waiting!r}"
+
+
+def test_the_kit_gives_scene_authors_their_tools():
+    """The home page's thumbnail and the in-page label check are part of the kit's contract."""
+    instrument = (SITE / "kit" / "instrument.js").read_text(encoding="utf-8")
+    stage = (SITE / "kit" / "stage.js").read_text(encoding="utf-8")
+    assert "export function thumbnail(scene, first)" in instrument
+    assert "api.checkLabels = async" in instrument
+    assert "export function overlaps(drawing" in stage
+    for helper in ("equipment", "raceway"):
+        assert f"export const {helper} = {{" in stage
+    for helper in ("gauge", "verdict", "crossSection", "flowBand", "pulse", "tidyZeros"):
+        assert f"export function {helper}(" in stage
+
+
+# ---------- the big answer is never softer than the tool's own checks ----------
+# Every scene runs over a seeded spread of settings: each knob across its range, the sweep, pairs of knob
+# ends, random mixes and a few numbers only the form changes. The scene's own headline state may not be
+# softer than the tool's worst check, and the scene may not throw while it draws, heads or describes. A
+# scene softens one named check only by writing it down with a reason (scene.softer; see stage.js).
+
+_SPREAD_JS = _SCENE_JS[: _SCENE_JS.index("const at =")] + r"""
+const RANK = { fail: 4, hold: 3, marginal: 2, pass: 1, sized: 0, none: 0 };
+let seed = 20261223;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const pickSome = (list, n) => { const a = [...list]; const out = []; while (a.length && out.length < n) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; };
+(async () => {
+  const job = JSON.parse(fs.readFileSync(0, "utf8"));
+  const kit = await import(url.pathToFileURL(path.resolve("docs/site/kit/stage.js")).href);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const lab = (k) => k.short || k.label || String(k.path);
+  const put = (inputs, k, v) => (typeof k.path === "object" ? k.path.set(inputs, v) : kit.setInput(inputs, k.path, v)) || inputs;
+  const spread = (k, n) => {
+    if (k.options) { const o = k.options.map(kit.optionOf).map((x) => x.value); return o.length <= n ? o : Array.from({ length: n }, (_, i) => o[Math.round((i * (o.length - 1)) / (n - 1))]); }
+    const st = k.step || (k.max - k.min) / 100;
+    return [...new Set(Array.from({ length: n }, (_, i) => Math.round((Math.round(((k.max - k.min) * i) / (n - 1) / st) * st + k.min) * 1e6) / 1e6))];
+  };
+  const out = {};
+  for (const [file, spec] of Object.entries(job.prepare || {})) {
+    const scene = (await import(url.pathToFileURL(path.resolve(file)).href)).default;
+    const knobs = scene.knobs || [];
+    const cases = [];
+    const add = (label, f) => { try { cases.push({ label, inputs: f(clone(spec.start)) }); } catch (e) { /* a value the inputs cannot take */ } };
+    for (const k of knobs) for (const v of spread(k, 5)) add(`${lab(k)} at ${JSON.stringify(v)}`, (x) => put(x, k, v));
+    if (scene.sweep) for (const v of spread(scene.sweep, 5)) add(`sweep ${lab(scene.sweep)} at ${JSON.stringify(v)}`, (x) => put(x, scene.sweep, v));
+    const ends = (k) => { const v = spread(k, 5); return [v[0], v[v.length - 1]]; };
+    const pairs = [];
+    for (let i = 0; i < knobs.length; i++) for (let j = i + 1; j < knobs.length; j++) for (const a of ends(knobs[i])) for (const b of ends(knobs[j])) pairs.push([i, a, j, b]);
+    for (const [i, a, j, b] of pickSome(pairs, spec.pairs)) add(`${lab(knobs[i])} at ${JSON.stringify(a)} with ${lab(knobs[j])} at ${JSON.stringify(b)}`, (x) => put(put(x, knobs[i], a), knobs[j], b));
+    for (let r = 0; r < spec.random; r++) {
+      const picks = knobs.map((k) => { const v = spread(k, 21); return v[Math.floor(rnd() * v.length)]; });
+      add("mix " + knobs.map((k, n) => `${lab(k)} ${JSON.stringify(picks[n])}`).join(", "), (x) => knobs.reduce((acc, k, n) => put(acc, k, picks[n]), x));
+    }
+    out[file] = cases.slice(0, spec.cap);
+  }
+  for (const [file, cases] of Object.entries(job.judge || {})) {
+    const scene = (await import(url.pathToFileURL(path.resolve(file)).href)).default;
+    const found = [];
+    for (const s of scene.softer || []) {
+      if (!s || !s.check || !String(s.reason || "").trim() || !(s.atLeast in RANK)) found.push(`softer entry ${String(s && s.check)} needs a check, an atLeast state and a written reason`);
+    }
+    for (const layout of ["wide", "tall"]) {
+      const [w, h] = layout === "tall" && scene.tall ? scene.tall : scene.size;
+      const root = new El("g");
+      let update;
+      try { update = scene.build({ svg: new El("svg"), root, layout, w, h, thumb: false }); } catch (e) { found.push(`${layout}: build threw ${e.message}`); continue; }
+      let previous = null;
+      for (const c of cases) {
+        const frame = { inputs: c.inputs, result: c.result, previous, thumb: false, moving: false, layout, sweep: null };
+        try {
+          update(frame);
+          const head = scene.headline(frame);
+          if (scene.caption) scene.caption(frame);
+          scene.describe(frame);
+          if (layout === "wide") {
+            const floor = kit.toolFloor(c.result, scene);
+            const mine = head && head.state;
+            if (mine && ["fail", "hold", "marginal"].includes(floor) && RANK[mine] < RANK[floor]) {
+              const worstCheck = (c.result.checks || []).find((q) => q.state === floor);
+              found.push(`${c.label}: the scene says ${String(mine).toUpperCase()}, the tool's worst check is ${floor.toUpperCase()} (${worstCheck ? worstCheck.name : "?"})`);
+            }
+          }
+        } catch (e) { found.push(`${layout}, ${c.label}: threw ${e.message}`); }
+        previous = frame;
+      }
+    }
+    out[file] = found;
+  }
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });
+"""
+
+_SPREAD_CAP = 60  # settings per scene drawn and judged, besides the card's own job and the form-only numbers
+
+
+def _spread_js(job):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the live pictures are checked where it is.")
+    done = subprocess.run([node, "-e", _SPREAD_JS], input=json.dumps(job), cwd=str(ROOT),
+                          capture_output=True, text=True, encoding="utf-8", timeout=240, check=False)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def _form_only(start, knob_paths, count=16):
+    """Fields no knob moves, changed as a person would type them into the form: numbers halved and raised by
+    half, yes and no turned over. A seeded sample, so a failure names the same setting every run."""
+    numbers, flips = [], []
+
+    def walk(node, here):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                walk(value, (*here, key))
+        elif isinstance(node, list):
+            for i, value in enumerate(node):
+                walk(value, (*here, i))
+        elif ".".join(map(str, here)) in knob_paths:
+            return
+        elif isinstance(node, bool) or node in ("yes", "no"):
+            flips.append(here)
+        elif isinstance(node, (int, float)) and node:
+            numbers.append(here)
+
+    walk(start, ())
+    pick = random.Random(20261223)
+    changes = [(leaf, factor) for leaf in pick.sample(numbers, min(len(numbers), count // 2)) for factor in (0.5, 1.5)]
+    changes += [(leaf, None) for leaf in flips[:8]]  # yes and no are few and change the most: all of them
+    out = []
+    for leaf, factor in changes:
+        inputs = copy.deepcopy(start)
+        here = inputs
+        for step in leaf[:-1]:
+            here = here[step]
+        was = here[leaf[-1]]
+        if factor is None:
+            here[leaf[-1]] = (not was) if isinstance(was, bool) else {"yes": "no", "no": "yes"}[was]
+        else:
+            here[leaf[-1]] = round(was * factor) if isinstance(was, int) else was * factor
+        out.append({"label": f"form {'.'.join(map(str, leaf))} {'turned over' if factor is None else f'x{factor}'}", "inputs": inputs})
+    return out
+
+
+# Fields only the form changes, set the way a fresh reviewer found the big answer read softer than the
+# tool's checks (2026-12-23). "__DEL__" takes the field away, as clearing the box does.
+_FORM_SETTINGS = {
+    "ess-interconnection": [
+        ('not far end', {"sources_at_opposite_end": "no"}),
+        ('far end unset (would fit? no)', {"sources_at_opposite_end": "__DEL__"}),
+        ('far unset, battery 20A fits 120', {"sources_at_opposite_end": "__DEL__", "sources.1.output_amps": 20, "sources.1.breaker_amps": 25}),
+        ('sum of breakers 700 fits', {"sum_of_breakers_amps": 700}),
+        ('main over bus 1000/800, sum 700', {"main_amps": 1000, "sum_of_breakers_amps": 700}),
+        ('battery breaker too small 70 on 60A', {"sources.1.breaker_amps": 70, "sources.1.output_amps": 60, "sources.0.output_amps": 10}),
+        ('pcs 100 on battery', {"pcs_amps": 40, "sources.1.pcs_controlled": "yes", "sources.0.pcs_controlled": "no"}),
+        ('supply side', {"connection": "supply side", "service_amps": 800, "service_conductor_ampacity_amps": 900, "supply_side_ocpd_amps": 200, "sources_at_opposite_end": "__DEL__", "center_fed": "__DEL__"}),
+        ('exactly at 960: main 800, sources 128 A', {"sources.0.output_amps": 34, "sources.1.output_amps": 60}),
+        ('huge breaker marginal', {"sources.0.breaker_amps": 400}),
+        ('far no, battery 20', {"sources_at_opposite_end": "no", "sources.1.output_amps": 20, "sources.1.breaker_amps": 25}),
+    ],
+    "pv-circuit": [
+        ('fuse not needed: 2 strings on combiner, max fuse 20', {"strings_on_combiner": 2, "module_max_fuse_amps": 20}),
+        ('fuse needed but module max 15', {"strings_on_combiner": 3, "module_max_fuse_amps": 15}),
+        ('ocpd 30 on #10', {"ocpd_amps": 30}),
+        ('ocpd 15 on #10 (under 125%)', {"ocpd_amps": 15}),
+        ('output circuit 3 strings #8', {"circuit": "output", "strings": 3, "size": "8"}),
+        ('not on roof', {"rooftop_in_sun": "no"}),
+        ('XHHW-2 on roof', {"insulation": "XHHW-2"}),
+        ('no size given', {"size": "__DEL__"}),
+        ('75C terminals marked, #10', {"terminals_75c": "yes"}),
+        ('aluminum #8', {"material": "al", "size": "8", "insulation": "XHHW-2"}),
+    ],
+}
+
+
+def _set_fields(start, fields):
+    inputs = copy.deepcopy(start)
+    for dotted, value in fields.items():
+        *parents, last = [int(p) if p.isdigit() else p for p in dotted.split(".")]
+        here = inputs
+        for step in parents:
+            here = here[step]
+        if value == "__DEL__":
+            here.pop(last, None)
+        else:
+            here[last] = value
+    return inputs
+
+
+def test_no_scene_shows_an_answer_softer_than_the_tools_own_checks():
+    if not _SCENES:
+        pytest.skip("No live pictures yet.")
+    files = [str(f.relative_to(ROOT)) for f in _SCENES]
+    specs = _scene_js({f: None for f in files})
+    manifest = _manifest()
+    bridge = _bridge()
+    by_tool = {c["tool"]: c for c in _cards() if c.get("tool")}
+    starts = {}
+    for file in files:
+        card = by_tool[specs[file]["spec"]["tool"]]
+        starts[file] = copy.deepcopy(_start(card))
+    prepared = _spread_js({"prepare": {f: {"start": starts[f], "pairs": 24, "random": 8, "cap": _SPREAD_CAP} for f in files}})
+    judge, counted = {}, 0
+    for file in files:
+        spec = specs[file]["spec"]
+        tool = manifest["tools"][spec["tool"]]
+        knob_paths = {k["path"] for k in spec["knobs"] if k["path"]}
+        cases = []
+        named = [{"label": label, "inputs": _set_fields(starts[file], fields)} for label, fields in _FORM_SETTINGS.get(spec["tool"], [])]
+        for case in [{"label": "the card's job", "inputs": starts[file]}, *prepared[file], *_form_only(starts[file], knob_paths), *named]:
+            result = json.loads(bridge.run_tool(tool["kind"], spec["tool"], json.dumps(case["inputs"])))
+            if result.get("ok"):
+                cases.append({**case, "result": result})
+        judge[file] = cases
+        counted += len(cases)
+    found = _spread_js({"judge": judge})
+    problems = [f"{file}: {p}" for file in files for p in found[file]]
+    assert counted > 10 * len(files), f"only {counted} settings ran; the spread is too thin to mean anything"
+    assert not problems, f"{len(problems)} settings out of {counted}:\n  " + "\n  ".join(problems[:20])
+
+
+# ---------- a job link, a printed calculation sheet and offline use (docs/site/kit, docs/site/sw.js) ----------
+
+# Loads site.js the way the page does, then the kit's ES modules, and runs the jobs it is given.
+_KIT_JS = """
+import fs from "node:fs";
+import vm from "node:vm";
+import { pathToFileURL } from "node:url";
+const [siteJs, kit] = process.argv.slice(1);
+globalThis.window = globalThis;
+vm.runInThisContext(fs.readFileSync(siteJs, "utf8"));
+const share = await import(pathToFileURL(kit + "/share.js").href);
+const sheet = await import(pathToFileURL(kit + "/sheet.js").href);
+const S = window.Spellbook;
+const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function pieces(block, out) {
+  if (block.type === "list") block.items.forEach((i) => { out.push(text(S.inlineMd(i.text))); if (i.children) pieces(i.children, out); });
+  else if (block.type === "table") [block.head, ...block.rows].forEach((r) => r.forEach((c) => out.push(text(S.inlineMd(c)))));
+  else if (block.type === "code") out.push(block.text);
+  else if (block.text !== undefined) out.push(text(S.inlineMd(block.text)));
+  return out;
+}
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const out = {};
+for (const [key, job] of Object.entries(input)) {
+  if (job.op === "encode") {
+    try { out[key] = share.encodeJob(job.tool, job.inputs, job.example, { bundle: job.bundle }); }
+    catch (error) { out[key] = { error: error.message }; }
+  }
+  else if (job.op === "decode") out[key] = share.decodeJob(job.hash, job.tool, job.example);
+  else if (job.op === "roundtrip") {
+    const hash = share.encodeJob(job.tool, job.inputs, job.example, { bundle: job.bundle });
+    out[key] = { hash, back: share.decodeJob(hash, job.tool, job.example) };
+  } else if (job.op === "hostile") {
+    const b64 = (t) => Buffer.from(t, "utf8").toString("base64url");
+    const fp = share.fingerprint(job.example);
+    const made = (o) => "#job=" + b64(JSON.stringify(o));
+    const good = { v: 1, t: job.tool, f: fp, p: [] };
+    const cases = {
+      wrong_tool: made({ ...good, t: "fault-current-x" }),
+      odd_tool_name: made({ ...good, t: "<img src=x onerror=alert(1)>" }),
+      not_base64: "#job=%%%%",
+      bad_utf8: "#job=" + Buffer.from([0xff, 0xfe, 0xfd]).toString("base64url"),
+      not_json: "#job=" + b64("{v:1"),
+      not_object: made([1, 2]),
+      newer: made({ ...good, v: 2 }),
+      older: made({ ...good, v: 0 }),
+      no_fingerprint: made({ v: 1, t: job.tool, p: [] }),
+      other_example: made({ ...good, f: "abc" }),
+      proto_path: made({ ...good, p: [[["__proto__", "polluted"], 1]] }),
+      proto_value: '#job=' + b64(`{"v":1,"t":${JSON.stringify(job.tool)},"f":"${fp}","p":[[["x"],{"__proto__":{"polluted":1}}]]}`),
+      constructor_path: made({ ...good, p: [[["constructor", "prototype", "polluted"], 1]] }),
+      missing_box: made({ ...good, p: [[["no_such", "deeper"], 1]] }),
+      past_the_rows: made({ ...good, p: [[["rows", 99999], 1]] }),
+      negative_index: made({ ...good, p: [[[job.firstKey, -1], 1]] }),
+      remove_missing: made({ ...good, p: [[["no_such_box"]]] }),
+      infinite: '#job=' + b64(`{"v":1,"t":${JSON.stringify(job.tool)},"f":"${fp}","p":[[["x"],1e999]]}`),
+      too_deep: made({ ...good, p: [[["x"], JSON.parse("[".repeat(40) + "]".repeat(40))]] }),
+      too_long: "#job=" + "A".repeat(20000),
+      op_not_list: made({ ...good, p: ["x"] }),
+      bad_bundle: made({ ...good, b: "../../x" }),
+    };
+    out[key] = Object.fromEntries(Object.entries(cases).map(([k, h]) => [k, share.decodeJob(h, job.tool, job.example)]));
+    out[key].__polluted = ({}).polluted !== undefined || Object.prototype.polluted !== undefined;
+    out[key].__none = share.decodeJob("#card=03", job.tool, job.example);
+  } else if (job.op === "base") {
+    out[key] = sheet.linkBase(job.loc);
+  } else if (job.op === "groups") {
+    out[key] = sheet.inputGroups(S, job.inputs);
+  } else if (job.op === "qr") {
+    const qr = await import(pathToFileURL(kit + "/qr.js").href);
+    out[key] = job.texts.map((t) => { try { return qr.qrSvg(t).match(/viewBox="0 0 (\\d+)/)[1]; } catch (e) { return String(e.message); } });
+  } else if (job.op === "sheet") {
+    const html = sheet.sheetHtml({ card: job.card, tool: job.tool, inputs: job.inputs, result: job.result,
+      bundle: job.bundle, example: job.example, alternatives: job.alternatives, printedAt: new Date("2026-12-23T12:00:00Z") });
+    const r = job.result;
+    const want = [];
+    for (const c of r.checks) { want.push(esc(S.tidy(c.name))); if (c.detail) want.push(esc(S.tidy(c.detail))); }
+    for (const s of r.steps) for (const f of ["label", "formula", "substitution", "result"]) if (s[f]) want.push(esc(S.tidy(s[f])));
+    for (const w of r.warnings) want.push(esc(S.tidy(w)));
+    const shownText = text(html);
+    const missing = want.filter((w) => !html.includes(w));
+    if (r.kind === "toolkit") {
+      for (const p of S.parseMarkdown(r.worksheet).flatMap((b) => pieces(b, []))) if (p && !shownText.includes(p)) missing.push(p);
+    }
+    const notes = sheet.worksheetNotes(r.worksheet);
+    out[key] = { missing, html, notes, text: shownText };
+  }
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _kit_js(jobs):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the kit's link and sheet code are checked where it is.")
+    done = subprocess.run([node, "--input-type=module", "-e", _KIT_JS, str(SITE / "site.js"), str(SITE / "kit")],
+                          input=json.dumps(jobs), capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
+    return json.loads(done.stdout)
+
+
+def _start(card):
+    manifest = _manifest()
+    return manifest["inputs"].get(card["number"], manifest["tools"][card["tool"]]["example"])
+
+
+def _first_number(data, path=()):
+    """The path of the first number in the inputs, to change it as a person would."""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            found = _first_number(value, (*path, key))
+            if found is not None:
+                return found
+    elif isinstance(data, list):
+        for i, value in enumerate(data):
+            found = _first_number(value, (*path, i))
+            if found is not None:
+                return found
+    elif isinstance(data, (int, float)) and not isinstance(data, bool):
+        return path
+    return None
+
+
+def _variants(example):
+    """Changed inputs a person makes on a card: a number changed, a box added and taken away, a row added."""
+    out = {"same": copy.deepcopy(example)}
+    path = _first_number(example)
+    if path is not None:
+        changed = copy.deepcopy(example)
+        here = changed
+        for step in path[:-1]:
+            here = here[step]
+        here[path[-1]] = here[path[-1]] * 2 + 1
+        out["number"] = changed
+    added = copy.deepcopy(example)
+    added["extra_box_from_a_refusal"] = 12.5
+    out["added"] = added
+    removed = copy.deepcopy(example)
+    removed.pop(next(iter(removed)))
+    out["removed"] = removed
+    rows = copy.deepcopy(example)
+    for value in rows.values():
+        if isinstance(value, list) and value and isinstance(value[0], dict):
+            value.append(copy.deepcopy(value[0]))
+            out["row"] = rows
+            break
+    whole = copy.deepcopy(example)
+    whole["nested"] = {"a": [1, {"b": "two"}], "c": None, "d": True}
+    out["nested"] = whole
+    return out
+
+
+def test_a_job_link_rebuilds_every_cards_inputs():
+    bundle = _manifest()["bundle"]
+    jobs, expected = {}, {}
+    for card in _cards():
+        example = _start(card)
+        for name, inputs in _variants(example).items():
+            key = f"{card['number']}|{name}"
+            jobs[key] = {"op": "roundtrip", "tool": card["tool"], "inputs": inputs, "example": example, "bundle": bundle}
+            expected[key] = inputs
+    got = _kit_js(jobs)
+    for key, inputs in expected.items():
+        back = got[key]["back"]
+        assert back["ok"], (key, back)
+        assert back["inputs"] == inputs, key
+        assert back["bundle"] == bundle
+        if key.endswith("|same"):
+            assert back["changed"] == 0
+        if key.endswith("|number"):
+            # Only the change rides in the link, so even card EV 1 (a month of meter readings) texts short.
+            assert len(got[key]["hash"]) < 200, (key, len(got[key]["hash"]))
+
+
+def test_a_job_link_for_another_card_or_an_old_example_is_refused():
+    cards = _cards()
+    card = next(c for c in cards if c["tool"] == "fault-current")
+    other = next(c for c in cards if c["tool"] == "wire-derating")
+    example = _start(card)
+    changed = copy.deepcopy(example)
+    changed["transformer_kva"] = 500
+    huge = copy.deepcopy(example)
+    huge["readings"] = [round(i * 1.37, 2) for i in range(5000)]
+    got = _kit_js({
+        "link": {"op": "encode", "tool": card["tool"], "inputs": changed, "example": example},
+        "huge": {"op": "encode", "tool": card["tool"], "inputs": huge, "example": example},
+    })
+    assert "too many values to send as a link" in got["huge"]["error"]
+    old_example = copy.deepcopy(example)
+    old_example["transformer_kva"] = 225
+    back = _kit_js({
+        "other_card": {"op": "decode", "hash": got["link"], "tool": other["tool"], "example": _start(other)},
+        "example_changed": {"op": "decode", "hash": got["link"], "tool": card["tool"], "example": old_example},
+        "right": {"op": "decode", "hash": got["link"], "tool": card["tool"], "example": example},
+    })
+    assert back["right"]["ok"] and back["right"]["inputs"]["transformer_kva"] == 500
+    assert not back["other_card"]["ok"] and "fault-current calculator" in back["other_card"]["message"]
+    assert not back["example_changed"]["ok"] and "different example" in back["example_changed"]["message"]
+
+
+def test_hostile_job_links_are_refused_in_plain_words():
+    card = next(c for c in _cards() if c["tool"] == "fault-current")
+    example = _start(card)
+    got = _kit_js({"h": {"op": "hostile", "tool": card["tool"], "example": example, "firstKey": "segments"}})["h"]
+    assert got.pop("__polluted") is False
+    assert got.pop("__none") is None
+    for name, outcome in got.items():
+        assert outcome["ok"] is False, (name, outcome)
+        message = outcome["message"]
+        assert message and message.endswith(".") and "<" not in message and "Error" not in message, (name, message)
+    assert "another calculator" in got["odd_tool_name"]["message"]
+    assert "newer version" in got["newer"]["message"]
+
+
+def _alternatives():
+    return json.loads((SITE / "choices.json").read_text(encoding="utf-8"))["alternatives"]
+
+
+def test_the_calculation_sheet_prints_every_check_step_and_warning_for_every_card():
+    manifest = _manifest()
+    jobs = {}
+    for card in _cards():
+        jobs[card["number"]] = {"op": "sheet", "card": card, "tool": card["tool"], "inputs": _start(card),
+                                "result": _card_run(card), "bundle": manifest["bundle"], "example": _start(card),
+                                "alternatives": _alternatives().get(card["tool"])}
+    got = _kit_js(jobs)
+    for card in _cards():
+        sheet = got[card["number"]]
+        assert not sheet["missing"], (card["number"], sheet["missing"][:5])
+        html, text = sheet["html"], sheet["text"]
+        for blank in ("Project", "Location", "Prepared by", "Checked by", "Date", "Revision", "Sheet"):
+            assert f"<span>{blank}</span>" in html, (card["number"], blank)
+        assert "Arithmetic, not an approval." in text
+        assert card["tool"] in text and manifest["bundle"] in text and "#job=" in text
+        result = jobs[card["number"]]["result"]
+        for state in {check["state"] for check in result["checks"]}:
+            assert state.upper() in text
+        if result["kind"] == "engine":
+            assert any(line.startswith("Code edition:") for line in sheet["notes"]["edition"]), card["number"]
+            assert "Code edition" in text
+            if result["figure_svg"]:
+                assert "Picture as drawn" in text and "data:image/svg+xml" in html
+    # The longest worksheet (EV 1: a month of meter data) summarizes the long lists instead of printing them.
+    ev1 = got["EV 1"]["text"]
+    assert "2,880 values" in ev1 and "FAIL" in ev1
+
+
+def test_the_sheet_never_claims_an_approval_or_a_seal():
+    # The sheet's own words, with a result that adds none of the calculator's.
+    bare = {"ok": True, "kind": "engine", "title": "", "answer": {"x": 1}, "checks": [{"name": "c", "state": "fail"}],
+            "steps": [], "warnings": [], "worksheet": "", "figure_svg": ""}
+    text = _kit_js({"s": {"op": "sheet", "card": {"number": "00", "title": "T"}, "tool": "t", "inputs": {"a": 1},
+                          "result": bare, "bundle": "ab", "example": {"a": 1}}})["s"]["text"].lower()
+    for word in ("certif", "stamp", "seal", "signature", "sign here", "approved", "complies", "compliant", "p.e."):
+        assert word not in text, word
+    assert "not an approval" in text and "checked by" in text
+
+
+_SW_JS = """
+const fs = require("fs"), vm = require("vm");
+const [file, base] = process.argv.slice(1);
+const context = { URL, Headers, Response: class {}, console,
+  self: { addEventListener() {}, location: { href: base + "sw.js" }, registration: { scope: base } } };
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(file, "utf8"), context);
+const jobs = JSON.parse(fs.readFileSync(0, "utf8"));
+const out = {};
+for (const [key, job] of Object.entries(jobs)) {
+  if (job.op === "classify") out[key] = context.classify(new URL(job.url, base).href, base);
+  else if (job.op === "old") out[key] = vm.runInContext(`oldCaches(${JSON.stringify(job.names)})`, context);
+  else if (job.op === "eval") out[key] = vm.runInContext(job.code, context);
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _sw_js(base, jobs):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the offline worker's rules are checked where it is.")
+    done = subprocess.run([node, "-e", _SW_JS, str(SITE / "sw.js"), base], input=json.dumps(jobs),
+                          capture_output=True, text=True, encoding="utf-8", check=True, timeout=60)
+    return json.loads(done.stdout)
+
+
+def _sw_build():
+    text = (SITE / "sw.js").read_text(encoding="utf-8")
+    block = build_site.SW_BLOCK.search(text).group(2)
+    return json.loads(block.removeprefix("const BUILD = ").removesuffix(";"))
+
+
+@pytest.mark.parametrize("base", ["https://btcelectrician.github.io/ohmni-fieldcraft/site/", "http://127.0.0.1:8473/site/"])
+def test_the_offline_worker_answers_only_for_the_site_its_pictures_and_pinned_python(base):
+    stamp = _manifest()
+    build = _sw_build()
+    pyodide = build["pyodide"]
+    got = _sw_js(base, {
+        "home": {"op": "classify", "url": ""},
+        "index": {"op": "classify", "url": "index.html"},
+        "card": {"op": "classify", "url": "card.html?card=09#job=abc"},
+        "style": {"op": "classify", "url": f"site.css?v={stamp['assets']}"},
+        "style_plain": {"op": "classify", "url": "site.css"},
+        "style_old": {"op": "classify", "url": "site.css?v=0123456789abcdef"},
+        "zip": {"op": "classify", "url": f"py/fieldcraft.zip?v={stamp['bundle']}"},
+        "zip_old": {"op": "classify", "url": "py/fieldcraft.zip?v=0123456789abcdef"},
+        "worker_by_bundle": {"op": "classify", "url": f"worker.mjs?v={stamp['bundle']}"},
+        "data": {"op": "classify", "url": "py/manifest.json?v=anything"},
+        "picture": {"op": "classify", "url": "../assets/spellbook/fault-current.svg"},
+        "other_asset": {"op": "classify", "url": "../assets/blue-hour-guide.jpg"},
+        "repo_home": {"op": "classify", "url": "../index.html"},
+        "itself": {"op": "classify", "url": "sw.js"},
+        "unlisted": {"op": "classify", "url": "no-such-file.js"},
+        "other_site": {"op": "classify", "url": "https://example.com/ohmni-fieldcraft/site/index.html"},
+        "python": {"op": "classify", "url": pyodide + "pyodide.asm.wasm"},
+        "python_other_version": {"op": "classify", "url": pyodide.replace("/v", "/v0") + "pyodide.asm.wasm"},
+        "cdn_other": {"op": "classify", "url": "https://cdn.jsdelivr.net/npm/left-pad"},
+        "old_caches": {"op": "old", "names": ["fieldcraft-site-0000", f"fieldcraft-site-{build['version']}",
+                                               "fieldcraft-pyodide-v0.1.0", "fieldcraft-pyodide-v314.0.8",
+                                               "fieldcraft-bytecode", "someone-else"]},
+        "site_cache": {"op": "eval", "code": "SITE_CACHE"},
+        "pyodide_version": {"op": "eval", "code": "PYODIDE.version"},
+    })
+    assert got["home"] == got["index"] == {"kind": "site", "path": "index.html"}
+    assert got["card"] == {"kind": "site", "path": "card.html"}
+    assert got["style"] == got["style_plain"] == {"kind": "site", "path": "site.css"}
+    assert got["zip"] == {"kind": "site", "path": "py/fieldcraft.zip"} and got["worker_by_bundle"]["kind"] == "site"
+    assert got["style_old"] == got["zip_old"] == {"kind": "old"}
+    assert got["data"] == {"kind": "site", "path": "py/manifest.json"}
+    assert got["picture"] == {"kind": "site", "path": "../assets/spellbook/fault-current.svg"}
+    for name in ("other_asset", "repo_home", "itself", "unlisted", "other_site", "python_other_version", "cdn_other"):
+        assert got[name] is None, name
+    assert got["python"] == {"kind": "cdn", "key": pyodide + "pyodide.asm.wasm"}
+    assert got["old_caches"] == ["fieldcraft-site-0000", "fieldcraft-pyodide-v0.1.0"]
+    assert got["site_cache"] == f"fieldcraft-site-{build['version']}"
+    assert f"/{got['pyodide_version']}/" in pyodide, "re-measure the Pyodide list in sw.js for the version in worker.mjs"
+
+
+def test_the_offline_worker_lists_this_deploy():
+    build = _sw_build()
+    worker = (SITE / "worker.mjs").read_text(encoding="utf-8")
+    assert build["pyodide"] and build["pyodide"] in worker
+    manifest = _manifest()
+    first = {f"first:{tool}": stamp for tool, stamp in manifest["first"].items()}
+    assert build["stamp"] == {"assets": manifest["assets"], "bundle": manifest["bundle"], **first}
+    # Every module the import map stamps, the sheet's style sheet and each first result are checked by stamp,
+    # so an old page is never handed a newer module or result.
+    modules = sorted(p.relative_to(SITE).as_posix() for g in ("kit/*.js", "kit/*.css", "scenes/*.js") for p in SITE.glob(g))
+    assert all(build["stamped"].get(name) == "assets" for name in modules), modules
+    assert all(build["stamped"].get(f"py/first/{tool}.json") == f"first:{tool}" for tool in manifest["first"])
+    for page in build_site.PAGES:
+        assert build["files"][page][2] == "shell"
+    assert build["files"]["py/fieldcraft.zip"][2] == "engine"
+    paths = [(SITE / name).resolve() for name in build["files"]]
+    assert all(path.is_file() for path in paths)
+    git = shutil.which("git")
+    if git and (ROOT / ".git").exists():
+        ignored = subprocess.run([git, "check-ignore", *map(str, paths)], cwd=ROOT, capture_output=True, text=True,
+                                 check=False)
+        assert not ignored.stdout.strip(), f"the offline worker lists files that are never published: {ignored.stdout}"
+    retired = {name: re.search(r"RETIRED = (true|false);", (SITE / name).read_text(encoding="utf-8")).group(1)
+               for name in ("sw.js", "kit/offline.js")}
+    assert len(set(retired.values())) == 1, f"retire both or neither: {retired}"
+
+
+def test_the_instrument_wires_link_sheet_and_offline_through_its_api():
+    kit = SITE / "kit"
+    instrument = (kit / "instrument.js").read_text(encoding="utf-8")
+    assert re.search(r'EXTENSIONS = \["offline", "share", "sheet"\]', instrument)
+    for name in ("share", "sheet", "offline"):
+        assert re.search(r"^export function mount\(api\)", (kit / f"{name}.js").read_text(encoding="utf-8"), re.MULTILINE), name
+    # A link is decoded against the card's own starting job, and the api hands out that same example.
+    assert "decodeJob(location.hash, ctx.card.tool, ctx.start)" in instrument
+    assert "example: clone(ctx.start)" in instrument
+    # Turning a knob counts as touching, and a touched page is never reloaded under the person.
+    assert 'new CustomEvent("spellbook:touched")' in instrument
+    offline = (kit / "offline.js").read_text(encoding="utf-8")
+    assert 'addEventListener("spellbook:touched"' in offline
+    # The sheet sets the live drawing inline, with the fonts inside it, never a page-relative file.
+    sheet = (kit / "sheet.js").read_text(encoding="utf-8")
+    assert "export async function standaloneSvg" in sheet and "@font-face" in sheet
+    # It leads with the answer on screen, and is dated by the reader's own clock.
+    assert "answer: picture ? picture.answer : null" in sheet and "answer: said" in instrument
+    assert "toISOString" not in sheet
+
+
+def test_the_sheet_names_inputs_with_units_and_links_to_the_public_site():
+    got = _kit_js({
+        "local": {"op": "base", "loc": {"hostname": "127.0.0.1", "origin": "http://127.0.0.1:8475",
+                                       "pathname": "/site/card.html", "search": "?card=09"}},
+        "public": {"op": "base", "loc": {"hostname": "btcelectrician.github.io", "origin": "https://btcelectrician.github.io",
+                                        "pathname": "/ohmni-fieldcraft/site/card.html", "search": "?card=09"}},
+        "groups": {"op": "groups", "inputs": {"terminals_rating": 42000, "percent_impedance": 3.5,
+                                              "segments": [{"name": "Panel LA", "length_ft": 40, "interrupting_rating": 10000}]}},
+        "qr": {"op": "qr", "texts": ["HELLO", "x" * 220, "x" * 5000]},
+    })
+    assert got["local"] == "https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?card=09"
+    assert got["public"] == "https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?card=09"
+    main, panel = got["groups"]
+    assert main["rows"] == [["Interrupting rating at the terminals", "42000 A"], ["Impedance", "3.5%"]]
+    assert panel == {"title": "Panel LA (segment 1)", "rows": [["Length", "40 ft"], ["Interrupting rating", "10000 A"]]}
+    # Version 1 is 21 modules plus a 4-module margin each side; a long link takes a bigger code; too long is refused.
+    assert got["qr"][0] == "29" and int(got["qr"][1]) > 29 and "Too long" in got["qr"][2]
+
+
+# ---------- the home page ----------
+
+_HOME_JS = r"""
+const home = await import(require("node:url").pathToFileURL(process.argv[1]).href);
+const cards = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8"));
+const queries = JSON.parse(process.argv[3]);
+const found = Object.fromEntries(queries.map((q) => [q, home.findCards(cards, q)]));
+const traced = JSON.parse(process.argv[4] || "[]").map(([k, feeds]) => home.onPath(k, feeds));
+// warmCalculator against a stub document, for each connection given: what it fetches, and that it does so once.
+const manifest = JSON.parse(process.argv[5] || "null");
+const warmed = JSON.parse(process.argv[6] || "[]").map((net) => {
+  const links = [];
+  const doc = { head: { append: (l) => links.push(l) }, createElement: () => ({ dataset: {} }),
+    querySelector: (q) => (q === "link[data-warm]" && links.length ? links[0] : null) };
+  const urls = home.warmCalculator(manifest, doc, net);
+  const again = home.warmCalculator(manifest, doc, net);
+  return { urls, again: again.length, rel: links.map((l) => l.rel), cors: links.map((l) => l.crossOrigin || "") };
+});
+process.stdout.write(JSON.stringify({ groups: home.GROUPS, places: home.PLACES, found, traced, warmed }));
+""".replace('require("node:url")', '(await import("node:url"))').replace('require("node:fs")', '(await import("node:fs"))')
+
+
+def _home_js(queries=(), traces=(), manifest=None, nets=()):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the home page's card data is checked where it is.")
+    done = subprocess.run([node, "--input-type=module", "-e", _HOME_JS, str(SITE / "home.js"), str(SITE / "cards.json"),
+                           json.dumps(list(queries)), json.dumps(list(traces)), json.dumps(manifest), json.dumps(list(nets))],
+                          capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
+    return json.loads(done.stdout)
+
+
+def test_home_page_links_the_current_script_and_style():
+    stamp = _manifest()["assets"]
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    assert f"home.css?v={stamp}" in html and f"home.js?v={stamp}" in html
+
+
+def test_home_page_places_every_card_once_with_figures_from_its_own_picture():
+    data = _home_js()
+    numbers = [card["number"] for card in _cards()]
+    grouped = [number for group in data["groups"] for number in group["cards"]]
+    assert sorted(grouped) == sorted(numbers), "each card belongs to exactly one group on the home page"
+    assert sorted(data["places"]) == sorted(numbers), "each card has its place on the home drawing"
+    for card in _cards():
+        place = data["places"][card["number"]]
+        source = " ".join([*card["check"], card["alt"], card["blurb"]])
+        # Every number the home page shows for a card is printed on that card's own picture.
+        for text in (place["fig"], place["note"]):
+            for figure in re.findall(r"\d+(?:[.,/-]\d+)*", text):
+                assert figure in source, f"card {card['number']}: {figure!r} in {text!r} is not on the card"
+
+
+def test_home_page_filter_finds_cards_by_plain_words():
+    found = _home_js(["short circuit", "breaker", "charger", "bend", "battery", "", "zzz"])["found"]
+    assert found["short circuit"] == ["09"]
+    assert {"03", "07", "EV 2", "Solar 3"} <= set(found["breaker"])
+    assert {"EV 1", "EV 2", "EV 3"} <= set(found["charger"])
+    assert found["bend"] == ["06"]
+    assert set(found["battery"]) == {"Battery 1", "Battery 2"}
+    assert len(found[""]) == len(_cards()) and found["zzz"] == []
+
+
+def test_home_page_lights_the_feed_from_the_utility_to_the_selected_place():
+    la = ["svc/t1/dp/la"]
+    cases = [
+        ("svc", la, True), ("svc/t1", la, True), ("svc/t1/dp", la, True), ("svc/t1/dp/la", la, True),  # upstream
+        ("svc/mcc", la, False), ("svc/t1/dp/rtu", la, False), ("svc/t1/dp/la2", la, False),  # elsewhere
+        ("svc/db/tev/ev1", ["svc/db/*"], True), ("svc/db/tev/ev1", ["svc/db"], False),  # /* lights what it serves
+        ("svc/t1/dp/ess", ["svc/t1/dp/pv", "svc/t1/dp/ess"], True),
+    ]
+    assert _home_js(traces=[(k, feeds) for k, feeds, _ in cases])["traced"] == [want for _, _, want in cases]
+
+
+_STAGE_JS = r"""
+const url = await import("node:url");
+const kit = await import(url.pathToFileURL(process.argv[1]).href);
+const job = JSON.parse(process.argv[2]);
+const out = {};
+out.set = job.set.map(([before, value]) => kit.setInput({ a: { b: before } }, "a.b", value).a.b);
+out.options = job.options.map(kit.optionOf);
+out.same = job.same.map(([a, b]) => kit.sameValue(a, b));
+out.head = job.head.map(([head, checks]) => kit.headlineState(head, { checks: checks.map((s) => ({ state: s })) }));
+const softer = { softer: [{ check: /^option/, atLeast: "hold", reason: "one of two options" }] };
+const unexplained = { softer: [{ check: /^option/, atLeast: "pass" }] };
+const named = { checks: [{ name: "option A", state: "fail" }, { name: "other", state: "pass" }] };
+out.floor = [kit.headlineState({ state: "hold", word: "MANAGED ONLY" }, named, softer), kit.headlineState({ state: "pass" }, named, unexplained)];
+try { kit.setInput({ a: 1 }, "a.b.c", 2); out.missing = "set"; } catch (e) { out.missing = e.message; }
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _stage_js(job):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here.")
+    done = subprocess.run([node, "--input-type=module", "-e", _STAGE_JS, str(SITE / "kit" / "stage.js"), json.dumps(job)],
+                          capture_output=True, text=True, encoding="utf-8", check=True, timeout=60)
+    return json.loads(done.stdout)
+
+
+def test_knobs_keep_a_fields_type_and_options_carry_their_own_labels():
+    got = _stage_js({
+        "set": [["12000", 15000], ["0.25", 0.30000000000000004], [12000, "15000"], [12000, 15000], ["3/0", "4/0"], [False, True]],
+        "options": [False, True, "1/0", {"value": "0.25", "label": "25%"}],
+        "same": [[0.25, "0.25"], [False, "no"], ["1/0", "1/0"], [6000, 6000.0], [None, "null"]],
+        "head": [[{"state": "sized"}, []], [{"state": "sized", "word": "SIZED"}, ["pass", "fail"]],
+                 [{"state": "sized"}, ["marginal"]], [{"state": "pass", "word": "CANDIDATE"}, []],
+                 [None, []], [None, ["pass", "hold"]], [{"state": "pass", "word": "FITS"}, ["pass", "fail"]],
+                 [{"state": "none"}, ["pass"]], [{"state": "marginal"}, ["hold"]]],
+    })
+    # Numbers written as text stay text (toolkit tools take them so), and float noise is cleaned.
+    assert got["set"] == ["15000", "0.3", 15000, 15000, "4/0", True]
+    assert got["options"] == [{"value": False, "label": "no"}, {"value": True, "label": "yes"},
+                              {"value": "1/0", "label": "1/0"}, {"value": "0.25", "label": "25%"}]
+    assert got["same"] == [True, False, True, True, False]
+    assert "a.b.c" in got["missing"]
+    # SIZED never hides a warning the tool gave; a headline's own word goes with its own state only.
+    assert got["head"] == [{"state": "sized", "word": "SIZED"}, {"state": "fail", "word": "FAIL"},
+                           {"state": "marginal", "word": "MARGINAL"}, {"state": "pass", "word": "CANDIDATE"},
+                           {"state": "none", "word": "NOT CHECKED"}, {"state": "hold", "word": "HOLD"},
+                           {"state": "fail", "word": "FAIL"}, {"state": "none", "word": "NOT CHECKED"}, {"state": "hold", "word": "HOLD"}]
+    # The big answer is never softer than the tool's worst check; a scene softens one named check only with a reason.
+    assert got["floor"] == [{"state": "hold", "word": "MANAGED ONLY"}, {"state": "fail", "word": "FAIL"}]
+
+
+def test_a_display_rounding_of_a_tool_figure_is_not_an_invented_number():
+    raw = {"160.192307692308", "42000", "2.5"}
+    assert _rounds_to("160.19", raw) and _rounds_to("160.2", raw) and _rounds_to("160", raw)
+    assert _rounds_to("42,000", raw) and _rounds_to("2", raw)  # 2.5 to even
+    assert not _rounds_to("160.18", raw) and not _rounds_to("160.3", raw) and not _rounds_to("161", raw)
+
+
+def test_the_kit_carries_the_knob_and_sweep_extras_scenes_ask_for():
+    instrument = (SITE / "kit" / "instrument.js").read_text(encoding="utf-8")
+    css = (SITE / "site.css").read_text(encoding="utf-8")
+    for piece in ("knob-switch", "knob-stops", "PageUp", "sweep.band", "sweep.limitUnit", "function axisTicks",
+                  "headlineState(head, frame.result, scene)", "dock.update(head, st, word)", "--chars:", "tabletDown",
+                  "function sizeBox", "ROW_WORD", "band-word-checking", "sweep.title", "sweep.unitOne",
+                  "scene.views", "overlaps(strip.chart)", "No corner is clear", "limit-stepped", "stage-failed",
+                  "sceneFailed(null)", "scene.scale", "knobLabelClashes", "function fitTicks", "function fitSpare",
+                  "smallText(off.sheet)", "smallText(strip.chart)", "the printed sheet's picture", "scene.textFloor",
+                  "dataset.minText", "const sideWidth"):
+        assert piece in instrument, piece
+    for piece in (".st-chip.st-sized", ".inst-answer.st-sized", ".inst-dock.st-sized", ".band-word-sized",
+                  ".sys-dc .xs-ins.w-pos", ".sys-dc .xs-ins.w-neg", "var(--chars", ".band-checking-hatch"):
+        assert piece in css, piece
+
+
+def test_python_starts_before_the_page_knows_its_card_and_the_home_page_warms_it_once():
+    worker = (SITE / "worker.mjs").read_text(encoding="utf-8")
+    site = (SITE / "site.js").read_text(encoding="utf-8")
+    live = (SITE / "kit" / "live.js").read_text(encoding="utf-8")
+    # The worker starts Python as its script loads; the page starts the worker before its data arrives and
+    # hands it on only for the same deploy.
+    assert "let python = loadPyodide();" in worker and "await (python ??= loadPyodide())" in worker
+    assert "takeEarly(manifest.assets)" in site and "worker.terminate()" in site
+    assert "worker: early = null" in live and "worker ??= new Worker(" in live
+    # The home page knows the one pinned Pyodide folder from the build, and fetches the same core files
+    # sw.js keeps, plus this deploy's calculators.
+    manifest = json.loads((SITE / "py" / "manifest.json").read_text(encoding="utf-8"))
+    base = re.search(r"https://cdn\.jsdelivr\.net/pyodide/v[^/]+/full/", worker).group(0)
+    assert manifest["pyodide"] == base
+    sw = (SITE / "sw.js").read_text(encoding="utf-8")
+    core = re.findall(r'\["([^"]+)", \d+\]', re.search(r"core: \[(.*?)\]\]", sw, re.DOTALL).group(0))
+    got = _home_js(manifest={k: manifest[k] for k in ("pyodide", "bundle", "assets")},
+                   nets=[None, {"saveData": True}, {"effectiveType": "2g"}, {"effectiveType": "slow-2g"},
+                         {"effectiveType": "4g", "saveData": False}])["warmed"]
+    plain, save, two, slow, four = got
+    assert save["urls"] == two["urls"] == slow["urls"] == []
+    assert plain["urls"] == four["urls"]
+    assert [u[len(base):] for u in plain["urls"] if u.startswith(base)] == core
+    assert plain["urls"][len(core):] == [f"py/fieldcraft.zip?v={manifest['bundle']}", f"py/bridge.py?v={manifest['bundle']}",
+                                         f"worker.mjs?v={manifest['assets']}"]
+    assert set(plain["rel"]) == {"prefetch"} and plain["cors"][:len(core)] == ["anonymous"] * len(core)
+    assert plain["again"] == 0
+    home = (SITE / "home.js").read_text(encoding="utf-8")
+    assert "riser.settled.then(" in home and "onSettled()" in home
+
+
+def test_ev_scene_wire_diameters_match_the_pack_tables():
+    """The EV circuit scene copies THHN and bare diameters to draw its section at true relative size. The
+    copy must stay the pack's own figures: any drift between them and tables.TABLES fails here."""
+    from ohmni_calc import tables
+
+    scene = (SITE / "scenes" / "ev-branch-circuit.js").read_text(encoding="utf-8")
+    for name, table in (("THHN_IN", "thhn_diameter_in"), ("BARE_IN", "bare_diameter_in")):
+        found = re.search(rf"const {name} = \{{(.*?)\}};", scene, re.DOTALL)
+        assert found, f"{name} is no longer in the EV scene"
+        copy = {size: float(value) for size, value in re.findall(r'"([^"]+)":\s*([\d.]+)', found.group(1))}
+        assert copy, f"{name} has no sizes"
+        # Every size the pack has a diameter for, so any size the tool returns is drawn true to size.
+        assert set(copy) == set(tables.TABLES[table]["values"]), (name, sorted(set(tables.TABLES[table]["values"]) ^ set(copy)))
+        for size, value in copy.items():
+            assert value == float(tables.lookup(table, tables.norm_wire_size(size))), (name, size, value)

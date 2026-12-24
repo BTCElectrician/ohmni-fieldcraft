@@ -1,0 +1,101 @@
+{
+ "inputs": {
+  "charger": {
+   "kind": "level 2",
+   "phase": 1,
+   "volts": 208,
+   "nameplate_input_amps": 48
+  },
+  "connection": "hardwired",
+  "material": "cu",
+  "terminals_75c": "yes",
+  "only_outlet_on_circuit": "yes"
+ },
+ "result": {
+  "ok": true,
+  "kind": "engine",
+  "title": "EV charger branch circuit",
+  "answer": {
+   "answer": "60 A breaker, #6 copper",
+   "breaker": "60 A minimum",
+   "wire": "#6 copper at 75C",
+   "equipment ground": "#10 copper",
+   "load counted": "48.0 A continuous, x 1.25 = 60.0 A",
+   "GFCI": "not called for by 625.54: hardwired, protection built in (625.22)",
+   "disconnect": "not needed by 625.43",
+   "not checked": "Voltage drop, ambient and bundling (run wire-derating), conduit fill, the charger maker's own breaker size, and the feeder or service. Each charger counts on the service too: run ev-service-capacity."
+  },
+  "figure_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 560\" width=\"900\" height=\"560\" style=\"max-width:100%;height:auto\" role=\"img\" aria-label=\"EV charger branch circuit\">\n<title>EV charger branch circuit</title>\n<desc>Level 2, 208 V single-phase, 48.0 A counted One charger on its own circuit, sized at 1.25 x its input. Not to scale. No voltage drop or derating.</desc>\n<rect width=\"900\" height=\"560\" fill=\"#ffffff\"/>\n<rect x=\"0\" y=\"0\" width=\"900\" height=\"6\" fill=\"#16283c\"/>\n<text x=\"28\" y=\"38\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"21\" font-weight=\"700\" fill=\"#16283c\">EV charger branch circuit</text>\n<text x=\"28\" y=\"60\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13.5\" fill=\"#5b6d7f\">Level 2, 208 V single-phase, 48.0 A counted</text>\n<rect x=\"60.0\" y=\"150.0\" width=\"140.0\" height=\"200.0\" rx=\"4\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"130.0\" y=\"140.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"700\">PANEL</text>\n<rect x=\"100.0\" y=\"230.0\" width=\"60.0\" height=\"40.0\" rx=\"3\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"130.0\" y=\"256.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">60 A</text>\n<text x=\"130.0\" y=\"380.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">breaker</text>\n<line x1=\"160.0\" y1=\"250.0\" x2=\"600.0\" y2=\"250.0\" stroke=\"#b5651d\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n<text x=\"380.0\" y=\"228.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"15\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">#6 copper</text>\n<text x=\"380.0\" y=\"282.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">at the 75C column</text>\n<rect x=\"640.0\" y=\"160.0\" width=\"150.0\" height=\"190.0\" rx=\"10\" fill=\"#ffffff\" stroke=\"#16283c\" stroke-width=\"2\" opacity=\"1.0\"/>\n<text x=\"715.0\" y=\"200.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"700\">LEVEL 2</text>\n<text x=\"715.0\" y=\"230.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">48 A input</text>\n<text x=\"715.0\" y=\"254.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">48.0 A counted</text>\n<text x=\"715.0\" y=\"278.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"13\" fill=\"#5b6d7f\" text-anchor=\"middle\" font-weight=\"400\">x 1.25 = 60.0 A</text>\n<rect x=\"60.0\" y=\"434.0\" width=\"259.0\" height=\"26.0\" rx=\"5\" fill=\"#EFF4FF\" stroke=\"#1570EF\" stroke-width=\"1\" opacity=\"1.0\"/>\n<text x=\"189.5\" y=\"453.0\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"14\" fill=\"#16283c\" text-anchor=\"middle\" font-weight=\"600\">60 A breaker minimum, #6 copper</text>\n<line x1=\"28\" y1=\"526\" x2=\"872\" y2=\"526\" stroke=\"#d9e0e7\" stroke-width=\"1\"/>\n<text x=\"28\" y=\"546\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"12.5\" fill=\"#5b6d7f\">One charger on its own circuit, sized at 1.25 x its input. Not to scale. No voltage drop or derating.</text>\n<text x=\"872\" y=\"30\" font-family=\"'Avenir Next','Helvetica Neue',Helvetica,Arial,sans-serif\" font-size=\"11\" fill=\"#5b6d7f\" text-anchor=\"end\">Ohmni field study. Not a stamped design.</text>\n</svg>",
+  "checks": [],
+  "warnings": [
+   "Follow the charger maker's instructions on what goes ahead of a hardwired charger. Some say what kind of breaker to use.",
+   "This sizes the circuit on the charger's own input, not the 7,200 VA that NEC 2023 uses for feeders and services (220.57).",
+   "No ambient or bundling correction was applied. A parking garage roof in the sun, or many circuits in one pipe, can make this wire too small. Run wire-derating.",
+   "If this circuit comes off a 240 V delta with a high leg, one line is over 150 V to ground and 625.43 wants the disconnect. Check which lines it lands on.",
+   "Every code value here is from memory and unverified: section numbers and the 1.25 are believed to match your book. Check them."
+  ],
+  "steps": [
+   {
+    "label": "Which code this run uses",
+    "formula": "the tables of the NEC edition the job is on (2017 or 2023 keyed here)",
+    "substitution": "NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); an automatic load management system sets the EV load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.; NEC 2020: as 2017, plus a restricted-access amp setting on fixed-in-place equipment may set the load (625.42). This pack keys no 2020 tables: a 2020 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds.; NEC 2023: 220.57 counts each charger at the larger of 7,200 VA or its nameplate in a feeder or service calculation; 625.42(A) lets an energy management system meeting 750.30 set the EV load, and 220.70 lets its setpoint stand as one value; 625.42(B) keeps the adjustable setting. 625.40 asks a circuit of its own only over 16 A or 120 V, with an exception for chargers sharing a circuit under management.; NEC 2026: not keyed in this pack. Like 2020, a 2026 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds until the rule is checked in the 2026 book.",
+    "result": "NEC 2023 tables"
+   },
+   {
+    "label": "The charger",
+    "formula": "as you gave it",
+    "substitution": "level 2, single-phase, 208 V",
+    "result": "48 A input x 208 V"
+   },
+   {
+    "label": "The charger's load",
+    "formula": "the input current off the plate",
+    "substitution": "",
+    "result": "48 A"
+   },
+   {
+    "label": "Continuous load",
+    "formula": "EV charging runs three hours and more, so x 1.25 (625.41)",
+    "substitution": "48.0 x 1.25",
+    "result": "60.0 A"
+   },
+   {
+    "label": "Smallest breaker",
+    "formula": "the next standard size at or over 1.25 x the load (210.20(A), 240.6(A))",
+    "substitution": "next standard at or over 60.0",
+    "result": "60 A"
+   },
+   {
+    "label": "Terminal temperature",
+    "formula": "100 A and under, or #1 and smaller: 60 C unless the gear is listed and marked 75 C (110.14(C)(1))",
+    "substitution": "marked 75 C as you said",
+    "result": "75 C"
+   },
+   {
+    "label": "Smallest wire",
+    "formula": "ampacity at the terminal column at least 1.25 x the load, and protected by the breaker (210.19(A)(1), 240.4(B), 240.4(D)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)",
+    "substitution": "60.0 A needed, 60 A breaker; #6 copper carries 65 A at 75C",
+    "result": "#6 copper"
+   },
+   {
+    "label": "Equipment ground",
+    "formula": "from the breaker rating (Table 250.122)",
+    "substitution": "60 A breaker",
+    "result": "#10 copper"
+   },
+   {
+    "label": "GFCI",
+    "formula": "hardwired: listed EV supply equipment carries its own personnel protection (625.22); 625.54 is for receptacles",
+    "substitution": "hardwired",
+    "result": "no GFCI breaker called for by 625.54"
+   },
+   {
+    "label": "Disconnect",
+    "formula": "over 60 A, or over 150 V to ground: a disconnect, lockable open (625.43)",
+    "substitution": "48 A rated; 150 V or less to ground",
+    "result": "not needed by 625.43"
+   }
+  ],
+  "worksheet": "EV charger branch circuit\n=========================\n\nReview the job data and assumptions below before using this result.\n\nThe answer\n  answer: 60 A breaker, #6 copper\n  breaker: 60 A minimum\n  wire: #6 copper at 75C\n  equipment ground: #10 copper\n  load counted: 48.0 A continuous, x 1.25 = 60.0 A\n  GFCI: not called for by 625.54: hardwired, protection built in (625.22)\n  disconnect: not needed by 625.43\n  not checked: Voltage drop, ambient and bundling (run wire-derating), conduit fill, the charger maker's own breaker size, and the feeder or service. Each charger counts on the service too: run ev-service-capacity.\n\nWhat to confirm on this job\n  - EV charging articles of the job's NEC. Check each value in the edition the job is on: 625.40, 625.41, 625.42, 625.43, 625.44, 625.54, 625.22, and in NEC 2023 also 220.57, 220.70 and 750.30. Ask the city or state for amendments and the utility for its rules on added load. (ev_continuous_load, ev_branch_rules)\n  - Wire sizes the EV tools pick. Not a code value. Fieldcraft picks common sizes, up to 600 kcmil unless the job allows bigger, in parallel sets where one wire will not do. Check that the gear's lugs take the size and the number of wires. (ev_common_wire_sizes)\n\nWatch for\n  - Follow the charger maker's instructions on what goes ahead of a hardwired charger. Some say what kind of breaker to use.\n  - This sizes the circuit on the charger's own input, not the 7,200 VA that NEC 2023 uses for feeders and services (220.57).\n  - No ambient or bundling correction was applied. A parking garage roof in the sun, or many circuits in one pipe, can make this wire too small. Run wire-derating.\n  - If this circuit comes off a 240 V delta with a high leg, one line is over 150 V to ground and 625.43 wants the disconnect. Check which lines it lands on.\n  - Every code value here is from memory and unverified: section numbers and the 1.25 are believed to match your book. Check them.\n\nCode edition: NEC 2023, the default: no jurisdiction was given.\n\nChecked against the printed 2023 NEC on 2026-12-10: continuous_load_factor, standard_ocpd, ampacity_cu, terminal_temperature_rule, small_conductor_ocpd_limit, egc_cu\n\nWhat you gave me\n  charger: {'kind': 'level 2', 'phase': 1, 'volts': 208, 'nameplate_input_amps': 48}\n  connection: hardwired\n  material: cu\n  terminals_75c: yes\n  only_outlet_on_circuit: yes\n\nThe work\n  1. Which code this run uses\n     the tables of the NEC edition the job is on (2017 or 2023 keyed here)\n     NEC 2017: each charger counts at its nameplate, as continuous load (625.41, 625.42); an automatic load management system sets the EV load on a service or feeder (625.42). No 7,200 VA floor and no adjustable-setting rule.; NEC 2020: as 2017, plus a restricted-access amp setting on fixed-in-place equipment may set the load (625.42). This pack keys no 2020 tables: a 2020 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds.; NEC 2023: 220.57 counts each charger at the larger of 7,200 VA or its nameplate in a feeder or service calculation; 625.42(A) lets an energy management system meeting 750.30 set the EV load, and 220.70 lets its setpoint stand as one value; 625.42(B) keeps the adjustable setting. 625.40 asks a circuit of its own only over 16 A or 120 V, with an exception for chargers sharing a circuit under management.; NEC 2026: not keyed in this pack. Like 2020, a 2026 job is worked on the 2017 and 2023 tables, the stricter is shown, and the code check holds until the rule is checked in the 2026 book.\n     = NEC 2023 tables\n  2. The charger\n     as you gave it\n     level 2, single-phase, 208 V\n     = 48 A input x 208 V\n  3. The charger's load\n     the input current off the plate\n     = 48 A\n  4. Continuous load\n     EV charging runs three hours and more, so x 1.25 (625.41)\n     48.0 x 1.25\n     = 60.0 A\n  5. Smallest breaker\n     the next standard size at or over 1.25 x the load (210.20(A), 240.6(A))\n     next standard at or over 60.0\n     = 60 A\n  6. Terminal temperature\n     100 A and under, or #1 and smaller: 60 C unless the gear is listed and marked 75 C (110.14(C)(1))\n     marked 75 C as you said\n     = 75 C\n  7. Smallest wire\n     ampacity at the terminal column at least 1.25 x the load, and protected by the breaker (210.19(A)(1), 240.4(B), 240.4(D)); common sizes, up to 600 kcmil, unless you allow bigger (this pack's choice, not code; largest_wire_size)\n     60.0 A needed, 60 A breaker; #6 copper carries 65 A at 75C\n     = #6 copper\n  8. Equipment ground\n     from the breaker rating (Table 250.122)\n     60 A breaker\n     = #10 copper\n  9. GFCI\n     hardwired: listed EV supply equipment carries its own personnel protection (625.22); 625.54 is for receptacles\n     hardwired\n     = no GFCI breaker called for by 625.54\n  10. Disconnect\n     over 60 A, or over 150 V to ground: a disconnect, lockable open (625.43)\n     48 A rated; 150 V or less to ground\n     = not needed by 625.43\n\nThis is an electrician's study. It is not a stamped design, and the\ninspector and the engineer of record still decide."
+ }
+}

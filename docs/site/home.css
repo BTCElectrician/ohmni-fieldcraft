@@ -41,13 +41,17 @@ body.hm .hm-go {
   background: var(--amber); color: var(--night); font: 600 17px var(--title); text-decoration: none;
 }
 body.hm .hm-go:hover { background: #ffd47f; color: var(--night); }
+.hm-ways { display: flex; flex-wrap: wrap; gap: 10px; }
+body.hm .hm-go-2 { background: transparent; color: var(--night-ink); box-shadow: inset 0 0 0 1px var(--line-night); }
+body.hm .hm-go-2:hover { background: var(--night-2); color: #fff; }
 .hm-hint { color: var(--night-ink-2); font-size: 15px; margin: 10px 0 0; }
 @media (min-width: 900px) {
   .hm-intro { max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 36px; align-items: center; }
   .hm-hero h1 { font-size: 40px; grid-row: 1 / span 2; }
   .hm-lede { margin: 0; font-size: 17px; max-width: 46em; }
   .hm-hint { margin: 0; grid-column: 2; grid-row: 2; }
-  .hm-go { grid-column: 3; grid-row: 1 / span 2; }
+  .hm-ways { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; }
+  .hm-go { justify-content: center; }
 }
 @media (min-width: 1180px) {
   .hm-hero { padding-top: 24px; }

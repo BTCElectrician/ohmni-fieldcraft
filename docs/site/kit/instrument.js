@@ -9,6 +9,7 @@
 //   api.inputs(), api.result(), api.on("frame", fn)   read the current job.
 //   api.job()            { inputs, result } of the answer on screen: the picture and the answer match it.
 //   api.picture()        a wide drawing of that job, off screen, for the printed sheet (or null).
+//   api.touch()          the person has put their own job in (the walk-through does this), as a knob would say.
 //   api.example, api.bundle, api.kind, api.alternatives, api.question, api.linked, api.ready, api.touched()
 // The api is on window.Spellbook.instrument and comes with the document event "spellbook:instrument".
 // An extension module listed in the page's import map (./kit/offline.js, ./kit/share.js, ./kit/sheet.js)
@@ -174,6 +175,11 @@ function niceTicks(lo, hi, count = 4) {
 export async function boot(page) {
   const ctx = await window.Spellbook.card(page, { connect });
   if (!ctx) return null;
+  // A card with a walk-through opens on it. The class goes on before anything is drawn, so the full card
+  // never flashes first; it comes off again if the walk-through cannot load.
+  const guided = listed(`./guides/${ctx.card.tool}.js`) && listed("./kit/guide.js");
+  const walking = guided && opensOnWalk();
+  document.body.classList.toggle("in-walk", walking);
   let scene = null;
   if (listed(`./scenes/${ctx.card.tool}.js`)) {
     try {
@@ -191,8 +197,21 @@ export async function boot(page) {
       console.error("kit/share.js did not load; a job link cannot be opened.", error);
     }
   }
+  let walk = null;
+  if (guided && scene) {
+    try {
+      const [kit, steps] = await Promise.all([import("./guide.js"), import(`../guides/${ctx.card.tool}.js`)]);
+      walk = (api) => kit.mount(ctx, api, scene, steps.default, { open: walking });
+    } catch (error) {
+      console.error(`The walk-through for ${ctx.card.tool} did not load; the full card stands in.`, error);
+    }
+  }
+  if (!walk) document.body.classList.remove("in-walk");
   if (linked && linked.ok) ctx.form.load(linked.inputs);
   const api = mount(ctx, scene, { linked });
+  if (walk) {
+    try { walk(api); } catch (error) { console.error(error); document.body.classList.remove("in-walk"); }
+  }
   window.Spellbook.instrument = api;
   document.dispatchEvent(new CustomEvent("spellbook:instrument", { detail: api }));
   // Loaded together, mounted in a fixed order so the buttons always read Send, Print, Offline.
@@ -205,6 +224,16 @@ export async function boot(page) {
     }
   });
   return api;
+}
+
+// Which way a card with a walk-through opens. A job link opens the full card on that job; else ?walk=1 or
+// ?walk=0 says so outright; after that, whichever way this browser was last left (kept on this device only).
+export const WALK_KEY = "fieldcraft-walk";
+function opensOnWalk() {
+  if (/[#&]job=/.test(location.hash)) return false;
+  const asked = new URLSearchParams(location.search).get("walk");
+  if (asked !== null) return asked !== "0";
+  try { return localStorage.getItem(WALK_KEY) !== "off"; } catch { return true; }
 }
 
 async function firstResult(ctx) {
@@ -251,7 +280,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
     result: () => state.result,
     job: () => (onScreen ? clone(onScreen) : null),
     picture: async () => null,
-    touched: () => touchedYet,
+    touched: () => touchedYet, touch,
     on: (type, fn) => listeners[type].push(fn),
     apply: async (inputs) => { ctx.form.load(inputs); return api.refresh(); },
     refresh: async () => null,

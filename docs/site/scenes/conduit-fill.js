@@ -156,6 +156,8 @@ export default {
   tall: [TALL.w, TALL.h],
   scale: "The end of the pipe is to scale: each wire's outside diameter against the bore.",
   thumbView: T.THUMB.view,
+  // The walk-through's picture (kit/guide.js): the end of the pipe and its wires, none of the sheet's notes.
+  plainView: [25, 40, 430, 440],
   knobs: [
     { path: "conductors.0.size", label: "Feeder wire size", short: "Wire", unit: "AWG or kcmil", options: WIRES },
     { path: "conductors.0.count", label: "Feeder wires", short: "Count", unit: "wires", min: 1, max: 12, step: 1 },
@@ -214,6 +216,7 @@ export default {
     const wrapTall = (words, n) => (tall ? wrapWords(words, n) : [words]);
     const P = L.pipe;
     const thumb = stage.thumb;
+    const plain = Boolean(stage.plain);
     const root = stage.root;
     const layer = {
       pipe: group(root, { class: "cf-pipe" }),
@@ -237,7 +240,7 @@ export default {
       layer.pipe.append(svg("circle", { cx: P.cx, cy: P.cy, r: P.r + wall, style: { fill: wallFill, stroke: "var(--ink)", "stroke-width": 1.6 } }));
       if (!plastic) layer.pipe.append(svg("circle", { cx: P.cx, cy: P.cy, r: P.r + wall * 0.55, style: { fill: "none", stroke: "color-mix(in srgb, var(--alum) 40%, #fff)", "stroke-width": wall * 0.3, opacity: 0.7 } }));
       layer.pipe.append(svg("circle", { cx: P.cx, cy: P.cy, r: P.r, style: { fill: "color-mix(in srgb, var(--sheet) 55%, #fff)", stroke: "var(--ink)", "stroke-width": 1.6 } }));
-      if (!thumb) label(layer.pipe, `Looking into ${m.pipe}`, { x: P.cx, y: tall ? 26 : 30, size: F.name, anchor: "middle", cls: "t-name", max: tall ? 440 : 500 });
+      if (!thumb && !plain) label(layer.pipe, `Looking into ${m.pipe}`, { x: P.cx, y: tall ? 26 : 30, size: F.name, anchor: "middle", cls: "t-name", max: tall ? 440 : 500 });
       return wall;
     }
 
@@ -264,7 +267,7 @@ export default {
       }
       // The size, printed on the copper of each wire big enough to carry it.
       if (!thumb && r >= (tall ? 20 : 13)) {
-        const t = label(g, m.rows[w.row].size, { x: 0, y: r * 0.16, size: Math.max(tall ? 16 : 10, Math.min(20, r * 0.42)), anchor: "middle", cls: "t-val" });
+        const t = label(g, m.rows[w.row].size, { x: 0, y: r * 0.16, size: Math.max(plain ? 22 : tall ? 16 : 10, Math.min(plain ? 26 : 20, r * 0.42)), anchor: "middle", cls: "t-val" });
         if (t.style) {
           t.style.setProperty("fill", "#fff");
           t.style.setProperty("paint-order", "stroke");
@@ -321,8 +324,8 @@ export default {
       clear(layer.notes);
       if (thumb) return;
       const y = P.cy + P.r + wall + (tall ? 24 : 28);
-      dimension(layer.notes, { x1: P.cx - P.r, y1: y, x2: P.cx + P.r, y2: y, text: `${m.did}″ inside`, size: F.val, side: 1 });
-      if (m.did) {
+      if (!plain) dimension(layer.notes, { x1: P.cx - P.r, y1: y, x2: P.cx + P.r, y2: y, text: `${m.did}″ inside`, size: F.val, side: 1 });
+      if (m.did && !plain) {
         const inch = (2 * P.r) / m.did;
         const by = y + (tall ? 36 : 38);
         const bx = P.cx - Math.min(inch, 2 * P.r) / 2 - 60;
@@ -337,14 +340,14 @@ export default {
         // The phone says it shorter, as one count, so it stays readable.
         const n = missing.reduce((t, w) => t + Number(w.missing || 0), 0);
         const said = tall ? `${n} not drawn: no room left in the picture` : `${words} more would not go in the drawing`;
-        label(layer.notes, said, { x: P.cx, y: P.cy - P.r - P.wall - (tall ? 12 : 16), size: tall ? F.note : F.val, anchor: "middle", cls: tall ? "t-note" : "t-val", max: 2 * P.r + 40 });
+        label(layer.notes, said, { x: P.cx, y: P.cy - P.r - P.wall - (tall ? 12 : 16), size: plain ? 22 : tall ? F.note : F.val, anchor: "middle", cls: tall ? "t-note" : "t-val", max: 2 * P.r + 40 });
       }
     }
 
     // The panel: how full, the limit as an area, what is in the pipe, what size works.
     function drawPanel(m) {
       clear(layer.panel);
-      if (thumb) return;
+      if (thumb || plain) return 0;
       const g = layer.panel;
       const Q = L.panel;
       let y = Q.y;
@@ -440,7 +443,7 @@ export default {
     // The sweep's best line, in the panel's free space: how many more of the same wire go in.
     function drawRoom(m, frame, yEnd) {
       clear(layer.room);
-      if (thumb) return;
+      if (thumb || plain) return;
       const room = roomFor(frame.sweep, Number(m.rows[0] && m.rows[0].count));
       if (!room) return;
       const Q = L.panel;

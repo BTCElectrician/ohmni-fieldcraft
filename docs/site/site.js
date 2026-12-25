@@ -35,13 +35,15 @@
   const script = typeof document !== "undefined" ? document.currentScript : null;
   const ownStamp = script ? new URL(script.src, location.href).searchParams.get("v") : null;
   let early = null;
+  let earlyFailed = false;   // it can fail (Python's site blocked) before connect() is listening
   if (ownStamp && /\/card\.html$/.test(location.pathname) && typeof Worker === "function" && "noModule" in HTMLScriptElement.prototype) {
-    try { early = new Worker(new URL(`worker.mjs?v=${ownStamp}`, script.src), { type: "module" }); } catch { early = null; }
+    try { early = new Worker(new URL(`worker.mjs?v=${ownStamp}`, script.src), { type: "module" }); early.onerror = () => { earlyFailed = true; }; } catch { early = null; }
   }
   function takeEarly(assets) {
     const worker = early;
     early = null;
-    if (worker && assets === ownStamp) return worker;
+    // One that already failed is not handed over: connect() starts another, and says why if that fails too.
+    if (worker && assets === ownStamp && !earlyFailed) return worker;
     if (worker) worker.terminate();
     return null;
   }

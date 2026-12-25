@@ -609,7 +609,7 @@ def test_motor_currents_in_scenes_are_the_packs_table_values():
 
 
 def test_scenes_do_no_electrical_math():
-    for file in [*_SCENES, *sorted((SITE / "kit").glob("*.js"))]:
+    for file in [*_SCENES, *sorted((SITE / "kit").glob("*.js")), *sorted((SITE / "guides").glob("*.js"))]:
         source = file.read_text(encoding="utf-8")
         for pattern in (r"1\.73\d*", r"Math\.sqrt\(\s*3\s*\)", r"\*\*\s*0?\.5", r"√3", r"Math\.SQRT"):
             assert not re.search(pattern, source), f"{file.name} works out a number ({pattern}); read it from the result"
@@ -651,6 +651,120 @@ def test_every_scene_draws_real_results_in_both_layouts():
             invented = sorted({s for s in shown if _norm(s) not in known and not _rounds_to(s, raw)})
             assert not invented, f"{file} ({picture['layout']}) shows numbers the calculator did not give: {invented}"
             assert picture["state"] in {"pass", "marginal", "hold", "fail", "none", "sized"}
+
+
+_GUIDE_JS = """
+import { pathToFileURL } from "node:url";
+const guide = (await import(pathToFileURL(process.argv[1]).href)).default;
+let text = "";
+for await (const chunk of process.stdin) text += chunk;
+const out = [];
+for (const { what, inputs, result, answers, found } of JSON.parse(text)) {
+  if (what === "turn") out.push(guide.turn.set(inputs, guide.turn.get(inputs) + 1));
+  else if (what === "fix") out.push(guide.turn.fix(inputs, result));
+  else if (what === "words") out.push([guide.guess.say(inputs), guide.turn.say(inputs), guide.turn.over(result), guide.against(result, inputs)].flat());
+  else if (what === "questions") out.push(guide.questions.map((q) => [q.id, q.options(answers).map((o) => o.value)]));
+  else if (what === "run") { const asked = []; out.push({ inputs: await guide.run(answers, async (x) => { asked.push(x); return found; }), asked }); }
+  else if (what === "outcome") out.push(guide.outcome(result, answers, inputs));
+  else if (what === "marked") out.push([guide.terms, JSON.stringify([guide.questions.map((q) => q.where), guide.turn, guide.guess])]);
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def _guide_js(jobs):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here; the walk-through is checked where it is.")
+    done = subprocess.run([node, "--input-type=module", "-e", _GUIDE_JS, str(SITE / "guides" / "conduit-fill.js")],
+                          input=json.dumps(jobs), capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def _fill(inputs):
+    result = _run("engine", "conduit-fill", inputs)
+    assert result["ok"], result
+    return result
+
+
+def test_the_walk_throughs_practice_job_passes_breaks_and_is_fixed():
+    """The guess ("it fits, but only just"), one more wire over the limit, and the bigger pipe that takes it."""
+    start = _start(next(c for c in _cards() if c["tool"] == "conduit-fill"))
+    result = _fill(start)
+    assert result["checks"][0]["state"] == "pass"
+    fill, limit = (float(result["answer"][k].rstrip("%")) for k in ("fill", "limit"))
+    assert 0 < limit - fill < 2, "the walk-through says the practice job only just fits"
+    over = _guide_js([{"what": "turn", "inputs": start}])[0]
+    broken = _fill(over)
+    assert broken["checks"][0]["state"] == "fail"
+    fix, words = _guide_js([{"what": "fix", "inputs": over, "result": broken},
+                            {"what": "words", "inputs": over, "result": broken}])
+    assert fix["inputs"]["trade_size"] == "2" and fix["inputs"]["conductors"] == over["conductors"]
+    assert _fill(fix["inputs"])["checks"][0]["state"] == "pass"
+    assert "The limit is 40% for 6 wires, counting the ground." in words
+
+
+def test_every_choice_in_the_walk_through_is_one_the_calculator_takes():
+    base = {"pipe": "EMT", "size": "2", "wire": "3/0", "jacket": "THHN", "count": 4, "ground": "6"}
+    pipes = dict(_guide_js([{"what": "questions", "answers": base}])[0])["pipe"]
+    sizes = dict(_guide_js([{"what": "questions", "answers": base}])[0])["size"]
+    jobs = []
+    for pipe in pipes:
+        here = {**base, "pipe": pipe}
+        for question, options in _guide_js([{"what": "questions", "answers": here}])[0]:
+            jobs += [{**here, question: value} for value in options if question != "pipe"]
+    assert len(jobs) > 200
+    top = [_fill(j["asked"][0]) if j["asked"] else None for j in
+           _guide_js([{"what": "run", "answers": a, "found": {"answer": {}}} for a in jobs])]
+    runs = _guide_js([{"what": "run", "answers": a, "found": t} for a, t in zip(jobs, top)])
+    results = [_fill(r["inputs"]) for r in runs]
+    said = _guide_js([{"what": "outcome", "answers": a, "inputs": r["inputs"], "result": x}
+                      for a, r, x in zip(jobs, runs, results)])
+    for answers, run, result, words in zip(jobs, runs, results, said):
+        state, best = result["checks"][0]["state"], result["answer"]["smallest pipe that works"]
+        assert "compact" not in run["inputs"]["conductors"][0], "nobody said whether the wire is compact"
+        assert len(run["inputs"]["conductors"]) == (1 if answers["ground"] == "none" else 2)
+        if answers["size"] == "find":
+            assert state == "pass" and best == result["answer"]["pipe"] and words["lead"] == f"Use {best}."
+        # Only a job the calculator passes is told it fits; a smaller pipe is named only when the tool names it.
+        fits = words["lead"].startswith("Use ") or words["lead"].endswith("takes these wires.")
+        assert fits == (state == "pass"), (answers, state, words)
+        assert bool(words.get("ask")) == (state == "marginal")
+        if words.get("next"):
+            assert best.startswith(f"{words['next']['answers']['size']} inch ")
+            assert words["next"]["answers"]["size"] in sizes, "the size it offers is one the question lists"
+
+
+def test_the_walk_through_asks_about_compact_wire_and_never_guesses():
+    answers = {"pipe": "EMT", "size": "1-1/2", "wire": "1/0", "jacket": "THHN", "count": 5, "ground": "6"}
+    for said, state in ((None, "marginal"), ("no", "fail"), ("yes", "marginal")):
+        a = {**answers, **({"said": said} if said else {})}
+        inputs = _guide_js([{"what": "run", "answers": a}])[0]["inputs"]
+        result = _fill(inputs)
+        assert result["checks"][0]["state"] == state
+        words = _guide_js([{"what": "outcome", "answers": a, "inputs": inputs, "result": result}])[0]
+        assert words["next"]["answers"] == {"size": "2"}
+        assert bool(words.get("ask")) == (said is None)
+    # Too many wires for any pipe of the kind: no size is offered.
+    a = {**answers, "wire": "500", "count": 12, "size": "4", "ground": "500"}
+    inputs = _guide_js([{"what": "run", "answers": a}])[0]["inputs"]
+    result = _fill(inputs)
+    words = _guide_js([{"what": "outcome", "answers": a, "inputs": inputs, "result": result}])[0]
+    assert (words["next"] is None) == (result["answer"]["smallest pipe that works"] == "none")
+
+
+def test_the_walk_throughs_marked_words_all_have_a_meaning():
+    start = _start(next(c for c in _cards() if c["tool"] == "conduit-fill"))
+    unsure = {"pipe": "EMT", "size": "1-1/2", "wire": "1/0", "jacket": "THHN", "count": 5, "ground": "6"}
+    inputs = _guide_js([{"what": "run", "answers": unsure}])[0]["inputs"]
+    (terms, text), words, outcome = _guide_js([
+        {"what": "marked"}, {"what": "words", "inputs": start, "result": _fill(start)},
+        {"what": "outcome", "answers": unsure, "inputs": inputs, "result": _fill(inputs)}])
+    marked = set(re.findall(r"\[([A-Za-z]+)\]", text + json.dumps([words, outcome])))
+    assert marked == set(terms), "a word with no meaning, or a meaning no one can tap"
+    home = (SITE / "index.html").read_text(encoding="utf-8")
+    assert "card.html?card=02&amp;walk=1" in home and '"./guides/conduit-fill.js"' in (SITE / "card.html").read_text(encoding="utf-8")
 
 
 def test_each_thumbnail_shows_the_figure_its_waiting_frame_shows():
@@ -1660,6 +1774,8 @@ def test_python_starts_before_the_page_knows_its_card_and_the_home_page_warms_it
     # hands it on only for the same deploy.
     assert "let python = loadPyodide();" in worker and "await (python ??= loadPyodide())" in worker
     assert "takeEarly(manifest.assets)" in site and "worker.terminate()" in site
+    # One that failed before the page was listening is replaced, so the page can say why it has no calculator.
+    assert "earlyFailed = true" in site and "assets === ownStamp && !earlyFailed" in site
     assert "worker: early = null" in live and "worker ??= new Worker(" in live
     # The home page knows the one pinned Pyodide folder from the build, and fetches the same core files
     # sw.js keeps, plus this deploy's calculators.

@@ -63,9 +63,9 @@ on an 80.
 
 | Edition | What changes for this check (believed; check your book) |
 | --- | --- |
-| NEC 2017 | Load-side rules in 705.12(B)(2)(3), (a) through (e); the tool works (a) through (d). Supply side 705.12(A). Output current 705.60(B). Battery disconnect 706.7. No power control system rule: a PCS needs the inspector's acceptance. |
-| NEC 2020 | Renumbered: load side 705.12(B)(3)(1) through (6), the tool working (1) through (4), supply side 705.11, output current 705.28. New: power control systems, 705.13. Battery disconnect 706.15. |
-| NEC 2023 | Renumbered again: load side 705.12(B)(1) through (6), feeders and taps 705.12(A). Supply side, output current, power control and battery disconnect as in 2020. Same arithmetic. |
+| NEC 2017 | Load-side rules in 705.12(B)(2)(3), (a) through (e); the tool works (a) through (d). Supply side 705.12(A). Output current and the inverter's breaker 705.60(B). Battery disconnect 706.7. No power control system rule: a PCS needs the inspector's acceptance. |
+| NEC 2020 | Renumbered: load side 705.12(B)(3)(1) through (6), the tool working (1) through (4), supply side 705.11, output current 705.28, the inverter's breaker 705.30. New: power control systems, 705.13. Battery disconnect 706.15. |
+| NEC 2023 | Renumbered again: load side 705.12(B)(1) through (6), feeders and taps 705.12(A). Supply side, output current, the inverter's breaker, power control and battery disconnect as in 2020. Same arithmetic. |
 | NEC 2026 | Not keyed by this pack yet. The tool runs it on the 2023 rules, also works the 2017 rules, shows the stricter where they differ, and holds the code check. |
 
 Your city or state, the fire marshal and the utility may add rules: a

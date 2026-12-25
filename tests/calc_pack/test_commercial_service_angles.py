@@ -44,7 +44,7 @@ def test_phase_a_is_worked_with_the_angles_and_added_straight():
     assert float(a["phase_pre_adjustment_floors_a"]["A"]) == pytest.approx(1.25 * 2 * HEAT, abs=1e-9)
     # Phases B and C carry one bank each, so the two ways agree there.
     assert float(a["phase_post_adjustment_with_angles_a"]["B"]) == pytest.approx(HEAT, abs=1e-9)
-    assert a["method_id"] == "commercial-service-study-v6"
+    assert a["method_id"] == "commercial-service-study-v7"
 
 
 @pytest.mark.parametrize(("size", "state"), [("1", "pass"), ("2", "marginal"), ("3", "fail")])
@@ -154,3 +154,32 @@ def test_sweep_nothing_passes_that_the_straight_sum_fails(va, pf, size, device):
         state = check(r, name).state
         assert state in ("pass", "marginal", "fail")
         assert (state == "pass") == bound_passes, (name, state, check(r, name).detail)
+
+
+def _balanced(neutral, minimum="40"):
+    # 9,000 VA line to neutral on each phase at 120 V: 75 A a phase, a real neutral near 0, 225 A added straight.
+    loads = [{"connection": f"{p}-N", "apparent_va": "9000", "power_factor": "1", "reactive_direction": "unity",
+              "classification": "noncontinuous", "source": f"Fictional lighting {p}"} for p in "ABC"]
+    r = study(loads=loads, phase_conductor_size="1/0", neutral_conductor_size=neutral, neutral_minimum_a=minimum)
+    return check(r, "Neutral conductor at terminals and after adjustment")
+
+
+# 90 C column x 0.8 for four conductors: 6 is 60 A, 3 is 92 A; 1/0 is 136 A. The heaviest phase is 75 A.
+@pytest.mark.parametrize(("neutral", "state"), [("6", "fail"), ("3", "marginal"), ("1/0", "marginal")])
+def test_a_full_size_neutral_on_a_balanced_board_is_not_failed(neutral, state):
+    c = _balanced(neutral)
+    assert c.state == state, c.detail
+    assert "75 A on the heaviest phase" in c.detail and "225 A added straight" in c.detail
+
+
+def test_the_supplied_neutral_minimum_still_fails_a_smaller_neutral():
+    c = _balanced("3", minimum="100")
+    assert c.state == "fail" and "92 A compared with 100 A as the supplied minimum" in c.detail
+
+
+def test_a_neutral_passes_only_on_the_straight_sum():
+    loads = [{"connection": f"{p}-N", "apparent_va": "3000", "power_factor": "1", "reactive_direction": "unity",
+              "classification": "continuous", "source": f"Fictional {p}"} for p in "ABC"]  # 25 A each, 93.75 A straight
+    for neutral, state in (("3", "marginal"), ("2", "pass")):  # 92 A and 104 A
+        c = check(study(loads=loads, neutral_conductor_size=neutral), "Neutral conductor at terminals and after adjustment")
+        assert c.state == state, c.detail

@@ -50,7 +50,61 @@ class PvInterconnection(unittest.TestCase):
         # not at the opposite end: only the 100 percent rule, 240 > 200
         r = job(backfeed_at_opposite_end="no", **HOUSE)
         self.assertEqual(state(r, "Load-side connection"), "fail")
-        self.assertIn("150 A main", r.answer["way out 1"])
+        self.assertIn("150 A main", r.answer["way out 2"])   # way out 1 moves the breaker to the far end
+
+    def test_breaker_end_not_said_is_marginal_where_the_far_end_fits(self):
+        # 200 + 1.25 x 32 = 240 A: over the 200 A bus, exactly 1.2 x 200 = 240 A. Where the solar breaker goes was
+        # not said: it fits only at the far end from the main, so MARGINAL, never FAIL.
+        r = job(drop=("backfeed_at_opposite_end", "center_fed"), **HOUSE)
+        self.assertEqual(state(r, "Load-side connection"), "marginal")
+        self.assertNotIn("FAILED", r.answer)
+        self.assertTrue(r.answer["load side on this board"].startswith(
+            "marginal: main 200 A + 125% of 32 A = 240 A against 240 A (120% of the 200 A bus"))
+        detail = next(c.detail for c in r.checks if c.name.startswith("Load-side"))
+        self.assertIn("only with the solar breaker at the far end of the bus from the main", detail)
+        # center_fed not given either: a center-fed board outside a dwelling would rule it out
+        self.assertIn("not center-fed outside a dwelling", detail)
+        self.assertTrue(any(v.startswith("Solar breaker at the far end") for k, v in r.answer.items()
+                            if k.startswith("way out")))
+        # the room both ways: (200 - 200) / 1.25 = 0 A; at the far end (240 - 200) / 1.25 = 32 A x 240 V = 7.68 kW
+        self.assertEqual(r.answer["most solar current by the bus rule"],
+                         "0 A, about 0 kW at 240 V; 32 A, about 7.68 kW with the solar breaker at the far end")
+        self.assertIn("120% 240 A if the solar breaker is at the far end", r.figure_svg)
+        self.assertIn("MARGINAL", r.figure_svg)
+        # a board said not center-fed: no center-fed words; a dwelling: a center-fed board takes either end anyway
+        for given in ({"center_fed": "no"}, {"dwelling": "yes"}):
+            r = job(drop=("backfeed_at_opposite_end", "center_fed"), **HOUSE, **given)
+            self.assertEqual(state(r, "Load-side connection"), "marginal", given)
+            detail = next(c.detail for c in r.checks if c.name.startswith("Load-side"))
+            self.assertNotIn("center-fed", detail, given)
+        # already settled against it: a center-fed board outside a dwelling has no 120 percent rule, 240 > 200
+        r = job(drop=("backfeed_at_opposite_end",), **dict(HOUSE, center_fed="yes", dwelling="no"))
+        self.assertEqual(state(r, "Load-side connection"), "fail")
+        # over even at the far end: 200 + 1.25 x 47.5 = 259.4 > 240, still FAIL
+        r = job(drop=("backfeed_at_opposite_end", "center_fed"), **dict(HOUSE, inverter_output_amps=47.5))
+        self.assertEqual(state(r, "Load-side connection"), "fail")
+
+    def test_breaker_end_not_said_with_a_kw_estimate(self):
+        # 100 kW at 480 V: 800 + 150.35 = 950.35 A fits 960 A at the light end, 800 + 165.39 = 965.39 A does not at
+        # the heavy end; the far end not said. A FAIL has to hold at the light end: MARGINAL.
+        r = job(drop=("inverter_output_amps", "backfeed_at_opposite_end", "center_fed"), inverter_kw=100,
+                inverters=1, volts=480)
+        self.assertEqual(state(r, "Load-side connection"), "marginal")
+        self.assertTrue(r.answer["load side on this board"].startswith("marginal"))
+        detail = next(c.detail for c in r.checks if c.name.startswith("Load-side"))
+        self.assertIn("far end", detail)
+        self.assertIn("data sheet", detail)
+
+    def test_breaker_not_at_the_far_end_names_moving_it(self):
+        # "no" stays FAIL: 240 > 200. Moving it to the far end fits 240 against 240: a way out.
+        r = job(backfeed_at_opposite_end="no", **HOUSE)
+        ways = [v for k, v in r.answer.items() if k.startswith("way out")]
+        self.assertTrue(ways[0].startswith("Solar breaker at the far end"), ways)
+        self.assertIn("240 A against 240 A", ways[0])
+        # the 800 A example: 1,147 A is over 960 A even at the far end, so no such way
+        r = job(backfeed_at_opposite_end="no")
+        self.assertFalse(any(v.startswith("Solar breaker at the far end") for k, v in r.answer.items()
+                             if k.startswith("way out")))
 
     def test_sum_of_breakers(self):
         # 225 A bus, 200 A main: 100 percent rule 240 > 225; loads 160 + solar 40 = 200 <= 225 fits

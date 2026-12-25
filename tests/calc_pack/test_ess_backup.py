@@ -48,8 +48,12 @@ class HandCases(unittest.TestCase):
         self.assertEqual(step(r, "Sump pump starting with the others running").result, "33.6 kVA")
         # 8 + 4.287 + 2 + 2.702 = 16.989 kW; 108 / 16.989 = 6.36 h.
         # 96 + 68.59 + 48 + 5.40 = 217.99 kWh a day; / 24 = 9.083; 108 / 9.083 = 11.89 h.
+        # Worst start, every load's hours from the outage: 16.989 kW for 2 h = 33.978 kWh; then 14.287 kW (the pump
+        # off): (108 - 33.978) / 14.287 = 5.181 h more, 7.18 h.
+        self.assertEqual(step(r, "Runtime if the outage starts as the loads come on together").result, "7.2 h")
         self.assertEqual(r.answer["runtime"], "About 11.9 h at the hours you gave; 6.4 h with every load running at "
-                                              "once. No solar recharge counted.")
+                                              "once; 7.2 h if the outage starts as the loads come on together. No "
+                                              "solar recharge counted.")
 
     def test_02_surge_too_small_fails(self):
         r = run(surge_kva=40)   # 46.01 over 40 at both ends
@@ -133,7 +137,49 @@ class HandCases(unittest.TestCase):
     def test_09_target(self):
         # heavy 11.89 h; light: pump at 2.702 x 0.8 = 2.162 kW, 216.9 kWh a day, 11.95 h: both short of 12.
         self.assertEqual(state(run(target_hours=12), "Runtime meets the target"), "fail")
-        self.assertEqual(state(run(target_hours=8), "Runtime meets the target"), "pass")
+        # 6 h: 16.989 x 2 + 14.287 x 4 = 91.13 kWh, under 108, even with every load's hours from the outage: PASS.
+        self.assertEqual(state(run(target_hours=6), "Runtime meets the target"), "pass")
+        # 8 h: 11.9 h on an average day, but 16.989 x 2 + 14.287 x 6 = 119.70 kWh over 108 if the outage starts as
+        # the loads come on together (7.18 h): MARGINAL, never a clean pass.
+        r = run(target_hours=8)
+        self.assertEqual(state(r, "Runtime meets the target"), "marginal")
+        detail = next(c.detail for c in r.checks if c.name == "Runtime meets the target")
+        self.assertIn("About 11.9 h on an average day", detail)
+        self.assertIn("about 7.2 h if the outage starts as the loads come on together", detail)
+        self.assertIn("Say which loads run together and when, or shed some from the backup panel.", detail)
+        self.assertEqual(step(r, "Most the loads can draw in the target's hours").result,
+                         "119.7 kWh against 108 kWh of AC")
+
+    def test_target_holds_whatever_hour_the_outage_starts(self):
+        # One 2 kW load, 12 h a day, 20 kWh usable, full, 100 percent efficient: 20 kWh of AC. An average day draws
+        # 24 kWh, 1 kW: 20 h. Started as the load comes on: 2 kW for 10 h, empty at 10 h.
+        job = {"battery_kwh": 20, "kwh_basis": "usable", "charge_at_outage_percent": 100,
+               "discharge_efficiency_percent": 100, "inverter_kva": 5,
+               "loads": [{"name": "Heater", "running_kw": 2, "power_factor": 1, "hours_per_day": 12}]}
+        r = run(job, target_hours=10)
+        self.assertEqual(step(r, "Runtime if the outage starts as the loads come on together").result, "10 h")
+        # Exactly at the edge: 2 x 10 = 20 kWh against 20 kWh: PASS.
+        self.assertEqual(state(r, "Runtime meets the target"), "pass")
+        # Just past it: 2 x 10.01 = 20.02 over 20, though the average day's 20 h clears it: MARGINAL.
+        self.assertEqual(state(run(job, target_hours=10.01), "Runtime meets the target"), "marginal")
+        # Past the average day's 20 h at the light end too: FAIL.
+        self.assertEqual(state(run(job, target_hours=21), "Runtime meets the target"), "fail")
+
+    def test_target_over_a_day(self):
+        # The same load on 50 kWh of AC: 24 kWh a day, 1 kW average, 50 h. Started as it comes on: two full days
+        # (48 kWh) and then 2 kW for 1 h: empty at 49 h.
+        job = {"battery_kwh": 50, "kwh_basis": "usable", "charge_at_outage_percent": 100,
+               "discharge_efficiency_percent": 100, "inverter_kva": 5,
+               "loads": [{"name": "Heater", "running_kw": 2, "power_factor": 1, "hours_per_day": 12}]}
+        r = run(job, target_hours=49)
+        self.assertEqual(step(r, "Runtime if the outage starts as the loads come on together").result, "49 h")
+        # 49 h: 2 x (2 x 12 + min(12, 1)) = 50 kWh against 50: PASS.
+        self.assertEqual(state(r, "Runtime meets the target"), "pass")
+        # 49.5 h: 2 x (24 + 1.5) = 51 over 50, while the average day says 50 h: MARGINAL.
+        self.assertEqual(state(run(job, target_hours=49.5), "Runtime meets the target"), "marginal")
+        # Exactly two days of energy (48 kWh) runs out at 36 h, not 48: 24 kWh the first day, 24 more by noon.
+        job["battery_kwh"] = 48
+        self.assertEqual(step(run(job), "Runtime if the outage starts as the loads come on together").result, "36 h")
 
     def test_10_solar(self):
         # 217.99 - 120 = 97.99 kWh; / 24 = 4.083 kW; 108 / 4.083 = 26.4 h.

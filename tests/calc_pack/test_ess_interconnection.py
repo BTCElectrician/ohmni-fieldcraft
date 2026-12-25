@@ -236,6 +236,24 @@ class Editions(unittest.TestCase):
         self.assertIn("705.12(B)(2)(3)(b)", old)
         self.assertIn("706.7", old)
 
+    def test_backup_panel_breaker_cites_the_breaker_rule(self):
+        for edition, cite in ((2023, "(705.30)"), (2017, "(705.60(B))")):
+            r = run(nec_edition=edition, backup_panel={"busbar_amps": 200, "main_amps": 100, "inverter_backup_amps": 60})
+            formula = next(s.formula for s in r.steps if s.label.startswith("Backup panel: the breaker"))
+            self.assertIn(cite, formula, edition)
+
+    def test_breaker_check_cites_the_breaker_rule(self):
+        # The breaker on each inverter is the overcurrent device rule: 705.30 in 2020 and 2023 (705.28 is the
+        # output current the conductors carry). In 2017 one section held both, 705.60(B); 690.9(B) is solar's own.
+        def detail(r):
+            return next(c.detail for c in r.checks if c.name == "Battery inverter breaker carries its inverter")
+        for edition, cite in ((2023, "(705.30)"), (2020, "(705.30)"), (2017, "(705.60(B))")):
+            r = run(nec_edition=edition, sources=[SOLAR, dict(BATTERY, name="Battery inverter")])
+            self.assertIn(cite, detail(r), edition)
+            self.assertNotIn("705.28", detail(r))
+            short = run(nec_edition=edition, sources=[SOLAR, dict(BATTERY, name="Battery inverter", breaker_amps=70)])
+            self.assertIn(cite, detail(short), edition)   # 70 < 1.25 x 60 = 75
+
     def test_2020_is_worked_on_both_and_held(self):
         r = run(nec_edition=2020)
         self.assertEqual(r.code_basis["state"], "hold")

@@ -84,6 +84,13 @@ function read(frame) {
   const fixes = (r.checks || []).filter((c) => c !== loadCheck && (c.state === "fail" || c.state === "marginal"));
   const worstState = worst((r.checks || []).map((c) => c.state)) || "none";
   const lim120 = r120.result === "not available" ? null : numberIn(String(r120.substitution).split("x 1.2 = ").pop());
+  // The 120 percent rule worked on the solar breaker at the far end where it is not there, or not said to be: the
+  // tool's result names the far end ("fits only with the solar breaker at the far end", "does not fit even at ...").
+  const farOnly = /far end/.test(String(r120.result));
+  const farSaid = i.backfeed_at_opposite_end !== undefined && i.backfeed_at_opposite_end !== null && i.backfeed_at_opposite_end !== "";
+  // The room as the tool gives it, and, where the far end is open but not settled, its room there too.
+  const farRoomM = room.match(/; ([\d,.]+ A)(?:, about ([\d,.]+ kW))? with the solar breaker at the far end/);
+  const roomHere = room.split("; ")[0];
   const ways = Object.keys(a).filter((k) => /^way out \d+$/.test(k)).sort((x, y) => numberIn(x) - numberIn(y)).map((k) => a[k]);
   return {
     verdictWord, sumForm, total, totalA: amps(total), lim, main: Number(i.main_ocpd_amps), bus: Number(i.busbar_amps),
@@ -91,7 +98,8 @@ function read(frame) {
     brkCheck, brkGiven: given, brkNeed, fixes,
     solarText: String(solar.result), solarHow: String(solar.substitution), s125: String(s125.result), s125A: amps(s125.result),
     breaker: given ? `${num(Number(i.solar_breaker_amps))} A` : String(brk.result), r100, r120, lim120, room, roomA: amps(room),
-    roomShort: room.split(",")[0], roomKw: (room.match(/about ([\d,.]+ kW)/) || [])[1] || "",
+    roomShort: roomHere.split(",")[0], roomKw: (roomHere.match(/about ([\d,.]+ kW)/) || [])[1] || "",
+    farOnly, farSaid, farRoom: farRoomM ? farRoomM[1] : "", farRoomKw: farRoomM && farRoomM[2] ? farRoomM[2] : "",
     state: loadCheck ? loadCheck.state : "none", loadCheck, mainCheck, ways,
     far: String(i.backfeed_at_opposite_end).toLowerCase() === "yes",
     worstState,
@@ -128,6 +136,11 @@ function shortWay(text) {
     m = rest.match(/^this board takes ([\d,.]+ A)(?:, (about [\d,.]+ kW at [\d,.]+ V))?/);
     return `Another tie-in point: this board takes ${m ? m[1] : "?"}${m && m[2] ? ` (${m[2]})` : ""}; the rest where a feeder or board has room (sized for it, or a breaker at the far end; a tap sized on its own), or split the inverters`;
   }
+  if (/^Solar breaker at the far end/.test(title)) {
+    m = rest.match(/^at (.*?), with the label not to move it, the 120 percent rule fits: ([\d,.]+ A) against ([\d,.]+ A)\./);
+    if (!m) return `${title}: ${rest.replace(/\.$/, "")}`;
+    return `Solar breaker at ${m[1]}, labeled not to move: the 120 percent rule fits, ${m[2]} against ${m[3]}`;
+  }
   if (/^Sum of the breakers/.test(title)) return "Sum of the breakers: give their total to try it; it works on a lightly loaded board";
   return `${title}: ${rest.replace(/\.$/, "")}`;
 }
@@ -151,7 +164,11 @@ function bandPath(a, b, from, to, dir, head) {
   return `M${a},${from} L${b},${from} L${b},${t} L${b + out},${t} L${m},${to} L${a - out},${t} L${a},${t} Z`;
 }
 
-const ruleWord = (res) => (res === "fits" ? "fits" : res === "does not fit" ? "does not fit" : "not available");
+const ruleWord = (res) => (res === "fits" ? "fits" : res === "does not fit" ? "does not fit" : /far end/.test(String(res)) ? String(res) : "not available");
+// The room at the far end, where the tool gave one: "; 32 A, about 7.68 kW with the solar breaker at the far end".
+const farRoomWords = (d) => (d.farRoom ? `; ${d.farRoom}${d.farRoomKw ? `, about ${d.farRoomKw}` : ""} with the solar breaker at the far end` : "");
+// The 120 percent line's words. Where the breaker is not at the far end, or not said to be, the result under it says so.
+const label120 = (d, lim) => (lim === null ? "120 percent: not available" : `120 percent: ${num(lim)} A${d.farOnly ? "" : ", solar at the far end"}`);
 const ruleState = (res) => (res === "fits" ? "pass" : res === "does not fit" ? "fail" : "none");
 
 // ---------- layout ----------
@@ -216,8 +233,8 @@ export default {
     const brk = d.brkCheck && d.brkCheck.state === "fail" ? ` The ${d.breaker} solar breaker is too small: it needs ${d.brkNeed}.` : "";
     return {
       value: d.total, unit: "A",
-      says: `${d.sumForm ? "load breakers plus the solar breaker" : "main plus 125 percent of the solar"}, against ${against}: ${fits ? "it fits" : d.state === "marginal" ? "marginal" : "it does not fit"}.${brk} ` +
-        `This bus takes ${d.roomShort} of solar${d.roomKw ? `, about ${d.roomKw}` : ""}.${main}`,
+      says: `${d.sumForm ? "load breakers plus the solar breaker" : "main plus 125 percent of the solar"}, against ${against}: ${fits ? "it fits" : d.state === "marginal" ? (d.farOnly && !d.farSaid ? "marginal, it fits only with the solar breaker at the far end" : "marginal") : "it does not fit"}.${brk} ` +
+        `This bus takes ${d.roomShort} of solar${d.roomKw ? `, about ${d.roomKw}` : ""}${farRoomWords(d)}.${main}`,
       state: d.worstState,
     };
   },
@@ -228,17 +245,17 @@ export default {
       "The dark band is the utility coming in through the main, the amber band the solar coming in through its breaker, each drawn from where it enters along the bars; they meet when the solar is at the far end and stack when it sits beside the main. They show where each enters, not a current the calculator worked; no per-section current is worked. " +
       (d.sumForm
         ? "The column is the sum of the breakers the calculator was given: the load breakers plus the solar breaker, against the bus. Not to scale."
-        : `The column is the rule's sum: main plus 125 percent of the inverters' continuous current, against the bus${d.far ? " and 120 percent of it" : ""}. Not to scale.`);
+        : `The column is the rule's sum: main plus 125 percent of the inverters' continuous current, against the bus${d.far ? " and 120 percent of it" : d.farOnly && d.lim120 !== null ? " and 120 percent of it, which needs the solar breaker at the far end" : ""}. Not to scale.`);
   },
 
   describe(frame) {
     const d = read(frame);
     const parts = [
-      `${num(d.bus)} A bus with ${article(num(d.main))} A main at the top. Solar: ${d.solarHow} = ${d.solarText}, on ${article(d.breaker)} breaker ${d.far ? "at the far end of the bus" : "beside the main"}.`,
+      `${num(d.bus)} A bus with ${article(num(d.main))} A main at the top. Solar: ${d.solarHow} = ${d.solarText}, on ${article(d.breaker)} breaker ${d.far ? "at the far end of the bus" : d.farSaid ? "beside the main" : "drawn beside the main; where it sits was not said"}.`,
       `Main plus 125 percent of the solar is ${d.total} A.`,
       `100 percent rule: ${ruleWord(d.r100.result)}. 120 percent rule: ${ruleWord(d.r120.result)}${d.r120.result === "not available" ? `, ${d.r120.substitution}` : ""}.`,
       // The whole job's state, as the headline gives it, and every other check that failed or is marginal.
-      `${STATE_WORDS[d.worstState] || d.worstState}.${d.fixes.map((c) => ` ${c.name}: ${STATE_WORDS[c.state] || c.state}.`).join("")} This bus takes ${d.room}.`,
+      `${STATE_WORDS[d.worstState] || d.worstState}.${d.loadCheck && d.loadCheck.state === "marginal" ? ` ${d.loadCheck.detail.replace(/^MARGINAL\. /, "")}` : ""}${d.fixes.map((c) => ` ${c.name}: ${STATE_WORDS[c.state] || c.state}.`).join("")} This bus takes ${d.room}.`,
     ];
     if (d.ways.length) parts.push(`Ways out: ${d.ways.map(shortWay).join("; ")}.`);
     return parts.join(" ");
@@ -578,8 +595,7 @@ export default {
         else {
           placeRule(M.l100, M.l100b, M.s100, wx, ly100 + 18, `100 percent: the ${num(d.bus)} A bus`, d.r100.result);
           placeRule(M.l120, M.l120b, M.s120, wx, ly120 - 24,
-            lim120Shown !== null ? `120 percent: ${num(lim120Shown)} A, solar at the far end` : "120 percent: not available",
-            d.r120.result, lim120Shown === null ? String(d.r120.substitution) : "");
+            label120(d, lim120Shown), d.r120.result, lim120Shown === null ? String(d.r120.substitution) : "");
         }
         p.lowest = ly100 + 40;
       } else {
@@ -623,8 +639,7 @@ export default {
         else {
           placeRule(M.l100, M.l100b, M.s100, Bm.x, Bm.y + Bm.h + 54, `100 percent: the ${num(d.bus)} A bus`, d.r100.result);
           placeRule(M.l120, M.l120b, M.s120, Bm.x, Bm.y + Bm.h + 96,
-            lim120Shown !== null ? `120 percent: ${num(lim120Shown)} A, solar at the far end` : "120 percent: not available",
-            d.r120.result, lim120Shown === null ? String(d.r120.substitution) : "");
+            label120(d, lim120Shown), d.r120.result, lim120Shown === null ? String(d.r120.substitution) : "");
         }
         p.lowest = Bm.y + Bm.h + 118;
         verdictAndWays(d);
@@ -676,10 +691,10 @@ export default {
         let w = (STATE_WORDS[st] || "").length * size * 0.72;
         try { if (M.vWord.isConnected && M.vWord.getComputedTextLength) w = M.vWord.getComputedTextLength() || w; } catch { /* no layout */ }
         attr(M.vPhrase, { x: vx + size * 1.15 + w + 12, y: vy + size * 0.36 });
-        setLabel(M.vPhrase, `${d.verdictWord} on the load side`, L.w - 8 - (vx + size * 1.15 + w + 12));
+        setLabel(M.vPhrase, `${d.verdictWord === "marginal" ? "" : `${d.verdictWord} `}on the load side`, L.w - 8 - (vx + size * 1.15 + w + 12));
       }
       M.vWord.parentNode && M.vWord.setAttribute("style", `fill: var(--${st === "pass" ? "pass" : st === "fail" ? "fail" : st === "none" ? "ink-2" : "hold"})`);
-      if (M.vLine) { attr(M.vLine, { x: vx, y: vy + 34 }); setLabel(M.vLine, `This bus takes ${d.roomShort} of solar${d.roomKw ? `, about ${d.roomKw}` : ""}`); }
+      if (M.vLine) { attr(M.vLine, { x: vx, y: vy + 34 }); setLabel(M.vLine, d.farRoom ? `This bus takes ${d.roomShort} of solar; ${d.farRoom} at the far end` : `This bus takes ${d.roomShort} of solar${d.roomKw ? `, about ${d.roomKw}` : ""}`); }
       if (!M.ways.length) return 0;
       // What else the tool failed or marked, first, in its own words; then its ways out.
       const fixes = d.fixes.map((c) => c.name);
@@ -702,9 +717,9 @@ export default {
       M.wayN.forEach((nn, k) => {
         setLabel(nn, "");
         if (!items[k]) return;
-        let rest = items[k], first = true;
+        let rest = items[k], first = true, x1 = 0;   // an item keeps the indent it started with, or a deeper one
         while (rest && used < M.ways.length) {
-          const lx = lineAt(y), room = full - (lx - (x0 + 20));
+          const lx = x1 = Math.max(x1, lineAt(y)), room = full - (lx - (x0 + 20));
           const t = M.ways[used++];
           let line = rest;
           if (width(t, rest) > room) {
@@ -740,7 +755,7 @@ export default {
       put(p.utilNote, `in through the ${num(d.main)} A main`);
       const mainBad = d.mainCheck && d.mainCheck.state === "fail";
       attr(p.mainFace, { class: `eq-device eq-device-on pvi-main ${mainBad ? "st-fail" : ""}` });
-      put(p.flowWords, d.far ? "Fed from opposite ends: the two meet on the bars" : "Both fed from the top: they stack on the same bars");
+      put(p.flowWords, d.far ? "Fed from opposite ends: the two meet on the bars" : d.farSaid ? "Both fed from the top: they stack on the same bars" : "Where the solar breaker sits was not said: drawn beside the main");
       // The solar breaker slides between the far end and the spot beside the main.
       const target = d.far ? p.rows[p.rows.length - 1] : p.rows[0];
       const from = placedY;

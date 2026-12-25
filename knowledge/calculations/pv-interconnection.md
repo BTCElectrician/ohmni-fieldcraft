@@ -181,7 +181,10 @@ breakers' total, S the solar breaker.
 
 ### Safe side
 
-- Opposite end not said: only the 100 percent rule.
+- Opposite end not said: a pass has to hold on the 100 percent rule. One
+  that needs the 120 percent rule is MARGINAL until you say where the
+  breaker lands. Not at the far end: a fail, and moving it is a way out
+  when that fits.
 - From kW, the heavy end is 1.10 × kW over volts. A board that fits only at
   the light end is MARGINAL, asking for the data sheet.
 

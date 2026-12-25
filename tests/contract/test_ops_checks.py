@@ -2,7 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from ops.check import validate_architecture, validate_skill_discovery, validate_workflow_routes
+from ops.check import (
+    in_git_checkout,
+    validate_architecture,
+    validate_skill_discovery,
+    validate_workflow_routes,
+)
 
 
 def test_source_checks_read_utf8_on_legacy_locale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -76,3 +81,8 @@ def test_an_orphan_workflow_fails_the_route_check(tmp_path: Path) -> None:
         validate_workflow_routes(tmp_path)
     (tmp_path / "workflows" / "orphan.md").unlink()
     validate_workflow_routes(tmp_path)
+
+
+def test_whitespace_check_is_skipped_outside_git(tmp_path: Path) -> None:
+    """A downloaded ZIP has no .git; ops/check.py must not crash on its last step there."""
+    assert in_git_checkout(tmp_path) is False

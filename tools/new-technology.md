@@ -96,7 +96,7 @@ Measure the building the load study way, then count each charger in full at
 [<img src="../docs/assets/spellbook/ev-branch-circuit.svg" width="100%" alt="A panel with a 60 A breaker feeds #6 copper with a #10 copper ground to a 48 A Level 2 charger at 208 V. 48 A × 1.25 = 60 A.">](../knowledge/calculations/ev-branch-circuit.md)
 
 Input amps off the plate, times 1.25, next standard breaker, wire to match.
-GFCI on a receptacle, a disconnect over 60 A.
+GFCI on a receptacle, a disconnect over 60 A or over 150 V to ground.
 
 **Ask your agent:** “What breaker and wire for a 48 amp Level 2 on 208, hardwired, copper?”<br>
 [Learn it yourself](../knowledge/calculations/ev-branch-circuit.md) · [Worked example](../knowledge/calculations/ev-branch-circuit.md#worked-example) · `ev-branch-circuit`
@@ -214,7 +214,7 @@ Add every inverter on the bus, solar and battery together, at 125 percent, to th
 
 ### Battery 2 · Backup runtime
 
-[<img src="../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, so it runs about 11.9 hours. The walk-in cooler starting with the others on is 46 of a 50 kVA surge.">](../knowledge/calculations/ess-backup.md)
+[<img src="../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, so it runs about 11.9 hours, and 7.2 hours if the outage starts as they all come on: it lasts the 6 hours it has to. The walk-in cooler starting with the others on is 46 of a 50 kVA surge.">](../knowledge/calculations/ess-backup.md)
 
 How many hours the battery runs the critical loads, whether the inverter carries them, and whether it can start each motor with the rest running.
 

@@ -16,6 +16,7 @@
 <text x="135" y="240" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="white" font-weight="700" text-anchor="middle">120 kWh</text>
 <text x="70" y="292" font-family="'Courier New', Courier, monospace" font-size="12" fill="#52636c" font-weight="700" text-anchor="start">USABLE, FULL AT THE OUTAGE</text>
 <text x="70" y="318" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="700" text-anchor="start">x 90% to AC = 108 kWh</text>
+<text x="70" y="350" font-family="'Courier New', Courier, monospace" font-size="15" fill="#172d3b" font-weight="400" text-anchor="start">outage as all come on: 7.2 h</text>
 <text x="430" y="214" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#12608a" font-weight="700" text-anchor="start">THE MATH</text>
 <text x="430" y="246" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">AC energy = 120 × 90% = 108 kWh</text>
 <text x="430" y="274" font-family="'Courier New', Courier, monospace" font-size="16" fill="#172d3b" font-weight="400" text-anchor="start">loads a day = 218 kWh, 9.08 kW avg</text>
@@ -32,6 +33,6 @@
 <rect x="70" y="446" width="820" height="16" fill="white" stroke="#172d3b" stroke-width="2"/>
 <rect x="70" y="446" width="685.8" height="16" fill="#c07a3a"/>
 <line x1="815.5" y1="438" x2="815.5" y2="462" stroke="#172d3b" stroke-width="2"/>
-<text x="890" y="478" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#2f7d4f" font-weight="700" text-anchor="end">Runs and starts every load  ·  about 11.9 h</text>
+<text x="890" y="478" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#2f7d4f" font-weight="700" text-anchor="end">Lasts the 6 h it has to, starts every load  ·  about 11.9 h</text>
 <text x="70" y="478" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#52636c" font-weight="400" text-anchor="start">No solar counted. Cold and age cut it.</text>
 </svg>

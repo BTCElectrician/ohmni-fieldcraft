@@ -46,6 +46,9 @@ function need(detail) {
   if (m) return { lo: m[1], hi: m[2], minimum: false };
   m = t.match(new RegExp(`${AMPS} on phase [A-C], the same with the phase angles or added straight`));
   if (m) return { lo: m[1], hi: m[1], minimum: false };
+  // The neutral: the heaviest one phase (or the supplied minimum), and every line-to-neutral current added straight.
+  m = t.match(new RegExp(`${AMPS} (?:on the heaviest phase|as the supplied minimum) (?:and|but not) ${AMPS} added straight`));
+  if (m) return { lo: m[1], hi: m[2], minimum: false };
   m = t.match(new RegExp(`the ${AMPS} ordinary service minimum`));
   if (m) return { lo: m[1], hi: m[1], minimum: true };
   return null;
@@ -225,7 +228,8 @@ export default {
     const said = [mainWords, wireWords].filter(Boolean);
     const lastMarginal = said.map((w) => /MARGINAL$/.test(w)).lastIndexOf(true);
     said.forEach((w, k) => lines.push(`${w}${k === lastMarginal ? ": the engineer's demand settles it" : ""}.`));
-    const neutral = d.c.neutral && d.c.neutral.state === "fail" ? ` The neutral fails.` : "";
+    const neutral = d.c.neutral && d.c.neutral.state === "fail" ? " The neutral fails."
+      : d.c.neutral && d.c.neutral.state === "marginal" ? " The neutral is MARGINAL." : "";
     return { value: P.lo.replace(/ A$/, ""), unit: "A", says: `${lines.join(" ")}${neutral}`, state: d.state };
   },
 
@@ -243,7 +247,7 @@ export default {
     const parts = [`${i.line_to_line_voltage_v}Y/${i.line_to_neutral_voltage_v} V service, ${blank(i.service_device_a) ? "main breaker not given" : `${i.service_device_a} A main`} in ${blank(i.service_equipment_limit_a) ? "gear of a rating not given" : `${i.service_equipment_limit_a} A gear`}, ${size(i.phase_conductor_size, "phases")}, ${size(i.neutral_conductor_size, "neutral")}, ${(i.loads || []).length} loads, among them ${heatBanks(i).length} electric heat banks of ${HEAT.get(i)} VA each.`];
     if (d.heavy) {
       for (const q of d.phases) parts.push(`Phase ${q.ph}, continuous load at 125 percent: ${two(q.angled)} amps with the phase angles, ${two(q.floor)} added straight. Without the 125 percent: ${two(q.angledPost)} and ${two(q.plain)}.`);
-      parts.push(`Neutral: ${d.neutralNeed} amps needed.`);
+      parts.push(`Neutral, every line-to-neutral current added straight: ${two(d.neutralNeed)} amps.`);
     }
     // The tool's detail without its own leading state word or closing full stop: the line adds both.
     const detail = (k) => String(k.detail || "").replace(/^(MARGINAL|FAIL|HOLD|PASS):\s*/, "").replace(/\.\s*$/, "");
@@ -569,7 +573,7 @@ export default {
         const ny = T.n + T.th / 2 + F.val + 5;
         attr(p.neutralWords[0], { x: T.x0, y: ny });
         attr(p.neutralWords[1], { x: T.x0, y: ny + F.note + 4 });
-        setLabel(p.neutralWords[0], nl !== null ? `${d.neutralLeast} ${i.neutral_conductor_size} neutral against ${num(d.neutralNeed)} A needed` : "", T.x1 - T.x0 + (tall ? 70 : 90));
+        setLabel(p.neutralWords[0], nl !== null ? `${d.neutralLeast} ${i.neutral_conductor_size} neutral against ${num(d.neutralNeed)} A added straight` : "", T.x1 - T.x0 + (tall ? 70 : 90));
         setLabel(p.neutralWords[1], "The heat is line to line: it puts nothing on the neutral.", T.x1 - T.x0 + (tall ? 70 : 90));
       }
       // Ruler under the neutral.

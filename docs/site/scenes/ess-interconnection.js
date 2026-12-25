@@ -162,7 +162,7 @@ function shortWay(w) {
   if ((m = w.match(/^A power control system holding the inverters to ([\d,.]+ A) or less at this bus(.*?) \(NEC 2020 and later; on an NEC 2017 job only if the inspector accepts it\)$/))) return `Power control holding the inverters to ${m[1]} or less${m[2]} (NEC 2020 on; on 2017 only with the inspector's OK)`;
   if ((m = w.match(/^A bus of ([\d,]+ A) or more \(at least ([\d,.]+ A)(.*)\)$/))) return `A bus of ${m[1]} or more (at least ${m[2]}${m[3]})`;
   if (/^Tap on the supply side/.test(w)) return "Tap on the supply side: its own service checks and the utility's approval";
-  if ((m = w.match(/^If every breaker but the main adds up to ([\d,]+ A) or less/))) return `Sum of breakers: fits if every breaker but the main adds to ${m[1]} or less`;
+  if ((m = w.match(/^If every breaker but the main adds up to ([\d,]+ A) or less/))) return `Sum of breakers: fits if all but the main add to ${m[1]} or less`;
   if (/^Move the solar and battery breakers to the far end/.test(w)) return "Move the source breakers to the far end, with the warning label: the 120 percent option fits";
   return w;
 }
@@ -591,6 +591,10 @@ export default {
       attr(M.waysHead, { x: W.x, y: y0 });
       setLabel(M.waysHead, ways.length ? "Ways out the calculator gives" : "");
       let y = y0 + 21;
+      // The last line stays over whatever is drawn under the list: a list too long for its place closes the
+      // space between its items, never past one plain line.
+      const over = height - W.row - (W.end - y);
+      const row = W.wrap && lines.length > 1 && over > 0 ? Math.max(W.lead, W.row - over / (lines.length - 1)) : W.row;
       M.ways.forEach((w, k) => {
         const [a, b, c] = lines[k] || [""];
         attr(w.n, { x: W.x, y }); attr(w.t, { x: W.x + 15, y }); attr(w.t2, { x: W.x + 15, y: y + W.lead }); attr(w.t3, { x: W.x + 15, y: y + 2 * W.lead });
@@ -598,7 +602,7 @@ export default {
         setLabel(w.t, a || "", room);
         setLabel(w.t2, b || "", room);
         setLabel(w.t3, c || "", room);
-        y += W.row + ((lines[k] || [""]).length - 1) * W.lead;
+        y += row + ((lines[k] || [""]).length - 1) * W.lead;
       });
     }
 

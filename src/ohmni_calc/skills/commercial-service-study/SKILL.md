@@ -39,8 +39,12 @@ ampacity floor with its source. The study checks both neutral ampacity and the g
 conductor's minimum size from the applicable table. The study uses unreduced
 neutral load.
 The fundamental neutral current describes the supplied phase arrangement.
-The neutral sizing uses an absolute sum that avoids depending on load
-cancellation. Each phase is worked two ways: with the phase angles, the way a
+The neutral is worked two ways. The safe bound adds every line-to-neutral
+current on all three phases, so it never depends on load cancellation, and the
+neutral passes only on that. It fails only when it cannot carry the heaviest one
+phase's line-to-neutral current or the supplied minimum. In between it is
+MARGINAL, which is common on a balanced board: the engineer's maximum
+unbalanced load (220.61) with the harmonics settles it. Each phase is worked two ways: with the phase angles, the way a
 panel schedule counts a phase, and with every load's current added straight,
 the safe bound. A phase conductor or main comparison passes only on the
 straight sum, fails when it fails even with the angles, and reads MARGINAL in

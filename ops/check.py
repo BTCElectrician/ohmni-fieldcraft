@@ -120,10 +120,20 @@ def validate_architecture(root: Path | None = None) -> None:
 def run(command: list[str]) -> None: subprocess.run(command, cwd=ROOT, check=True)
 
 
+def in_git_checkout(root: Path | None = None) -> bool:
+    """A downloaded ZIP has no Git history, so the whitespace check has nothing to compare."""
+    try: result = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root or ROOT, capture_output=True, text=True, check=False)
+    except FileNotFoundError: return False
+    return result.returncode == 0 and result.stdout.strip() == "true"
+
+
 def main() -> None:
     validate_skill_discovery()
     validate_relative_links(); validate_workflow_routes(); validate_instruction_files(); validate_architecture(); validate_tool_listing()
-    run([sys.executable, "-m", "ruff", "check", "."]); run([sys.executable, "-m", "pytest"]); run(["git", "diff", "--check"]); print("Fieldcraft checks passed")
+    run([sys.executable, "-m", "ruff", "check", "."]); run([sys.executable, "-m", "pytest"])
+    if in_git_checkout(): run(["git", "diff", "--check"])
+    else: print("Skipped the whitespace check: this copy has no Git history (for example, a downloaded ZIP).")
+    print("Fieldcraft checks passed")
 
 
 if __name__ == "__main__": main()

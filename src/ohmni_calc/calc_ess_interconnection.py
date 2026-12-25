@@ -219,7 +219,9 @@ def calculate(inputs: dict) -> Result:
     r.step("Every inverter at 125 percent", f"1.25 x total output current ({sec['output current']})",
            f"1.25 x {fmt(total, 1)} A", _a(full))
 
-    # ---- each inverter's own breaker
+    # ---- each inverter's own breaker: the overcurrent device rule (705.30 from 2020). In 2017 one section, 705.60(B),
+    # held both the output current and the device rating; the 2017 "source breaker" pointer, 690.9(B), is solar's own.
+    brk_sec = sec["source breaker"] if edition >= 2020 else sec["output current"]
     for row in rows:
         if row["breaker"] is None:
             continue
@@ -227,7 +229,7 @@ def calculate(inputs: dict) -> Result:
         name = f"{row['name']} breaker carries its inverter"
         if row["breaker"] + 1e-9 < need_brk:
             r.check(name, False, f"{fmt(row['breaker'])} A is under 1.25 x {fmt(row['out'])} A = {fmt(need_brk, 1)} A "
-                                 f"({sec['output current']}). Use the next standard size at or over "
+                                 f"({brk_sec}). Use the next standard size at or over "
                                  f"{fmt(need_brk, 1)} A, or the size the inverter maker lists.")
         elif row["breaker"] > 3 * need_brk and row["breaker"] >= 30:
             r.check(name, True, f"MARGINAL. {fmt(row['breaker'])} A is more than three times 1.25 x "
@@ -235,7 +237,7 @@ def calculate(inputs: dict) -> Result:
                                 "and not kW, and that the breaker is the one the inverter maker allows.")
         else:
             r.check(name, True, f"{fmt(row['breaker'])} A is at least 1.25 x {fmt(row['out'])} A = "
-                                f"{fmt(need_brk, 1)} A ({sec['output current']}).")
+                                f"{fmt(need_brk, 1)} A ({brk_sec}).")
 
     # ---- the power control system
     heavy = full
@@ -445,7 +447,7 @@ def calculate(inputs: dict) -> Result:
 
     # ---- the backup (critical loads) panel a hybrid inverter feeds
     if backup is not None:
-        answers["backup panel"] = _backup(r, backup, sec, k125)
+        answers["backup panel"] = _backup(r, backup, sec, brk_sec, k125)
 
     # ---- battery disconnect, labels, and what is not worked
     if any(row["kind"] in ("battery", "hybrid") for row in rows):
@@ -495,7 +497,7 @@ def calculate(inputs: dict) -> Result:
     return r
 
 
-def _backup(r: Result, b, sec: dict, k125: float) -> str:
+def _backup(r: Result, b, sec: dict, brk_sec: str, k125: float) -> str:
     def get(key, **limits):
         try:
             return need(b, key, **limits)
@@ -517,7 +519,7 @@ def _backup(r: Result, b, sec: dict, k125: float) -> str:
                          "the backup panel? Give its output current, or take the yes or no out.")
     need_main = k125 * inv
     r.step("Backup panel: the breaker that protects it, against the inverter's backup output",
-           f"1.25 x backup output current ({sec['output current']})", f"1.25 x {fmt(inv)} A", _a(need_main))
+           f"1.25 x backup output current ({brk_sec})", f"1.25 x {fmt(inv)} A", _a(need_main))
     r.check("Backup panel bus protected at its rating", ic.fits(main, bus),
             f"The {fmt(main)} A breaker against the {fmt(bus)} A backup bus.")
     r.check("Backup breaker carries the inverter's backup output", main + 1e-9 >= need_main,

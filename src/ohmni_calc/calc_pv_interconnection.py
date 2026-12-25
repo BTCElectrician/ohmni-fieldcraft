@@ -129,6 +129,11 @@ def pv_interconnection(inputs: dict) -> Result:
     # ---- load side, each rule
     rule120_ok = ic.allows_120(opposite, center, dwelling)
     center_dwelling = bool(center and dwelling)
+    # the 120 percent rule is shut only for want of the solar breaker at the far end (not said, or "no"); a center-fed
+    # board is settled by dwelling above. Where it was not said and the far end fits, the answer is MARGINAL, never FAIL
+    far_open = not rule120_ok and not center
+    where_far = ("the far end of the bus from the main" + (", on a board that is not center-fed outside a dwelling"
+                 if center is None and dwelling is not True else ""))
     board = ic.busbar(bus, main, s125, rule120_ok)
     board_light = ic.busbar(bus, main, s125_light, rule120_ok)
     total = board.total
@@ -146,13 +151,19 @@ def pv_interconnection(inputs: dict) -> Result:
                "solar breaker at the far end from the main"),
                f"{fmt(main)} + {fmt(s125)} = {fmt(total)} A against {fmt(bus)} x {bus_mult:g} = {fmt(limit120)} A",
                "fits" if twenty else "does not fit")
+    elif far_open:
+        twenty = twenty_light = False
+        why = ("the solar breaker is not at the opposite end" if opposite is False else
+               "whether the solar breaker is at the opposite end was not said")
+        r.step("120 percent rule", f"needs the solar breaker at {where_far}; {why}",
+               f"{fmt(main)} + {fmt(s125)} = {fmt(total)} A against {fmt(bus)} x {bus_mult:g} = {fmt(limit120)} A",
+               "fits only with the solar breaker at the far end" if ic.fits(total, limit120) else
+               "at the far end, fits only at the light end of the kW estimate"
+               if ic.fits(board_light.total, limit120) else "does not fit even at the far end")
     else:
         twenty = twenty_light = False
-        why = ("the board is center-fed and not in a dwelling" if (center and not dwelling) else
-               "the solar breaker is not at the opposite end" if opposite is False else
-               "whether the solar breaker is at the opposite end was not said")
-        r.step("120 percent rule", "needs the solar breaker at the far end of the bus from the main", why,
-               "not available")
+        r.step("120 percent rule", "needs the solar breaker at the far end of the bus from the main",
+               "the board is center-fed and not in a dwelling", "not available")
     sum_ok = None
     if load_total is not None:
         sum_total = load_total + solar_dev
@@ -163,6 +174,11 @@ def pv_interconnection(inputs: dict) -> Result:
                "fits" if sum_ok else "does not fit")
     fits = hundred or twenty or bool(sum_ok)
     fits_light = hundred_light or twenty_light or bool(sum_ok)
+    # fits by the 120 percent rule if the solar breaker goes at the far end: heavy end, and light end of a kW estimate
+    far_fit = far_open and not fits and ic.fits(total, limit120)
+    far_fit_light = far_open and not fits_light and ic.fits(board_light.total, limit120)
+    far_marginal = far_fit and opposite is None
+    far_marginal_light = far_fit_light and opposite is None and estimated
     best_limit = board.limit
     way = ic.ways_out(bus, main, s125, rule120_ok)
     room = max(0.0, way.max_source_amps)
@@ -174,18 +190,33 @@ def pv_interconnection(inputs: dict) -> Result:
         kw_note = f", about {fmt(k)} kW at {fmt(volts)} V"
         r.step("The same as power", "amps x volts" + (" x 1.732" if phase == 3 else "") + " / 1000",
                f"{fmt(room)} x {fmt(volts)}" + (" x 1.732" if phase == 3 else ""), f"{fmt(k)} kW")
+    # where the far end is open but not settled, the room there too, so no line reads as the whole story
+    far_room = ""
+    room120 = max(0.0, ic.ways_out(bus, main, s125, True).max_source_amps) if far_open else 0.0
+    if far_open and room120 > room + 1e-9:
+        k120 = (f", about {fmt(room120 * volts * (core.SQRT3 if phase == 3 else 1) / 1000)} kW"
+                if volts is not None else "")
+        r.step("Most solar current with the solar breaker at the far end", "(1.2 x bus - main) / 1.25",
+               f"({fmt(limit120)} - {fmt(main)}) / {mult:g}", f"{fmt(room120)} A")
+        far_room = f"; {fmt(room120)} A{k120} with the solar breaker at the far end"
 
+    show120 = rule120_ok or far_marginal or far_marginal_light
     head = (f"main {fmt(main)} A + 125% of {fmt(sol_heavy)} A = {fmt(total)} A against "
-            + (f"{fmt(limit120)} A (120% of the {fmt(bus)} A bus)" if rule120_ok else f"the {fmt(bus)} A bus"))
+            + (f"{fmt(limit120)} A (120% of the {fmt(bus)} A bus" + (", solar breaker at the far end)" if not
+               rule120_ok else ")") if show120 else f"the {fmt(bus)} A bus"))
     by_sum_only = bool(sum_ok) and not (hundred or twenty)
     if by_sum_only:
         head = (f"load breakers {fmt(load_total)} A + solar breaker {fmt(solar_dev)} A = "
                 f"{fmt(load_total + solar_dev)} A against the {fmt(bus)} A bus (the sum of the breakers)")
     # a fit that rests on something this job has not settled is held, not passed, naming what settles it
     held_why = []
-    if fits:
+    if far_marginal:
+        held_why.append(f"it fits by the 120 percent rule only with the solar breaker at {where_far}. Look where "
+                        "it lands and give backfeed_at_opposite_end")
+    if fits or far_marginal:
         no_pcs = main + own125
-        if use_pcs and ed < 2020 and not by_sum_only and not ic.fits(no_pcs, board.limit):
+        if use_pcs and ed < 2020 and not by_sum_only and not ic.fits(no_pcs, limit120 if far_marginal else
+                                                                       board.limit):
             held_why.append("it fits only with the power control system, which is not in NEC 2017 "
                             f"({s23['power control']} arrived in 2020, believed to match). On a 2020 or later job "
                             "this settles once the edition is confirmed; on a 2017 job ask the inspector whether it "
@@ -196,7 +227,7 @@ def pv_interconnection(inputs: dict) -> Result:
     if fits and not held_why:
         r.check("Load-side connection on this board", True, ("Fits: " + ("the 100 percent rule" if hundred else
                 "the 120 percent rule" if twenty else "the sum of the breakers") + ". " + head + "."))
-    elif fits:
+    elif fits or far_marginal:
         why = "; and ".join(held_why)
         r.check("Load-side connection on this board", True, "MARGINAL. " + why[:1].upper() + why[1:] + ". The "
                 "numbers: " + head + ".")
@@ -204,6 +235,12 @@ def pv_interconnection(inputs: dict) -> Result:
         r.check("Load-side connection on this board", True,
                 "MARGINAL. It fits at the light end of the kW estimate and not the heavy end. Read the inverters' "
                 "maximum continuous output current off the data sheet.")
+    elif far_marginal_light:
+        r.check("Load-side connection on this board", True,
+                f"MARGINAL. It fits by the 120 percent rule only with the solar breaker at {where_far}, and then "
+                "only at the light end of the kW estimate. Look where it lands, give backfeed_at_opposite_end, and "
+                "read the inverters' maximum continuous output current off the data sheet. The numbers: " + head
+                + ".")
     else:
         # a total over its line never prints at it (fuzzing, 2026-12-18): 1,147.01 A against 1,147.00 A
         shown, lim = side_by_side(total, limit120 if rule120_ok else bus, fmt(total),
@@ -211,7 +248,7 @@ def pv_interconnection(inputs: dict) -> Result:
         head = (f"main {fmt(main)} A + 125% of {fmt(sol_heavy)} A = {shown} A against "
                 + (f"{lim} A (120% of the {fmt(bus)} A bus)" if rule120_ok else f"the {lim} A bus"))
         r.check("Load-side connection on this board", False, "Does not fit: " + head + ".")
-    if fits and rule120_ok and twenty and not hundred and not center_dwelling:
+    if (fits and rule120_ok and twenty and not hundred and not center_dwelling) or far_marginal:
         r.warn("The 120 percent rule holds only with the solar breaker at the opposite end of the bus from the main, "
                "and a label at that breaker telling the next electrician not to move it (believed to match 705.12).")
     if by_sum_only:
@@ -224,6 +261,9 @@ def pv_interconnection(inputs: dict) -> Result:
     # ---- the ways out, each with what the job must check. The answer lines carry no edition's numbers, so a held
     # job compares like for like; each edition's working is a step.
     ways = []
+    if not fits and far_fit:
+        ways.append(("Solar breaker at the far end", f"at {where_far}, with the label not to move it, the 120 percent "
+                     f"rule fits: {fmt(total)} A against {fmt(limit120)} A."))
     if not fits:
         new_main = way.smaller_main
         if new_main and new_main >= 15:
@@ -282,11 +322,15 @@ def pv_interconnection(inputs: dict) -> Result:
                          f"{fmt(room)} A or less at this board{kw_note} makes it fit by the 100 or 120 percent rule. "
                          "Needs: a system listed for the job (UL 1741 power control, believed), its setting locked "
                          "and labeled, and the inspector's acceptance. It is in the code from NEC 2020 on; on a 2017 "
-                         "job ask the inspector first. It does not shrink the solar breaker."))
+                         "job ask the inspector first. It does not shrink the solar breaker."
+                         + (f" With the solar breaker at the far end: {fmt(room120)} A or less."
+                            if far_room else "")))
         else:
             ways.append(("Power control system", "no power control setting fits: the main alone fills "
-                         f"{'120' if rule120_ok else '100'} percent of the bus."))
-        ways.append(("Another tie-in point", f"this board takes {fmt(room)} A{kw_note}. Tie the rest in at a board "
+                         f"{'120' if rule120_ok else '100'} percent of the bus."
+                         + (f" With the solar breaker at the far end, a setting of {fmt(room120)} A or less fits "
+                            "by the 120 percent rule." if far_room and room120 >= 1 else "")))
+        ways.append(("Another tie-in point", f"this board takes {fmt(room)} A{kw_note}{far_room}. Tie the rest in at a board "
                      "or feeder with room: a feeder needs ampacity for its breaker plus 125 percent of the solar "
                      "on the part past the tie, or a breaker at the far end; a tap needs its own sizing. Or split "
                      "the inverters across boards."))
@@ -302,10 +346,10 @@ def pv_interconnection(inputs: dict) -> Result:
         r.answer["FAILED"] = "; ".join(failed)
     if marg:
         r.answer["MARGINAL"] = "; ".join(c.name for c in marg) + ". " + marg[0].detail.replace("MARGINAL. ", "")
-    verdict = ("marginal" if (fits and held_why) else "fits" if fits else
-               "marginal" if (fits_light and estimated) else "does not fit")
+    verdict = ("marginal" if ((fits or far_marginal) and held_why) else "fits" if fits else
+               "marginal" if ((fits_light and estimated) or far_marginal_light) else "does not fit")
     r.answer["load side on this board"] = verdict + ": " + head
-    r.answer["most solar current by the bus rule"] = f"{fmt(room)} A{kw_note}"
+    r.answer["most solar current by the bus rule"] = f"{fmt(room)} A{kw_note}{far_room}"
     for i, (title, text) in enumerate(ways, 1):
         r.answer[f"way out {i}"] = f"{title}: {text}"
 
@@ -325,11 +369,12 @@ def pv_interconnection(inputs: dict) -> Result:
     r.warn("This works one board's bus. Fault current, the backfed breaker's interrupting rating and the inverter's "
            "own listing are separate checks.")
 
-    r.figure_svg = _figure(bus, main, sol_heavy, s125, rule120_ok, limit120, room, kw_note, r)
+    r.figure_svg = _figure(bus, main, sol_heavy, s125, show120, limit120, room, kw_note, r,
+                           far_only=show120 and not rule120_ok, far_room=far_room)
     return r
 
 
-def _figure(bus, main, sol, s125, rule120_ok, limit120, room, kw_note, r) -> str:
+def _figure(bus, main, sol, s125, rule120_ok, limit120, room, kw_note, r, far_only=False, far_room="") -> str:
     c = svg.Canvas(900, 560, "PV interconnection, load side", f"{fmt(bus)} A bus, {fmt(main)} A main, "
                    f"{fmt(sol)} A of solar")
     top = max(main + s125, limit120, bus) * 1.12
@@ -352,9 +397,16 @@ def _figure(bus, main, sol, s125, rule120_ok, limit120, room, kw_note, r) -> str
     c.text(px(bus), y + 84, f"bus {fmt(bus)} A (100%)", 12, svg.INK, "middle", "600")
     if rule120_ok:
         c.line(px(limit120), y - 26, px(limit120), y + 66, svg.INK, 2, dash="6 4")
-        c.text(px(limit120), y - 32, f"120% {fmt(limit120)} A", 12, svg.INK, "middle", "600")
+        if far_only:   # a longer label, ended at its line so it stays on the sheet
+            c.text(px(limit120), y - 32, f"120% {fmt(limit120)} A if the solar breaker is at the far end", 12, svg.INK,
+                   "end", "600")
+        else:
+            c.text(px(limit120), y - 32, f"120% {fmt(limit120)} A", 12, svg.INK, "middle", "600")
     c.text(x0, y + 130, f"Total {fmt(main + s125)} A. This board takes up to {fmt(room)} A of solar{kw_note}.", 14,
            svg.INK, "start", "600")
+    if far_room:
+        c.text(x0, y + 154, "With the solar breaker at the far end: " + far_room[2:].replace(
+            " with the solar breaker at the far end", "") + ".", 13, svg.INK, "start", "600")
     # the verdict is the worksheet's: any failed check, then any MARGINAL one, before a pass
     bad = [ch for ch in r.checks if ch.state == "fail"]
     if any(ch.name.startswith("Load-side") for ch in bad):
@@ -366,7 +418,9 @@ def _figure(bus, main, sol, s125, rule120_ok, limit120, room, kw_note, r) -> str
               anchor="start")
     else:
         c.verdict(28, 400, True, "fits on the load side of this board")
-    c.text(28, 450, "Ways out: a smaller main, a supply-side tap, a power control system, another tie-in point.", 13,
-           svg.SECONDARY)
+    moves = any(str(v).startswith("Solar breaker at the far end") for k, v in r.answer.items()
+                if k.startswith("way out"))
+    c.text(28, 450, "Ways out: " + ("the solar breaker at the far end, " if moves else "") + "a smaller main, a "
+           "supply-side tap, a power control system, another tie-in point.", 13, svg.SECONDARY)
     c.caption("One board's bus against the load-side rules. Not fault current or the utility's own rules.")
     return c.render()

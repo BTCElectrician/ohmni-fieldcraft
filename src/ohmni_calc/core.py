@@ -1067,7 +1067,7 @@ def inches(x: float, denom: int = 16) -> str:
     if frac == 1:
         whole, frac = whole + 1, Fraction(0)
     if frac == 0:
-        return f'{sign}{whole}"'
+        return f'{sign if whole else ""}{whole}"'     # -0.01 in reads 0", never -0"
     if whole == 0:
         return f'{sign}{frac.numerator}/{frac.denominator}"'
     return f'{sign}{whole}-{frac.numerator}/{frac.denominator}"'
@@ -1076,6 +1076,8 @@ def inches(x: float, denom: int = 16) -> str:
 def feet_inches(total_inches: float, denom: int = 16) -> str:
     ft = int(total_inches // 12)
     rest = total_inches - ft * 12
+    if round(rest * denom) >= 12 * denom:     # 11.99 in reads 12" on the tape: that is the next foot, not 3'-12"
+        ft, rest = ft + 1, 0.0
     return f"{ft}'-{inches(rest, denom)}" if ft else inches(rest, denom)
 
 

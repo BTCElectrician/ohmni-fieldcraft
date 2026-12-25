@@ -1,6 +1,6 @@
 # Battery backup runtime
 
-<img src="../../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, 9.08 kW on average, so it runs about 11.9 hours, or 6.4 hours with everything on. Running load 18.27 of 30 kVA; the walk-in cooler starting with the others on is 46 of a 50 kVA surge.">
+<img src="../../docs/assets/spellbook/ess-backup.svg" width="100%" alt="A 120 kWh usable battery, full, at 90 percent efficiency gives 108 kWh of AC. Loads use 218 kWh a day, 9.08 kW on average, so it runs about 11.9 hours, or 6.4 hours with everything on and 7.2 if the outage starts as everything comes on, and it lasts the 6 hours it has to. Running load 18.27 of 30 kVA; the walk-in cooler starting with the others on is 46 of a 50 kVA surge.">
 
 [Back to the spell book](../../tools/README.md) · [Method record](#method-record)
 
@@ -30,6 +30,13 @@ by midnight.
 **Runtime:** AC kWh ÷ average kW. With every load on all the time, the
 average is the sum of the running kW. With real hours, add up kW × hours a
 day for each load and divide by 24.
+
+**The average day is not the worst hour.** If the power goes out just as
+everything comes on, every load runs together first and the battery goes
+flat sooner. Start each load's hours at the outage: all of them run, then
+each drops off when its hours a day are used. The battery is empty when
+those kWh add up to its AC kWh. A runtime you have to hit only passes clean
+if it holds this way too.
 
 **Running:** add every load's running kVA. It has to fit the inverter's
 continuous rating.
@@ -69,6 +76,12 @@ seconds**, at 208 V three-phase.
    or 9.08 kW on average.
 6. Runtime: 108 ÷ 9.08 = **about 11.9 hours**. With everything on at once,
    108 ÷ 16.99 = 6.4 hours.
+7. If the outage starts as everything comes on: 16.99 kW for the pump's
+   2 hours is 34.0 kWh. Then 14.29 kW until the other 74.0 kWh are gone:
+   74.0 ÷ 14.29 = 5.2 hours more, **about 7.2 hours**. It has to last
+   6 hours: 16.99 × 2 + 14.29 × 4 = 91.1 kWh, under 108. It makes it
+   whatever hour the power goes out. Ask for 8 hours and it is only
+   MARGINAL: the average day makes it, the worst start does not.
 
 No solar is counted. If the solar is on the backup side and keeps running
 off grid, it stretches the runtime, but the first night still comes out of

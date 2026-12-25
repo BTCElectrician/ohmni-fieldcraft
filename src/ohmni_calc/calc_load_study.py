@@ -39,7 +39,7 @@ from pathlib import Path
 from . import chicago, svg, tables
 from . import local_codes
 from .core import edge_pct, SQRT3, Check, Result, fmt, line_to_line, need, number_from_text, phase_of, register, yes_no, article
-from .display import gap, half_up, operands, pair
+from .display import at_most, gap, half_up, operands, pair
 from .meter_csv import MeterCsvCapture
 
 # One summer weekday of 15 minute kW off a main, used to build the example and kept for the tests.
@@ -2285,7 +2285,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     withhold_room = withhold_room or bool(heavy_keys)
     if not withhold_room:
         new_step("Largest new load that fits", "limit - existing, as counted", f"{fmt(limit)} - {_a(existing)}",
-               f"{_a(max(room, 0.0))} A")
+               f"{at_most(max(room, 0.0))} A")
 
     # ---- the checks
     def add(name, st, detail):
@@ -2431,8 +2431,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                    "from the utility or record again.")
     r.answer["largest new load that fits"] = ("withheld until the meter evidence and demand inputs are confirmed"
                                               if withhold_room else
-                                              f"{_a(max(room, 0.0))} A as counted"
-                                              + (f" ({_a(max(room, 0.0) / CONT)} A of continuous load before the "
+                                              f"{at_most(max(room, 0.0))} A as counted"     # a maximum: cut down
+                                              + (f" ({at_most(max(room, 0.0) / CONT)} A of continuous load before the "
                                                  f"{fmt(CONT)})" if continuous else ""))
     if chicago.on():
         # The City of Chicago adopts Article 220 without change, so 220.87 and every number here stand. It adds two

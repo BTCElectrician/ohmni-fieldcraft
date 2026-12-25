@@ -387,13 +387,14 @@ class HandCases(unittest.TestCase):
             r = run(d)
             return duty(r, "terminals"), check(r, "Terminals:").state
         for dev in (None, "breaker", "power breaker", "non-fused disconnect", "non-fusible safety switch",
-                    "fused power breaker", "unfused switch", "not fusible", "drawout", "drawout breaker"):
+                    "fused power breaker", "unfused switch", "not fusible", "drawout", "drawout breaker",
+                    "fuse", "fusible switch"):
             a, st = checked(dev)
             self.assertTrue(a.startswith("43,384 A"), dev)
             self.assertIn("x 1.133", a)
             self.assertIn("103%", a)
             self.assertEqual(st, "fail")
-        for dev in ("molded case", "fuse", "fusible switch"):
+        for dev in ("molded case",):
             a, st = checked(dev)
             self.assertTrue(a.startswith("42,781 A"), dev)
             self.assertIn("102%", a)
@@ -1424,3 +1425,19 @@ class ChicagoMainWords(unittest.TestCase):
         r = ohmni_calc.run("fault-current", dict(self.BASE, chicago_main_is="service bus"))
         states = {c.name: c.state for c in r.checks}
         self.assertEqual(states["Chicago service size"], "fail")
+
+
+class FuseDutyIsAsymmetricalRms(unittest.TestCase):
+    """A low-voltage fuse is rated on the total asymmetrical rms first-cycle current at 20 percent power factor
+    (X/R 4.9), like a fused power breaker (IEEE C37.13; ECM, Short-Circuit Current Duties, Part 2). Its factor is
+    sqrt(1 + 2 e^(-2 pi / XR)) / sqrt(1 + 2 e^(-2 pi / 4.9)), not the molded case peak ratio. Worked by hand: the
+    example's terminals at X/R 9 give 1.133; the peak ratio would give 1.117, a smaller duty."""
+
+    def test_a_fuse_at_the_terminals_uses_the_rms_factor(self):
+        import math
+        r = run(ex(terminals_device_type="fuse", segments=[]))
+        s = step(r, "X/R and duty at Terminals, three-phase")
+        want = math.sqrt(1 + 2 * math.exp(-2 * math.pi / 9)) / math.sqrt(1 + 2 * math.exp(-2 * math.pi / 4.9))
+        self.assertAlmostEqual(want, 1.1325, places=3)
+        self.assertIn(f"MF {want:.3f}", s.result)
+        self.assertIn("square root of (1 + 2 e^(-2 pi / XR))", s.formula)

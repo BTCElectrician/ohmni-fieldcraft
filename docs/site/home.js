@@ -67,7 +67,7 @@ export const PLACES = {
     note: "An 800 A main plus 1.25 × 156 A of solar and battery inverters, against 960 A: over by 35 A.",
     words: "battery storage ess bus inverter solar backfeed breaker 120 percent busbar" },
   "Battery 2": { q: "How long will the battery carry the critical loads?", fig: "11.9 hours",
-    note: "A full 120 kWh battery gives 108 kWh of AC for 218 kWh a day of critical loads.",
+    note: "A full 120 kWh battery gives 108 kWh of AC for 218 kWh a day of critical loads: 7.2 hours if the outage starts as they all come on.",
     words: "battery backup runtime hours critical loads outage inverter surge motor" },
 };
 

@@ -7,7 +7,7 @@ description: Work out with an electrician how many hours a battery runs a list o
 
 ## What it answers
 
-How many hours the battery runs the critical loads, two ways: with every load on at once, and at the hours a day each one really runs. Whether the inverter's continuous rating carries the running load. Whether its surge rating can start each motor with all the other loads running. It starts from the battery's usable kWh, how full it is when the power goes out, and the loss turning DC into AC. It counts no solar recharge unless they give it.
+How many hours the battery runs the critical loads, three ways: with every load on at once, at the hours a day each one really runs (the average day), and if the outage starts just as the loads come on together, the soonest it can run out at those hours. Whether the inverter's continuous rating carries the running load. Whether its surge rating can start each motor with all the other loads running. It starts from the battery's usable kWh, how full it is when the power goes out, and the loss turning DC into AC. It counts no solar recharge unless they give it.
 
 ## Work it out with them
 
@@ -23,7 +23,7 @@ Talk first. It should feel like working the problem with another electrician, no
    - Each critical load, one row in `loads`: a `name`; running kW, kVA or amps (`running_kw`, `running_kva`, `amps`); single-phase or three-phase, and its voltage (`phase`, `volts`); for a single-phase load on a three-phase or 120/240 inverter, which line or lines it is on if they know (`line`: A, B, C, or AB, BC, CA); its power factor if they know it (`power_factor`); hours a day it runs (`hours_per_day`). A single-phase load loads one or two lines of the inverter, not all of them, so a kVA total can look fine while one line is over. The calculator works each line; a load whose line is not given is placed on the worst line at the heavy end.
    - Each motor or compressor (`motor`: yes): the locked-rotor amps off the nameplate (`lra`), or its locked-rotor kVA (`locked_rotor_kva`), or the horsepower and code letter (`hp`, `code_letter`); and how it starts (`starts`: across the line, drive, or soft starter with its current limit as `soft_start_percent`).
    - Solar recharge during an outage, in kWh a day (`solar_kwh_per_day`), only if the solar is on the backup side and keeps running off grid.
-   - A runtime they have to hit, in hours (`target_hours`).
+   - A runtime they have to hit, in hours (`target_hours`). It passes clean only if the battery lasts that long whatever hour the power goes out. If the average day makes it and the worst start does not, it comes back MARGINAL: ask which loads run together and when, or which can be shed.
 3. **For live inputs, read the inputs back and get a yes. For prints, use [drawing studies](../ohmni-field-engineer/SKILL.md#drawing-studies).**
 4. Write the inputs to a JSON file and run the calculator. Never do the arithmetic yourself.
 
@@ -34,8 +34,8 @@ Talk first. It should feel like working the problem with another electrician, no
    ```
 
    `uv run fieldcraft tools ess-backup` includes a sample input in `example`.
-5. Give the answer first, in one line: "About 11.9 hours at the hours you gave, 6.4 with everything on. The walk-in is the hardest start: 46 of 50 kVA."
-6. Show the picture (`sheet.svg`): the two runtimes, the running load against the inverter, and the hardest start against the surge.
+5. Give the answer first, in one line: "About 11.9 hours at the hours you gave, 6.4 with everything on, 7.2 if the outage hits just as everything comes on. The walk-in is the hardest start: 46 of 50 kVA."
+6. Show the picture (`sheet.svg`): the three runtimes, the running load against the inverter, and the hardest start against the surge.
 7. **Say every default it used, out loud.** The worksheet names each: the usable share, the 90 percent efficiency, the 0.8 power factor, 24 hours a day, across the line. Each is the heavy end, and the data sheet replaces it.
 8. Say every warning, especially: no solar counted, cold and age shorten runtime, and an emergency or legally required battery has its own minimum runtime that this does not work.
 9. Offer the next move: "Want to see it without the cooler?" "Want to check the battery and solar on the panel?" That is `ess-interconnection`.

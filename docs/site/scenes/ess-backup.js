@@ -62,6 +62,8 @@ function read(frame) {
   const runtime = String(pick(a, "runtime"));
   const hoursText = (runtime.match(/About ([\d,.]+ h)/) || [])[1] || "";
   const allText = (runtime.match(/; ([\d,.]+ h) with every load/) || [])[1] || "";
+  // The soonest it can run out at the hours given: every load's hours counted from the outage.
+  const worstText = (runtime.match(/; ([\d,.]+ h) if the outage starts as the loads come on together/) || [])[1] || "";
   const note = runtime.split(". ").slice(1).join(". ");
   const energy = String(pick(a, "energy"));
   const running = String(pick(a, ["running load"]));
@@ -113,7 +115,7 @@ function read(frame) {
   } : null;
   const hard = String(maybe(a, ["hardest start"], ""));
   return {
-    runtime, hoursText, hours: numberIn(hoursText || "0"), allText, all: numberIn(allText || "0"), note, sun,
+    runtime, hoursText, hours: numberIn(hoursText || "0"), allText, all: numberIn(allText || "0"), worstText, note, sun,
     target, targetState: tCheck ? tCheck.state : "none", targetDetail: tCheck ? String(tCheck.detail) : "",
     avgKw: avgStep ? (String(avgStep.substitution).match(/([\d,.]+ kW) average/) || [])[1] || "" : "",
     allKw: allStep ? String(allStep.result) : "",
@@ -208,7 +210,7 @@ export default {
     const fails = d.loads.filter((l) => l.start && l.start.state === "fail").map((l) => l.name);
     return {
       value: d.hoursText.replace(/ h$/, ""), unit: "h",
-      says: `on battery at the hours you gave, ${d.allText} with every load running at once. ${d.note}` +
+      says: `on battery at the hours you gave, ${d.allText} with every load running at once${d.worstText ? `, ${d.worstText} if the outage starts as the loads come on together` : ""}. ${d.note}` +
         (d.target !== null ? ` Has to last ${num(d.target)} h: ${STATE_WORDS[d.targetState] || d.targetState}. ${d.targetDetail.replace(/^MARGINAL\. /, "").replace(/ No solar counted\.$/, "")}` : "") +
         (d.sun ? `${d.sun.text[0].toUpperCase()}${d.sun.text.slice(1)}.${d.sun.plan ? " The runtime without solar is the one to plan on." : ""}` : "") +
         (fails.length ? ` The inverter cannot start: ${fails.join(", ")}.` : d.hard ? ` Hardest start: ${d.hard}.` : ""),
@@ -232,7 +234,7 @@ export default {
     for (const l of d.loads) {
       parts.push(`${l.name}: ${l.kwText}, ${l.hoursText}${l.start ? `; starting with the others running ${l.start.total} at the heavy end${l.start.light ? `, ${l.start.light} kVA at the light end` : ""}, ${STATE_WORDS[l.start.state] || l.start.state}` : ""}.`);
     }
-    if (d.target !== null) parts.push(`It has to last ${num(d.target)} h: ${STATE_WORDS[d.targetState] || d.targetState}. ${d.targetDetail}`);
+    if (d.target !== null) parts.push(`It has to last ${num(d.target)} h: ${STATE_WORDS[d.targetState] || d.targetState}. ${d.targetDetail.replace(/^MARGINAL\. /, "")}`);
     if (d.day) parts.push(`Energy in a day at the hours given: ${d.day}.`);
     return parts.join(" ");
   },

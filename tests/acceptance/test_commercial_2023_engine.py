@@ -36,7 +36,7 @@ def test_verified_2023_service_study_saves_original_and_what_if(tmp_path):
     request = example()
     original = call(tmp_path, NAME, request)
     assert original["data"]["edition_basis"]["calculation_edition"] == 2023
-    assert original["data"]["answer"]["method_id"] == "commercial-service-study-v6"
+    assert original["data"]["answer"]["method_id"] == "commercial-service-study-v7"
     assert original["data"]["answer"]["phase_pre_adjustment_floors_a"] == {"A": "47.5", "B": "20", "C": "10"}
     assert original["data"]["answer"]["conservative_neutral_requirement_a"] == "57.5"
     assert original["data"]["answer"]["phase_adjusted_ampacity_a"] == "76"
@@ -50,7 +50,8 @@ def test_verified_2023_service_study_saves_original_and_what_if(tmp_path):
     request["loads"][1]["apparent_va"] = "4800"
     changed = call(tmp_path, NAME, request)
     assert changed["data"]["answer"]["conservative_neutral_requirement_a"] == "77.5"
-    assert any(c["name"].startswith("Neutral conductor") and c["state"] == "fail"
+    # 60 A carries the heaviest one phase but not all three added straight: the engineer's call, not a failure.
+    assert any(c["name"].startswith("Neutral conductor") and c["state"] == "marginal"
                for c in changed["data"]["checks"])
     assert not set(original["artifact_refs"]) & set(changed["artifact_refs"])
 
@@ -427,6 +428,7 @@ def test_known_failure_stays_visible_while_the_fault_record_is_open(tmp_path):
     request = example()
     del request["fault"]["source"]
     request["loads"][1]["apparent_va"] = "4800"
+    request["neutral_minimum_a"] = "70"  # over the 60 A neutral: a failure whatever the loads do
     packet = call(tmp_path, NAME, request)
     data = packet["data"]
     states = {c["name"]: c["state"] for c in data["checks"]}
@@ -437,7 +439,8 @@ def test_known_failure_stays_visible_while_the_fault_record_is_open(tmp_path):
     sheet = saved(packet, "sheet.md").read_text(encoding="utf-8")
     assert "FAILED COMPARISONS: Neutral conductor at terminals and after adjustment" in sheet
     failed = sheet.split("Failed (stands even while other checks are open):")[1]
-    assert failed.lstrip().startswith("- [FAIL] Neutral conductor at terminals and after adjustment. 60 A compared with 77.5 A")
+    assert failed.lstrip().startswith("- [FAIL] Neutral conductor at terminals and after adjustment. 60 A compared with 70 A as the "
+                                        "supplied minimum and 77.5 A added straight")
 
 
 def test_completed_what_if_saves_beside_the_open_study_and_replays(tmp_path):
@@ -548,15 +551,18 @@ def test_an_open_ambient_holds_only_what_depends_on_it(ambient):
     # behind the ambient hold. Only the after-adjustment comparisons wait.
     request = example()
     request["loads"][0]["apparent_va"] = "7200"
+    request["neutral_minimum_a"] = "90"
     request["ambient_c"] = ambient
     if ambient is None:
         del request["ambient_c"]
     at_30 = {c.name: (c.state, c.detail) for c in calculate(NAME, dict(request, ambient_c=30)).checks}
-    assert at_30["Neutral conductor at terminals and after adjustment"] == ("fail", "60 A compared with 95 A")
+    assert at_30["Neutral conductor at terminals and after adjustment"] == (
+        "fail", "60 A compared with 90 A as the supplied minimum and 95 A added straight")
     result = calculate(NAME, request)
     checks = {c.name: (c.state, c.detail) for c in result.checks}
     assert checks["Conductor adjustment"][0] == "hold"
-    assert checks["Neutral conductor at terminals"] == ("fail", "65 A compared with 95 A")
+    assert checks["Neutral conductor at terminals"] == (
+        "fail", "65 A compared with 90 A as the supplied minimum and 95 A added straight")
     assert checks["Phase conductor at terminals"] == at_30["Phase conductor at terminals"]
     assert checks["Grounded conductor minimum size"] == at_30["Grounded conductor minimum size"]
     assert checks["Phase conductor after adjustment"][0] == checks["Neutral conductor after adjustment"][0] == "hold"

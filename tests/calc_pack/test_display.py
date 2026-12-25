@@ -34,3 +34,12 @@ def test_huge_figures_print_and_noise_past_the_ninth_decimal_prints_equal():
 
 def test_a_negative_ceiling_is_cut_down_too():
     assert at_most(-1.55) == "-1.6"
+
+
+def test_a_tape_reading_never_prints_minus_zero():
+    from ohmni_calc.core import feet_inches, inches
+    # -0.01 in is 0 to the sixteenth; it printed -0" (and -1'-12" through feet_inches before the carry fix)
+    assert inches(-0.01) == '0"'
+    assert feet_inches(-0.01) == '0"'
+    assert inches(-0.5) == '-1/2"'
+    assert inches(0.0) == '0"'

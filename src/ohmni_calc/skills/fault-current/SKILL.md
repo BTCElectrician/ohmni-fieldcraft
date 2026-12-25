@@ -125,7 +125,7 @@ From `src/ohmni_calc/tables.py` and registered by the calculator. The NEC tables
 - The motor contribution multiplier, 4 times motor full-load amps and 6 for a motor of 50 hp or more, and the three-phase motor table when motors come in horsepower (believed to match Table 430.250).
 - The half-winding factors for a 120/240 line-to-neutral fault: R x 1.5, X x 1.2 (0.375 R and 0.30 X of the full winding), and at 167 kVA and over a light end at X x 2.0 (0.50 X), as shown in Eaton Bussmann’s single-phase transformer table for the listed sizes.
 - The transformer zero-sequence ratio for line to ground: 0.85 for the high figure, 1.0 for the lower.
-- The device test X/R: molded case 1.73 at 10 kA and under, 3.18 over 10 through 20 kA, 4.9 over 20 kA; power circuit breaker unfused 6.6 (22,000 A and up), fused 4.9; fuse 1.7 at 10,000 A and under and 4.9 over. TSEWG TP-6 Tables 1 and 2 cover the breaker test ratios. The fuse figures and 22 kA cutoff are screening assumptions. Confirm the actual device data.
+- The device test X/R: molded case 1.73 at 10 kA and under, 3.18 over 10 through 20 kA, 4.9 over 20 kA; power circuit breaker unfused 6.6 (22,000 A and up), fused 4.9; fuse 1.7 at 10,000 A and under and 4.9 over. A fuse and a power circuit breaker take the rms factor; a molded case breaker takes the peak ratio. TSEWG TP-6 Tables 1 and 2 cover the breaker test ratios. The fuse figures and 22 kA cutoff are screening assumptions. Confirm the actual device data.
 - The smallest size that may run in parallel, 1/0 (believed to match 310.10(G) in 2023, 310.10(H) in 2017).
 - The common interrupting ratings, used only to warn on a likely misread label.
 

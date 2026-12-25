@@ -1698,3 +1698,21 @@ def test_ev_scene_wire_diameters_match_the_pack_tables():
         assert set(copy) == set(tables.TABLES[table]["values"]), (name, sorted(set(tables.TABLES[table]["values"]) ^ set(copy)))
         for size, value in copy.items():
             assert value == float(tables.lookup(table, tables.norm_wire_size(size))), (name, size, value)
+
+
+def test_the_strip_and_the_ways_out_fit_whatever_browser_sets_the_words():
+    """Safari sets the same words a few pixels wider than Chrome (2026-12-25): the strip's key line ran to the
+    edge and the bus card's last way out crossed the bus. Both are measured and fitted, never assumed."""
+    instrument = (SITE / "kit" / "instrument.js").read_text(encoding="utf-8")
+    assert instrument.count('cls: "limit-label", size: 12.5, max: W - m.l - 32') == 2
+    assert "Math.max(...ys) * 1.12 : 0) || 1" in instrument  # every run at zero must not divide by zero
+    scene = (SITE / "scenes" / "ess-interconnection.js").read_text(encoding="utf-8")
+    assert "y += row + ((lines[k]" in scene and "W.row - over / (lines.length - 1)" in scene
+
+
+def test_the_pages_have_an_icon_and_words_for_a_shared_link():
+    assert (SITE / "icon.svg").is_file()
+    for page in ("index.html", "card.html"):
+        html = (SITE / page).read_text(encoding="utf-8")
+        for piece in ('rel="icon" href="icon.svg"', 'property="og:title"', 'property="og:description"', 'name="description"'):
+            assert piece in html, (page, piece)

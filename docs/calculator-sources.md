@@ -94,7 +94,10 @@ Qualified technical review of the methods and each installation remains open.
   For example, at X/R 20 it gives about 1.18 for an unfused power breaker
   versus 1.15 in Table 4. Use the actual device data for selection.
   [Littelfuse, Power Factor (X/R), p. 302](https://www.littelfuse.com/assetdocs/powr-gard-catalog?assetguid=85d36235-a32b-4608-bfed-f9878aa43af0#page=302)
-  supports the test power factor used above 10 kA for fuses. The small-fuse
+  supports the test power factor used above 10 kA for fuses. A fuse, like a fused
+  power breaker, is judged on the total asymmetrical rms first-cycle current, so its
+  factor uses the rms formula, not the molded-case peak ratio
+  ([EC&M, Short-Circuit Current Duties, Part 2](https://www.ecmweb.com/design/short-circuit-current-duties-circuit-breakers-and-fuses-part-2)). The small-fuse
   proxy, the 22 kA classification cutoff and the list of common ratings are
   internal screening choices. Check the device label at the system voltage.
 

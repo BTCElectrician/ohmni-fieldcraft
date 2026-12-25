@@ -1311,6 +1311,9 @@ def device_type(d: dict, key: str = "device_type", r: Result = None, where: str 
 
 
 POWER_TYPES = ("power breaker", "fused power breaker")
+# Rated on the asymmetrical rms first-cycle current, so worked with the rms factor: power breakers, and fuses, which
+# are rated at 20 percent power factor like a fused power breaker (IEEE C37.13). Molded case uses the peak ratio.
+RMS_TYPES = POWER_TYPES + ("fuse",)
 
 
 def _test_xr(dev: str, rated: float):
@@ -1332,7 +1335,7 @@ def _test_xr(dev: str, rated: float):
 def _mf(dev: str, xr: float, xr_test: float) -> float:
     if xr <= xr_test:
         return 1.0
-    if dev in POWER_TYPES:
+    if dev in RMS_TYPES:
         f = math.sqrt(1 + 2 * math.exp(-2 * math.pi / xr)) / math.sqrt(1 + 2 * math.exp(-2 * math.pi / xr_test))
     else:
         f = (1 + math.exp(-math.pi / xr)) / (1 + math.exp(-math.pi / xr_test))
@@ -1447,7 +1450,7 @@ def point(r: Result, src: dict, name: str, frl: float, frh: float, fx: float,
 
         def formula(d):
             return ("MF = square root of (1 + 2 e^(-2 pi / XR)) / square root of (1 + 2 e^(-2 pi / XR test)), never "
-                    "under 1" if d in POWER_TYPES else "MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1")
+                    "under 1" if d in RMS_TYPES else "MF = (1 + e^(-pi / XR)) / (1 + e^(-pi / XR test)), never under 1")
 
         scored = []
         for c in cands:

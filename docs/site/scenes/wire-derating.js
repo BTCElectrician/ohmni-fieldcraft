@@ -197,6 +197,7 @@ export default {
     return parts.join(" ");
   },
 
+  textFloor: true,
   build(stage) {
     if (stage.thumb) return thumbPicture(stage.root, (f) => this.headline(f));
     const tall = stage.layout === "tall";

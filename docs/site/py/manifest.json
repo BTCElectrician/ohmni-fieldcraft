@@ -1,6 +1,6 @@
 {
- "bundle": "d33ee6f59f494d23",
- "assets": "1f4f74d78c81ab3b",
+ "bundle": "6db794645e9d6d28",
+ "assets": "5775a5d7e47a2b4d",
  "tools": {
   "transformer-capacity": {
    "kind": "toolkit",
@@ -12781,13 +12781,13 @@
      "code_letter": "K"
     }
    ],
-   "target_hours": 8
+   "target_hours": 6
   }
  },
  "first": {
   "transformer-capacity": "68cdc2f29ad67f7a",
   "conduit-fill": "8f5e12d3c720e28c",
-  "commercial-service-study": "b7f9b0783d65da8c",
+  "commercial-service-study": "e264b54f8b40629e",
   "commercial-addition": "77a022bb056d5c11",
   "motor-start": "659de438bdd3565a",
   "matching-bend": "2465bcceb6753450",
@@ -12801,8 +12801,8 @@
   "pv-string-voltage": "c9d3e9cddb7651a3",
   "pv-circuit": "ebc684b96e0bc6da",
   "pv-interconnection": "6180eeeb511094ed",
-  "ess-interconnection": "f959ff03acf72ce2",
-  "ess-backup": "16f89ab73f78b79c"
+  "ess-interconnection": "583e9813c7dae230",
+  "ess-backup": "4913dbcc09d86b22"
  },
  "hidden": {},
  "scenes": [

@@ -16,7 +16,7 @@
 // a box in the form, reset) fires the document event "spellbook:touched" once.
 
 import { connect, bands } from "./live.js";
-import { svg, attr, clear, defs, refit, num, worst, stateShape, overlaps, smallText, textFloorFor, PHONE_PICTURE, STATE_WORDS, headlineState, setInput, optionOf, sameValue } from "./stage.js";
+import { svg, attr, clear, label, defs, refit, num, worst, stateShape, overlaps, smallText, textFloorFor, PHONE_PICTURE, STATE_WORDS, headlineState, setInput, optionOf, sameValue } from "./stage.js";
 
 const EXTENSIONS = ["offline", "share", "sheet"];
 const TALL_BELOW = 600;      // picture width in CSS pixels under which a scene draws its tall layout
@@ -1128,7 +1128,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
     if (current && Number.isFinite(current.y)) ys.push(current.y);
     if (Number.isFinite(limit)) ys.push(limit);
     if (stepped) ys.push(...limits.map((q) => q.v));
-    const yMax = ys.length ? Math.max(...ys) * 1.12 : 1;
+    const yMax = (ys.length ? Math.max(...ys) * 1.12 : 0) || 1;  // every run at zero still needs a scale
     const ypx = (y) => m.t + ph - (y / yMax) * ph;
     // The left margin holds the widest value on the side (100,000 needs more than 52 px on a phone).
     const sideWidth = Math.max(...niceTicks(0, yMax / 1.12, 2).map((t) => num(t).length), String(sweep.yUnit || "").length) * 7.4 + 10;
@@ -1254,7 +1254,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
         : `${sweep.limitLabel || "Limit"} ${u(limit)} here; it steps from ${u(lo)} to ${u(hi)} along the range`;
       const ky = H + 8;
       g.append(svg("polyline", { points: `${m.l},${ky - 1} ${m.l + 10},${ky - 1} ${m.l + 10},${ky - 7} ${m.l + 22},${ky - 7}`, class: "limit limit-stepped" }));
-      g.append(svg("text", { x: m.l + 28, y: ky, class: "t limit-label", "font-size": 12.5, text }));
+      // Measured, not guessed: browsers set the same words a few pixels apart, and this line ends at the edge.
+      label(g, text, { x: m.l + 28, y: ky, cls: "limit-label", size: 12.5, max: W - m.l - 32 });
       strip.chart.setAttribute("viewBox", `0 0 ${W} ${H + 16}`);
       strip.chart.setAttribute("height", H + 16);
     } else if (Number.isFinite(limit)) {
@@ -1286,7 +1287,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
         // limit's own line and its words, where nothing in the plot can reach.
         const ky = H + 8;
         g.append(svg("line", { x1: m.l, y1: ky - 4, x2: m.l + 22, y2: ky - 4, class: "limit" }));
-        g.append(svg("text", { x: m.l + 28, y: ky, class: "t limit-label", "font-size": 12.5, text }));
+        label(g, text, { x: m.l + 28, y: ky, cls: "limit-label", size: 12.5, max: W - m.l - 32 });
         strip.chart.setAttribute("viewBox", `0 0 ${W} ${H + 16}`);
         strip.chart.setAttribute("height", H + 16);
       }

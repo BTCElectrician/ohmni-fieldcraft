@@ -298,6 +298,20 @@ class LightingLayout(unittest.TestCase):
         self.assertTrue(any("over 1.0" in w and "room cavity ratio" in w for w in r.warnings))
         self.assertEqual(run(**dict(OFFICE, cu="108%")).answer["fixtures"].split()[0], "8")
 
+    def test_a_spacing_a_hair_under_a_foot_prints_as_the_next_foot(self):
+        # A 59.99 ft room (59'-11-7/8") with 5 along the length: 59.99 / 5 = 11.998 ft = 143.976 in, which is
+        # 144 in to the sixteenth: 12'-0", and 5.999 ft = 71.988 in = 6'-0" to the walls. It printed 11'-12" and
+        # 5'-12", a tape reading that does not exist.
+        r = run(**dict(OFFICE, length_ft=59.99, width_ft=24, target_fc=25, lumens=5000, cu=0.6))
+        self.assertEqual(r.answer["fixtures"], "15 (3 rows of 5)")
+        self.assertEqual(r.answer["spacing along the length"], "12'-0\", 6'-0\" to the walls")
+        self.assertNotIn("-12\"", r.figure_svg)
+        from ohmni_calc.core import feet_inches
+        self.assertEqual(feet_inches(47.99), "4'-0\"")
+        self.assertEqual(feet_inches(11.99), "1'-0\"")
+        self.assertEqual(feet_inches(47.9), "3'-11-7/8\"")
+        self.assertEqual(feet_inches(150.5), "12'-6-1/2\"")
+
 
 if __name__ == "__main__":
     unittest.main()

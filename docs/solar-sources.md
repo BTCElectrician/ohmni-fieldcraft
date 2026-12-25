@@ -60,7 +60,7 @@ not both ends), (B)(3)(4) in 2020 and (B)(4) in 2023, and is worked the same in 
 is sized from 125 percent of the inverters' own continuous output current (705.30 in 2020 and 2023), even where a
 power control system holds the bus current lower. The sum-of-breakers method takes a label naming the multiple
 sources. Where no solar breaker is given and the sum of the breakers is the only rule that fits, the fit is
-MARGINAL until the breaker is named.
+MARGINAL until the breaker is named. Where the solar breaker's end is not said and only the 120 percent rule fits, the fit is MARGINAL until it is.
 
 The supply side changed. In 2017 (705.12(A)) the sum of the ratings of the overcurrent devices on the power
 sources may not exceed the rating of the service. In 2020 and 2023 (705.11) the sum of the power sources'

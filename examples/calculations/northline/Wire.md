@@ -39,7 +39,7 @@ National study. A local service decision requires the job jurisdiction.
 ## Watch for
 
 - Scope: one ordinary ABC wye service. Separate utility, equipment and installation review is required.
-- The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method.
+- The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral passes only on the straight sum over all three phases, fails only when it cannot carry the heaviest one phase or the supplied minimum, and takes no allowed neutral reduction. Next-size and series-rating exceptions are outside this method.
 
 NEC 2023 Service load and rating (Article 220, 230.42(A) and (B), 230.79(D)): reviewed
 - Printed 70-110 and 70-113. https://link.nfpa.org/free-access/publications/70/2023
@@ -80,7 +80,7 @@ Selected NEC 2023 reference for standard\_ocpd: https://link.nfpa.org/free-acces
 - Table 240.6(A), fixed-trip ratings from 60 through 200 A, printed 70-124
 - Selected entries checked against the printed 2023 NEC on 2026-11-23
 
-method\_id: commercial-service-study-v6
+method\_id: commercial-service-study-v7
 
 ## What you gave me
 

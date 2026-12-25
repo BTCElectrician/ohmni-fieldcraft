@@ -149,6 +149,15 @@ class HandCases(unittest.TestCase):
         footer = run(ex(readings=EX["readings"] + [""], timestamps=times))
         self.assertEqual(footer.answer["answer"], "fits")
 
+    def test_the_largest_load_that_fits_is_never_printed_over_what_fits(self):
+        # The example's room is 760 - 460.04 x 1.25 = about 184.95 A as counted, 147.96 A of continuous load before
+        # the 1.25. It printed "148.0 A of continuous load", and a 148.0 A continuous load does not fit. A maximum
+        # is cut down to the tenth, never rounded up: 147.9 A.
+        said = run(ex()).answer["largest new load that fits"]
+        self.assertEqual(said, "184.9 A as counted (147.9 A of continuous load before the 1.25)")
+        self.assertEqual(run(ex(new_load_amps=147.9)).answer["answer"], "fits")
+        self.assertEqual(run(ex(new_load_amps=148.0)).answer["answer"], "does not fit")
+
     def test_case_01_the_example(self):
         r = run(ex())
         self.assertEqual(r.answer["answer"], "fits")

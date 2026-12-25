@@ -25,7 +25,7 @@ PHASES = ("A", "B", "C")
 CONNECTIONS = ("A-N", "B-N", "C-N", "A-B", "B-C", "C-A")
 D = Decimal
 ORDINARY_SERVICE_MINIMUM_A = D(60)
-METHOD_ID = "commercial-service-study-v6"
+METHOD_ID = "commercial-service-study-v7"
 # Recognize explicit citations in the schedule source text, never a bare year.
 LOAD_BASIS_EDITION_CITATION = re.compile(
     r"\b(?:(\d{4})\s+(?:NEC|Article\s+220)|NEC\s+(\d{4}))\b", re.IGNORECASE,
@@ -244,6 +244,38 @@ def phase_check(result, name, have, need):
         result.check(name, state == "pass", f"{have_text} A compared with {need_text}")
 
 
+@dataclass(frozen=True)
+class NeutralNeed:
+    """The neutral requirement worked two ways. `straight` adds every line-to-neutral current on all three phases,
+    with the 125 percent and the harmonic bound: safe, and far over a balanced board's real neutral. `floor` is the
+    least the neutral has to carry: the heaviest one phase's line-to-neutral current (the maximum unbalance of
+    220.61), or the supplied minimum. A neutral passes only on the first and fails only on the second."""
+    floor: Fraction
+    straight: Fraction
+    floor_is_minimum: bool
+
+    def check(self, result, name, have):
+        if _exact(have) >= self.straight:
+            result.check(name, True, "{} A compared with {} A".format(*said_pair(have, self.straight)))
+            return
+        have_text, floor, straight = said_against(have, self.floor, self.straight)
+        what = "as the supplied minimum" if self.floor_is_minimum else "on the heaviest phase"
+        if _exact(have) >= self.floor:
+            result.check(name, True, f"MARGINAL: {have_text} A covers {floor} A {what} but not {straight} A added "
+                                     "straight over all three phases. What settles it: the engineer's maximum unbalanced "
+                                     "load (220.61), with the harmonics, for this load schedule.")
+        else:
+            result.check(name, False, f"{have_text} A compared with {floor} A {what} and {straight} A added straight")
+
+
+def neutral_need(items, ln, upper, minimum):
+    """The least and the safe-bound neutral requirement, in the caller's Decimal context."""
+    heaviest = max(_exact(magnitude(wye_currents((load for load, _ in items if load.connection == f"{p}-N"),
+                                                 str(D(3).sqrt() * ln), str(ln)).neutral)) for p in PHASES)
+    straight, least = max(_exact(minimum), _exact(upper)), _exact(minimum)
+    return NeutralNeed(min(max(heaviest, least), straight), straight, least >= heaviest)
+
+
 def demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system):
     """What the load schedule still needs before the study can use it, or None."""
     if type(load_basis_edition) is not int or load_basis_edition not in SUPPORTED_EDITIONS:
@@ -390,8 +422,7 @@ def conductor_checks(
         waits = "Waits on the conductor adjustment above."
         phase_check(result, "Phase conductor at terminals", phase_base, pre)
         result.check("Phase conductor after adjustment", False, waits, state="hold")
-        result.check("Neutral conductor at terminals", neutral_base >= neutral_required,
-                     "{} A compared with {} A".format(*said_pair(neutral_base, neutral_required)))
+        neutral_required.check(result, "Neutral conductor at terminals", neutral_base)
         result.check("Neutral conductor after adjustment", False, waits, state="hold")
     else:
         phase_adjusted, neutral_adjusted = adjusted_ampacity(size, factor), adjusted_ampacity(neutral_size, factor)
@@ -408,9 +439,8 @@ def conductor_checks(
         result.step("Apply conductor adjustment", "90°C ampacity × conductor-count factor", str(factor))
         phase_check(result, "Phase conductor at terminals", phase_base, pre)
         phase_check(result, "Phase conductor after adjustment", phase_adjusted, post)
-        neutral_least = min(neutral_base, neutral_adjusted)
-        result.check("Neutral conductor at terminals and after adjustment", neutral_least >= neutral_required,
-                     "{} A compared with {} A".format(*said_pair(neutral_least, neutral_required)))
+        neutral_required.check(result, "Neutral conductor at terminals and after adjustment",
+                               min(neutral_base, neutral_adjusted))
     if reviewed_table(result, edition, "supply_side_bonding_jumper"):
         check_grounded_conductor(result, size, neutral_size)
     if factor is None:
@@ -497,8 +527,9 @@ def calculate(inputs, *, edition):
     result.warn("The Article 220 demands and neutral minimum are independently supplied. Each phase is worked two "
                 "ways: with the phase angles, the way a panel schedule counts a phase, and with every load's current "
                 "added straight, a safe bound. A phase comparison passes only on the straight sum and fails on the "
-                "figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral uses "
-                "the straight sum and takes no allowed neutral reduction. Next-size and series-rating exceptions are "
+                "figure with the angles; between the two it is MARGINAL and goes to the engineer. The neutral passes only "
+                "on the straight sum over all three phases, fails only when it cannot carry the heaviest one phase or "
+                "the supplied minimum, and takes no allowed neutral reduction. Next-size and series-rating exceptions are "
                 "outside this method.")
     # Each gate holds only the checks that depend on it. The fault comparison depends on none of them.
     demand_gap = demand_basis_gap(edition, load_basis, load_basis_edition, load_confirmed, items, system)
@@ -551,7 +582,7 @@ def calculate(inputs, *, edition):
                 "conservative_neutral_requirement_a": show(neutral, upward=True),
             })
             upper, adjusted = conductor_checks(
-                result, edition, pre, post, neutral, phase_size, neutral_size, ambient, count,
+                result, edition, pre, post, neutral_need(items, ln, neutral_upper, neutral_minimum), phase_size, neutral_size, ambient, count,
                 neutral_exclusion_basis=neutral_exclusion_basis, neutral_harmonics=neutral_harmonics,
             )
             if upper is None or not device_source or device is None or not 60 <= device <= 200 or equipment_limit is None:

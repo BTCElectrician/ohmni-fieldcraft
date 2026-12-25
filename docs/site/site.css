@@ -105,6 +105,8 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.15; mar
 .brand:hover { color: #fff; }
 .masthead nav a { color: var(--night-ink-2); font-size: 15px; }
 .masthead nav a:hover { color: #fff; }
+/* Short links a thumb has to hit: the target is 44 px tall, the header stays its height. */
+.brand, .masthead nav a { display: inline-block; padding: 13px 0; margin: -13px 0; }
 @media (max-width: 480px) { .brand { font-size: 15px; white-space: nowrap; } }
 
 /* ---------- card band: the card's number, title and question on the night surface ---------- */
@@ -119,7 +121,7 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.15; mar
   border-bottom: 1px solid #000;
 }
 .card-band .wrap { padding-top: 10px; padding-bottom: 20px; }
-.card-band .back { color: var(--night-ink-2); font-size: 15px; text-decoration: none; display: inline-block; padding: 6px 0; }
+.card-band .back { color: var(--night-ink-2); font-size: 15px; text-decoration: none; display: inline-block; padding: 12px 0; margin: -6px 0; }
 .card-band .back:hover { color: #fff; text-decoration: underline; }
 .card-band .card-num { margin: 6px 0 2px; color: var(--amber); font: 600 15px/1.2 var(--title); letter-spacing: 0.02em; }
 .card-band h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 600; color: #fff; }
@@ -468,7 +470,7 @@ h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.15; mar
 /* ---------- static picture, for a card with no live picture yet ---------- */
 .figure-card { display: block; position: relative; color: inherit; text-decoration: none; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
 .figure-card img { display: block; width: 100%; height: auto; }
-.figure-card .zoom { display: block; padding: 6px 12px; font-size: 0.85rem; text-align: right; border-top: 1px solid var(--rule); text-decoration: underline; color: var(--blue); }
+.figure-card .zoom { display: block; padding: 13px 12px; font-size: 0.85rem; text-align: right; border-top: 1px solid var(--rule); text-decoration: underline; color: var(--blue); }
 .no-scene .inst-bar { margin-bottom: 10px; }
 
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 16px 0 26px; font-size: 16px; }
@@ -556,7 +558,7 @@ h3.section { font-size: 21px; margin: 26px 0 10px; padding-bottom: 6px; border-b
 .picture { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 8px; }
 .picture img { display: block; width: 100%; height: auto; }
 .picture-scroll { overflow-x: auto; }
-.picture .zoom { display: block; margin-top: 6px; font-size: 0.85rem; text-align: right; }
+.picture .zoom { display: block; padding: 13px 0; font-size: 0.85rem; text-align: right; }
 @media (max-width: 520px) { .picture-scroll img { width: 640px; max-width: none; } }
 .checks { list-style: none; margin: 0; padding: 0; }
 .checks li { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }

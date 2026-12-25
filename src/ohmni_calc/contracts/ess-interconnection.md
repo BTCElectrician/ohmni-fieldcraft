@@ -41,7 +41,7 @@ Notes and comments in the input, and any name that starts with an underscore, ar
 - `kind`: solar (pv, photovoltaic), battery (storage, ess, energy storage), or hybrid (multimode). The kind labels the row and the picture and decides whether the battery-disconnect warning prints. It never changes the arithmetic (rule 18): every kind counts the same.
 - `output_amps`: the inverter's rated maximum continuous output current, 1 to 2,000 A. A figure with kW in it is refused.
 - `count`: how many identical inverters, a whole number 1 to 200. A must-have: a missing count leans low.
-- `breaker_amps`: the breaker or fuse each inverter lands on. Checked to be at least 125 percent of its output (705.60(B) in 2017; 705.28 in 2020 and 2023). Over three times 125 percent of the output (and 30 A or more) is MARGINAL, asking whether the output was given in kW.
+- `breaker_amps`: the breaker or fuse each inverter lands on. Checked to be at least 125 percent of its output (705.60(B) in 2017; the overcurrent device rule, 705.30, in 2020 and 2023). Over three times 125 percent of the output (and 30 A or more) is MARGINAL, asking whether the output was given in kW.
 - `pcs_controlled`: yes or no, a must-have on every row when `pcs_amps` is given.
 
 ## How the bus is worked

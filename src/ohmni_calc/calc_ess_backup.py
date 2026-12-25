@@ -4,7 +4,9 @@ start each motor with the others running.
 Built to contracts/ess-backup.md. Energy is worked from the battery's usable kWh, the charge it holds when the
 power goes out, and the discharge efficiency to AC. Running load is added in kVA for the inverter and in kW for the
 energy. A motor start is its locked-rotor kVA added to the running kVA of everything else, against the inverter's
-surge rating, arithmetically: the upper bound. No solar recharge is counted unless it is given.
+surge rating, arithmetically: the upper bound. No solar recharge is counted unless it is given. A target runtime
+passes clean only if the battery covers it whatever hour the outage starts: every load's hours a day counted from
+the outage, so they all run together first.
 """
 from __future__ import annotations
 
@@ -282,6 +284,47 @@ def _start(r, m, defaults) -> None:
         r.warn(f"{name} starts on a soft starter set to {fmt(pct)} percent. Read the setting on the starter; the start "
                "also lasts longer than across the line, so it is held to the inverter's continuous rating here.")
     m["start"], m["start_light"], m["starts"] = heavy, light, starts
+
+
+def _hours_in(hours: float, t: float) -> float:
+    """The most hours a load that runs `hours` a day can run in the first t hours of an outage: its hours for each
+    full day, and at most its hours of what is left."""
+    days = math.floor(t / 24.0 + 1e-12)
+    return days * hours + min(hours, max(0.0, t - 24.0 * days))
+
+
+def _worst_start_kwh(rows, key: str, t: float) -> float:
+    """The most the loads can draw in the first t hours of an outage: each load's hours a day counted from the
+    moment the power goes out, so they all run together first."""
+    return sum(m[key] * _hours_in(m["hours"], t) for m in rows)
+
+
+def _worst_start_hours(rows, key: str, energy: float) -> tuple[float, str]:
+    """(hours, words): how long `energy` kWh lasts when every load's hours start at the outage, the soonest the
+    battery can run out at the hours given. The words are the stretches it runs through, for the worksheet."""
+    daily = sum(m[key] * m["hours"] for m in rows)
+    if energy <= 0:
+        return 0.0, "no energy to draw"
+    days = int(energy // daily)
+    left = energy - days * daily
+    if left <= 1e-12 and days > 0:
+        days, left = days - 1, daily
+    words = [f"{days} full {'day' if days == 1 else 'days'} of {fmt(daily, 2)} kWh"] if days else []
+    marks = sorted({min(24.0, m["hours"]) for m in rows if m["hours"] > 0} | {24.0})
+    start, used, off = 0.0, 0.0, 24.0 * days
+    for end in marks:
+        if end <= start:
+            continue
+        power = sum(m[key] for m in rows if m["hours"] >= end - 1e-12)
+        if power > 0:
+            if used + power * (end - start) >= left - 1e-12:
+                at = start + (left - used) / power
+                words.append(f"{fmt(power, 2)} kW from {fmt(off + start, 2)} h to {fmt(off + at, 2)} h")
+                return off + at, ", then ".join(words)
+            used += power * (end - start)
+            words.append(f"{fmt(power, 2)} kW from {fmt(off + start, 2)} h to {fmt(off + end, 2)} h")
+        start = end
+    return 24.0 * (days + 1), ", then ".join(words)    # unreachable: left is at most a day's energy
 
 
 def _near(a, b) -> bool:
@@ -638,6 +681,11 @@ def calculate(inputs: dict) -> Result:
     r.step("Runtime at the hours given", "AC kWh / (kWh a day / 24)", f"{fmt(ac, 2)} / {fmt(avg, 2)} kW average",
            f"{fmt(t_duty, 1)} h")
     t_duty_light = ac_light / (daily_light / 24.0)
+    t_worst, worst_words = _worst_start_hours(rows, "kw", ac)
+    r.step("Runtime if the outage starts as the loads come on together",
+           "each load's hours a day counted from the moment the power goes out, so they all run together first: "
+           "the soonest the battery can run out at the hours given",
+           f"{fmt(ac, 2)} kWh drawn at {worst_words}", f"{fmt(t_worst, 1)} h")
     solar = need(inputs, "solar_kwh_per_day", minimum=0, maximum=1000000) if _given(inputs, "solar_kwh_per_day") \
         else 0.0
     solar_words = ""
@@ -659,20 +707,40 @@ def calculate(inputs: dict) -> Result:
     target = need(inputs, "target_hours", minimum=0.1, maximum=100000) if _given(inputs, "target_hours") else None
     if target is not None:
         tname = "Runtime meets the target"
-        if t_duty + 1e-9 >= target:
-            r.check(tname, True, f"About {fmt(t_duty, 1)} h at the hours given, against {fmt(target)} h. No solar "
-                                 "counted.")
+        # A clean pass holds whatever hour the outage starts: the heavy end's energy covers the most the loads can
+        # draw in the target's hours, every load's hours counted from the outage.
+        worst_need = _worst_start_kwh(rows, "kw", target)
+        r.step("Most the loads can draw in the target's hours", "each load's kW x the hours it can run in that time, "
+               "its hours a day counted from the outage (full days x hours a day + the hours of what is left)",
+               " + ".join(f"{fmt(m['kw'], 2)} x {fmt(_hours_in(m['hours'], target), 2)}" for m in rows),
+               f"{fmt(worst_need, 2)} kWh against {fmt(ac, 2)} kWh of AC")
+        if worst_need <= ac + 1e-9:
+            r.check(tname, True, f"About {fmt(t_worst, 1)} h even if the outage starts as the loads come on together "
+                                 f"({fmt(t_duty, 1)} h on an average day at the hours given), against {fmt(target)} "
+                                 "h. No solar counted.")
         elif t_duty_light + 1e-9 < target:
             r.check(tname, False, f"About {fmt(t_duty_light, 1)} h even at the light end, short of {fmt(target)} h. "
                                   "A bigger battery, fewer loads, or fewer hours on them.")
         else:
             open_ = []
-            if avail_heavy + 1e-9 < avail:
+            # The defaults are named where settling them can clear it: always when the average day is short at the
+            # heavy end; when only the start hour is in doubt, only if the light end covers the worst start.
+            settles = (t_duty + 1e-9 < target
+                       or _worst_start_kwh(rows, "kw_light", target) <= ac_light + 1e-9)
+            if settles and avail_heavy + 1e-9 < avail:
                 open_.append("the usable kWh, or say whether the charge percent is of the usable energy or the total")
-            if defaulted:
+            if settles and defaulted:
                 open_.append("the power factor or kW of: " + ", ".join(defaulted))
-            r.check(tname, True, f"MARGINAL. {fmt(t_duty, 1)} h at the heavy end, {fmt(t_duty_light, 1)} h at the "
-                                 f"light end, against {fmt(target)} h. Give " + "; and ".join(open_) + ".")
+            if t_duty + 1e-9 >= target:
+                head = (f"MARGINAL. About {fmt(t_duty, 1)} h on an average day at the hours given, against "
+                        f"{fmt(target)} h, but about {fmt(t_worst, 1)} h if the outage starts as the loads come on "
+                        "together.")
+            else:
+                head = (f"MARGINAL. {fmt(t_duty, 1)} h at the heavy end, {fmt(t_duty_light, 1)} h at the light end, "
+                        f"against {fmt(target)} h; about {fmt(t_worst, 1)} h at the heavy end if the outage starts as "
+                        "the loads come on together.")
+            r.check(tname, True, head + (" Give " + "; and ".join(open_) + "." if open_ else "")
+                    + " Say which loads run together and when, or shed some from the backup panel.")
 
     # ---- what is not worked
     r.warn("Runtime is an estimate. Cold shortens it, an aging battery holds less, and the inverter draws its own "
@@ -690,7 +758,8 @@ def calculate(inputs: dict) -> Result:
     # ---- the answer
     failed = [c.name for c in r.checks if c.state == "fail"]
     marginal = [c.name for c in r.checks if c.state == "marginal"]
-    head = f"About {fmt(t_duty, 1)} h at the hours you gave; {fmt(t_all, 1)} h with every load running at once"
+    head = (f"About {fmt(t_duty, 1)} h at the hours you gave; {fmt(t_all, 1)} h with every load running at once; "
+            f"{fmt(t_worst, 1)} h if the outage starts as the loads come on together")
     r.answer = {"runtime": head + ". No solar recharge counted." if not solar_words else head + "; " + solar_words + "."}
     r.answer["energy"] = (f"{fmt(ac, 1)} kWh delivered as AC from {fmt(kwh, 1)} kWh "
                           f"({basis}), {fmt(charge)} percent charged")
@@ -702,11 +771,11 @@ def calculate(inputs: dict) -> Result:
         r.answer["FAILED"] = "; ".join(failed)
     if marginal:
         r.answer["MARGINAL"] = "; ".join(marginal)
-    r.figure_svg = _figure(r, ac, t_all, t_duty, target, run_kva, inv, worst)
+    r.figure_svg = _figure(r, ac, t_all, t_duty, t_worst, target, run_kva, inv, worst)
     return r
 
 
-def _figure(r, ac, t_all, t_duty, target, run_kva, inv, worst) -> str:
+def _figure(r, ac, t_all, t_duty, t_worst, target, run_kva, inv, worst) -> str:
     c = svg.Canvas(900, 560, "Battery backup runtime and starting",
                    f"{fmt(ac, 1)} kWh delivered as AC, {fmt(inv)} kVA inverter")
     x, w = 250, 440
@@ -717,11 +786,14 @@ def _figure(r, ac, t_all, t_duty, target, run_kva, inv, worst) -> str:
     c.bar(x, y, w, 24, t_all / hmax, svg.INK, None, f"{fmt(t_all, 1)} h")
     c.text(40, y + 62, "at the hours given", 12.5, svg.SECONDARY)
     c.bar(x, y + 44, w, 24, t_duty / hmax, svg.ACCENT, None, f"{fmt(t_duty, 1)} h")
+    c.text(40, y + 106, "outage as loads come on", 12.5, svg.SECONDARY)
+    c.bar(x, y + 88, w, 24, t_worst / hmax, svg.ACCENT, None, f"{fmt(t_worst, 1)} h")
     if target:
         tx = x + w * target / hmax
-        c.line(tx, y - 6, tx, y + 74, svg.RISK if target > t_duty else svg.INK, 2, "5 4")
-        c.text(tx, y + 90, f"target {fmt(target)} h", 12, svg.INK, "middle", "600")
-    y2 = y + 140
+        short = any(ch.name == "Runtime meets the target" and ch.state == "fail" for ch in r.checks)
+        c.line(tx, y - 6, tx, y + 118, svg.RISK if short else svg.INK, 2, "5 4")
+        c.text(tx, y + 134, f"target {fmt(target)} h", 12, svg.INK, "middle", "600")
+    y2 = y + 184
     c.text(40, y2 - 12, "Inverter", 15, svg.INK, "start", "700")
     c.text(40, y2 + 18, "running load", 12.5, svg.SECONDARY)
     scale = max(1.25, run_kva / inv * 1.1)

@@ -13,6 +13,8 @@ const smallest = (result) => {
   const found = /^([\d\-/]+) inch /.exec(answerOf(result, "smallest pipe that works"));
   return found ? found[1] : null;
 };
+// The calculator's own warning, when three wires can wedge in a bend: a pass must not hide it.
+const jams = (result) => (result.warnings || []).some((w) => w.startsWith("Jam ratio"));
 const row = (size, count, insulation, said) => ({ size, count, insulation, ...(said === "no" ? { compact: false } : {}) });
 
 function job(a, size) {
@@ -118,7 +120,8 @@ export default {
     const pipe = answerOf(result, "pipe");
     if (state === "pass") {
       return { lead: a.size === FIND ? `Use ${pipe}.` : `${pipe} takes these wires.`, todo:
-        [a.size === FIND ? "That is the smallest one that takes these wires." : size && size !== inputs.trade_size ? `${size} inch would take them too.` : "It is also the smallest one that does."] };
+        [a.size === FIND ? "That is the smallest one that takes these wires." : size && size !== inputs.trade_size ? `${size} inch would take them too.` : "It is also the smallest one that does.",
+        ...(jams(result) ? ["Watch the bends. Three wires this size can wedge side by side in this pipe. Go up a size, or expect a hard pull."] : [])] };
     }
     const up = size ? { label: `Try ${size} inch`, answers: { size } } : null;
     const split = "No single pipe of this kind takes them all. Split the wires into two pipes, or ask your foreman.";

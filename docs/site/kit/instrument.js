@@ -227,12 +227,13 @@ export async function boot(page) {
 }
 
 // Which way a card with a walk-through opens. A job link opens the full card on that job; else ?walk=1 or
-// ?walk=0 says so outright; after that, whichever way this browser was last left (kept on this device only).
+// ?walk=0 says so outright; a page reloaded, or come back to, opens as it was (history.state); after that, whichever way this browser was last left (kept on this device only).
 export const WALK_KEY = "fieldcraft-walk";
 function opensOnWalk() {
   if (/[#&]job=/.test(location.hash)) return false;
   const asked = new URLSearchParams(location.search).get("walk");
   if (asked !== null) return asked !== "0";
+  if (history.state && "walk" in history.state) return Boolean(history.state.walk);
   try { return localStorage.getItem(WALK_KEY) !== "off"; } catch { return true; }
 }
 

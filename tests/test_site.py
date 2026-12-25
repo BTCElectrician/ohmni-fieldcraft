@@ -754,6 +754,18 @@ def test_the_walk_through_asks_about_compact_wire_and_never_guesses():
     assert (words["next"] is None) == (result["answer"]["smallest pipe that works"] == "none")
 
 
+def test_a_walk_through_answer_that_passes_still_says_the_wires_can_jam():
+    answers = {"pipe": "EMT", "wire": "8", "jacket": "THHN", "count": 2, "ground": "8"}
+    for size, jams in (("1/2", True), ("1", False)):
+        a = {**answers, "size": size}
+        inputs = _guide_js([{"what": "run", "answers": a}])[0]["inputs"]
+        result = _fill(inputs)
+        assert result["checks"][0]["state"] == "pass"
+        assert any(w.startswith("Jam ratio") for w in result["warnings"]) == jams
+        words = _guide_js([{"what": "outcome", "answers": a, "inputs": inputs, "result": result}])[0]
+        assert any("wedge" in line for line in words["todo"]) == jams
+
+
 def test_the_walk_throughs_marked_words_all_have_a_meaning():
     start = _start(next(c for c in _cards() if c["tool"] == "conduit-fill"))
     unsure = {"pipe": "EMT", "size": "1-1/2", "wire": "1/0", "jacket": "THHN", "count": 5, "ground": "6"}

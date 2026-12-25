@@ -58,7 +58,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
 
   let screen = null;        // "guess", "turn", a question's id, or "result"; null while the full card shows
   let answers = {};
-  let kept = null;          // the job that was on the full card before the walk-through borrowed it
+  let job = Date.now();     // which set of answers: "Do another job" starts a new one
+  let kept = null;          // the person's own job, given back to the full card when the walk-through closes
   let last = null;          // the last frame drawn, for the picture's own motion
   let token = 0;            // the newest thing asked for; an older answer is dropped
   let update = null;
@@ -96,6 +97,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const slow = setTimeout(() => {
       if (mine !== token || ctx.live.state === "failed") return;
       busy.textContent = ctx.live.state === "ready" ? "Working…" : "Starting the calculator. The first time takes a few seconds.";
+      busy.classList.remove("is-trouble");
       busy.hidden = false;
       root.classList.add("is-busy");   // the answer on screen is the last job's until this one is in
     }, 200);
@@ -109,7 +111,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     busy.hidden = true;
     root.classList.remove("is-busy");
     if (ctx.live.state === "failed") { trouble(ctx.live.error); return null; }
-    if (!result) return null;
+    if (!result) { trouble("The calculator did not answer. Reload the page and try again."); return null; }
     if (!result.ok) { trouble(result.needs.map((n) => ctx.plain(n)).join(" ")); return null; }
     draw(inputs, result);
     return result;
@@ -228,6 +230,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
         api.touch();   // from here on a new version of the page asks before it reloads
         answers[q.id] = o.value;
         delete answers.said;
+        history.replaceState(entry(q.id), "");   // so Back shows this question with its answer
         const open = guide.questions.find((x) => !(x.id in answers) || !x.options(answers).some((y) => y.value === answers[x.id]));
         go(open ? open.id : "result");
       } }, el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null)));
@@ -255,6 +258,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       return;
     }
     if (mine !== token || screen !== "result") return;
+    kept = clone(inputs);
     const result = await work(inputs);
     if (!result || screen !== "result") return;
     const said = guide.outcome(result, answers, inputs);
@@ -265,14 +269,14 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     });
     body.replaceChildren(verdict(inputs, result, said.lead), ...said.todo.map((x) => say(x)),
       ...(said.ask ? [el("p", { class: "walk-ask", text: said.ask.say }), el("div", { class: "walk-pair" }, said.ask.options.map((o) =>
-        button(o.label, () => { answers.said = o.value; render("result"); }, "walk-choice")))] : []),
-      ...(said.next ? [el("div", { class: "walk-actions" }, button(said.next.label, () => { Object.assign(answers, said.next.answers); render("result"); }))] : []),
+        button(o.label, () => { answers.said = o.value; redo(); }, "walk-choice")))] : []),
+      ...(said.next ? [el("div", { class: "walk-actions" }, button(said.next.label, () => { Object.assign(answers, said.next.answers); redo(); }))] : []),
       el("h3", { text: "Still to check" }), el("ul", { class: "walk-more" }, guide.more.map((m) =>
         el("li", {}, `${m.text} `, m.href ? el("a", { href: m.href, text: m.link }) : null))),
       el("h3", { text: "What you told me" }), el("ul", { class: "walk-told" }, rows),
       ...guide.counted(answers).map((x) => el("p", { class: "walk-note", text: x })),
       el("div", { class: "walk-actions walk-foot" }, button("See all the work", () => leave(false)),
-        button("Do another job", () => { answers = {}; go(guide.questions[0].id); }, "quiet")));
+        button("Do another job", () => { answers = {}; job = Date.now(); go(guide.questions[0].id); }, "quiet")));
   }
 
   // ---------- moving between them ----------
@@ -306,36 +310,55 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     words.querySelector("h2").focus({ preventScroll: true });
   }
 
-  // Each screen is a step in the browser's own history, so the phone's Back button goes back one screen.
+  // Each screen is a step in the browser's own history, so the phone's Back button goes back one screen. The
+  // answers ride along, so a reload, or Back from another card, lands on the same screen with nothing lost.
+  const entry = (id) => ({ walk: id, job, answers: { ...answers } });
   function go(id) {
-    history.pushState({ walk: id }, "");
+    history.pushState(entry(id), "");
     render(id);
+  }
+  function redo() {
+    history.replaceState(entry("result"), "");
+    render("result");
+  }
+  function reopen(was, focus) {
+    // Back to a question of the same job keeps every answer given since; an answer shows the job it was for.
+    if (was.job !== job || was.walk === "result") { answers = { ...was.answers }; job = was.job; }
+    const id = was.walk;
+    const first = guide.questions.find((q) => !(q.id in answers));
+    const known = id === "guess" || id === "turn" || guide.questions.some((q) => q.id === id) || (id === "result" && !first);
+    render(known ? id : first ? first.id : "guess", focus);
+  }
+  function keep() {
+    kept = api.touched() || (api.linked && api.linked.ok) ? api.inputs() : null;
   }
 
   function start(push) {
-    kept = api.touched() || (api.linked && api.linked.ok) ? api.inputs() : null;
+    keep();
     answers = {};
+    job = Date.now();
     remember("on");
     if (push) go("guess");
     else {
       // The full card gives the first answer as soon as the page has it, before Python.
-      api.on("frame", (frame) => { if (screen === "guess" && !last && same(frame.inputs, api.example)) draw(clone(frame.inputs), frame.result); });
+      api.on("frame", (frame) => { if ((screen === "guess" || screen === "turn") && !last && same(frame.inputs, api.example)) draw(clone(frame.inputs), frame.result); });
       // The address keeps the card and drops ?walk, so a reload or a sent link opens the way it was last left.
       const url = new URL(location.href);
+      const was = url.searchParams.has("walk") ? null : history.state;
       url.searchParams.delete("walk");
-      history.replaceState({ walk: "guess" }, "", url);
+      if (was && was.walk) { reopen(was, false); return; }
+      history.replaceState(entry("guess"), "", url);
       render("guess", false);
     }
   }
 
   function showCard() {
-    const own = screen === "result";
     screen = null;
     token++;
     root.hidden = true;
     document.body.classList.remove("in-walk");
-    // Someone who only looked at the practice job gets their own numbers back.
-    if (!own && kept) api.apply(kept);
+    // The practice job was on loan: the person's own numbers go back.
+    if (kept && !same(kept, api.inputs())) api.apply(kept);
     kept = null;
     window.scrollTo(0, 0);
   }
@@ -355,10 +378,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   window.addEventListener("popstate", (event) => {
     const id = event.state && event.state.walk;
     if (!id) { if (screen) showCard(); return; }
-    // A result, or a later question, whose answers went with a reload: ask the first one still open.
-    const first = guide.questions.find((q) => !(q.id in answers));
-    const known = id === "guess" || id === "turn" || guide.questions.some((q) => q.id === id) || (id === "result" && !first);
-    render(known ? id : first ? first.id : "guess");
+    if (!screen) keep();
+    reopen(event.state);
   });
 
   // On a phone the answer can land under the fold: bring it up, only as far as it takes.

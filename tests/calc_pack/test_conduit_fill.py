@@ -343,6 +343,21 @@ class ConduitFill(unittest.TestCase):
                                             "conductors": [{"size": "6", "count": 7, "insulation": "THHN"}]})
         self.assertEqual(r.checks[0].state, "marginal")
 
+    def test_the_compact_question_says_what_regular_wire_does_here(self):
+        # Four #1 THHN in 1-1/4 EMT: 4 x 0.1562 = 0.6248 against 0.598 (40%), so 41.8%, and 0.598 / 0.1562 = 3.83
+        # rounds up to 4 by Note 7. Still a question while compact is open, but regular wire is not "too full".
+        four = {"conduit_type": "EMT", "trade_size": "1-1/4", "conductors": [{"size": "1", "count": 4, "insulation": "THHN"}]}
+        r = ohmni_calc.run("conduit-fill", four)
+        self.assertEqual(r.checks[0].state, "marginal")
+        self.assertIn("still fits by Chapter 9 Table 1 Note 7: 3.83 fit, 4 permitted", r.checks[0].detail)
+        self.assertNotIn("too full", r.checks[0].detail)
+        four["conductors"][0]["compact"] = "no"
+        self.assertEqual(ohmni_calc.run("conduit-fill", four).checks[0].state, "pass")
+        # With a ground of another size there is no rounding: regular wire is too full, and the words say that.
+        r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "1-1/4", "conductors": [
+            {"size": "1", "count": 4, "insulation": "THHN"}, {"size": "8", "count": 1, "insulation": "THHN"}]})
+        self.assertIn("too full here", r.checks[0].detail)
+
     def test_astra_short_2_the_solid_words_name_what_to_give(self):
         # Ten #12 THHN in 1/2 EMT, 43.8%, FAIL. The words name both: solid in the insulation, and od_in.
         r = ohmni_calc.run("conduit-fill", {"conduit_type": "EMT", "trade_size": "1/2",

@@ -40,7 +40,7 @@ function read(result) {
   const heat = step(result, "Cell heat over the air");
   const heavyHeat = String(heat.substitution || "").match(/the pack's ([\d.]+) C is kept as the heavy end/);
   out.riseHeavy = heavyHeat ? Number(heavyHeat[1]) : numberIn(heat.result);
-  out.rise = heavyHeat ? `${tidyV(heat.result).replace(/ C$/, "")} to ${heavyHeat[1]} C` : tidyV(heat.result);
+  out.rise = heavyHeat ? `${tidyV(heat.result).replace(/ C$/, "")} to ${heavyHeat[1]}°C` : tidyV(heat.result).replace(/ C$/, "°C");
   // The lengths that work. "at the light end only" is the tool's MARGINAL, never a clean pass.
   const works = out.perString.split("; ")[0].match(/^(\d+) to (\d+) work( at the light end only)?$/);
   out.works = works ? [Number(works[1]), Number(works[2])] : null;
@@ -120,12 +120,12 @@ export default {
   thumbView: T.THUMB.view,
   knobs: [
     { path: "modules_in_series", label: "Modules in series", short: "Modules", unit: "", min: KNOB_MIN, max: KNOB_MAX, step: 1 },
-    { path: "coldest.ambient_c", label: "Coldest morning at the site", short: "Coldest", unit: "C", min: -40, max: 20, step: 1 },
-    { path: "hottest.ambient_c", label: "Hottest afternoon at the site", short: "Hottest", unit: "C", min: 20, max: 50, step: 1 },
+    { path: "coldest.ambient_c", label: "Coldest morning at the site", short: "Coldest", unit: "°C", min: -40, max: 20, step: 1 },
+    { path: "hottest.ambient_c", label: "Hottest afternoon at the site", short: "Hottest", unit: "°C", min: 20, max: 50, step: 1 },
     { path: "mppt_min_volts", label: "Inverter's MPPT low end", short: "MPPT low", unit: "V", min: 100, max: 450, step: 5 },
   ],
   sweep: {
-    path: "modules_in_series", label: "Modules in series", unit: "", min: KNOB_MIN, max: KNOB_MAX, step: 1,
+    path: "modules_in_series", label: "Modules in series", unit: "modules", unitOne: "module", min: KNOB_MIN, max: KNOB_MAX, step: 1,
     y: (frame) => read(frame.result).high,
     yLabel: "Highest string voltage", yUnit: "V",
     limit: (frame) => read(frame.result).limit,
@@ -158,8 +158,8 @@ export default {
     const r = read(frame.result);
     return [
       `${i.modules_in_series} modules in series.`,
-      `Coldest morning ${i.coldest.ambient_c} C: ${r.vocCold} a module, open circuit, ${r.highWords} for the string, against ${r.limitWords}, ${r.limitName}: ${STATE_WORDS[r.coldState]}.`,
-      `Hottest afternoon ${i.hottest.ambient_c} C, cells ${r.rise} over the air: ${r.vmpHot} a module, ${r.lowWords} for the string, against the ${num(i.mppt_min_volts)} V MPPT low end: ${STATE_WORDS[r.hotState]}.`,
+      `Coldest morning ${i.coldest.ambient_c}°C: ${r.vocCold} a module, open circuit, ${r.highWords} for the string, against ${r.limitWords}, ${r.limitName}: ${STATE_WORDS[r.coldState]}.`,
+      `Hottest afternoon ${i.hottest.ambient_c}°C, cells ${r.rise} over the air: ${r.vmpHot} a module, ${r.lowWords} for the string, against the ${num(i.mppt_min_volts)} V MPPT low end: ${STATE_WORDS[r.hotState]}.`,
       `${r.perString.charAt(0).toUpperCase()}${r.perString.slice(1)}.`,
     ].join(" ");
   },
@@ -748,11 +748,11 @@ export default {
       const n = Number(i.modules_in_series);
 
       // The design days: temperatures as given, the tool's own figures and verdicts.
-      put(p.cold.title, `Coldest morning, ${i.coldest.ambient_c} C`);
+      put(p.cold.title, `Coldest morning, ${i.coldest.ambient_c}°C`);
       if (tall) { put(p.cold.sub, `${r.vocCold} a module, open,`); put(p.cold.sub2, "cells at the air"); }
       else put(p.cold.sub, `${r.vocCold} a module, open, cells at the air`);
       p.cold.setTemp(Number(i.coldest.ambient_c), null);
-      put(p.hot.title, `Hottest afternoon, ${i.hottest.ambient_c} C`);
+      put(p.hot.title, `Hottest afternoon, ${i.hottest.ambient_c}°C`);
       if (tall) { put(p.hot.sub, `${r.vmpHot} a module, working,`); put(p.hot.sub2, `cells ${r.rise} over the air`); }
       else put(p.hot.sub, `${r.vmpHot} a module, working, cells ${r.rise} over the air`);
       p.hot.setTemp(Number(i.hottest.ambient_c), r.riseHeavy);

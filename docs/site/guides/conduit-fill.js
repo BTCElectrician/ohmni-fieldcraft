@@ -3,7 +3,7 @@
 
 const EACH = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2", "2-1/2", "3", "3-1/2", "4", "5", "6"];
-const WIRES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250", "300", "350", "400", "500"];
+const WIRES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250", "300", "350", "400", "500", "600", "750"];
 const FIND = "find";         // "I need the size"
 const NONE = "none";
 
@@ -15,6 +15,20 @@ const smallest = (result) => {
 };
 // The calculator's own warning, when three wires can wedge in a bend: a pass must not hide it.
 const jams = (result) => (result.warnings || []).some((w) => w.startsWith("Jam ratio"));
+const detailOf = (result) => String(((result.checks || [])[0] || {}).detail || "");
+// Chapter 9 Note 7, when the calculator used it: how many fit by area, and how many that permits.
+const roundsUp = (result) => /Note 7: ([\d.]+) fit, (\d+) permitted/.exec(detailOf(result));
+// A pass whose percent reads over the limit has to say why, or it looks like a mistake.
+function overButAllowed(result) {
+  const note = roundsUp(result);
+  const limit = answerOf(result, "limit");
+  if (note) {
+    return [`That reads over ${limit}, and the code still allows it. When every wire is the same size, a count of .8 or more ` +
+      `rounds up: ${note[1]} fit, so ${note[2]} ${note[2] === "1" ? "is" : "are"} allowed (Chapter 9, Table 1, Note 7).`];
+  }
+  return parseFloat(answerOf(result, "fill")) > parseFloat(limit)
+    ? [`That reads a hair over ${limit}, and it still passes. These wires are inside the area the code book prints for this pipe.`] : [];
+}
 const row = (size, count, insulation, said) => ({ size, count, insulation, ...(said === "no" ? { compact: false } : {}) });
 
 function job(a, size) {
@@ -76,7 +90,8 @@ export default {
 
   questions: [
     { id: "pipe", short: "Pipe", title: "What kind of pipe?", tag: 10, few: true,
-      where: "Look for the letters printed or stamped on the pipe. If it isn't up yet, look at the print or the spec.",
+      where: "Look for the letters printed or stamped on the pipe. If it isn't up yet, look at the print or the spec. " +
+        "Flex, or anything else not listed? Stop here: this card doesn't have its size.",
       options: () => [
         { value: "EMT", label: "EMT", note: "Thin wall, set-screw or compression fittings" },
         { value: "RMC", label: "Rigid (RMC or GRC)", note: "Heavy wall, threaded" },
@@ -89,7 +104,8 @@ export default {
       options: () => [{ value: FIND, label: "I don't know. Find it for me", told: "Find it for me", wide: true },
         ...SIZES.map((s) => ({ value: s, label: `${s}"` }))] },
     { id: "wire", short: "Wire size", title: "What size wire?", tag: 2,
-      where: "Read it off the jacket or the reel. Leave the [ground] for later. Copper or aluminum doesn't matter for this one.",
+      where: "Read it off the jacket or the reel. Leave the [ground] for later. Copper or aluminum doesn't matter for this one. " +
+        "Not listed? Tap “Show everything” and type it in.",
       options: () => WIRES.map((s) => ({ value: s, label: gauge(s) })) },
     { id: "jacket", short: "Wire type", title: "What does the jacket say?", tag: 4, few: true,
       where: "The letters are printed along the wire, right after the size. If it says anything else, stop here: its size " +
@@ -98,8 +114,9 @@ export default {
         { value: "THHN", label: "THHN or THWN-2", note: "The most common. Often both are printed" },
         { value: "XHHW", label: "XHHW or XHHW-2", note: "Common on bigger feeders and aluminum" },
       ] },
-    { id: "count", short: "How many", title: "How many of that wire?", tag: 0,
-      where: "Count the hots, the neutrals and any spares. Leave out the [ground]. That's the next question.",
+    { id: "count", short: "How many", title: "How many of that wire in this pipe?", tag: 0,
+      where: "Count the hots, the neutrals and any spares. Leave out the [ground]. That's the next question. If the pipe " +
+        "also holds another size of wire, or more than 12, tap “Show everything” and list every wire there.",
       options: () => EACH.slice(1).map((_, i) => ({ value: i + 1, label: String(i + 1) })) },
     { id: "ground", short: "Ground", title: "What size is the ground?", tag: 6,
       where: "It's the G on the print, and usually the green wire. If yours is bare, pick its size anyway: bare is a little " +
@@ -110,7 +127,7 @@ export default {
   // "Find it for me" takes two runs: one to ask the tool for its smallest pipe, one to check that pipe.
   async run(a, ask) {
     if (a.size !== FIND) return job(a, a.size);
-    const top = "4";
+    const top = SIZES[SIZES.length - 1];
     return job(a, smallest(await ask(job(a, top))) || top);
   },
 
@@ -120,7 +137,8 @@ export default {
     const pipe = answerOf(result, "pipe");
     if (state === "pass") {
       return { lead: a.size === FIND ? `Use ${pipe}.` : `${pipe} takes these wires.`, todo:
-        [a.size === FIND ? "That is the smallest one that takes these wires." : size && size !== inputs.trade_size ? `${size} inch would take them too.` : "It is also the smallest one that does.",
+        [...overButAllowed(result),
+        a.size === FIND ? "That is the smallest size sure to work." : size && size !== inputs.trade_size ? `${size} inch would take them too.` : "It is also the smallest size sure to work.",
         ...(jams(result) ? ["Watch the bends. Three wires this size can wedge side by side in this pipe. Go up a size, or expect a hard pull."] : [])] };
     }
     const up = size ? { label: `Try ${size} inch`, answers: { size } } : null;
@@ -130,7 +148,8 @@ export default {
         "If this pipe is 24 inches or shorter, the code allows more. Tap “See all the work” and set it as a nipple."] };
     }
     // Not sure: the tool asks whether the wire is compact stranded, which is skinnier than the table's.
-    const about = "If the wire is regular stranded, it's too full. If it's [COMPACT], it may fit.";
+    const about = roundsUp(result) ? "If the wire is regular stranded, it fits. If it's [COMPACT], its real size has to be checked."
+      : "If the wire is regular stranded, it's too full. If it's [COMPACT], it may fit.";
     if (a.said === "yes") {
       return { lead: "It depends on that wire's real size.", next: up, todo:
         [`Get the diameter off the cable sheet and have the fill checked with it.${size ? ` Or go to ${size} inch and be done.` : ""}`] };
@@ -139,7 +158,8 @@ export default {
       ask: { say: "Does the jacket or the reel tag say COMPACT?", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] } };
   },
 
-  counted: (a) => [`Figured as a run longer than 24 inches.${a.ground === NONE ? "" : " The ground is counted as an insulated wire."}`],
+  counted: (a) => [`Only the wires above are counted. If anything else is in the pipe, this answer is wrong. Figured as a run longer ` +
+    `than 24 inches.${a.ground === NONE ? "" : ` The ground is counted as insulated, ${a.jacket} like the rest.`}`],
 
   more: [
     { text: "The pull. Long runs and a lot of bends can hang up even when the fill passes." },

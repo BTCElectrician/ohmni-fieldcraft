@@ -217,7 +217,7 @@ export default {
     { path: "busbar_amps", label: "Bus rating", short: "Bus", unit: "A", options: BUSES },
   ],
   sweep: {
-    path: "inverters", label: "Inverters on the board", unit: "", min: 1, max: 8, step: 1,
+    path: "inverters", label: "Inverters on the board", unit: "inverters", unitOne: "inverter", min: 1, max: 8, step: 1,
     y: (frame) => read(frame).totalA,
     yLabel: "Main + 125% of solar", yUnit: "A",
     limit: (frame) => read(frame).lim,

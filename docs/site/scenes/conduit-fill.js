@@ -9,10 +9,10 @@
 
 import { article, svg, group, clear, pick, maybe, numberIn, label, dimension, stateShape, STATE_WORDS, reducedMotion } from "../kit/stage.js";
 
-const SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2", "2-1/2", "3", "3-1/2", "4"];
+const SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2", "2-1/2", "3", "3-1/2", "4", "5", "6"];
 const PIPES = ["EMT", "IMC", "RMC", "PVC 40", "PVC 80"];
 const GROUND_WORDS = "The ground is the size you set; it is sized from the breaker, not here.";
-const WIRES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250", "300", "350", "400", "500"];
+const WIRES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250", "300", "350", "400", "500", "600", "750"];
 
 // ---------- reading the tool's answer ----------
 

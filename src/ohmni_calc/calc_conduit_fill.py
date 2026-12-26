@@ -362,14 +362,14 @@ def conduit_fill(inputs: dict) -> Result:
            f"{n} wires, grounds counted" + (", nipple" if nipple else ""), f"{limit:.0f}%")
     doubt = any(row["d_thin"] != row["d_fat"] for row in rows)
 
-    def fill_of(ts, area, dd):
+    def fill_of(ts, area, dd, regular=False):
         """Fill and Note 7 for one diameter per row, on the printed areas: each conductor's Table 5 (or 8) area
         against the permitted area Table 4 prints for this pipe and this fill percent. Note 7 only where every wire
-        has the same area for certain."""
+        has the same area for certain. `regular` answers "and if none of it is compact?", for the words only."""
         # Note 7 only where every area is certain: no wire whose construction is still open (compact not said).
         items = [(_aof(row, d), row["count"]) for d, row in zip(dd, rows)]
         same = (len({area for area, _ in items}) == 1 and len(set(dd)) == 1
-                and not any(row["build_open"] for row in rows))
+                and (regular or not any(row["build_open"] for row in rows)))
         f = tables.fill_check(kind, ts, limit, items, same)
         note7 = f["note7"] + (f["allowed"],) if f["note7"] else None
         return f["total"], f["total"] / area * 100.0, f["ok"], note7
@@ -499,10 +499,16 @@ def conduit_fill(inputs: dict) -> Result:
             pic_why = f"read the jacket of the {row['size']}"
         elif cmp_rows:
             row = cmp_rows[0]
-            std = (f"Standard stranding is {edge_pct(F['pct'], (limit,), 1)}% against {limit:.0f}%, too full here."
-                   if not F["fill_ok"] else "With standard stranding, " + ((F["geo_why"][0].lower() + F["geo_why"][1:])
-                                                                       if F["geo_why"] and F["geo"] == "fail" else
-                                                                       "it fits by area."))
+            std = f"Standard stranding is {edge_pct(F['pct'], (limit,), 1)}% against {limit:.0f}%"
+            _, _, regular_ok, regular_note7 = fill_of(chosen, area, [z["d_fat"] for z in rows], regular=True)
+            if F["fill_ok"]:
+                std = "With standard stranding, " + (F["geo_why"][0].lower() + F["geo_why"][1:]
+                                                     if F["geo_why"] and F["geo"] == "fail" else "it fits by area.")
+            elif regular_ok and F["geo"] in ("pass", "note"):
+                std += (f", and it still fits by Chapter 9 Table 1 Note 7: {regular_note7[1]:.2f} fit, "
+                        f"{regular_note7[2]} permitted.")
+            else:
+                std += ", too full here."
             detail = (f"MARGINAL: is the {row['size']} compact stranded? Look for COMPACT on the jacket or the reel tag. "
                       + std + " Compact is smaller: give its diameter off the cable sheet as od_in, or say compact no, "
                       "and run it again." + up)

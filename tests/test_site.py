@@ -766,6 +766,31 @@ def test_a_walk_through_answer_that_passes_still_says_the_wires_can_jam():
         assert any("wedge" in line for line in words["todo"]) == jams
 
 
+def test_a_pass_that_reads_over_the_limit_says_why_and_the_compact_question_agrees():
+    """Every wire the same size: Chapter 9 Note 7 rounds the count up, so 41.8% passes against 40%. The walk-through
+    says so, and never says regular wire is too full when answering "not compact" then passes."""
+    same = {"pipe": "EMT", "size": "1-1/4", "wire": "1", "jacket": "THHN", "count": 4, "ground": "none"}
+    cases = [(same, "marginal", "it fits"), ({**same, "said": "no"}, "pass", "3.83 fit, so 4 are allowed"),
+             ({**same, "size": "1/2", "wire": "1/0", "count": 1, "said": "no"}, "pass", "0.87 fit, so 1 is allowed"),
+             ({**same, "pipe": "RMC", "size": "1", "wire": "6", "count": 7}, "pass", "a hair over 40%"),
+             ({**same, "size": "1-1/2", "wire": "1/0", "count": 5, "ground": "6"}, "marginal", "it's too full"),
+             ({**same, "size": "2"}, "pass", None)]
+    for answers, state, says in cases:
+        inputs = _guide_js([{"what": "run", "answers": answers}])[0]["inputs"]
+        result = _fill(inputs)
+        assert result["checks"][0]["state"] == state, answers
+        todo = " ".join(_guide_js([{"what": "outcome", "answers": answers, "inputs": inputs, "result": result}])[0]["todo"])
+        assert says in todo if says else "over" not in todo, todo
+
+
+def test_the_full_card_can_hold_every_pipe_and_wire_the_walk_through_offers():
+    base = {"pipe": "EMT", "size": "2", "wire": "3/0", "jacket": "THHN", "count": 4, "ground": "6"}
+    asked = dict(_guide_js([{"what": "questions", "answers": base}])[0])
+    scene = (SITE / "scenes" / "conduit-fill.js").read_text(encoding="utf-8")
+    knob = {name: json.loads(re.search(rf"const {name} = (\[[^\]]+\]);", scene)[1]) for name in ("SIZES", "PIPES", "WIRES")}
+    assert knob["SIZES"] == asked["size"][1:] and knob["WIRES"] == asked["wire"] and set(knob["PIPES"]) == set(asked["pipe"])
+
+
 def test_the_walk_throughs_marked_words_all_have_a_meaning():
     start = _start(next(c for c in _cards() if c["tool"] == "conduit-fill"))
     unsure = {"pipe": "EMT", "size": "1-1/2", "wire": "1/0", "jacket": "THHN", "count": 5, "ground": "6"}

@@ -96,12 +96,12 @@ export default {
   knobs: [
     { path: "isc_amps", label: "Module short-circuit current (Isc)", short: "Isc", unit: "A", min: 4, max: 20, step: 0.1 },
     { path: "size", label: "Wire size", short: "Wire", unit: "AWG", options: SIZES },
-    { path: "ambient_c", label: "Hottest air at the site", short: "Air", unit: "C", min: 10, max: 55, step: 1 },
+    { path: "ambient_c", label: "Hottest air at the site", short: "Air", unit: "°C", min: 10, max: 55, step: 1 },
     { path: "height_above_roof_in", label: "Pipe above the roof", short: "Height", unit: "in", min: 0, max: 6, step: 0.25 },
     { path: "ccc", label: "Current-carrying wires in the pipe", short: "Wires", unit: "", min: 2, max: 20, step: 1 },
   ],
   sweep: {
-    path: "ambient_c", label: "Hottest air at the site", unit: "C", min: 10, max: 55, step: 1,
+    path: "ambient_c", label: "Hottest air at the site", unit: "°C", min: 10, max: 55, step: 1,
     y: (frame) => read(frame.result).derated,
     yLabel: "Wire after heat and bundling", yUnit: "A",
     limit: (frame) => read(frame.result).imax,

@@ -1916,6 +1916,6 @@ def test_the_page_and_its_styles_turn_to_two_columns_at_the_same_widths():
     css = (SITE / "site.css").read_text(encoding="utf-8")
     wide = int(re.search(r"const WIDE_FROM = (\d+);", js).group(1))
     tablet = re.search(r'const TABLET = "([^"]+)";', js).group(1)
-    both = f"@media (min-width: {wide}px), screen and {tablet} {{"
+    both = f"@media screen and (min-width: {wide}px), screen and {tablet} {{"
     assert f"{both}\n  .inst-body {{ grid-template-columns" in css
     assert f"{both} .inst-dock {{ display: none; }} }}" in css

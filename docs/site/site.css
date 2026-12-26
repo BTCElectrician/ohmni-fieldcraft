@@ -67,6 +67,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 @media screen { html { background: var(--night); } }   /* under a short page the footer runs on down */
+@media screen { #page { min-height: 65vh; } }   /* and it waits down there while the card loads */
 body {
   margin: 0;
   background: var(--paper);
@@ -159,13 +160,16 @@ a, button, input, select, textarea, summary, label { touch-action: manipulation;
 .inst-main, .inst-side { display: contents; }
 .inst-more { grid-area: more; padding: 14px 22px 16px; border-top: 1px solid var(--rule); min-width: 0; }
 .inst-more[hidden] { display: none; }
-/* Two columns (WIDE_FROM and TABLET in kit/instrument.js): each stacks on its own, so the strip sits straight under
+/* Two columns on a screen (WIDE_FROM and TABLET in kit/instrument.js; paper gets one, the picture at its width): each stacks on its own, so the strip sits straight under
    the picture whatever the rail's length; the strip takes any spare height (fitSpare). A tablet held upright gets
    them too, with the tall drawing, so the picture and what turns it are on the screen together. */
-@media (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+@media screen and (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
   .inst-body { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: none; }
   .inst-main, .inst-side { display: flex; flex-direction: column; min-width: 0; }
-  .inst-side { border-left: 1px solid var(--rule); }
+  .inst-main { border-right: 1px solid var(--rule); }
+  /* The answer and the knobs come along while a longer picture scrolls by; a rail taller than the screen stops at
+     its foot. --rail is its height (kit/instrument.js). */
+  .inst-side { align-self: start; position: sticky; top: min(0px, calc(100vh - var(--rail, 100vh))); top: min(0px, calc(100dvh - var(--rail, 100dvh))); }
   .inst-more .inst-knobs { grid-template-columns: 1fr 1fr; }
 }
 
@@ -665,7 +669,7 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
   box-shadow: 0 -10px 24px -16px rgba(6, 22, 48, 0.45);
 }
 .inst-dock[hidden] { display: none; }
-@media (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) { .inst-dock { display: none; } }
+@media screen and (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) { .inst-dock { display: none; } }
 .inst-dock .dock-answer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .inst-dock .dock-num { font: 600 30px/1 var(--title); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .inst-dock .dock-u { font-size: 17px; font-weight: 500; color: var(--ink-2); }
@@ -711,7 +715,7 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
   .card-band h1, .card-band .card-q { grid-column: 1 / 3; }
   .card-band .wrap .card-walk { grid-column: 3; grid-row: 1 / span 3; align-self: center; margin: 0; }
 }
-@media (min-width: 1180px) {
+@media screen and (min-width: 1180px) {
   .card-band .wrap { padding-bottom: 10px; }
   .card-band h1 { font-size: 30px; line-height: 1.15; }
   .card-band .card-q { margin-top: 2px; font-size: 18px; }
@@ -730,11 +734,11 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
   .inst-reset { margin-top: 8px; }
   .inst-picture { padding: 6px; }
 }
-@media (min-width: 1280px) {
+@media screen and (min-width: 1280px) {
   .inst-body { grid-template-columns: minmax(0, 1fr) 360px; }
 }
 /* The narrow rail: Send, Print and Offline take the row, and the answer under them needs no name. */
-@media (min-width: 1180px) and (max-width: 1279px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+@media screen and (min-width: 1180px) and (max-width: 1279px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
   .inst-answer .ans-top .ans-kicker { display: none; }
   .inst-answer .inst-toolbar { margin: 0 0 8px; }
 }
@@ -742,7 +746,7 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
   .inst-answer, .inst-controls { padding-left: 18px; padding-right: 18px; }
   .inst-answer .ans-value .v { font-size: 48px; }
 }
-@media (min-width: 1180px) and (pointer: fine) {
+@media screen and (min-width: 1180px) and (pointer: fine) {
   /* With a mouse the slider needs less height than a thumb does; the thumb itself keeps its size. */
   .inst-knobs .knob-range { height: 34px; }
 }

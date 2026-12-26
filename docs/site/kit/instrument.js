@@ -689,7 +689,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
       views.forEach((v, n) => { v.node.hidden = n !== i; });
       buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
     }
-    const narrow = matchMedia(`(max-width: ${WIDE_FROM - 1}px)`), upright = matchMedia(TABLET);
+    // A big phone held sideways is as wide as a tablet and far too short for the bar.
+    const narrow = matchMedia(`(max-width: ${TABLET_BELOW - 1}px), (max-width: ${WIDE_FROM - 1}px) and (min-height: 500px)`), upright = matchMedia(TABLET);
     let pictureOn = false, formOn = false, away = false;
     const vv = globalThis.visualViewport;
     function placeDock() {
@@ -1002,7 +1003,10 @@ export function mount(ctx, scene, { linked = null } = {}) {
   function fitSpare() {
     if (!strip) return;
     const two = getComputedStyle(sideCol).display !== "contents";
-    const spare = two ? sideCol.offsetHeight - (mainCol.offsetHeight - stripExtra) : 0;
+    // The picture's column is stretched to the row, so its own length is where its last part ends.
+    const parts = [...mainCol.children].filter((n) => n.offsetHeight);
+    const long = two && parts.length ? parts[parts.length - 1].getBoundingClientRect().bottom - mainCol.getBoundingClientRect().top : 0;
+    const spare = two ? sideCol.offsetHeight - (long - stripExtra) : 0;
     const next = Math.max(0, Math.min(STRIP_GROW, Math.floor(spare / 4) * 4));
     if (Math.abs(next - stripExtra) < 4) return;
     stripExtra = next;
@@ -1019,6 +1023,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
     unseen = !root.clientWidth;
     drawStrip(); fitSpare(); tickFitters.forEach((f) => f());
   }).observe(root);
+  // The rail's own height, for where it stops as the page scrolls (site.css): it changes with every answer.
+  if (globalThis.ResizeObserver) new ResizeObserver(() => root.style.setProperty("--rail", `${sideCol.offsetHeight}px`)).observe(sideCol);
   fitLayout();
   syncKnobs(begin);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tickFitters.forEach((f) => f()); refit(drawing); if (last) draw(last.inputs, last.result, { fresh: true }); drawStrip(); });

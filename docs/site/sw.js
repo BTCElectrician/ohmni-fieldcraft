@@ -27,9 +27,9 @@
 
 // ---- BUILD: written by ops/build_site.py, do not edit by hand ----
 const BUILD = {
- "version": "dff7886531fcf413",
+ "version": "69d78b22244d5c4f",
  "pyodide": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
- "stamp": {"assets": "fde772da70fe35b6", "bundle": "b0d6de95deb9018f", "first:commercial-addition": "77a022bb056d5c11", "first:commercial-service-study": "e264b54f8b40629e", "first:conduit-fill": "8f5e12d3c720e28c", "first:ess-backup": "4913dbcc09d86b22", "first:ess-interconnection": "583e9813c7dae230", "first:ev-branch-circuit": "f7962f4dae89cf89", "first:ev-fleet-demand": "20d9f3929a426550", "first:ev-service-capacity": "3474e0254d816866", "first:fault-current": "7650e64b53c1b96a", "first:load-study": "9eeb55e9bfd51968", "first:matching-bend": "2465bcceb6753450", "first:motor-circuit": "3e967636ccd2ea12", "first:motor-start": "659de438bdd3565a", "first:pv-circuit": "ebc684b96e0bc6da", "first:pv-interconnection": "6180eeeb511094ed", "first:pv-string-voltage": "c9d3e9cddb7651a3", "first:transformer-capacity": "68cdc2f29ad67f7a", "first:wire-derating": "e0260e9a3be1c4d4"},
+ "stamp": {"assets": "bf4ec335fdb69a7e", "bundle": "b0d6de95deb9018f", "first:commercial-addition": "77a022bb056d5c11", "first:commercial-service-study": "e264b54f8b40629e", "first:conduit-fill": "8f5e12d3c720e28c", "first:ess-backup": "4913dbcc09d86b22", "first:ess-interconnection": "583e9813c7dae230", "first:ev-branch-circuit": "f7962f4dae89cf89", "first:ev-fleet-demand": "20d9f3929a426550", "first:ev-service-capacity": "3474e0254d816866", "first:fault-current": "7650e64b53c1b96a", "first:load-study": "9eeb55e9bfd51968", "first:matching-bend": "2465bcceb6753450", "first:motor-circuit": "3e967636ccd2ea12", "first:motor-start": "659de438bdd3565a", "first:pv-circuit": "ebc684b96e0bc6da", "first:pv-interconnection": "6180eeeb511094ed", "first:pv-string-voltage": "c9d3e9cddb7651a3", "first:transformer-capacity": "68cdc2f29ad67f7a", "first:wire-derating": "e0260e9a3be1c4d4"},
  "stamped": {"site.css": "assets", "site.js": "assets", "worker.mjs": "assets", "home.css": "assets", "home.js": "assets", "py/fieldcraft.zip": "bundle", "py/bridge.py": "bundle", "guides/commercial-addition.js": "assets", "guides/commercial-service-study.js": "assets", "guides/conduit-fill.js": "assets", "guides/ess-backup.js": "assets", "guides/ess-interconnection.js": "assets", "guides/ev-branch-circuit.js": "assets", "guides/ev-fleet-demand.js": "assets", "guides/ev-service-capacity.js": "assets", "guides/fault-current.js": "assets", "guides/load-study.js": "assets", "guides/matching-bend.js": "assets", "guides/motor-circuit.js": "assets", "guides/motor-start.js": "assets", "guides/pv-circuit.js": "assets", "guides/pv-interconnection.js": "assets", "guides/pv-string-voltage.js": "assets", "guides/transformer-capacity.js": "assets", "guides/wire-derating.js": "assets", "kit/guide.js": "assets", "kit/instrument.js": "assets", "kit/live.js": "assets", "kit/offline.js": "assets", "kit/qr.js": "assets", "kit/questions.js": "assets", "kit/share.js": "assets", "kit/sheet.css": "assets", "kit/sheet.js": "assets", "kit/stage.js": "assets", "kit/thumb.js": "assets", "scenes/commercial-addition.js": "assets", "scenes/commercial-service-study.js": "assets", "scenes/conduit-fill.js": "assets", "scenes/ess-backup.js": "assets", "scenes/ess-interconnection.js": "assets", "scenes/ev-branch-circuit.js": "assets", "scenes/ev-fleet-demand.js": "assets", "scenes/ev-service-capacity.js": "assets", "scenes/fault-current.js": "assets", "scenes/load-study.js": "assets", "scenes/matching-bend.js": "assets", "scenes/motor-circuit.js": "assets", "scenes/motor-start.js": "assets", "scenes/pv-circuit.js": "assets", "scenes/pv-interconnection.js": "assets", "scenes/pv-string-voltage.js": "assets", "scenes/transformer-capacity.js": "assets", "scenes/wire-derating.js": "assets", "py/first/commercial-addition.json": "first:commercial-addition", "py/first/commercial-service-study.json": "first:commercial-service-study", "py/first/conduit-fill.json": "first:conduit-fill", "py/first/ess-backup.json": "first:ess-backup", "py/first/ess-interconnection.json": "first:ess-interconnection", "py/first/ev-branch-circuit.json": "first:ev-branch-circuit", "py/first/ev-fleet-demand.json": "first:ev-fleet-demand", "py/first/ev-service-capacity.json": "first:ev-service-capacity", "py/first/fault-current.json": "first:fault-current", "py/first/load-study.json": "first:load-study", "py/first/matching-bend.json": "first:matching-bend", "py/first/motor-circuit.json": "first:motor-circuit", "py/first/motor-start.json": "first:motor-start", "py/first/pv-circuit.json": "first:pv-circuit", "py/first/pv-interconnection.json": "first:pv-interconnection", "py/first/pv-string-voltage.json": "first:pv-string-voltage", "py/first/transformer-capacity.json": "first:transformer-capacity", "py/first/wire-derating.json": "first:wire-derating"},
  "files": {
   "../assets/spellbook/adding-a-motor.svg": ["1009de3088761ec7", 5875, "image"],
@@ -50,7 +50,7 @@ const BUILD = {
   "../assets/spellbook/service-load.svg": ["58a3a95015100327", 6709, "image"],
   "../assets/spellbook/transformer-sizing.svg": ["74ad42445b2cc042", 5528, "image"],
   "../assets/spellbook/wire-derating.svg": ["901b8658e031cd76", 4940, "image"],
-  "card.html": ["cdd46d7c824d1df9", 5725, "shell"],
+  "card.html": ["a0f381503b281a09", 5725, "shell"],
   "cards.json": ["7b14dcfe6ba12358", 10908, "shell"],
   "choices.json": ["d63686d459c77c0e", 2606, "shell"],
   "fonts/inter-latin-wght.woff2": ["c940764593d0fe5d", 48432, "shell"],
@@ -77,9 +77,9 @@ const BUILD = {
   "home.css": ["63726d61ff63c7eb", 20063, "shell"],
   "home.js": ["46d698da0dc02f56", 54864, "shell"],
   "icon.svg": ["f9e6f41f7e050fce", 372, "shell"],
-  "index.html": ["76bef5c12eb6340b", 8916, "shell"],
+  "index.html": ["16966b283acb9b6b", 8916, "shell"],
   "kit/guide.js": ["1c547595db77cd4e", 31441, "shell"],
-  "kit/instrument.js": ["8abdf82714612381", 80487, "shell"],
+  "kit/instrument.js": ["dc397d517117b6a9", 81174, "shell"],
   "kit/live.js": ["527817110d00e51f", 9528, "shell"],
   "kit/offline.js": ["d53513af03c02c73", 10888, "shell"],
   "kit/qr.js": ["4bbb67e30e1c5416", 6485, "shell"],
@@ -109,7 +109,7 @@ const BUILD = {
   "py/first/pv-string-voltage.json": ["c9d3e9cddb7651a3", 22040, "shell"],
   "py/first/transformer-capacity.json": ["68cdc2f29ad67f7a", 6266, "shell"],
   "py/first/wire-derating.json": ["e0260e9a3be1c4d4", 15743, "shell"],
-  "py/manifest.json": ["ba82b57c5da95cd9", 269209, "shell"],
+  "py/manifest.json": ["e5c0fdbdf77ab27f", 269209, "shell"],
   "scenes/commercial-addition.js": ["2cacc0dcfe4f1005", 34842, "shell"],
   "scenes/commercial-service-study.js": ["f332ddd09f8f85b7", 45734, "shell"],
   "scenes/conduit-fill.js": ["611d738b2141f089", 28642, "shell"],
@@ -128,7 +128,7 @@ const BUILD = {
   "scenes/pv-string-voltage.js": ["2a94cf755e6ba10b", 52814, "shell"],
   "scenes/transformer-capacity.js": ["0f3eeef326920346", 28814, "shell"],
   "scenes/wire-derating.js": ["42c5d3cf4294a589", 40093, "shell"],
-  "site.css": ["9aaed80f12550643", 66755, "shell"],
+  "site.css": ["e41cced9bdd6ee92", 67304, "shell"],
   "site.js": ["4dca6f362d5a4c55", 54986, "shell"],
   "worker.mjs": ["5c5007752ba8d176", 4565, "shell"]
  }

@@ -70,7 +70,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   const view = guide.picture ? guide.picture.view : scene.plainView;
   const drawing = svg("svg", { class: "stage stage-tall walk-stage", viewBox: view.join(" "), role: "img" });
   drawing.style.setProperty("--ratio", view[2] / view[3]);
-  const stacked = matchMedia("(max-width: 799px)");   // the picture sits over the words, not beside them
+  const beside = matchMedia("(min-width: 800px), (min-width: 560px) and (max-height: 500px)");   // site.css sets the picture beside the words
   const picture = el("figure", { class: "walk-pic" }, drawing);
   const everything = el("button", { type: "button", class: "quiet walk-all", text: "Show everything", onclick: () => leave(true) });
   const root = el("section", { class: "walk", "aria-label": `${ctx.card.title}, step by step`, hidden: true },
@@ -114,19 +114,19 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     last = { ...frame, previous: null };
   }
 
-  // Until the guess is made, the answer's part of the picture is blank. On a phone that room goes to the words,
-  // so the buttons come up with the question; the picture keeps its scale.
+  // Until the guess is made, the answer's part of the picture is blank. Where the picture sits over the words that
+  // room goes to them, so the buttons come up with the question; the picture keeps its scale.
   function frameUp(reveal) {
     const [x, y, w, h] = view;
     let tall = h;
-    if (!reveal && stacked.matches && !root.hidden) {
+    if (!reveal && !beside.matches && !root.hidden) {
       const box = drawing.lastElementChild.getBBox();
       if (box.height) tall = Math.min(h, Math.max(h / 2, Math.ceil(box.y + box.height - y + 12)));
     }
     drawing.setAttribute("viewBox", [x, y, w, tall].join(" "));
     drawing.style.setProperty("--shape", w / tall);
   }
-  stacked.addEventListener("change", () => frameUp(!last || last.reveal));
+  beside.addEventListener("change", () => frameUp(!last || last.reveal));
 
   function read(inputs, result) {
     let head = null;
@@ -168,6 +168,10 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     busy.textContent = text;
     busy.hidden = false;
     busy.classList.add("is-trouble");
+    // The question is too tall now to wait at the screen's foot: it goes back under the story, and the page moves
+    // down to it, so the reason and the buttons are both on screen.
+    const asking = words.querySelector(".walk-asking");
+    if (asking) { asking.classList.remove("is-open"); reveal(busy); }
   }
   ctx.live.on("failed", (msg) => { if (screen) trouble(msg.error); });
 
@@ -226,12 +230,13 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       const right = choice.right(result, start);
       guessed = true;
       const was = choose.getBoundingClientRect().top;
-      if (guide.picture) draw(start, result);
-      window.scrollBy(0, choose.getBoundingClientRect().top - was);   // the picture grew: the buttons stay under the thumb
+      draw(start, result);
       asking.classList.remove("is-open");
       for (const b of choose.children) { b.disabled = true; b.classList.toggle("is-picked", b === tapped); }
       after.replaceChildren(verdict(start, result, text(right ? g.right : g.wrong, result)), say(text(g.why, result)),
         el("div", { class: "walk-actions" }, button(g.next, () => go("turn"))));
+      // The picture grew and the question let go of the screen's foot: the buttons stay under the thumb.
+      window.scrollBy(0, choose.getBoundingClientRect().top - was);
       reveal(after);
     };
     for (const choice of choices) {
@@ -239,9 +244,10 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       choose.append(b);
     }
     if (choices.length > 2) choose.classList.add(choices.every((c) => c.label.length < 9) ? "is-short" : "is-many");
-    const asking = el("div", { class: `walk-asking${choose.classList.contains("is-many") ? "" : " is-open"}` }, el("p", { class: "walk-ask", text: g.ask }), choose);
+    // What the calculator is doing, or why it can't start, is said with the buttons, where it can be seen.
+    const asking = el("div", { class: `walk-asking${choose.classList.contains("is-many") ? "" : " is-open"}` }, el("p", { class: "walk-ask", text: g.ask }), choose, busy);
     words.append(el("p", { class: "walk-kicker", text: "A practice job" }), heading(g.title),
-      ...g.say(start).map((t) => say(t)), asking, busy, after);
+      ...g.say(start).map((t) => say(t)), asking, after);
     // The card's own job comes with the page, so the picture and the guess work before Python has loaded.
     guessed = false;
     if (last && same(last.inputs, start)) draw(start, last.result);
@@ -270,7 +276,9 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       count.replaceChildren(el("b", { text: t.show ? t.show(n, inputs) : n.toLocaleString("en-US") }), ` ${t.label(n, inputs)}`);
       less.disabled = at() <= 0;
       more.disabled = at() >= values.length - 1;
-      const result = last && same(last.inputs, inputs) ? last.result : await work(inputs);
+      const had = last && same(last.inputs, inputs) ? last : null;
+      if (had && !had.reveal) draw(inputs, had.result);   // Back to the guess, then Forward: the picture was hiding its answer
+      const result = had ? had.result : await work(inputs);
       if (!result || screen !== "turn") return;
       const { state } = read(inputs, result);
       const over = state === "fail";

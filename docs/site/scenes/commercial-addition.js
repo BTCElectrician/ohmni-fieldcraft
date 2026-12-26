@@ -293,7 +293,8 @@ export default {
         if (many > 1) dyn.parts.append(svg("circle", { cx: s.x - 6, cy: s.y - 6, r: s.r, class: "sym-body", style: s.isNew ? { stroke: "var(--blue)" } : {} }));
         motorMark(dyn.parts, s);
         label(dyn.words, mixed ? `${many} more` : `${s.a} A`, { x: s.x, y: s.y + s.r + L.ampDy[0], size: F.val, cls: "t-val", anchor: "middle", max: 110 });
-        if (!thumb) label(dyn.words, mixed ? `up to ${s.a} A` : many > 1 ? `qty ${many}` : s.isNew ? "new motor" : "existing", { x: s.x, y: s.y + s.r + L.ampDy[1], size: F.fine, cls: "t-note", anchor: "middle", max: 110 });
+        const kind = !s.isNew ? "existing" : step && step < 90 ? "new" : "new motor";   // two "new motor"s run together that close
+        if (!thumb) label(dyn.words, mixed ? `up to ${s.a} A` : many > 1 ? `qty ${many}` : kind, { x: s.x, y: s.y + s.r + L.ampDy[1], size: F.fine, cls: "t-note", anchor: "middle", max: 110 });
       }
 
       // ----- the 25% tag on the biggest motor, sliding over from where it was -----
@@ -302,12 +303,13 @@ export default {
       // when the 25% moves onto it, to the left of its own, so the arrow between them crosses no conductor.
       const spotTag = (s, leftSide) => ({ x: leftSide ? s.x - 8 - TW : s.x + 8, y: s.y - s.r - TH - 6 });
       const markOf = (k) => spots.find((s) => s.holds.includes(k));
-      // Drops too close for two flags and an arrow between them: the new flag hangs to the right of its drop, the
-      // old one stays dashed where it was, and the words say which way it went.
+      // Drops too close for two flags and an arrow between them, or another motor's drop in the way: the new flag
+      // hangs to the right of its drop, the old one stays dashed where it was, and the words say which way it went.
       const apart = r.handover ? markOf(r.afterAt).x - markOf(r.beforeAt).x : 0;
-      const snug = r.handover && apart < 2 * TW + 30;
+      const snug = r.handover && (apart < 2 * TW + 30 || apart > step + 1);
       const to = r.afterAt >= 0 ? spotTag(markOf(r.afterAt), r.handover && !snug) : null;
       const from = r.beforeAt >= 0 ? spotTag(markOf(r.beforeAt), false) : null;
+      if (snug) from.y = Math.min(from.y, to.y);   // level with the new one, clear of a bigger motor beside it
       tag.style.display = to ? "" : "none";
       if (to) {
         const start = tagAt && animate(frame) ? tagAt : to;
@@ -329,8 +331,8 @@ export default {
         attr(head, { d: `M${bx - 10},${by - 7} L${bx},${by} L${bx - 10},${by + 6}` });
         if (moveWords) {
           // Wide: under the arc, in the clear space between the two drops, or over the feeder's right end where
-          // the drops stand too close. Tall: in the clear row under the motors.
-          const between = !tall && bx - ax >= 170;
+          // there is no such space. Tall: in the clear row under the motors.
+          const between = !tall && !snug && bx - ax >= 170;
           const moveLines = between ? ["the 25% moves", "to the biggest motor"] : ["the 25% moves to the biggest motor", ""];
           attr(moveWords[0], tall ? { x: L.w / 2, y: L.moveY } : between ? { x: mx, y: ay + 22 } : { x: L.busX[1] - 140, y: L.busY - 14 });
           attr(moveWords[1], { x: mx, y: ay + 40 });

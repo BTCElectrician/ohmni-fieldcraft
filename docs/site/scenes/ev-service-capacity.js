@@ -156,6 +156,7 @@ const STYLE = `
 .ev1 .t-over { fill: var(--fail); font-weight: 600; }
 .ev1 .t-ev { fill: #7a4a00; font-weight: 600; }
 .ev1 .t-halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.ev1 .word-plate { fill: #fff; }
 .stage-thumb .ev1 .fine-only { display: none; }
 `;
 
@@ -278,8 +279,10 @@ export default {
 
     const head = words(layer.words, "", { x: tall ? 16 : C.x0, y: 24, size: F.head, cls: "t-name", max: tall ? L.w - 32 : C.x1 - C.x0 + 330, keep: true });
     const sub = words(layer.words, "", { x: tall ? 16 : C.x0, y: 46, size: F.note, cls: "t-note", max: tall ? L.w - 32 : C.x1 - C.x0 });
+    // Behind the words that can stand over the recording, so its spikes don't run through the figures.
+    const plates = [0, 1, 2].map(() => { const n = svg("rect", { class: "word-plate", visibility: "hidden" }); layer.words.append(n); return n; });
     const limitWords = words(layer.words, "", { x: C.x0 + 8, size: F.val, cls: "t-val dim-words", max: C.x1 - C.x0 - 16 });  // haloed over the grid
-    const ratingWords = words(layer.words, "", { x: C.x1 - 8, size: F.fine, anchor: "end", cls: "t-note", max: 200 });
+    const ratingWords = words(layer.words, "", { x: C.x1 - 8, size: F.fine, anchor: "end", cls: "t-note t-halo", max: 200 });
     const roomWords = words(layer.words, "", { x: C.x0 + 8, size: F.val, cls: "t-ev", max: C.x1 - C.x0 - 16, keep: true });
     const setWords = words(layer.words, "", { x: C.x0 + 8, size: F.note, cls: "t-note", max: C.x1 - C.x0 - 16 });
     const existWords = words(layer.words, "", { x: C.x0 + 8, size: F.note, cls: "t-note", max: C.x1 - C.x0 - 16 });
@@ -379,7 +382,6 @@ export default {
       : { x: 16, y: P.y - 50, size: F.head, cls: "t-name", max: L.w - 32, keep: true });
 
     let shape = null;
-    let lastScale = null;
 
     // ----- wide only: each car's share with that many charging, over the stalls it would fill -----
     const shareStrip = !tall ? (() => {
@@ -429,10 +431,19 @@ export default {
       else attr(st.now, { visibility: "hidden" });
     }
 
+    let dot = null;   // where the recording's peak is drawn, if it is
+
     function drawTrace(i, d) {
+      dot = null;
       const readings = Array.isArray(i.existing && i.existing.readings) ? i.existing.readings.map(Number) : [];
       const n = readings.length;
-      if (!n || !d.peakA || !d.demandV) { trace.removeAttribute("d"); return; }
+      if (!n || !d.peakA || !d.demandV) {
+        // No recording to draw: nor the last one's dates and dot.
+        trace.removeAttribute("d");
+        clear(ticks);
+        attr(peakDot, { visibility: "hidden" });
+        return;
+      }
       // Pixels only: the recorder's units drawn so the tool's highest window sits at the tool's peak amps.
       const k = d.peakA / d.demandV;
       const cols = Math.max(1, Math.round(C.x1 - C.x0));
@@ -465,9 +476,45 @@ export default {
       // The peak, at the tool's own time.
       const at = d.peakWhen ? stamps.findIndex((t) => String(t).startsWith(d.peakWhen)) : -1;
       if (at >= 0) {
-        const px = C.x0 + (at / n) * (C.x1 - C.x0);
-        attr(peakDot, { cx: px, cy: y(d.peakA), visibility: "visible" });
+        dot = { x: C.x0 + (at / n) * (C.x1 - C.x0), y: y(d.peakA) };
+        attr(peakDot, { cx: dot.x, cy: dot.y, visibility: "visible" });
       } else attr(peakDot, { visibility: "hidden" });
+    }
+
+    // Where the limit's, the room's, the setpoint's and the existing load's words go: each by its own line. With
+    // next to no room the room's words go under both lines; over the limit the existing load's line is the upper
+    // one and the words turn round with it; a light load's words go over its line, clear of the dates.
+    function wordRows(d) {
+      const yL = y(d.limitA), yE = y(d.existingA), roomH = yE - yL, fs = F.val;
+      if (d.existingA >= d.limitA) return { over: true, limit: yL + fs + 4, room: yL + fs * 2 + 9, set: null, exist: yE - 6 };
+      const at = { over: false, limit: yL - 7, room: yL + fs + 4, set: null, exist: yE + F.note + 5 };
+      if (roomH > fs * 3.4) at.set = yL + fs * 2 + 9;
+      else if (roomH > fs + 2) at.room = yL + roomH / 2 + fs * 0.36;
+      else { at.tight = true; at.room = yE + fs + 4; at.exist = at.room + F.note + 5; }
+      at.light = !at.tight && at.exist > C.base - 3;
+      if (at.light) at.exist = yE - 6;
+      return at;
+    }
+
+    const long = (node) => { try { const w = node.getComputedTextLength(); if (w) return w; } catch { /* no layout here */ } return node.textContent.length * F.val * 0.56; };
+
+    // The heading points at the peak's dot, so no words cover it. The existing load's move up to their line if that
+    // clears it; otherwise words that would land on it go just under it, and the words after them follow. Called
+    // with the words already set, so they can be measured.
+    function clearOfDot(d) {
+      if (!dot || rows.light) return;
+      const hits = (node, at, size) => node && dot.x < C.x0 + 15 + long(node) && dot.y > at - size * 0.73 - 6.5 && dot.y < at + 6.5;
+      const under = (node, at, size) => (hits(node, at, size) ? dot.y + size * 0.73 + 7 : at);
+      if (rows.over) {
+        rows.limit = under(limitWords, rows.limit, F.val);
+        rows.room = under(roomWords, Math.max(rows.room, rows.limit + F.val + 5), F.val);
+      } else if (rows.tight) {
+        rows.room = under(roomWords, rows.room, F.val);
+        rows.exist = under(existWords, Math.max(rows.exist, rows.room + F.note + 5), F.note);
+      } else if (hits(existWords, rows.exist, F.note)) {
+        rows.exist = under(existWords, rows.exist - 4, F.note);
+        if (rows.exist > C.base - 3) { rows.light = true; rows.exist = y(d.existingA) - 6; }
+      }
     }
 
     function drawScale() {
@@ -475,13 +522,13 @@ export default {
       const step = scaleTop > 1600 ? 400 : 200;
       for (let a = step; a < scaleTop; a += step) {
         const yy = y(a);
-        // No grid line through the limit's words, which sit just over the limit line, nor on a phone through the
-        // room's and the existing load's words under it, which fill the narrow chart from side to side.
-        const yL = y(dataLimit), yE = y(dataExisting);
-        const covered = (yy > yL - F.val - 10 && yy < yL + 3)
-          || (tall && ((yy > yL && yy < Math.min(yE, yL + F.val * 2 + 14)) || (yy > yE && yy < yE + F.note + 8)));
+        // No grid line through the limit's or the setpoint's words, nor on a phone through the room's and the
+        // existing load's, which fill the narrow chart from side to side.
+        const by = (at, size) => at !== null && yy > at - size - 3 && yy < at + 10;
+        const covered = by(rows.limit, F.val) || by(rows.set, F.note) || (tall && (by(rows.room, F.val) || by(rows.exist, F.note)));
         if (!covered) grid.append(svg("line", { x1: C.x0, y1: yy, x2: C.x1, y2: yy, class: "chart-grid" }));
-        if (!thumb) label(grid, num(a), { x: C.x0 - 6, y: yy + 4, size: F.fine, anchor: "end", cls: "t-note" });
+        // The top figure gives way to the unit's own word over the scale.
+        if (!thumb && yy > C.top + 12) label(grid, num(a), { x: C.x0 - 6, y: yy + 4, size: F.fine, anchor: "end", cls: "t-note", max: C.x0 - 8 });
       }
     }
 
@@ -513,30 +560,29 @@ export default {
         const ms = tall ? 13 : 16;
         const my = Math.max(C.top + 2, yTot) + (tall ? 14 : 18);
         if (yEx - yTot > ms + 8) stateShape(col.mark, state, { x: col.x + col.w / 2, y: my, size: ms });
-        else stateShape(col.mark, state, { x: col.x + col.w / 2, y: yEx + (tall ? 14 : 18), size: ms });
+        else stateShape(col.mark, state, { x: col.x + col.w / 2, y: Math.min(yEx + (tall ? 14 : 18), C.base - ms / 2 - 3), size: ms });
       }
       if (col.name[1]) setLabel(col.name[1], sub2);
     }
 
-    let dataLimit = 0, dataExisting = 0;
+    let dataLimit = 0, rows = null;
 
     return (frame) => {
       const i = frame.inputs;
       const d = read(frame);
       dataLimit = d.limitA;
-      dataExisting = d.existingA;
-      // A fixed scale for the job: the service rating or the limit, with room above for the chargers.
-      const key = JSON.stringify([Math.max(d.ratingA || 0, d.limitA), d.limitA, d.existingA]);   // the limit and existing load too: no grid line through their words
-      if (key !== shape) { shape = key; scaleTop = Math.max(d.ratingA || 0, d.limitA, 1) * 1.22; drawScale(); lastScale = null; }
+      // A fixed scale for the job: the service rating, the limit or a load already over them, with room above for the chargers.
+      scaleTop = Math.max(d.ratingA || 0, d.limitA, d.existingA || 0, 1) * 1.22;
+      rows = wordRows(d);
+      drawTrace(i, d);
 
       // Words over the chart.
       const covered = d.covers ? d.covers.split(",")[0] : "";   // bills typed in cover no recording
       // Under or over: the tool's existing load as counted against its limit, both as the tool gives them.
       const side = Number.isFinite(d.existingA) && Number.isFinite(d.limitA) && d.existingA > d.limitA ? "over" : "under";
       put(head, thumb ? `The building's month ${side} its limit` : !covered ? `The building's meter data, ${side} ${tall ? "the" : "its"} limit` : tall ? `${covered} on the recorder, ${side} the limit` : `The building's ${covered} on the recorder, ${side} its limit`);
-      put(sub, d.peak ? `Its peak, the dot: ${d.peak}${d.peakWhen ? `, ${when(d.peakWhen)}` : ""}` : "");
+      put(sub, d.peak ? `Its peak${dot ? ", the dot" : ""}: ${d.peak}${d.peakWhen ? `, ${when(d.peakWhen)}` : ""}` : "");
 
-      drawTrace(i, d);
       const yLim = y(d.limitA), yEx = y(d.existingA);
       const xr = L.cols.x[1] + L.cols.w + 6;
       attr(lines.limit, { x1: C.x0, y1: yLim, x2: xr, y2: yLim });
@@ -547,31 +593,30 @@ export default {
       const roomH = Math.max(0, yEx - yLim);
       attr(room, { y: Math.min(yLim, yEx), height: roomH });
 
-      if (limitWords) { attr(limitWords, { y: yLim - 7 }); setLabel(limitWords, `Limit ${d.limit}${d.limitWhy && !tall ? `, ${d.limitWhy}` : ""}`); }
+      if (limitWords) setLabel(limitWords, `Limit ${d.limit}${d.limitWhy && !tall ? `, ${d.limitWhy}` : ""}`);
       if (ratingWords) {
         attr(ratingWords, { y: y(d.ratingA) - 6 });
         setLabel(ratingWords, showRating && !tall ? `${num(d.ratingA)} A service rating` : "");
       }
-      const fs = F.val;
       if (roomWords) {
-        if (roomH > fs * 3.4) {
-          attr(roomWords, { y: yLim + fs + 4 });
-          setLabel(roomWords, tall ? `Room ${d.room}` : `Room left for chargers ${d.room}`);
-          if (setWords) { attr(setWords, { y: yLim + fs * 2 + 9 }); setLabel(setWords, roomH > fs * 3.4 || !thumb ? (tall ? `Setpoint ${d.setpoint} at most` : `Setpoint ${d.setpoint} at most: room ÷ 1.25`) : ""); }
-        } else if (roomH > fs + 2) {
-          attr(roomWords, { y: yLim + roomH / 2 + fs * 0.36 });
-          setLabel(roomWords, tall ? `Room ${d.room}` : `Room ${d.room}: setpoint ${d.setpoint} at most`);
-          if (setWords) setLabel(setWords, "");
-        } else {
-          attr(roomWords, { y: yLim + fs + 6 });
-          setLabel(roomWords, d.existingA >= d.limitA ? (tall ? "No room" : `No room: the load as counted is already ${d.existing}`) : `Room ${d.room}`);
-          if (setWords) setLabel(setWords, "");
-        }
+        setLabel(roomWords, rows.over ? (tall ? "No room" : `No room: the load as counted is already ${d.existing}`)
+          : tall || rows.tight ? `Room ${d.room}` : rows.set !== null ? `Room left for chargers ${d.room}` : `Room ${d.room}: setpoint ${d.setpoint} at most`);
       }
-      if (existWords) {
-        attr(existWords, { y: yEx + F.note + 5 });
-        setLabel(existWords, tall ? `Existing ${d.existing}` : `Existing load as counted ${d.existing}`);
+      if (setWords) {
+        if (rows.set !== null) attr(setWords, { y: rows.set });
+        setLabel(setWords, rows.set === null ? "" : tall ? `Setpoint ${d.setpoint} at most` : `Setpoint ${d.setpoint} at most: room ÷ 1.25`);
       }
+      if (existWords) setLabel(existWords, tall ? `Existing ${d.existing}` : `Existing load as counted ${d.existing}`);
+      clearOfDot(d);
+      if (limitWords) attr(limitWords, { y: rows.limit });
+      if (roomWords) attr(roomWords, { y: rows.room, class: `t t-ev${rows.over || rows.tight ? " t-halo" : ""}` });
+      if (existWords) attr(existWords, { y: rows.exist, class: `t t-note${rows.light ? "" : " t-halo"}` });
+      [[limitWords, rows.over, rows.limit, F.val], [roomWords, rows.over || rows.tight, rows.room, F.val],
+        [existWords, !rows.over && !rows.light, rows.exist, F.note]].forEach(([node, over, at, size], k) => attr(plates[k], node && over
+        ? { x: C.x0 + 5, y: at - size * 0.73 - 2.5, width: long(node) + 6, height: size * 0.73 + 5.3, visibility: "visible" } : { visibility: "hidden" }));
+      // The scale again only when it or the words' places have changed: no grid line goes through them.
+      const key = JSON.stringify([scaleTop, rows]);
+      if (key !== shape) { shape = key; drawScale(); }
 
       // The two totals.
       if (d.no) {

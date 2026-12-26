@@ -1239,6 +1239,23 @@ def test_a_feeder_of_a_dozen_motors_is_drawn_apart_with_every_motor_counted():
         assert [amps for _, top, amps, _ in drawn if top == 124] == [[124]], "the biggest motor keeps its own mark"
 
 
+def test_the_walk_through_and_its_styles_agree_on_when_the_picture_sits_beside_the_words():
+    asked = re.search(r'const beside = matchMedia\("([^"]+)"\)', (SITE / "kit" / "guide.js").read_text(encoding="utf-8"))
+    css = (SITE / "site.css").read_text(encoding="utf-8")
+    assert asked and re.search(rf"@media {re.escape(asked[1])} \{{\s*\.walk-body \{{ display: grid;", css)
+
+
+def test_every_part_of_a_full_card_has_a_place_on_paper():
+    # A part with no named place of its own opens a second column and squeezes the rest to a word a line.
+    css = (SITE / "site.css").read_text(encoding="utf-8")
+    paper = css.split("/* ---------- print ---------- */")[1].split("\n}\n")[0]
+    placed = set(re.findall(r'"(\w+)"', re.search(r"\.inst-body \{[^}]*grid-template-areas: ([^;]+);", paper)[1]))
+    hidden = {name for rule in re.findall(r"([^{}]+)\{ display: none; \}", paper) for name in re.findall(r"\.(inst-\w+)", rule)}
+    parts = dict(re.findall(r"^\.(inst-\w+) \{\s*grid-area: (\w+);", css, re.MULTILINE))
+    assert len(parts) >= 4
+    assert not {name for name, area in parts.items() if name not in hidden and area not in placed}
+
+
 # ---------- a job link, a printed calculation sheet and offline use (docs/site/kit, docs/site/sw.js) ----------
 
 # Loads site.js the way the page does, then the kit's ES modules, and runs the jobs it is given.

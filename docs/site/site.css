@@ -634,7 +634,8 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
   .card-band { background: #fff; color: var(--ink); }
   .card-band h1, .card-band .card-q { color: var(--ink); }
   .panel, .figure-card, .inst-body, .inst-sweep { border: none; box-shadow: none; }
-  .inst-body { grid-template-columns: 1fr; grid-template-areas: "answer" "picture"; }
+  .inst-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "answer" "picture" "sweep"; }
+  .inst-more { display: none; }
 }
 
 /* ======================================================================================================
@@ -692,8 +693,7 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 /* ---------- one screen at desktop sizes: the picture, every knob and the sweep's heading ---------- */
 .card-band .wrap { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 18px; padding-top: 6px; padding-bottom: 14px; }
 .card-band .back { grid-column: 1; }
-.card-band .card-num { grid-column: 2; margin: 0; }
-.card-band .card-num { white-space: nowrap; }
+.card-band .card-num { grid-column: 2; margin: 0; white-space: nowrap; }
 .card-band h1, .card-band .card-q { grid-column: 1 / -1; }
 .card-band .card-walk { grid-column: 1 / -1; justify-self: start; }
 @media (min-width: 1180px) {
@@ -871,10 +871,11 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .walk-options.is-few { grid-template-columns: 1fr 1fr; }
 }
 
-/* ---------- the walk-through on a phone: the question, its picture and its buttons on one screen ---------- */
+/* ---------- the walk-through on a phone: the question, its picture and its buttons on one screen ----------
+   From here down the rules are for a screen: a printed page is about as wide as a phone and needs none of them. */
 .walk-after { scroll-margin-bottom: 16px; }
 .walk-pair.is-short { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 799px), (max-height: 500px) {
+@media screen and (max-width: 799px), screen and (max-height: 500px) {
   .in-walk .masthead { display: none; }   /* All cards, in the band below, is the way back */
   .in-walk .card-band .wrap { padding-top: 4px; padding-bottom: 9px; column-gap: 14px; }
   .in-walk .card-band h1 { font-size: 21px; line-height: 1.2; }
@@ -884,10 +885,11 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .walk-words h2 { font-size: 23px; }
   /* On a short screen the question and its choices wait at the thumb until one is picked. */
   .walk-asking.is-open { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -20px; padding: 0 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: #fff; }
-  /* The story fades out behind it, so a line cut in half reads as more to scroll to. */
-  .walk-asking.is-open::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: linear-gradient(to top, #fff, rgb(255 255 255 / 0)); pointer-events: none; }
+  /* The story fades out behind it, so a line cut in half reads as more to scroll to. No taller than the gap over
+     the question, or the last line looks washed out with nothing left to scroll. */
+  .walk-asking.is-open::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(to top, #fff, rgb(255 255 255 / 0)); pointer-events: none; }
 }
-@media (max-width: 599px) {
+@media screen and (max-width: 599px) {
   /* Wide enough for either thumb. Two share a row when they fit. */
   .walk-actions > .walk-btn { flex: 1 1 auto; }
   /* A long answer gets the row's width, under its name. */
@@ -896,23 +898,24 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .walk-told li > b { grid-column: 1; }
   .walk-told li > .walk-change { grid-column: 2; grid-row: 1 / span 2; }
 }
-@media (max-width: 374px) {
+@media screen and (max-width: 374px) {
   /* The step you are on keeps its name; the others their number, so the row stays one line. */
   .walk-steps li:not([aria-current]) .walk-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .walk-steps li:not([aria-current]) { min-width: 22px; text-align: center; }
 }
-@media (min-width: 560px) and (max-height: 500px) {
+@media screen and (min-width: 560px) and (max-height: 500px) {
   .in-walk .card-band .wrap { grid-template-columns: auto auto minmax(0, 1fr); padding-bottom: 4px; }
   .in-walk .card-band h1 { grid-column: 3; font-size: 19px; }
   .walk-pic { padding: 12px; }
   /* The whole picture shows under the title before any scrolling, and stays while the words scroll by. */
   .walk-stage { position: sticky; top: 12px; width: min(100%, calc(var(--ratio) * max(192px, 100vh - 124px))); }
   .walk-words { padding: 12px 18px 18px; }
+  .walk-asking.is-open { margin: 0 -18px -18px; padding-left: 18px; padding-right: 18px; }
 }
 
 /* ---------- the full card on a phone ---------- */
 .ans-jump { display: none; }
-@media (max-width: 699px) {
+@media screen and (max-width: 699px) {
   .card-band .wrap { padding-top: 4px; padding-bottom: 14px; }
   .card-band h1 { font-size: 27px; }
   .card-band .card-q { margin-top: 3px; font-size: 17px; }
@@ -931,7 +934,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   #calc-title, #at-checks, #at-work { scroll-margin-top: 12px; }
   #calc-title:focus, #at-checks:focus, #at-work:focus { outline: none; }
 }
-@media (max-width: 359px) {
+@media screen and (max-width: 359px) {
   .masthead .wrap { gap: 8px; }
   .masthead .brand { font-size: 14px; }
   .inst-answer .ans-kicker { display: none; }

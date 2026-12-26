@@ -427,13 +427,13 @@ export default {
       }
       // Readouts: under the switchboard; under each fed board (wide) or beside it (tall).
       const placeRead = (r, x, y) => r.g.setAttribute("transform", `translate(${x} ${y})`);
+      // Wide: each under its own board, moved left where the next one's would run into it.
+      const readX = routes.map((rt) => Math.max(L.msb.x + L.readW + 24, Math.min(L.w - L.readW - 12, rt.box.x + rt.box.w / 2 - L.readW / 2)));
+      for (let k = readX.length - 2; k >= 0; k--) readX[k] = Math.max(L.msb.x + L.readW + 24, Math.min(readX[k], readX[k + 1] - L.readW - 12));
       placeRead(p.reads[0], L.msb.x, L.readY);
       routes.forEach((rt, k) => {
         if (tall) placeRead(p.reads[k + 1], 20, rt.box.y + 34);
-        else {
-          const cx = rt.box.x + rt.box.w / 2;
-          placeRead(p.reads[k + 1], Math.max(L.msb.x + L.readW + 24, Math.min(L.w - L.readW - 12, cx - L.readW / 2)), L.readY);
-        }
+        else placeRead(p.reads[k + 1], readX[k], L.readY);
       });
       if (p.moreNote) {
         // Boards past the drawn ones are only in the answer list; one that fails or is open is named here.
@@ -531,8 +531,10 @@ export default {
           const clearOf = Math.max(wEnd, wEnd + (wStart - wEnd) * reach);
           attr(p.bandEnds[1], { x: endPt[0] - 8, y: endPt[1] - clearOf - 8, "text-anchor": "end" });
         }
-        setLabel(p.bandEnds[0], points[0].high);
-        setLabel(p.bandEnds[1], points[points.length - 1].high);
+        // On a phone a six-figure current is wider than the room beside the run: it is fitted to it.
+        const roomFor = (n) => (tall ? L.w - Number(n.getAttribute("x")) - 6 : undefined);
+        setLabel(p.bandEnds[0], points[0].high, roomFor(p.bandEnds[0]));
+        setLabel(p.bandEnds[1], points[points.length - 1].high, roomFor(p.bandEnds[1]));
       }
     }
 

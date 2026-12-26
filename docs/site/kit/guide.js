@@ -380,11 +380,11 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       el("div", { class: "walk-where" }, el("b", { text: "Where to look" }), say(q.where),
         show ? el("p", { class: "walk-tag" }, el("span", { class: "walk-tag-say", text: show.say }),
           el("span", { class: "walk-tag-line" }, show.parts.map((part, k) => el(k === show.mark ? "mark" : "span", { text: part })))) : null),
-      q.fields ? numbers(q) : "",
+      el("div", { class: "walk-reply" }, q.fields ? numbers(q) : null,
       options.length ? el("div", { class: `walk-options${q.few || q.fields ? " is-few" : ""}` }, options.map((o) =>
         el("button", { type: "button", class: `walk-option${o.wide ? " is-wide" : ""}`, "aria-pressed": String(answers[q.id] === o.value), onclick: () => answer(q, o.value) },
-          el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null))) : "",
-      q.fields && !q.options ? "" : el("div", { class: "walk-actions walk-foot" }, backButton()));
+          el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null))) : null,
+      q.fields && !q.options ? null : el("div", { class: "walk-actions walk-foot" }, backButton())));
   }
 
   async function showResult() {
@@ -447,6 +447,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     });
     root.classList.toggle("no-pic", q >= 0);
+    words.classList.toggle("is-question", q >= 0);
     root.hidden = false;
     document.body.classList.add("in-walk");
     if (id === "guess") showGuess();

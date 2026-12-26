@@ -21,9 +21,10 @@ import { svg, attr, clear, label, defs, refit, num, worst, stateShape, overlaps,
 
 const EXTENSIONS = ["offline", "share", "sheet"];
 const TALL_BELOW = 600;      // picture width in CSS pixels under which a scene draws its tall layout
-const DOCK_BELOW = 900;      // window width under which the knobs dock at the bottom while the picture shows,
-                             // and the scene draws tall, so its notes keep a readable size on a tablet
-const WIDE_FROM = 1180;      // window width from which the card is two columns (matches site.css)
+const TABLET_BELOW = 900;    // window width under which the scene draws tall, so its notes keep a readable size
+const WIDE_FROM = 1180;      // window width from which the card is two columns (matches site.css). Narrower, the wide
+                             // drawing in a column of its own would set its notes too small to read
+const TABLET = "(min-width: 700px) and (max-width: 899px) and (min-height: 600px)";   // two columns with the tall drawing (site.css)
 const MANY_KNOBS = 5;        // knobs the wide rail holds; the rest go under the strip
 const STRIP_GROW = 200;      // most extra height the strip takes when the rail is taller than picture and strip
 const PENDING_AFTER = 160;   // ms before a slow answer shows as working
@@ -368,7 +369,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
   // Wide (WIDE_FROM px and up): two columns that stack on their own, the picture with the strip straight
   // under it and the answer with the knobs beside them. Past MANY_KNOBS knobs, the rest go under the strip in
   // two columns rather than making the rail longer than the picture. Narrower, both columns dissolve into
-  // the one-column order: answer, picture, knobs, strip.
+  // the one-column order: answer, picture, knobs, strip. A tablet held upright (TABLET) has the two columns with
+  // the tall drawing, which is as long as every knob in the rail.
   const more = el("div", { class: "inst-more", hidden: true }, el("h2", { class: "inst-h", text: "More to turn" }));
   const moreBox = el("div", { class: "inst-knobs" });
   more.append(moreBox);
@@ -409,7 +411,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
   let layout = null;
   let update = null;
   let last = null;      // the last frame drawn
-  const tabletDown = globalThis.matchMedia ? globalThis.matchMedia(`(max-width: ${DOCK_BELOW - 1}px)`) : null;
+  const tabletDown = globalThis.matchMedia ? globalThis.matchMedia(`(max-width: ${TABLET_BELOW - 1}px)`) : null;
   function build(width) {
     const tall = Boolean(scene.tall) && (width < TALL_BELOW || Boolean(tabletDown && tabletDown.matches));
     const next = tall ? "tall" : "wide";
@@ -655,7 +657,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
   }
 
   // ----- the phone dock: the knobs at the thumb while the picture is on screen -----
-  // Under DOCK_BELOW px wide, while at least a fifth of the picture shows and the full form has not been
+  // While the card is one column, and at least a fifth of the picture shows and the full form has not been
   // reached, a bar fixed to the bottom carries the big answer, one knob at a time and chips to switch knob.
   // It steps aside for a focused box outside it, rides above the on-screen keyboard and keeps the safe area.
   function makeDock() {
@@ -687,7 +689,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
       views.forEach((v, n) => { v.node.hidden = n !== i; });
       buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
     }
-    const narrow = matchMedia(`(max-width: ${DOCK_BELOW - 1}px)`);
+    const narrow = matchMedia(`(max-width: ${WIDE_FROM - 1}px)`), upright = matchMedia(TABLET);
     let pictureOn = false, formOn = false, away = false;
     const vv = globalThis.visualViewport;
     function placeDock() {
@@ -697,7 +699,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
       document.documentElement.style.setProperty("--dock-h", node.hidden ? "0px" : `${node.offsetHeight}px`);
     }
     function decide() {
-      const on = narrow.matches && pictureOn && !formOn && !away && ctx.live.state !== "failed";
+      const on = narrow.matches && !upright.matches && pictureOn && !formOn && !away && ctx.live.state !== "failed";
       if (on === !node.hidden) return;
       if (!on && dragging) return;     // never pull it from under a finger
       node.hidden = !on;
@@ -706,7 +708,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
     }
     new IntersectionObserver((e) => { pictureOn = e[e.length - 1].isIntersecting; decide(); }, { threshold: 0.2 }).observe(picture);
     new IntersectionObserver((e) => { formOn = e[e.length - 1].isIntersecting; decide(); }, { rootMargin: "0px 0px -30% 0px" }).observe(ctx.form.node);
-    narrow.addEventListener("change", decide);
+    for (const m of [narrow, upright]) m.addEventListener("change", decide);
     const typing = (t) => t && t.matches && t.matches("input:not([type=range]), select, textarea, [contenteditable]");
     document.addEventListener("focusin", (e) => { away = !node.contains(e.target) && typing(e.target); decide(); });
     document.addEventListener("focusout", () => setTimeout(() => {

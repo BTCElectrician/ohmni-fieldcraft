@@ -213,7 +213,7 @@ export default {
       // ----- the amps scale -----
       const top = Math.max(r.base || 0, r.lugAmp || 0, r.devMax, r.devMin, r.need, r.imax) * 1.12;
       const A = (amps) => L.a0 - (Math.max(0, amps) / top) * (L.a0 - L.a1);
-      const tick = top <= 45 ? 5 : top <= 110 ? 10 : 20;
+      const tick = top <= 45 ? 5 : [10, 20, 50, 100].find((t) => top <= 11 * t) || 200;   // no closer than their figures can be read
       const gridLines = [];
       g.chart.append(svg("line", { x1: L.axis, y1: L.a0, x2: L.w - 22, y2: L.a0, style: { stroke: "var(--ink)", "stroke-width": 1.6 } }));
       g.chart.append(svg("line", { x1: L.axis, y1: L.a0, x2: L.axis, y2: L.a1 - 6, style: { stroke: "var(--ink)", "stroke-width": 1.4 } }));

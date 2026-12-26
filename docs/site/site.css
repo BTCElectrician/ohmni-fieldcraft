@@ -66,6 +66,7 @@
 /* ---------- base ---------- */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+@media screen { html { background: var(--night); } }   /* under a short page the footer runs on down */
 body {
   margin: 0;
   background: var(--paper);
@@ -158,10 +159,11 @@ a, button, input, select, textarea, summary, label { touch-action: manipulation;
 .inst-main, .inst-side { display: contents; }
 .inst-more { grid-area: more; padding: 14px 22px 16px; border-top: 1px solid var(--rule); min-width: 0; }
 .inst-more[hidden] { display: none; }
-/* Two columns (WIDE_FROM in kit/instrument.js): each stacks on its own, so the strip sits straight under the
-   picture whatever the rail's length; the strip takes any spare height (fitSpare). */
-@media (min-width: 1180px) {
-  .inst-body { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: none; }
+/* Two columns (WIDE_FROM and TABLET in kit/instrument.js): each stacks on its own, so the strip sits straight under
+   the picture whatever the rail's length; the strip takes any spare height (fitSpare). A tablet held upright gets
+   them too, with the tall drawing, so the picture and what turns it are on the screen together. */
+@media (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+  .inst-body { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: none; }
   .inst-main, .inst-side { display: flex; flex-direction: column; min-width: 0; }
   .inst-side { border-left: 1px solid var(--rule); }
   .inst-more .inst-knobs { grid-template-columns: 1fr 1fr; }
@@ -183,7 +185,7 @@ a, button, input, select, textarea, summary, label { touch-action: manipulation;
 .inst-answer.st-fail .ans-state { background: var(--fail); }
 .inst-answer.st-fail .ans-value .v { color: var(--fail); }
 .inst-answer .ans-says { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.4; }
-@media (max-width: 1179px) and (min-width: 700px) {
+@media (min-width: 900px) and (max-width: 1179px), (min-width: 700px) and (max-width: 899px) and (max-height: 599px) {
   .inst-answer { display: grid; grid-template-columns: auto auto 1fr; grid-template-areas: "k k k" "v s says"; align-items: center; gap: 0 18px; }
   .inst-answer .ans-kicker { grid-area: k; }
   .inst-answer .ans-value { grid-area: v; }
@@ -230,7 +232,7 @@ a, button, input, select, textarea, summary, label { touch-action: manipulation;
 .inst-controls { grid-area: controls; padding: 16px 22px 18px; min-width: 0; }
 .inst-h { font-size: 18px; margin: 0 0 6px; }
 .inst-knobs { display: grid; grid-template-columns: 1fr; gap: 6px 26px; }
-@media (min-width: 700px) and (max-width: 1179px) { .inst-knobs { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) and (max-width: 1179px), (min-width: 700px) and (max-width: 899px) and (max-height: 599px) { .inst-knobs { grid-template-columns: 1fr 1fr; } }
 .knob { padding: 8px 0 6px; border-bottom: 1px solid var(--grid); min-width: 0; }
 .knob-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .knob-top label, .knob-top .knob-name { font-weight: 600; font-size: 16px; line-height: 1.25; }
@@ -663,7 +665,7 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
   box-shadow: 0 -10px 24px -16px rgba(6, 22, 48, 0.45);
 }
 .inst-dock[hidden] { display: none; }
-@media (min-width: 900px) { .inst-dock { display: none; } }
+@media (min-width: 1180px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) { .inst-dock { display: none; } }
 .inst-dock .dock-answer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .inst-dock .dock-num { font: 600 30px/1 var(--title); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .inst-dock .dock-u { font-size: 17px; font-weight: 500; color: var(--ink-2); }
@@ -687,6 +689,12 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
 }
 .inst-dock .dock-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .inst-dock .dock-chip:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+@media (min-width: 900px) {
+  /* A tablet on its side is short: the answer sits beside the knob, so the bar covers less of the picture. */
+  .inst-dock { grid-template-columns: auto minmax(0, 1fr); gap: 4px 28px; padding-left: 24px; padding-right: 24px; }
+  .inst-dock .dock-answer { flex-direction: column; align-items: flex-start; justify-content: center; min-width: 150px; }
+  .inst-dock .dock-chips { grid-column: 1 / -1; }
+}
 html.has-dock { scroll-padding-bottom: var(--dock-h, 0px); }
 html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 @media print { .inst-dock { display: none !important; } }
@@ -697,6 +705,12 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 .card-band .card-num { grid-column: 2; margin: 0; white-space: nowrap; }
 .card-band h1, .card-band .card-q { grid-column: 1 / -1; }
 .card-band .card-walk { grid-column: 1 / -1; justify-self: start; }
+/* Room beside the title for the way into the walk-through, so the picture starts higher. */
+@media screen and (min-width: 700px) {
+  .card-band .wrap { grid-template-columns: auto 1fr auto; }
+  .card-band h1, .card-band .card-q { grid-column: 1 / 3; }
+  .card-band .wrap .card-walk { grid-column: 3; grid-row: 1 / span 3; align-self: center; margin: 0; }
+}
 @media (min-width: 1180px) {
   .card-band .wrap { padding-bottom: 10px; }
   .card-band h1 { font-size: 30px; line-height: 1.15; }
@@ -719,6 +733,15 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 @media (min-width: 1280px) {
   .inst-body { grid-template-columns: minmax(0, 1fr) 360px; }
 }
+/* The narrow rail: Send, Print and Offline take the row, and the answer under them needs no name. */
+@media (min-width: 1180px) and (max-width: 1279px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+  .inst-answer .ans-top .ans-kicker { display: none; }
+  .inst-answer .inst-toolbar { margin: 0 0 8px; }
+}
+@media screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {
+  .inst-answer, .inst-controls { padding-left: 18px; padding-right: 18px; }
+  .inst-answer .ans-value .v { font-size: 48px; }
+}
 @media (min-width: 1180px) and (pointer: fine) {
   /* With a mouse the slider needs less height than a thumb does; the thumb itself keeps its size. */
   .inst-knobs .knob-range { height: 34px; }
@@ -733,8 +756,8 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 .inst-toolbar .tool-long { display: none; }
 .no-scene .inst-toolbar .tool-short { display: none; }
 .no-scene .inst-toolbar .tool-long { display: inline; }
-@media (max-width: 1179px) and (min-width: 700px) {
-  .inst-answer .ans-top { grid-area: k; }
+@media (min-width: 900px) and (max-width: 1179px), (min-width: 700px) and (max-width: 899px) and (max-height: 599px) {
+  .inst-answer .ans-top { grid-area: k; margin-bottom: 6px; }
   .inst-answer .inst-said { grid-column: 1 / -1; }
   .inst-toolbar .tool-short { display: none; }
   .inst-toolbar .tool-long { display: inline; }
@@ -871,6 +894,25 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .no-pic .walk-body { grid-template-columns: 1fr; }
   .no-pic .walk-words { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
   .walk-options.is-few { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- the walk-through on a tablet or a computer: the picture stays while the words scroll ---------- */
+@media screen and (min-width: 800px) and (min-height: 501px) {
+  .walk-stage { position: sticky; top: 20px; width: min(100%, calc(var(--ratio) * max(240px, 100vh - 250px))); }
+}
+@media screen and (min-width: 800px) and (max-height: 860px) {
+  .in-walk .masthead { display: none; }   /* a laptop's screen is short; All cards, in the band below, is the way back */
+}
+@media screen and (min-width: 1000px) and (min-height: 501px) {
+  .walk { max-width: none; }
+  .walk-words { font-size: 18px; }
+  .walk-words h2 { font-size: 28px; }
+  /* A question reads on the left and is answered on the right. */
+  .no-pic .walk-words.is-question { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr; gap: 0 40px; padding: 28px 32px 32px; }
+  .is-question > * { grid-column: 1; }
+  .is-question > .walk-where { align-self: start; padding: 14px 18px; }
+  .is-question > .walk-reply { grid-column: 2; grid-row: 1 / span 3; }
+  .walk-reply > :first-child, .walk-reply > .walk-fields > .walk-boxes { margin-top: 0; }
 }
 
 /* ---------- the walk-through on a phone: the question, its picture and its buttons on one screen ----------

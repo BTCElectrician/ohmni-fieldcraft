@@ -78,6 +78,7 @@ export default {
     set: (inputs, n) => { inputs.conductors[0].count = n; return inputs; },
     over: (result) => ["Too full, even though it looks like it has room. Every wire counts: hots, neutrals, spares and the ground." +
       (smallest(result) ? " You can take one out, or go up a pipe size." : "")],
+    under: () => ["It fits. Keep adding and see where it stops."],
     fix: (inputs, result) => {
       const size = smallest(result);
       return size ? { label: `Try ${size} inch ${inputs.conduit_type}`, inputs: { ...inputs, trade_size: size }, after: `Same wires, ${size} inch pipe.` } : null;
@@ -136,7 +137,7 @@ export default {
     const size = smallest(result);
     const pipe = answerOf(result, "pipe");
     if (state === "pass") {
-      return { lead: a.size === FIND ? `Use ${pipe}.` : `${pipe} takes these wires.`, todo:
+      return { good: true, lead: a.size === FIND ? `Use ${pipe}.` : `${pipe} takes these wires.`, todo:
         [...overButAllowed(result),
         a.size === FIND ? "That is the smallest size sure to work." : size && size !== inputs.trade_size ? `${size} inch would take them too.` : "It is also the smallest size sure to work.",
         ...(jams(result) ? ["Watch the bends. Three wires this size can wedge side by side in this pipe. Go up a size, or expect a hard pull."] : [])] };
@@ -144,17 +145,17 @@ export default {
     const up = size ? { label: `Try ${size} inch`, answers: { size } } : null;
     const split = "No single pipe of this kind takes them all. Split the wires into two pipes, or ask your foreman.";
     if (state === "fail") {
-      return { lead: `${pipe} is too full.`, next: up, todo: [size ? `Go to ${size} inch, or take wires out.` : split,
+      return { good: false, lead: `${pipe} is too full.`, next: up, todo: [size ? `Go to ${size} inch, or take wires out.` : split,
         "If this pipe is 24 inches or shorter, the code allows more. Tap “See all the work” and set it as a nipple."] };
     }
     // Not sure: the tool asks whether the wire is compact stranded, which is skinnier than the table's.
     const about = roundsUp(result) ? "If the wire is regular stranded, it fits. If it's [COMPACT], its real size has to be checked."
       : "If the wire is regular stranded, it's too full. If it's [COMPACT], it may fit.";
     if (a.said === "yes") {
-      return { lead: "It depends on that wire's real size.", next: up, todo:
+      return { good: false, lead: "It depends on that wire's real size.", next: up, todo:
         [`Get the diameter off the cable sheet and have the fill checked with it.${size ? ` Or go to ${size} inch and be done.` : ""}`] };
     }
-    return { lead: "One more thing to check.", todo: [about], next: up,
+    return { good: false, lead: "One more thing to check.", todo: [about], next: up,
       ask: { say: "Does the jacket or the reel tag say COMPACT?", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] } };
   },
 

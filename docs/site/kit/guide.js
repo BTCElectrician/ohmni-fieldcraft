@@ -7,21 +7,42 @@
 // the card. What a card says at each step is in guides/<tool>.js; this file only runs the steps.
 //
 // A guide gives:
+//   picture    { view: [x, y, w, h], build(root) -> update(frame), describe(inputs) -> text }: one bold subject with
+//              what was given written on it. frame is { inputs, result, reveal }: until reveal is true (the guess
+//              is not made yet) nothing drawn may give the answer away. Left out: the scene's own tall picture
+//              with stage.plain set, cropped to scene.plainView.
 //   steps      the three names on the progress line
 //   terms      { word: what it means }, shown when someone taps the word; text marks one as [word]
-//   guess      { title, say(inputs) -> [text], ask, yes, no, right, wrong, why }; yes is right when the job passes
-//   turn       { title, say(inputs) -> [text], label, unit, min, max, get(inputs), set(inputs, n),
-//                over(result) -> [text], fix(inputs, result) -> { label, inputs, after } | null }
-//   questions  [{ id, title, where, tag, options(answers) -> [{ value, label, note, told, wide }], few }]
-//   tag        a piece of the print, in parts, so each question can point at its own part
+//   guess      { title, say(inputs) -> [text], ask, choices: [{ label, right(result, inputs) }], right, wrong, why, next }
+//              yes and no in place of choices: yes is right when the job passes
+//   turn       { title, say(inputs) -> [text], unit, label(n, inputs), get(inputs), set(inputs, n), next,
+//                min, max, by  or  values: [...]     what - and + step through
+//                show(n) -> text                     the value as it reads on the counter; else the number
+//                less, more                          what - and + do, for a screen reader
+//                over(result, inputs) -> [text]      said when it fails
+//                under(result, inputs) -> [text]     said when it does not
+//                fix(inputs, result) -> { label, inputs, after } | null }   offered when it fails
+//   questions  [{ id, short, title, where, tag | show, when(answers), few, told(answers),
+//                 options(answers) -> [{ value, label, note, told, wide }]
+//                 fields(answers) -> [{ id, label, unit, min, max, whole, optional, note }], many
+//                 check(values, answers) -> what is wrong, in words, or "" }]
+//              A question has options, fields, or both. An option's answer is its value; the fields' answer is
+//              { field id: number }, a blank optional one left out. A question whose when() is false is not asked.
+//   tag        a piece of the print, in parts, so each question can point at its own part (question.tag)
+//              question.show = { say, parts, mark } is one question's own: a nameplate, a label, a bill
 //   run(answers, ask) -> inputs        ask(inputs) runs the calculator without showing it
-//   against(result, inputs) -> text   the limit the answer was held to, in words
-//   outcome(result, answers, inputs) -> { lead, todo: [text], next: { label, answers } | null, ask: { say, options } | null }
-//   counted(answers) -> [text]         what the answer took for granted
+//   against(result, inputs) -> text    the limit the answer was held to, in words
+//   outcome(result, answers, inputs) -> { good, lead, todo: [text], next: { label, answers } | null, ask: { say, options } | null }
+//              good is true only when the lead tells the person it works; tests hold that to the calculator's verdict
+//   counted(answers, result) -> [text] what the answer took for granted
 //   more       [{ text, href, link }]  what this card does not check
+//   refused(needs, inputs) -> text     optional: the calculator's reasons for not running, in plainer words
+// answers holds only the questions this job is asked, plus said, the reply to an outcome's ask.
+// tests/test_walks.py runs every guide: each choice, the ends of each field, and a spread of whole jobs.
 
 import { svg, clear, defs, headlineState, STATE_WORDS } from "./stage.js";
 import { WALK_KEY } from "./instrument.js";
+import { asked, firstOpen, given, isFields, told, wrongField, wrongWith } from "./questions.js";
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -46,7 +67,9 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   const progress = el("ol", { class: "walk-steps" }, guide.steps.map((name, i) =>
     el("li", {}, el("b", { text: String(i + 1) }), ` ${name}`)));
   const words = el("div", { class: "walk-words" });
-  const drawing = svg("svg", { class: "stage stage-tall walk-stage", viewBox: scene.plainView.join(" "), role: "img" });
+  const view = guide.picture ? guide.picture.view : scene.plainView;
+  const drawing = svg("svg", { class: "stage stage-tall walk-stage", viewBox: view.join(" "), role: "img" });
+  drawing.style.setProperty("--ratio", view[2] / view[3]);
   const picture = el("figure", { class: "walk-pic" }, drawing);
   const everything = el("button", { type: "button", class: "quiet walk-all", text: "Show everything", onclick: () => leave(true) });
   const root = el("section", { class: "walk", "aria-label": `${ctx.card.title}, step by step`, hidden: true },
@@ -63,6 +86,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   let last = null;          // the last frame drawn, for the picture's own motion
   let token = 0;            // the newest thing asked for; an older answer is dropped
   let update = null;
+  let guessed = false;      // the practice guess is made: the picture may show how it came out
 
   // ---------- the picture and the calculator ----------
 
@@ -73,12 +97,17 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       const group = svg("g", { class: "stage-root" });
       drawing.append(group);
       const [w, h] = scene.tall;
-      update = scene.build({ svg: drawing, root: group, layout: "tall", w, h, thumb: false, plain: true });
+      update = guide.picture ? guide.picture.build(group) : scene.build({ svg: drawing, root: group, layout: "tall", w, h, thumb: false, plain: true });
     }
-    const frame = { inputs, result, previous: last, thumb: false, moving: false, layout: "tall", sweep: null };
+    const frame = { inputs, result, previous: last, thumb: false, moving: false, layout: "tall", sweep: null, reveal: screen !== "guess" || guessed };
     try {
       update(frame);
-      drawing.setAttribute("aria-label", scene.describe ? scene.describe(frame) : ctx.card.title);
+      // The kit's bars name the full card's hatching, and a browser won't paint from a drawing that is hidden.
+      for (const n of drawing.querySelectorAll('[fill*="#hatch-"], [style*="#hatch-"]')) for (const key of ["fill", "style"]) {
+        const was = n.getAttribute(key);
+        if (was) n.setAttribute(key, was.replace(/#(hatch-(?:fail|hold|off))(?=["')])/g, "#$1walk"));
+      }
+      drawing.setAttribute("aria-label", guide.picture ? guide.picture.describe(inputs) : scene.describe ? scene.describe(frame) : ctx.card.title);
     } catch (error) { console.error(error); }
     last = { ...frame, previous: null };
   }
@@ -112,11 +141,14 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     root.classList.remove("is-busy");
     if (ctx.live.state === "failed") { trouble(ctx.live.error); return null; }
     if (!result) { trouble("The calculator did not answer. Reload the page and try again."); return null; }
-    if (!result.ok) { trouble(result.needs.map((n) => ctx.plain(n)).join(" ")); return null; }
+    if (!result.ok) { trouble(refusal(result, inputs)); return null; }
     draw(inputs, result);
     return result;
   }
+  // The calculator would not run this job: its reason, in the guide's words where the guide has them.
+  const refusal = (result, inputs) => (guide.refused && guide.refused(result.needs, inputs)) || result.needs.map((n) => ctx.plain(n)).join(" ");
   function trouble(text) {
+    root.classList.remove("is-busy");
     busy.textContent = text;
     busy.hidden = false;
     busy.classList.add("is-trouble");
@@ -169,23 +201,31 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const choose = el("div", { class: "walk-pair" });
     const start = clone(api.example);
     const g = guide.guess;
-    const pickOne = async (yes, tapped) => {
+    const passes = (result) => read(start, result).state === "pass";
+    const choices = g.choices || [{ label: g.yes, right: passes }, { label: g.no, right: (result) => !passes(result) }];
+    const text = (v, result) => (typeof v === "function" ? v(result, start) : v);
+    const pickOne = async (choice, tapped) => {
       const result = last && same(last.inputs, start) ? last.result : await work(start);
       if (!result || screen !== "guess") return;
-      const right = (read(start, result).state === "pass") === yes;
+      const right = choice.right(result, start);
+      guessed = true;
+      if (guide.picture) draw(start, result);
       for (const b of choose.children) { b.disabled = true; b.classList.toggle("is-picked", b === tapped); }
-      after.replaceChildren(verdict(start, result, right ? g.right : g.wrong), say(g.why),
+      after.replaceChildren(verdict(start, result, text(right ? g.right : g.wrong, result)), say(text(g.why, result)),
         el("div", { class: "walk-actions" }, button(g.next, () => go("turn"))));
       reveal(after);
     };
-    for (const [text, yes] of [[g.yes, true], [g.no, false]]) {
-      const b = button(text, () => pickOne(yes, b), "walk-choice");
+    for (const choice of choices) {
+      const b = button(choice.label, () => pickOne(choice, b), "walk-choice");
       choose.append(b);
     }
+    if (choices.length > 2) choose.classList.add("is-many");
     words.append(el("p", { class: "walk-kicker", text: "A practice job" }), heading(g.title),
       ...g.say(start).map((t) => say(t)), el("p", { class: "walk-ask", text: g.ask }), choose, busy, after);
     // The card's own job comes with the page, so the picture and the guess work before Python has loaded.
-    if (!last || !same(last.inputs, start)) {
+    guessed = false;
+    if (last && same(last.inputs, start)) draw(start, last.result);
+    else {
       const job = api.job();
       if (job && same(job.inputs, start) && job.result.ok) draw(start, job.result);
       else if (touchedForm()) work(start);
@@ -196,25 +236,27 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const t = guide.turn;
     let inputs = clone(api.example);
     const count = el("output", { class: "walk-count" });
-    const less = el("button", { type: "button", class: "walk-step", "aria-label": `One less ${t.unit}`, text: "−", onclick: () => move(-1) });
-    const more = el("button", { type: "button", class: "walk-step", "aria-label": `One more ${t.unit}`, text: "+", onclick: () => move(1) });
+    const less = el("button", { type: "button", class: "walk-step", "aria-label": t.less || `One less ${t.unit}`, text: "−", onclick: () => move(-1) });
+    const more = el("button", { type: "button", class: "walk-step", "aria-label": t.more || `One more ${t.unit}`, text: "+", onclick: () => move(1) });
     const after = el("div", { class: "walk-after", "aria-live": "polite" });
-    const onward = button(guide.turn.next, () => go(guide.questions[0].id), "quiet");
-    const move = (by) => set(t.set(clone(inputs), Math.min(t.max, Math.max(t.min, t.get(inputs) + by)))).then(() => reveal(after));
+    const onward = button(t.next, () => go(guide.questions[0].id), "quiet");
+    const values = t.values || Array.from({ length: Math.round((t.max - t.min) / (t.by || 1)) + 1 }, (_, i) => t.min + i * (t.by || 1));
+    const at = () => values.findIndex((v) => String(v) === String(t.get(inputs)));
+    const move = (by) => set(t.set(clone(inputs), values[Math.min(values.length - 1, Math.max(0, at() + by))])).then(() => reveal(after));
     async function set(next, note = "") {
       if (!same(next, inputs)) api.touch();
       inputs = next;
       const n = t.get(inputs);
-      count.replaceChildren(el("b", { text: String(n) }), ` ${t.label(n)}`);
-      less.disabled = n <= t.min;
-      more.disabled = n >= t.max;
+      count.replaceChildren(el("b", { text: t.show ? t.show(n, inputs) : n.toLocaleString("en-US") }), ` ${t.label(n, inputs)}`);
+      less.disabled = at() <= 0;
+      more.disabled = at() >= values.length - 1;
       const result = last && same(last.inputs, inputs) ? last.result : await work(inputs);
       if (!result || screen !== "turn") return;
       const { state } = read(inputs, result);
       const over = state === "fail";
-      const fix = over ? t.fix(inputs, result) : null;
+      const fix = over && t.fix ? t.fix(inputs, result) : null;
       after.replaceChildren(verdict(inputs, result, note),
-        ...(over ? t.over(result).map((x) => say(x)) : []),
+        ...((over ? t.over && t.over(result, inputs) : t.under && t.under(result, inputs)) || []).map((x) => say(x)),
         fix ? el("div", { class: "walk-actions" }, button(fix.label, () => { onward.className = "primary walk-btn"; set(fix.inputs, fix.after).then(() => reveal(after)); })) : "");
     }
     words.append(el("p", { class: "walk-kicker", text: "Same practice job" }), heading(t.title), ...t.say(inputs).map((x) => say(x)),
@@ -223,58 +265,94 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     set(inputs);
   }
 
-  function showQuestion(q, i) {
-    const options = q.options(answers);
-    const list = el("div", { class: `walk-options${q.few ? " is-few" : ""}` }, options.map((o) =>
-      el("button", { type: "button", class: `walk-option${o.wide ? " is-wide" : ""}`, "aria-pressed": String(answers[q.id] === o.value), onclick: () => {
-        api.touch();   // from here on a new version of the page asks before it reloads
-        answers[q.id] = o.value;
-        delete answers.said;
-        history.replaceState(entry(q.id), "");   // so Back shows this question with its answer
-        const open = guide.questions.find((x) => !(x.id in answers) || !x.options(answers).some((y) => y.value === answers[x.id]));
-        go(open ? open.id : "result");
-      } }, el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null)));
-    words.append(el("p", { class: "walk-kicker", text: `Your job: question ${i + 1} of ${guide.questions.length}` }), heading(q.title),
+  // An answer given: on to the next question still open, or to the answer.
+  function answer(q, value) {
+    api.touch();   // from here on a new version of the page asks before it reloads
+    answers[q.id] = value;
+    delete answers.said;
+    history.replaceState(entry(q.id), "");   // so Back shows this question with its answer
+    const open = firstOpen(guide, answers);
+    go(open ? open.id : "result");
+  }
+
+  function numbers(q) {
+    const was = isFields(answers[q.id]) ? answers[q.id] : {};
+    const fields = q.fields(given(guide, answers));
+    const wrong = el("p", { class: "walk-wrong", role: "alert", hidden: true, id: "walk-wrong" });
+    const boxes = fields.map((f) => el("input", { type: "text", inputmode: f.whole ? "numeric" : "decimal", autocomplete: "off", enterkeyhint: "next", maxlength: "12",
+      id: `walk-${f.id}`, value: was[f.id] === undefined ? "" : String(was[f.id]), "aria-describedby": "walk-wrong" }));
+    const form = el("form", { class: `walk-fields${q.many ? " is-many" : ""}`, novalidate: true, onsubmit: (event) => {
+      event.preventDefault();
+      const value = {};
+      fields.forEach((f, k) => {
+        const typed = boxes[k].value.trim().replace(/,/g, "");
+        if (typed !== "") value[f.id] = /^-?(\d+\.?\d*|\.\d+)$/.test(typed) ? Number(typed) : NaN;
+      });
+      const problem = wrongWith(q, value, given(guide, answers));
+      wrong.textContent = problem;
+      wrong.hidden = !problem;
+      if (!problem) { answer(q, value); return; }
+      const bad = Math.max(0, fields.findIndex((f) => wrongField(f, value[f.id])));
+      boxes.forEach((b, k) => b.setAttribute("aria-invalid", String(k === bad)));
+      boxes[bad].focus();
+    } }, el("div", { class: "walk-boxes" }, fields.map((f, k) => el("label", { class: "walk-field", for: `walk-${f.id}` },
+      el("b", { text: f.label }), el("span", { class: "walk-box" }, boxes[k], f.unit ? el("span", { text: f.unit }) : null),
+      f.note ? el("span", { class: "walk-field-note", text: f.note }) : null))),
+    wrong, el("div", { class: "walk-actions" }, el("button", { type: "submit", class: "primary walk-btn", text: "Next" }), q.options ? null : backButton()));
+    return form;
+  }
+
+  function showQuestion(q) {
+    const list = asked(guide, answers);
+    const options = q.options ? q.options(given(guide, answers)) : [];
+    const show = q.show || (q.tag === undefined ? null : { say: "On a print it reads like this: ", parts: guide.tag, mark: q.tag });
+    words.append(el("p", { class: "walk-kicker", text: `Your job: question ${list.indexOf(q) + 1} of ${list.length}` }), heading(q.title),
       el("div", { class: "walk-where" }, el("b", { text: "Where to look" }), say(q.where),
-        q.tag === undefined ? null : el("p", { class: "walk-tag" }, el("span", { class: "walk-tag-say", text: "On a print it reads like this: " }),
-          el("span", { class: "walk-tag-line" }, guide.tag.map((part, k) => el(k === q.tag ? "mark" : "span", { text: part }))))),
-      list, el("div", { class: "walk-actions walk-foot" }, backButton()));
+        show ? el("p", { class: "walk-tag" }, el("span", { class: "walk-tag-say", text: show.say }),
+          el("span", { class: "walk-tag-line" }, show.parts.map((part, k) => el(k === show.mark ? "mark" : "span", { text: part })))) : null),
+      q.fields ? numbers(q) : "",
+      options.length ? el("div", { class: `walk-options${q.few || q.fields ? " is-few" : ""}` }, options.map((o) =>
+        el("button", { type: "button", class: `walk-option${o.wide ? " is-wide" : ""}`, "aria-pressed": String(answers[q.id] === o.value), onclick: () => answer(q, o.value) },
+          el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null))) : "",
+      q.fields && !q.options ? "" : el("div", { class: "walk-actions walk-foot" }, backButton()));
   }
 
   async function showResult() {
     const body = el("div", { class: "walk-after", "aria-live": "polite" });
     words.append(el("p", { class: "walk-kicker", text: "Your job" }), heading("Here is your answer"), busy, body);
+    const rows = asked(guide, answers).map((q) => el("li", {}, el("span", { text: q.short }), el("b", {}, unbroken(told(guide, q, answers))),
+      el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) })));
+    const youTold = () => [el("h3", { text: "What you told me" }), el("ul", { class: "walk-told" }, rows)];
+    // No answer to show: the reason is up, and every answer that led there can be changed.
+    // The picture still shows an earlier job, so it goes.
+    const stuck = () => { root.classList.add("no-pic"); body.replaceChildren(...youTold(), el("div", { class: "walk-actions walk-foot" }, backButton())); };
     const mine = ++token;
     let inputs;
     try {
-      inputs = await guide.run(answers, async (trial) => {
+      inputs = await guide.run(given(guide, answers), async (trial) => {
         if (ctx.live.state !== "ready") { busy.textContent = "Starting the calculator. The first time takes a few seconds."; busy.hidden = false; }
         const out = await ctx.live.call(trial);
-        if (out.failed || out.error || !out.result || !out.result.ok) throw new Error(out.error || (out.result && out.result.needs.map((n) => ctx.plain(n)).join(" ")) || "The calculator stopped.");
+        if (out.failed || out.error || !out.result || !out.result.ok) throw new Error(out.error || (out.result && refusal(out.result, trial)) || "The calculator stopped.");
         return out.result;
       });
     } catch (error) {
-      if (mine === token && screen === "result") trouble(error.message);
+      if (mine === token && screen === "result") { trouble(error.message); stuck(); }
       return;
     }
     if (mine !== token || screen !== "result") return;
     kept = clone(inputs);
     const result = await work(inputs);
-    if (!result || screen !== "result") return;
-    const said = guide.outcome(result, answers, inputs);
-    const rows = guide.questions.map((q) => {
-      const o = q.options(answers).find((x) => x.value === answers[q.id]);
-      return el("li", {}, el("span", { text: q.short }), el("b", {}, unbroken(o ? o.told || o.label : "")),
-        el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) }));
-    });
+    if (screen !== "result") return;
+    if (!result) { if (!busy.hidden && busy.classList.contains("is-trouble")) stuck(); return; }
+    const said = guide.outcome(result, given(guide, answers), inputs);
     body.replaceChildren(verdict(inputs, result, said.lead), ...said.todo.map((x) => say(x)),
       ...(said.ask ? [el("p", { class: "walk-ask", text: said.ask.say }), el("div", { class: "walk-pair" }, said.ask.options.map((o) =>
         button(o.label, () => { answers.said = o.value; redo(); }, "walk-choice")))] : []),
       ...(said.next ? [el("div", { class: "walk-actions" }, button(said.next.label, () => { Object.assign(answers, said.next.answers); redo(); }))] : []),
       el("h3", { text: "Still to check" }), el("ul", { class: "walk-more" }, guide.more.map((m) =>
         el("li", {}, `${m.text} `, m.href ? el("a", { href: m.href, text: m.link }) : null))),
-      el("h3", { text: "What you told me" }), el("ul", { class: "walk-told" }, rows),
-      ...guide.counted(answers).map((x) => el("p", { class: "walk-note", text: x })),
+      ...youTold(),
+      ...guide.counted(given(guide, answers), result).map((x) => el("p", { class: "walk-note", text: x })),
       el("div", { class: "walk-actions walk-foot" }, button("See all the work", () => leave(false)),
         button("Do another job", () => { answers = {}; job = Date.now(); go(guide.questions[0].id); }, "quiet")));
   }
@@ -303,7 +381,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     if (id === "guess") showGuess();
     else if (id === "turn") showTurn();
     else if (id === "result") showResult();
-    else showQuestion(guide.questions[q], q);
+    else showQuestion(guide.questions[q]);
     if (ctx.live.state === "failed") trouble(ctx.live.error);
     if (!focus) return;
     window.scrollTo(0, 0);
@@ -325,8 +403,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     // Back to a question of the same job keeps every answer given since; an answer shows the job it was for.
     if (was.job !== job || was.walk === "result") { answers = { ...was.answers }; job = was.job; }
     const id = was.walk;
-    const first = guide.questions.find((q) => !(q.id in answers));
-    const known = id === "guess" || id === "turn" || guide.questions.some((q) => q.id === id) || (id === "result" && !first);
+    const first = firstOpen(guide, answers);
+    const known = id === "guess" || id === "turn" || asked(guide, answers).some((q) => q.id === id) || (id === "result" && !first);
     render(known ? id : first ? first.id : "guess", focus);
   }
   function keep() {

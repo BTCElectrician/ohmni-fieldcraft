@@ -14,7 +14,7 @@ import {
 
 // ---------- reading the tool's answer ----------
 
-const SIZES = ["14", "12", "10", "8", "6", "4"];
+const SIZES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0", "250", "300", "350", "400", "500", "600", "700", "750", "800", "900", "1000"];
 const findStep = (result, test) => (result.steps || []).find((s) => test(String(s.label))) || null;
 const colOf = (text) => ((String(text).match(/(\d+C) column/) || [])[1] || "");
 
@@ -28,8 +28,8 @@ function read(result) {
   const corr = step(result, "Correction for heat");
   const bund = step(result, "Adjustment for bundling");
   const fuseNeed = findStep(result, (l) => l.startsWith("Is a string fuse needed"));
-  const atLugs = findStep(result, (l) => /^#.* at the terminals$/.test(l));
-  const after = findStep(result, (l) => /^#.* after heat and bundling$/.test(l));
+  const atLugs = findStep(result, (l) => /^[#\d].* at the terminals$/.test(l));
+  const after = findStep(result, (l) => /^[#\d].* after heat and bundling$/.test(l));
   const device = String(pick(a, ["overcurrent device"]));
   const wireText = String(pick(a, ["wire"]));
   const cLugs = check(result, "Wire at the terminals");
@@ -66,7 +66,7 @@ function read(result) {
     state: worst(all.map((k) => k.state)) || "none",
   };
 }
-const sizeOf = (r) => r.wireName.split(" ").slice(0, 2).join(" ");   // "#10 Cu"
+const sizeOf = (r) => (r.wireName.match(/^.*? (?:Cu|Al)\b/) || [r.wireName])[0];   // "#10 Cu", "250 kcmil Cu"
 
 // ---------- layout ----------
 
@@ -95,7 +95,7 @@ export default {
   thumbView: T.THUMB.view,
   knobs: [
     { path: "isc_amps", label: "Module short-circuit current (Isc)", short: "Isc", unit: "A", min: 4, max: 20, step: 0.1 },
-    { path: "size", label: "Wire size", short: "Wire", unit: "AWG", options: SIZES },
+    { path: "size", label: "Wire size", short: "Wire", unit: "AWG or kcmil", options: SIZES },
     { path: "ambient_c", label: "Hottest air at the site", short: "Air", unit: "°C", min: 10, max: 55, step: 1 },
     { path: "height_above_roof_in", label: "Pipe above the roof", short: "Height", unit: "in", min: 0, max: 6, step: 0.25 },
     { path: "ccc", label: "Current-carrying wires in the pipe", short: "Wires", unit: "", min: 2, max: 20, step: 1 },

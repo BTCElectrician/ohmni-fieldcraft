@@ -13,10 +13,11 @@ const shown = (text) => num(text, { digits: 2 });
 
 // Combinations a job sees: motors from a few hundred amps locked-rotor up, dry-type and pad transformers from
 // 125 A to 1,200 A on the secondary, impedances from 2.5% to 6.5%. The limit is the job's own number.
-const LRC = ["150", "250", "400", "600", "900", "1200", "1800", "2400"];
-const RATED = ["125", "208", "250", "312", "416", "625", "833", "1200"];
-const Z = ["2.5", "3.5", "4.5", "5", "5.75", "6.5"];
-const LIMIT = ["5", "8", "10", "12", "15", "20"];
+// Each is a range, so the card can hold any number read off a nameplate; a number past an end can be typed.
+const LRC = { min: 50, max: 2400, step: 10 };
+const RATED = { min: 18, max: 1202, step: 1 };
+const Z = { min: 1, max: 8, step: 0.05 };
+const LIMIT = { min: 2, max: 30, step: 0.5 };
 
 const LIGHT = "#ffe7a8";
 let uid = 0;
@@ -134,10 +135,10 @@ export default {
   tall: [TALL.w, TALL.h],
   thumbView: T.THUMB.view,
   knobs: [
-    { path: "locked_rotor_current_a", label: "Motor locked-rotor current", short: "Locked rotor", unit: "A", options: LRC },
-    { path: "transformer_secondary_rated_current_a", label: "Transformer rated secondary current", short: "Rated", unit: "A", options: RATED },
-    { path: "transformer_impedance_percent", label: "Transformer impedance", short: "Impedance", unit: "%Z", options: Z },
-    { path: "limit_percent", label: "The job's own dip limit (not a code number)", short: "Limit", unit: "%", options: LIMIT },
+    { path: "locked_rotor_current_a", label: "Motor locked-rotor current", short: "Locked rotor", unit: "A", ...LRC },
+    { path: "transformer_secondary_rated_current_a", label: "Transformer rated secondary current", short: "Rated", unit: "A", ...RATED },
+    { path: "transformer_impedance_percent", label: "Transformer impedance", short: "Impedance", unit: "%Z", ...Z },
+    { path: "limit_percent", label: "The job's own dip limit (not a code number)", short: "Limit", unit: "%", ...LIMIT },
   ],
   // The dip across every locked-rotor current, everything else as set, banded by the tool's own state against the
   // job's limit. The line is the figure with the motor's current falling: it never reaches 100%.
@@ -311,7 +312,7 @@ export default {
       p.warn.forEach((n, k) => put(n, warn[k] || ""));
       put(p.thumbDip, `${shown(r.falling)}%`);
 
-      const top = Number(LRC[LRC.length - 1]);
+      const top = LRC.max;
       const half = 3 + (tall ? 20 : 26) * Math.min(1, Number(r.lrc) / top);
       const x0 = X.x + X.w, yb = L.busY, y2 = M.y - M.r;
       attr(p.band, { d: `M${x0},${yb - half} L${M.x + half},${yb - half} L${M.x + half},${y2} L${M.x - half},${y2} L${M.x - half},${yb + half} L${x0},${yb + half} Z` });

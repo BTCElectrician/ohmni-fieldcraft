@@ -9,7 +9,7 @@ import {
   verdict, dimension, STATE_WORDS,
 } from "../kit/stage.js";
 
-const RATINGS = [400, 600, 800, 1000, 1200, 1600];
+const RATINGS = [100, 125, 150, 200, 225, 400, 600, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000];
 
 // ---------- reading the tool's answer ----------
 
@@ -164,7 +164,7 @@ export default {
     { path: "new_load_continuous", label: "New load runs 3 hours or more", short: "Continuous", options: ["yes", "no"] },
     { path: "rating_amps", label: "Service rating", short: "Rating", unit: "A", options: RATINGS },
     { path: "demand_interval_minutes", label: "Demand interval on the bills", short: "Interval", unit: "min", options: [15, 30, 60] },
-    { path: "power_factor", label: "Power factor on the bills", short: "PF", unit: "", min: 0.7, max: 1, step: 0.01 },
+    { path: "power_factor", label: "Power factor on the bills", short: "PF", unit: "", min: 0.5, max: 1, step: 0.01 },
   ],
   sweep: {
     path: "new_load_amps", label: "New load", unit: "A", min: 1, max: 400, step: 1,
@@ -375,15 +375,15 @@ export default {
       }
       // Lift the peak's words clear of the neighbouring bars' own figures.
       let clearTop = y(d.raise ? raised : pv) - 8;
-      for (let k = Math.max(0, d.peakAt - 2); k <= Math.min(n - 1, d.peakAt + 2); k++) if (k !== d.peakAt) clearTop = Math.min(clearTop, figAt(d.months[k], k) - F.bar - 4);
+      const at = Math.max(B.x + 40, Math.min(B.x + B.w - 40, px));
+      for (let k = 0; k < n; k++) if (k !== d.peakAt && Math.abs(B.x + slot * k + slot / 2 - at) < 110 + slot / 2) clearTop = Math.min(clearTop, figAt(d.months[k], k) - F.bar - 4);
       const labelTop = clearOfGrid(clearTop, F.fine);
-      const ax = Math.max(B.x + 40, Math.min(B.x + B.w - 40, px));
       if (p.peakWords) {
-        attr(p.peakWords, { x: ax, y: d.raise ? clearOfGrid(labelTop - 18, F.val) : clearOfGrid(labelTop, F.val) });
+        attr(p.peakWords, { x: at, y: d.raise ? clearOfGrid(labelTop - 18, F.val) : clearOfGrid(labelTop, F.val) });
         setLabel(p.peakWords, `${d.peakText}, month ${d.peakAt + 1}`, 220);
       }
       if (p.raiseWords) {
-        attr(p.raiseWords, { x: ax, y: labelTop });
+        attr(p.raiseWords, { x: at, y: labelTop });
         setLabel(p.raiseWords, d.raise ? (tall ? `taken as ${d.raise.text}: this pack's raise` : `taken as ${d.raise.text} (${d.raise.how}): this pack's raise, not code`) : "", tall ? 400 : 330);
       }
       void frame;

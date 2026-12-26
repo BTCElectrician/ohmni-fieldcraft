@@ -1816,6 +1816,16 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                      "ipf": ipf, "kw": w[1], "kva": kva}
         else:
             scale = {"state": "hole"}
+    elif clamps and clamp_ref > amps(peak_raw * (1.0 + raise_pct / 100.0)) + 1e-9:
+        # Bills carry no times, so clamps cannot be matched to one. They still cannot read over the year's own peak
+        # by much: the bills or the clamps are off, or the load is new since the bills.
+        rec_at = amps(peak_raw * (1.0 + raise_pct / 100.0))
+        off = (clamp_ref - rec_at) / rec_at * 100.0
+        r.step("Clamps against the bills", "the average of the clamps against the highest month's demand in amps. "
+               f"Over {fmt(SCALE_PCT)} percent more is a doubt; under that, the total is worked again at the clamps",
+               f"{_a(clamp_ref)} A against {_a(rec_at)} A", f"{edge_pct(off, (SCALE_PCT,), 1)}% more")
+        scale = {"state": "over" if off > SCALE_PCT + 1e-9 else "utility", "rec": rec_at, "clamp": clamp_ref,
+                 "off": off, "high": False, "ipf": None}
 
     # ---- the highest phase
     r.use_table("load_study_phase_allowance")
@@ -1954,7 +1964,7 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
         if value > (0 if given_units in ("kwh", "kvah") else peak_raw):
             unplaced_peak = (f"reading {row} has {fmt(value, 3)} {_SHOW[given_units]} without a readable timestamp. "
                              "The total uses only timed readings. Get the corrected timestamp and rerun the study")
-    withhold_room = bool(unplaced_peak or d["short_days"]) or scale["state"] in ("off", "hole")
+    withhold_room = bool(unplaced_peak or d["short_days"]) or scale["state"] in ("off", "hole", "over")
     fits = total <= limit + 1e-9
 
     def total_with(allow_x, raise_x, pf_x):
@@ -2149,6 +2159,21 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                            f"and {action}"
                            + (", or give the power factor off the bill" if scale["ipf"] is not None else ""),
                            f"fits only if the {instrument} reads right: {_a(t_gap)} A at the clamps' scale"))
+    elif d["monthly"] and scale.get("clamp"):
+        t_gap = (amps(peak_raw * (1.0 + raise_pct / 100.0)) * (1.0 + allow_pct / 100.0) * scale["clamp"] / scale["rec"]
+                 + amps(gen_raw) * (1.0 + allow_pct / 100.0) + (lnr or 0.0)) * MULT + new_a
+        new_step("Total at the clamps' scale", "the bills' peak raised to what the clamps read, everything else as it "
+                 "was", "", f"{_a(t_gap)} A")
+        there = f"At the clamps the total is {_a(t_gap)} A, {'over' if t_gap > limit + 1e-9 else 'under'} the limit"
+        if scale["state"] == "over":
+            doubts.append((f"the clamps read {_a(scale['clamp'])} A and the highest month on the bills comes to "
+                           f"{_a(scale['rec'])} A, so the clamps read more than the year ever did. {there}. Check the "
+                           "bills for a meter multiplier, the power factor and load added since, then clamp again",
+                           "the clamps read more than the year's bills. Check the multiplier and clamp again"))
+        elif fits and t_gap > limit + 1e-9:
+            doubts.append((f"fits only on the bills: the clamps read {_a(scale['clamp'])} A, over the highest month's "
+                           f"{_a(scale['rec'])} A. {there}. Check the bills for a meter multiplier and load added "
+                           "since, then clamp again", f"fits only on the bills: {_a(t_gap)} A at the clamps"))
     elif scale["state"] == "off" and source == "utility":
         doubts.append((f"the utility interval gives {_a(scale['rec'])} A at the clamp time and the clamps read "
                        f"{_a(scale['clamp'])} A. Verify the utility multiplier, time alignment, power factor and "
@@ -2331,9 +2356,11 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
     scale_name = {"utility": "The scale: a utility revenue meter, taken as right",
                   "none": "The scale: a recorder with no clamp readings",
                   "ok": "The scale: checked against the clamps", "off": "The scale: off from the clamps",
+                  "over": "The scale: clamps read more than the year's bills",
                   "hole": "The scale: clamps read inside a hole"}[scale["state"]]
     add(scale_name, "pass" if scale["state"] in ("utility", "ok") else "marginal",
         ("Within the line." if scale["state"] == "ok" else "Taken as right." if scale["state"] == "utility" else
+         "MARGINAL. Check the bills for a meter multiplier, then clamp again." if scale["state"] == "over" else
          "MARGINAL. Reconcile the utility multiplier and timed clamps." if source == "utility" else
          "MARGINAL. Clamp the phases while it records, and note the time."))
     if not d["monthly"]:
@@ -2389,6 +2416,8 @@ def load_study(inputs: dict, *, meter_csv: MeterCsvCapture | None = None) -> Res
                                                         else "")
     r.answer["scale"] = {"utility": "a utility revenue meter, taken as right",
                          "none": "not checked: a recorder with no clamp readings",
+                         "over": f"in doubt: {_a(scale.get('clamp', 0))} A on the clamps, and the bills never went "
+                                 f"over {_a(scale.get('rec', 0))} A",
                          "hole": "not checked: the clamps were read inside a hole"}.get(
         scale["state"], f"{'checked' if scale['state'] == 'ok' else 'off'} against the clamps at "
                         f"{inputs.get('clamp_time')}: {_a(scale.get('rec', 0))} A recorded, "

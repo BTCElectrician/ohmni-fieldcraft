@@ -998,7 +998,14 @@ export function mount(ctx, scene, { linked = null } = {}) {
 
   // ----- size: tall picture on a phone, wide elsewhere -----
   const fitLayout = () => build(picture.clientWidth || drawing.clientWidth || 1000);
-  if (globalThis.ResizeObserver) new ResizeObserver(() => { fitLayout(); drawStrip(); fitSpare(); tickFitters.forEach((f) => f()); }).observe(root);
+  // A card behind its walk-through has no width, so its words could not be measured: they are, once it shows.
+  let unseen = !root.clientWidth;
+  if (globalThis.ResizeObserver) new ResizeObserver(() => {
+    fitLayout();
+    if (unseen && root.clientWidth && last) { refit(drawing); draw(last.inputs, last.result, { fresh: true }); }
+    unseen = !root.clientWidth;
+    drawStrip(); fitSpare(); tickFitters.forEach((f) => f());
+  }).observe(root);
   fitLayout();
   syncKnobs(begin);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tickFitters.forEach((f) => f()); refit(drawing); if (last) draw(last.inputs, last.result, { fresh: true }); drawStrip(); });
@@ -1028,7 +1035,8 @@ export function mount(ctx, scene, { linked = null } = {}) {
   const sweepKey = (inputs) => {
     if (!sweep || sweepAdrift) return null;
     const copy = clone(inputs);
-    knobSet(sweep, copy, sweep.min);
+    // A job with no such row (a drive in place of the card's motor, say) has nothing for the strip to follow.
+    try { knobSet(sweep, copy, sweep.min); } catch { return null; }
     return JSON.stringify(copy);
   };
 
@@ -1048,6 +1056,7 @@ export function mount(ctx, scene, { linked = null } = {}) {
     if (!sweep || ctx.live.state !== "ready") return;
     if (sweepAdrift) { markSweep(); return; }
     const key = sweepKey(inputs);
+    if (key === null) { markSweep(); return; }
     if (key === run.key) { clearTimeout(sweepTimer); run.stale = false; drawStrip(); return; }
     markSweep();
     sweepTimer = setTimeout(() => startSweep(clone(inputs), key), 220);

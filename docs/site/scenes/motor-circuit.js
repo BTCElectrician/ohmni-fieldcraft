@@ -226,8 +226,8 @@ export default {
   thumbView: T.THUMB.view,
   knobs: [
     { path: "nameplate_fla", label: "Nameplate amps", short: "Nameplate", unit: "A", min: 21, max: 40, step: 0.1 },
-    { path: "volts", label: "Voltage, line to line", short: "Volts", unit: "V", options: [200, 208, 230] },
-    { path: "service_factor", label: "Service factor on the plate", short: "SF", unit: "", options: [1, 1.15] },
+    { path: "volts", label: "Voltage, line to line", short: "Volts", unit: "V", options: [200, 208, 230, 460, 575] },
+    { path: "service_factor", label: "Service factor on the plate", short: "SF", unit: "", options: [1, 1.15, 1.25] },
     { path: "low_speed_or_high_torque", label: "Slow (under 1,200 rpm) or high torque", short: "Slow", unit: "", options: ["no", "yes"] },
   ],
 

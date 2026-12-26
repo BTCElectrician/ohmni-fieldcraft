@@ -134,7 +134,7 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 panel, a pull, a motor, a bend or a load. Tell the agent what you know and
 ask it to show you the numbers it used. Want to learn the math yourself?
 Start with the [spell book's lessons](tools/README.md#the-spell-book), and for EV chargers, solar and batteries, the [new technology chapter](tools/new-technology.md).
-On your phone, the [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) runs the spell book cards in your browser.
+On your phone, the [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) runs the spell book cards in your browser. New to a card? It walks you through one step at a time.
 
 - **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
   gives **208.33 A** at 240 V single phase with a power factor of 0.8.

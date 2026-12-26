@@ -103,7 +103,7 @@ function read(frame) {
   out.wires = single ? ["a", "b"] : ["a", "b", "c"];
   out.sys = single ? (v === 240 || v === 208 ? "240" : "plain") : v === 480 ? "480" : v === 208 ? "208" : "plain";
   out.big = (which, short) => {
-    const dev = (which === "managed" ? out.mg : out.no).feeder;
+    const dev = ((which === "managed" ? out.mg : out.no) || {}).feeder;
     if (!dev) return [];
     const tag = `on the ${dev.device} feeder, ${which === "managed" ? "managed" : "no management"}`;
     const list = [];
@@ -287,7 +287,7 @@ export default {
   thumbView: T.THUMB.view,
   knobs: [
     { path: "management.setpoint_amps", label: "Energy management setpoint", short: "Setpoint", unit: "A", min: 100, max: 1100, step: 10 },
-    { path: "charging_window_hours", label: "Hours parked on the chargers", short: "Hours", unit: "h", min: 2, max: 14, step: 0.25 },
+    { path: "charging_window_hours", label: "Hours parked on the chargers", short: "Hours", unit: "h", min: 1, max: 24, step: 0.25 },
     { path: "energy_needed_kwh", label: "Energy the fleet needs each night", short: "Energy", unit: "kWh", min: 500, max: 8000, step: 50 },
     { path: "charger_groups.0.count", label: "DC fast chargers", short: "DC fast", unit: "", min: 1, max: 8, step: 1 },
   ],
@@ -537,8 +537,8 @@ export default {
           let fxAt = fx - 8, anchor = "end";
           if (fx - 8 - wW(fullText) < T.x0 - 60 || (fx - 8 > leaveL - 12 && fx - 8 - wW(fullText) < leaveR + 12)) { fxAt = fx + 8; anchor = "start"; }
           const l0 = anchor === "end" ? fxAt - wW(fullText) : fxAt, l1 = anchor === "end" ? fxAt : fxAt + wW(fullText);
-          const clash = l0 < leaveR + 12 && l1 > leaveL - 12;
-          // On a clash, a row higher, clear of the leave line's top.
+          const clash = (l0 < leaveR + 12 && l1 > leaveL - 12) || l1 > T.x1;
+          // On a clash, or past the scale's end, a row higher, clear of the leave line's top.
           attr(fullWords, { x: clash ? fx - 8 : fxAt, y: clash ? T.y - 36 : T.y - 12, "text-anchor": clash ? "end" : anchor });
           setLabel(fullWords, fullText);
         }

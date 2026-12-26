@@ -120,7 +120,7 @@ export default {
   thumbView: T.THUMB.view,
   knobs: [
     { path: "modules_in_series", label: "Modules in series", short: "Modules", unit: "", min: KNOB_MIN, max: KNOB_MAX, step: 1 },
-    { path: "coldest.ambient_c", label: "Coldest morning at the site", short: "Coldest", unit: "°C", min: -40, max: 20, step: 1 },
+    { path: "coldest.ambient_c", label: "Coldest morning at the site", short: "Coldest", unit: "°C", min: -46, max: 20, step: 1 },
     { path: "hottest.ambient_c", label: "Hottest afternoon at the site", short: "Hottest", unit: "°C", min: 20, max: 50, step: 1 },
     { path: "mppt_min_volts", label: "Inverter's MPPT low end", short: "MPPT low", unit: "V", min: 100, max: 450, step: 5 },
   ],

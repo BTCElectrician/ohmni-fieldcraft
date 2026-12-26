@@ -1,0 +1,3 @@
+[
+  { "why": "four 3/0 and a ground in 2 inch EMT", "answers": { "pipe": "EMT", "size": "2", "wire": "3/0", "jacket": "THHN", "count": 4, "ground": "6" }, "state": "pass", "good": true, "says": ["2 inch EMT takes these wires."] }
+]

@@ -9,18 +9,12 @@ import { article, svg, group, clear, pick, label, setLabel, attr, num, tweenValu
 const PATH = "alternatives.0.boundaries.0";
 // Motors by horsepower with their full-load current: Table 430.250's 460 V column, the one a 480 V feeder reads,
 // as the calculator pack keys it (tables.TABLES["motor_flc_3ph"]; tests/test_site.py keeps the two the same).
-const HP_460V = [["5", "7.6"], ["7.5", "11"], ["10", "14"], ["15", "21"], ["20", "27"], ["25", "34"], ["30", "40"],
-  ["40", "52"], ["50", "65"], ["60", "77"]];
+const HP_460V = [["1", "2.1"], ["1.5", "3"], ["2", "3.4"], ["3", "4.8"], ["5", "7.6"], ["7.5", "11"], ["10", "14"], ["15", "21"], ["20", "27"],
+  ["25", "34"], ["30", "40"], ["40", "52"], ["50", "65"], ["60", "77"], ["75", "96"], ["100", "124"]];
 const byHp = (from, to) => HP_460V.filter(([hp]) => Number(hp) >= from && Number(hp) <= to)
   .map(([hp, a]) => ({ value: a, label: `${hp} hp, ${a} A` }));
-const NEW_A = byHp(5, 60);
-const OLD_A = byHp(10, 30);
-// Demand figures as options with their labels, so a five- or six-digit VA figure reads with its commas.
-const vaOptions = (list) => list.map((v) => ({ value: v, label: num(v) }));
-// Today's demand stays under the practice job's 180,000 VA connected load.
-const DEMAND = vaOptions(["90000", "100000", "110000", "120000", "130000", "140000", "150000"]);
-const CEILING = vaOptions(["130000", "140000", "150000", "160000", "170000", "180000", "200000"]);
-
+const NEW_A = byHp(1, 100);
+const OLD_A = byHp(1, 100);
 // Display only: the figure the tool gave, with thousands marks and at most two decimals, as the answer list
 // under the picture shows it.
 const va = (text) => num(text, { digits: 2 });
@@ -163,8 +157,8 @@ export default {
   knobs: [
     { path: `${PATH}.motor_group.added_rating_current_a.0`, label: "New motor, horsepower and table current", short: "New motor", options: NEW_A },
     { path: `${PATH}.motor_group.existing_rating_current_a.0`, label: "Larger existing motor", short: "Old motor", options: OLD_A },
-    { path: `${PATH}.baseline_demand_va`, label: "Feeder demand today", short: "Demand", unit: "VA", options: DEMAND },
-    { path: `${PATH}.capacity_limit_va`, label: "Demand ceiling, from the engineer", short: "Ceiling", unit: "VA", options: CEILING },
+    { path: `${PATH}.baseline_demand_va`, label: "Feeder demand today", short: "Demand", unit: "VA", min: 10000, max: 300000, step: 1000 },
+    { path: `${PATH}.capacity_limit_va`, label: "Demand ceiling, from the engineer", short: "Ceiling", unit: "VA", min: 10000, max: 300000, step: 1000 },
   ],
 
   // The foreman's real question: the largest new motor this feeder takes, everything else as set.
@@ -197,9 +191,9 @@ export default {
 
   caption(frame) {
     const r = read(frame);
-    return "Motor group: every motor's full-load current (Table 430.250, 460 V column) plus one 25% on the biggest, worked before and after; the change is the difference. " +
+    return "Motor group: every motor's full-load current (Table 430.250) plus one 25% on the biggest, worked before and after; the change is the difference. " +
       (r.addConnected === null ? "The demand change is worked from the group's current. "
-        : `Connected load rises only ${va(r.addConnected)} VA; the demand change is worked from the group's current. `) +
+        : `The connected load typed for the new motor is ${va(r.addConnected)} VA; the demand change is worked from the group's current. `) +
       "The bars share one amp scale and the demand bar one VA scale; the motor drawings are not to scale. " +
       "The ceiling is the permissible demand the engineer established, not the breaker or bus rating. A study, not an approval.";
   },

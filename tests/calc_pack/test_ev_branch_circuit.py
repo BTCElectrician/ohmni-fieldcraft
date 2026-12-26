@@ -139,3 +139,9 @@ def test_a_breaker_already_there_is_checked_not_used_to_set_the_answer():
     assert r.answer["wire"] == "#6 copper at 75C"
     assert r.answer["equipment ground"] == "#10 copper"
     assert any("100 A breaker" in w and "#3 copper" in w and "#8 copper" in w for w in r.warnings)
+
+
+def test_a_wire_the_table_does_not_have_is_refused_in_plain_words():
+    # Aluminum starts at #12 in the ampacity table.
+    with pytest.raises(ValueError, match="no aluminum #14"):
+        run(wire_size="14", material="al")

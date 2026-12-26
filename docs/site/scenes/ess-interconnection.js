@@ -41,6 +41,8 @@ const STYLE = `
 
 // ---------- reading the tool's answer ----------
 
+const MAINS = [60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000];
+const BUSES = [100, 125, 200, 225, 400, 600, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000];
 const KIND_WORD = { solar: "solar", battery: "battery", hybrid: "hybrid" };
 
 function optionState(text) {
@@ -218,8 +220,8 @@ export default {
   knobs: [
     { path: "sources.1.output_amps", label: "Battery inverter output", short: "Battery", unit: "A", min: 10, max: 150, step: 1 },
     { path: "sources.0.count", label: "Solar inverters", short: "Solar", unit: "", min: 1, max: 6, step: 1 },
-    { path: "main_amps", label: "Main breaker", short: "Main", unit: "A", options: [600, 700, 800] },
-    { path: "busbar_amps", label: "Bus rating", short: "Bus", unit: "A", options: [600, 800, 1000, 1200] },
+    { path: "main_amps", label: "Main breaker", short: "Main", unit: "A", options: MAINS },
+    { path: "busbar_amps", label: "Bus rating", short: "Bus", unit: "A", options: BUSES },
     { path: "sources_at_opposite_end", label: "Source breakers at the far end", short: "Far end", unit: "", options: ["yes", "no"] },
   ],
   sweep: {

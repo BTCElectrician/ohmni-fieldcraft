@@ -7,7 +7,7 @@
 // ev-branch-circuit tool's own answer and steps.
 
 import {
-  svg, group, clear, pick, maybe, numberIn, step, worst, num, label, setLabel, attr, tween, system, conductors,
+  svg, group, clear, pick, maybe, numberIn, step, check, worst, num, label, setLabel, attr, tween, system, conductors,
   raceway, dimension, stateShape, equipment, STATE_WORDS,
 } from "../kit/stage.js";
 
@@ -65,7 +65,9 @@ function read(result) {
   const brk = step(result, "Smallest breaker");
   const wire = step(result, "Smallest wire");
   const gnd = step(result, "Equipment ground");
-  const gfci = step(result, "GFCI");
+  // With gfci_provided given, a receptacle's GFCI is a check with the user's own answer in it, not a step.
+  const said = check(result, "GFCI for personnel");
+  const gfci = said ? { result: `required: ${String(said.detail).replace(/\. .*$|\.$/, "")}`, substitution: "receptacle" } : step(result, "GFCI");
   const disc = step(result, "Disconnect");
   // "#6 copper carries 65 A at 75C", "2 sets of 400 kcmil copper carries 670 A at 75C" in the tool's own working.
   const carries = String(wire.substitution).match(/((?:\d+ sets of )?#?[\w/]+(?: kcmil)? \w+) carries (\d[\d,]*(?:\.\d+)?) A at (\d+ ?C)/);

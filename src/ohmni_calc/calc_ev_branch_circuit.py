@@ -96,6 +96,9 @@ def ev_branch_circuit(inputs: dict) -> Result:
     if wire is not None and str(wire) not in tables.SIZES:
         raise ValueError(f"Input 'wire_size' is {wire!r}, not a size in this pack's tables. Give it like 6, 4, 1/0, "
                          "or 500.")
+    if wire is not None and str(wire) not in tables.TABLES["ampacity_" + material]["values"]:
+        raise ValueError(f"There is no {'aluminum' if material == 'al' else 'copper'} #{wire} in the "
+                         "ampacity table. Aluminum starts at #12. Ask what the jacket says: the size and CU or AL.")
     wire_sets = int(need(inputs, "wire_sets", int, minimum=1, maximum=12)) if ev._given(inputs, "wire_sets") else 1
     largest, allowed = ev.largest_wire(inputs)
     if ev._given(inputs, "wire_sets") and wire is None:

@@ -87,6 +87,7 @@ A recorder reads whatever its CT ratio tells it to. Set to half, or with one CT 
   - With a `power_factor` given, or readings in kVA or amps, the check is within 15 percent both ways. When kW readings with a given power factor read high, the reason says the power factor given may be lower than the building's.
 - **A recorder with no clamp readings.** The fit is MARGINAL: the recorder's scale was never checked. The reason says how to clear it: clamp the phases while it records and note the time.
 - **Utility data.** A revenue meter needs no clamps. Apply the same scale check to timed clamps when supplied. A discrepancy requires checking the meter multiplier, time alignment, power factor and clamps.
+- **Monthly bills with clamps.** Bills carry no times, so the clamps are compared with the highest month in amps. At or under it, nothing is added. More than 15 percent over it, the fit is MARGINAL and the largest new load is withheld: the clamps read more than the year ever did, so the bills, the multiplier or the clamps are off, or load was added since. The reason gives the total worked again at the clamps. Over it by 15 percent or less, a job that fits on the bills and not when worked again at the clamps is MARGINAL with both numbers.
 
 ## All there
 

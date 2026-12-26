@@ -11,10 +11,10 @@ import {
 } from "../kit/stage.js";
 
 const PHASES = ["A", "B", "C"];
-const SIZES = ["1", "1/0", "2/0", "3/0", "4/0"];
-const NEUTRALS = ["4", "3", "2", "1", "1/0", "2/0", "3/0"];
-const MAINS = ["100", "110", "125", "150", "175", "200"];
-const GEAR = ["100", "125", "150", "175", "200", "225"];
+const SIZES = ["8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0"];
+const NEUTRALS = SIZES;
+const MAINS = ["60", "70", "80", "90", "100", "110", "125", "150", "175", "200"];
+const GEAR = ["60", "100", "125", "150", "175", "200", "225", "400"];
 
 // The electric heat: the three equal EH-1 banks, line to line, A-B, B-C and C-A. One knob moves all three
 // together, the way a mechanical change moves them; the tool gets each bank's VA as the decimal string it wants.

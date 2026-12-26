@@ -9,7 +9,7 @@
 
 import { article, svg, group, clear, pick, maybe, numberIn, worst, num, label, setLabel, stateShape, STATE_WORDS, reducedMotion } from "../kit/stage.js";
 
-const SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2"];
+const SIZES = ["1/2", "3/4", "1", "1-1/4", "1-1/2", "2", "2-1/2", "3", "3-1/2", "4"];
 const DEG = Math.PI / 180;
 
 // ---------- reading the tool's answer ----------

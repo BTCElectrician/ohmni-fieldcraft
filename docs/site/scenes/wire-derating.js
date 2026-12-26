@@ -9,12 +9,13 @@ import {
   dimension, stateShape, STATE_WORDS,
 } from "../kit/stage.js";
 
-const SIZES = ["12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0"];
+const SIZES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0",
+  "250", "300", "350", "400", "500", "600", "700", "750", "800", "900", "1000"];
 
 // ---------- reading the tool's answer ----------
 
 const degrees = (col) => String(col || "").replace(/^(\d+)\s*C\b.*$/, "$1 °C");
-const sizeWords = (size) => (String(size).includes("/") ? String(size) : `#${size}`);
+const sizeWords = (size) => (Number(size) >= 250 ? `${size} kcmil` : String(size).includes("/") ? String(size) : `#${size}`);
 const metalWords = (m) => (/^al/i.test(String(m)) ? "Al" : "Cu");
 
 // "80 A against 84.0 A" as the check wrote it; the last such pair, after any MARGINAL question.
@@ -139,7 +140,7 @@ export default {
   thumbView: T.THUMB.view,
   tall: [TALL.w, TALL.h],
   knobs: [
-    { path: "size", label: "Wire size", short: "Size", unit: "AWG", options: SIZES },
+    { path: "size", label: "Wire size", short: "Size", unit: "AWG or kcmil", options: SIZES },
     { path: "ambient_c", label: "Hottest air on the run", short: "Heat", unit: "°C", min: 10, max: 80, step: 1 },
     { path: "ccc", label: "Current-carrying wires in the pipe", short: "Wires", unit: "", min: 1, max: 30, step: 1 },
     { path: "terminals_marked_75c", label: "Breaker and gear marked 75 °C", short: "Lugs", unit: "", options: ["yes", "no"] },

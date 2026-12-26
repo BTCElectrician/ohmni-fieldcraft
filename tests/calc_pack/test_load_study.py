@@ -201,6 +201,27 @@ class HandCases(unittest.TestCase):
         self.assertEqual(r.answer["total against the limit"], "736.9 A against the 760 A conductor ampacity (97%)")
         self.assertEqual(r.answer["scale"], "a utility revenue meter, taken as right")
 
+    def test_clamps_over_the_years_bills_leave_the_answer_open(self):
+        # 380 kW at 0.92 on 480 V is 496.8 A, the year's peak. Clamps averaging 455 A sit under it: nothing added.
+        # 900 A is 81 percent over it: the bills or the clamps are off, and no pass stands on that.
+        # 530 A is 7 percent over it: (496.8 x 530 / 496.8) x 1.25 + 125 = 787.5 A fits 800. 550 A: 812.5 A does not.
+        months = [252, 248, 266, 291, 334, 362, 380, 376, 341, 297, 262, 255]
+
+        def at(amps):
+            return run(ex(**dict(UTIL, readings=None, timestamps=None, clamp_time=None, monthly_demands=months,
+                                 demand_interval_minutes=15, units="kW", power_factor=0.92, rating_amps=800,
+                                 conductor_ampacity_amps=None, new_load_amps=100, phase_amps=[amps] * 3)))
+        self.assertEqual({c.state for c in at(455).checks}, {"pass"})
+        far = at(900)
+        self.assertTrue(far.answer["answer"].startswith("MARGINAL: the clamps read 900.0 A"))
+        self.assertIn("At the clamps the total is 1,250.0 A, over the limit", far.answer["answer"])   # 900 x 1.25 + 125
+        self.assertTrue(far.answer["scale"].startswith("in doubt: 900.0 A on the clamps"))
+        self.assertTrue(far.existing_side["room_withheld"])
+        near = at(530)
+        self.assertEqual({c.state for c in near.checks}, {"pass"})
+        self.assertEqual(step(near, "Total at the clamps' scale").result, "787.5 A")
+        self.assertTrue(at(550).answer["answer"].startswith("MARGINAL: fits only on the bills: the clamps read 550.0"))
+
     def test_case_05_clamps_at_two_in_the_morning(self):
         # At 02:00 on July 16 the reading is 134.4 kW = 190.19 A. Clamps 180, 190, 200 average 190: checked. 190 is
         # 43 percent of the 445.04 A peak, under 60, so the 10 percent stands: 736.9 A.
@@ -1222,7 +1243,7 @@ class OutsideReviewAstra(unittest.TestCase):
         r = run(astra_bills(80 * Q, "kW", 175, 15, power_factor=0.8))
         self.assertNotIn("Give the power factor", r.answer["answer"])
         # A measured job clears at the heavy end: kVA readings, clamps that set the phases. Clean.
-        r = run(astra_bills(80 * Q, "kVA", 175, 15, phase_amps=[100, 100, 100]))
+        r = run(astra_bills(80 * Q, "kVA", 175, 15, phase_amps=[80, 80, 80]))
         self.assertEqual(r.answer["answer"], "fits")
         self.assertFalse(has_step(r, "Total at the heavy end"))
 
@@ -1310,14 +1331,14 @@ class AstraConfirmingRead(unittest.TestCase):
         self.assertEqual(r.answer["answer"], "does not fit")
 
     def test_r2_coarse_data_goes_to_four_times_and_clamps_do_not_clear_it(self):
-        # 87.5 A hourly, clamps 200, 200, 200 settle the phases at 0 percent. 87.5 x 1.15 x 1.25 + 12.5 = 138.3 A at
+        # 87.5 A hourly, clamps 85, 85, 85 settle the phases at 0 percent. 87.5 x 1.15 x 1.25 + 12.5 = 138.3 A at
         # the figure. The 15 minute peak can be 4 times the hourly: 87.5 x 4 x 1.25 + 12.5 = 450.0 A, over.
-        r = run(astra_bills(87.5 * Q, "kVA", 200, 60, new_load_amps=10, phase_amps=[200] * 3))
+        r = run(astra_bills(87.5 * Q, "kVA", 200, 60, new_load_amps=10, phase_amps=[85] * 3))
         self.assertEqual(r.answer["total against the limit"], "138.3 A against the 200 A service rating (69%)")
         fits_at_figures(self, r, "450.0 A")
         self.assertTrue(r.answer["answer"].startswith("MARGINAL: Get the utility's 15 minute interval data"))
         # Bills on a 15 minute demand need no raise: 87.5 x 1.25 + 12.5 = 121.9 A, clean.
-        r = run(astra_bills(87.5 * Q, "kVA", 200, 15, new_load_amps=10, phase_amps=[200] * 3))
+        r = run(astra_bills(87.5 * Q, "kVA", 200, 15, new_load_amps=10, phase_amps=[85] * 3))
         self.assertEqual(r.answer["answer"], "fits")
         self.assertEqual(r.answer["total against the limit"], "121.9 A against the 200 A service rating (61%)")
 

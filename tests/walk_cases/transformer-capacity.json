@@ -1,0 +1,10 @@
+[
+  {"why": "the practice load on 480 to 208: 63.05 kVA by hand, next size 75", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 175}, "spare": "0", "special": "none"}, "state": "none", "good": false, "says": ["price is 75 kVA", "63.05 kVA", "not an approval"]},
+  {"why": "25 percent to grow takes the same load to 78.81 kVA and the next size up", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 175}, "spare": "0.25", "special": "none"}, "state": "none", "good": false, "says": ["price is 112.5 kVA", "78.81"], "never": ["63.05"]},
+  {"why": "single-phase, 100 A at 240 V is 24 kVA, so 25", "answers": {"phase": 1, "volts": "480-240", "amps": {"amps": 100}, "spare": "0", "special": "none"}, "state": "none", "good": false, "says": ["price is 25 kVA", "24 kVA", "The 15 is too small"]},
+  {"why": "LED lights and computers are never sized from the load alone", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 175}, "spare": "0", "special": "nonlinear_load"}, "state": "hold", "good": false, "says": ["engineer has to pick", "K-rated", "at least 63.05"]},
+  {"why": "uneven legs have no single load", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 175}, "spare": "0", "special": "unbalanced_load"}, "state": "hold", "good": false, "says": ["One amp number"], "never": ["kVA is", "63.05"]},
+  {"why": "not sure what is on it", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 175}, "spare": "0", "special": "unsure"}, "state": "hold", "good": false, "says": ["Find out what"]},
+  {"why": "1,400 A at 480 V is 1,163.94 kVA, past the end of the list", "answers": {"phase": 3, "volts": "208-480", "amps": {"amps": 1400}, "spare": "0", "special": "none"}, "state": "hold", "good": false, "says": ["bigger than this list", "1,163.94"]},
+  {"why": "the smallest load there is", "answers": {"phase": 3, "volts": "480-208", "amps": {"amps": 1}, "spare": "0", "special": "none"}, "state": "none", "good": false, "says": ["price is 15 kVA"], "never": ["is too small"]}
+]

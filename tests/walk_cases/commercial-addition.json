@@ -1,0 +1,13 @@
+[
+  {"why": "20 hp on the practice feeder: 40.25 A to 68.75 A, up 28.5 A, 143,694 VA", "answers": {"kind": "motor", "hp": "20", "was": {"m15": 1, "m10": 1}, "demand": {"va": 120000}, "current": "yes", "limit": {"va": 150000}}, "state": "pass", "good": true, "says": ["It fits", "143,694", "68.75", "6,306"]},
+  {"why": "25 hp on the same feeder goes over: 40.25 A to 77.5 A", "answers": {"kind": "motor", "hp": "25", "was": {"m15": 1, "m10": 1}, "demand": {"va": 120000}, "current": "yes", "limit": {"va": 150000}}, "state": "fail", "good": false, "says": ["doesn't fit", "150,969", "extra 25%"]},
+  {"why": "a small motor leaves the 25 percent where it was: 7.5 hp adds 11 A", "answers": {"kind": "motor", "hp": "7.5", "was": {"m15": 2}, "demand": {"va": 60000}, "current": "yes", "limit": {"va": 80000}}, "state": "pass", "good": true, "says": ["58.25", "69,145"]},
+  {"why": "the first motor on a feeder", "answers": {"kind": "motor", "hp": "10", "was": "none", "demand": {"va": 50000}, "current": "yes", "limit": {"va": 60000}}, "state": "fail", "good": false, "says": ["64,549"]},
+  {"why": "no limit from the engineer is not a yes", "answers": {"kind": "motor", "hp": "20", "was": {"m15": 1, "m10": 1}, "demand": {"va": 120000}, "current": "yes", "limit": "none"}, "state": "none", "good": false, "says": ["can't tell yet", "143,694", "Don't use the breaker"]},
+  {"why": "no load number at all", "answers": {"kind": "motor", "hp": "20", "was": {"m15": 1, "m10": 1}, "demand": "none", "limit": {"va": 150000}}, "state": "hold", "good": false, "says": ["can't tell yet", "68.75"]},
+  {"why": "an old load number is only a what-if", "answers": {"kind": "motor", "hp": "20", "was": {"m15": 1, "m10": 1}, "demand": {"va": 120000}, "current": "unsure", "limit": {"va": 150000}}, "state": "hold", "good": false, "says": ["Don't count on this", "143,694"]},
+  {"why": "the motors add up to more than the load typed", "answers": {"kind": "motor", "hp": "20", "was": {"m50": 3}, "demand": {"va": 120000}, "current": "yes", "limit": {"va": 150000}}, "state": "hold", "good": false, "says": ["don't agree"]},
+  {"why": "a motor on a drive is not figured from horsepower", "answers": {"kind": "drive"}, "state": "hold", "good": false, "says": ["Horsepower can't", "input amps"]},
+  {"why": "a rooftop unit is not figured from horsepower", "answers": {"kind": "unit"}, "state": "hold", "good": false, "says": ["MCA and MOCP"]},
+  {"why": "the biggest list and the biggest motor", "answers": {"kind": "motor", "hp": "100", "was": {"m100": 6, "m60": 6}, "demand": {"va": 2000000}, "current": "yes", "limit": {"va": 3000000}}, "state": "pass", "good": true}
+]

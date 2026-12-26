@@ -11,8 +11,8 @@ import { article, svg, group, clear, pick, numberIn, step, check, worst, num, la
   STATE_WORDS, animate, tween, tweenValue } from "../kit/stage.js";
 
 const INVERTERS = { min: 1, max: 8 };
-const MAINS = [400, 500, 600, 700, 800, 1000];
-const BUSES = [400, 600, 800, 1000, 1200];
+const MAINS = [60, 70, 80, 90, 100, 110, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500, 600, 700, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000];
+const BUSES = [100, 125, 200, 225, 400, 600, 800, 1000, 1200, 1600, 2000, 2500, 3000, 4000];
 
 const STYLE = `
 .pvi .pvi-bar { fill: var(--copper); stroke: color-mix(in srgb, var(--copper) 55%, var(--ink)); stroke-width: 1; }

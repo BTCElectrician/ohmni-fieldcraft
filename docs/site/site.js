@@ -756,7 +756,7 @@
         el("a", { class: "zoom", href: pictureUrl, target: "_blank", rel: "noopener", text: "Open the drawing full size" })));
     }
     if (result.checks.length) {
-      out.push(el("h3", { class: "section", text: "Checks" }));
+      out.push(el("h3", { class: "section", id: "at-checks", text: "Checks" }));
       out.push(el("ul", { class: "checks" }, result.checks.map((c) => el("li", {},
         el("span", { class: `badge ${c.state}` }, el("i", { class: `st-chip st-${c.state}`, "aria-hidden": "true" }), c.state.toUpperCase()),
         el("div", {}, el("div", { class: "name", text: tidy(c.name) }), c.detail ? el("div", { class: "detail", text: tidy(c.detail) }) : null)))));
@@ -766,7 +766,7 @@
       out.push(el("ul", { class: "warnings" }, result.warnings.map((w) => el("li", { text: tidy(w) }))));
     }
     if (result.steps.length) {
-      out.push(el("h3", { class: "section", text: "The work" }));
+      out.push(el("h3", { class: "section", id: "at-work", text: "The work" }));
       out.push(el("ol", { class: "steps" }, result.steps.map((s) => el("li", {},
         el("div", { text: tidy(s.label) }),
         s.formula ? el("span", { class: "formula", text: tidy(s.formula) }) : null,
@@ -774,7 +774,7 @@
         s.result ? el("span", { class: "res", text: `= ${tidy(s.result)}` }) : null))));
     }
     if (result.kind === "toolkit" && result.worksheet) {
-      out.push(el("h3", { class: "section", text: "The work" }));
+      out.push(el("h3", { class: "section", id: "at-work", text: "The work" }));
       out.push(markdown(result.worksheet));
     }
     if (result.worksheet) {

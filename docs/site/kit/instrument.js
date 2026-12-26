@@ -335,8 +335,19 @@ export function mount(ctx, scene, { linked = null } = {}) {
   const ansState = el("div", { class: "ans-state" });
   const ansValue = el("div", { class: "ans-value" });
   const ansSays = el("p", { class: "ans-says" });
+  // On a phone the checks and the work are many screens down: a tap goes there. Shown by site.css, and only for what is there.
+  const goTo = (id) => {
+    const there = document.getElementById(id);
+    if (!there) return;
+    there.setAttribute("tabindex", "-1");
+    there.scrollIntoView({ block: "start" });
+    there.focus({ preventScroll: true });
+  };
+  const jump = el("nav", { class: "ans-jump", "aria-label": "Further down this card" }, el("span", { text: "Go to" }),
+    [["Inputs", "calc-title"], ["Checks", "at-checks"], ["The work", "at-work"]].map(([text, id]) =>
+      el("button", { type: "button", class: `to-${id}`, text, onclick: () => goTo(id) })));
   answer.append(el("div", { class: "ans-top" }, el("p", { class: "ans-kicker", text: "The answer" }), toolbar), said,
-    ansValue, ansState, ansSays);
+    ansValue, ansState, ansSays, jump);
 
   const picture = el("figure", { class: "inst-picture" });
   const drawing = svg("svg", { class: "stage", role: "img", "aria-label": `Live drawing for ${ctx.card.title}. The words below say what it shows.` });

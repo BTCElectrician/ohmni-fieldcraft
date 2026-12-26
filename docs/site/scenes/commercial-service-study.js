@@ -532,7 +532,9 @@ export default {
         const sized = lims.map((it, n) => {
           const lx = x(it.a), node = p.limits[n].words, text = it[key] || it.text;
           // The thumbnail draws no words: its widths are estimated.
-          const w = (right) => { if (!node) return text.length * F.val * 0.55; setLabel(node, text, room(lx, right)); return node.getComputedTextLength ? node.getComputedTextLength() : text.length * F.val * 0.55; };
+          // Words squeezed past reading do not count as fitting: that side is taken at its full width, so it is refused.
+          const measured = () => (node.getComputedTextLength ? node.getComputedTextLength() : text.length * F.val * 0.55);
+          const w = (right) => { if (!node) return text.length * F.val * 0.55; setLabel(node, text, 0); const whole = measured(); setLabel(node, text, room(lx, right)); const fitted = measured(); return fitted < whole * 0.7 ? whole : fitted; };
           return { it, text, lx, wl: w(true), wr: w(false), natural: lx > T.x0 + (T.x1 - T.x0) * 0.55 };
         });
         let fewest = null;
@@ -581,7 +583,10 @@ export default {
       p.axis.append(svg("line", { x1: T.x0, y1: T.axis, x2: T.x1, y2: T.axis, class: "dim-line" }));
       // On a phone the conductors turn up just under the ruler, so its figures sit above it and its ticks hang below.
       const below = !tall;
-      for (let v = 0; v <= max; v += 50) {
+      // Every 50 A while the figures have room beside each other, then every 100, 200 and so on.
+      const least = num(max).length * F.note * 0.56 + 10;
+      const every = [50, 100, 200, 500, 1000, 2000, 5000].find((s) => (s / max) * (T.x1 - T.x0) >= least) || max;
+      for (let v = 0; v <= max; v += every) {
         p.axis.append(svg("line", { x1: x(v), y1: below ? T.axis - 4 : T.axis, x2: x(v), y2: T.axis + 4, class: "dim-line" }));
         if (!thumb) label(p.axisWords, num(v), { x: x(v), y: below ? T.axis + 18 : T.axis - 5, size: F.note, anchor: "middle", cls: "t-note" });
       }

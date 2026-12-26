@@ -421,7 +421,9 @@ export default {
       }
       if (p.fault && routes.length) {
         const last = routes[routes.length - 1];
-        p.fault.setAttribute("transform", `translate(${last.box.x + last.box.w - 4} ${last.box.y + 4}) scale(${tall ? 1.1 : 1.2})`);
+        // Tall: the board's name plate runs to its corner, so the mark stands just off it, over the figure.
+        const at = tall ? [last.box.x + last.box.w + 21, last.box.y + 11] : [last.box.x + last.box.w - 4, last.box.y + 4];
+        p.fault.setAttribute("transform", `translate(${at[0]} ${at[1]}) scale(${tall ? 1.1 : 1.2})`);
       }
       // Readouts: under the switchboard; under each fed board (wide) or beside it (tall).
       const placeRead = (r, x, y) => r.g.setAttribute("transform", `translate(${x} ${y})`);
@@ -517,7 +519,7 @@ export default {
         const endPt = last.entry;
         if (tall) {
           attr(p.bandEnds[0], { x: L.runX + L.hw + 12, y: a[1] - 18, "text-anchor": "start" });
-          attr(p.bandEnds[1], { x: last.box.x + last.box.w + 6, y: last.box.y + 34, "text-anchor": "start" });
+          attr(p.bandEnds[1], { x: last.box.x + last.box.w + 6, y: last.box.y + 50, "text-anchor": "start" });
         } else {
           attr(p.bandEnds[0], { x: a[0] + 10, y: a[1] + hw(points[0].highA) + 18, "text-anchor": "start" });
           // The figure runs left from the end, where the band is wider: clear the edge at the figure's left end.

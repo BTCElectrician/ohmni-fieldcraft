@@ -87,13 +87,35 @@ function largest(frame, r) {
   return `Largest new motor it takes, everything else as set: ${lastIn.x} A${sw.done ? hp : " so far"}.`;
 }
 
+// The motors as they are drawn, smallest first: one mark each while they fit side by side. Past that, motors of
+// the same current share a mark with how many there are, and the smallest sizes left over share one more. The
+// biggest always keeps its own mark, since that is where the 25% can sit. The bars below still show every motor.
+export function marks(all, most) {
+  const one = all.map((m, k) => ({ ...m, holds: [k], low: m.a }));
+  if (one.length <= most) return one;
+  const gather = (list, room) => {
+    const sizes = [];
+    for (const m of [...list].sort((x, y) => Number(x.a) - Number(y.a))) {
+      const last = sizes[sizes.length - 1];
+      if (last && Number(last.a) === Number(m.a)) last.holds.push(...m.holds);
+      else sizes.push({ ...m });
+    }
+    const spare = sizes.length - room;
+    if (spare <= 0) return sizes;
+    const small = sizes.splice(0, spare + 1);
+    return [{ ...small[small.length - 1], low: small[0].a, holds: small.flatMap((m) => m.holds) }, ...sizes];
+  };
+  const added = gather(one.filter((m) => m.isNew), 2);
+  return [...gather(one.filter((m) => !m.isNew), Math.max(2, most - added.length)), ...added];
+}
+
 // ---------- layout ----------
 // Wide 1000 x 650: the feeder and its motors across the top, the motor group's current before and after across
 // the middle, the feeder's demand against its ceiling at the bottom. Tall 480 x 900: the same three, stacked.
 
 const WIDE = {
   w: 1000, h: 650,
-  busY: 50, busX: [40, 960], motorY: 186, motorX: [150, 860], rMax: 40, rMin: 22, lift: 14,
+  busY: 50, busX: [40, 960], motorY: 186, motorX: [150, 860], marks: 8, rMax: 40, rMin: 22, lift: 14,
   bars: { y: 300, x: 150, w: 470, labelX: 40, rows: [334, 382, 430], h: 30, labelsAbove: false, side: 816 },
   gauge: { y: 478, x: 150, w: 700, labelX: 40, barY: 504, h: 28 },
   font: { name: 17, val: 16, note: 15, fine: 15, tag: 15 },
@@ -101,7 +123,7 @@ const WIDE = {
 };
 const TALL = {
   w: 480, h: 900,
-  busY: 50, busX: [20, 460], motorY: 180, motorX: [80, 400], rMax: 34, rMin: 18, lift: 12, moveY: 294,
+  busY: 50, busX: [20, 460], motorY: 180, motorX: [80, 400], marks: 5, rMax: 34, rMin: 18, lift: 12, moveY: 294,
   bars: { y: 340, x: 22, w: 280, labelX: 22, rows: [378, 448, 518], h: 30, labelsAbove: true },
   gauge: { y: 612, x: 22, w: 400, labelX: 22, barY: 656, h: 30 },
   // On a 390 px phone the tall sheet is drawn at about 0.71 of its units (0.65 at 360 px): small print is 17
@@ -254,10 +276,11 @@ export default {
       put(busName, `Feeder, ${r.volts} V, three-wire`);
 
       // ----- the motors on the feeder -----
-      const n = r.all.length;
+      const drawn = marks(r.all, L.marks);
+      const n = drawn.length;
       const step = n > 1 ? (L.motorX[1] - L.motorX[0]) / (n - 1) : 0;
       const big = Math.max(...r.all.map((m) => Number(m.a)));
-      const spots = r.all.map((m, k) => {
+      const spots = drawn.map((m, k) => {
         const x = n > 1 ? L.motorX[0] + k * step : (L.motorX[0] + L.motorX[1]) / 2;
         const rad = L.rMin + (L.rMax - L.rMin) * (Number(m.a) / big);
         return { ...m, x, r: rad, y: L.motorY };
@@ -266,9 +289,11 @@ export default {
         dyn.lines.append(svg("polyline", { points: `${s.x},${L.busY} ${s.x},${s.y - s.r}`, class: "ol",
           style: s.isNew ? { stroke: "var(--blue)", "stroke-width": 3, "stroke-dasharray": "8 5" } : {} }));
         dyn.lines.append(svg("circle", { cx: s.x, cy: L.busY, r: 4, style: { fill: s.isNew ? "var(--blue)" : "var(--ink)" } }));
+        const many = s.holds.length, mixed = s.low !== s.a;
+        if (many > 1) dyn.parts.append(svg("circle", { cx: s.x - 6, cy: s.y - 6, r: s.r, class: "sym-body", style: s.isNew ? { stroke: "var(--blue)" } : {} }));
         motorMark(dyn.parts, s);
-        label(dyn.words, `${s.a} A`, { x: s.x, y: s.y + s.r + L.ampDy[0], size: F.val, cls: "t-val", anchor: "middle", max: 110 });
-        if (!thumb) label(dyn.words, s.isNew ? "new motor" : "existing", { x: s.x, y: s.y + s.r + L.ampDy[1], size: F.fine, cls: "t-note", anchor: "middle", max: 110 });
+        label(dyn.words, mixed ? `${many} more` : `${s.a} A`, { x: s.x, y: s.y + s.r + L.ampDy[0], size: F.val, cls: "t-val", anchor: "middle", max: 110 });
+        if (!thumb) label(dyn.words, mixed ? `up to ${s.a} A` : many > 1 ? `qty ${many}` : s.isNew ? "new motor" : "existing", { x: s.x, y: s.y + s.r + L.ampDy[1], size: F.fine, cls: "t-note", anchor: "middle", max: 110 });
       }
 
       // ----- the 25% tag on the biggest motor, sliding over from where it was -----
@@ -276,8 +301,13 @@ export default {
       // Each flag hangs beside its motor's drop, never across it: the old one to the right of its drop, the new one,
       // when the 25% moves onto it, to the left of its own, so the arrow between them crosses no conductor.
       const spotTag = (s, leftSide) => ({ x: leftSide ? s.x - 8 - TW : s.x + 8, y: s.y - s.r - TH - 6 });
-      const to = r.afterAt >= 0 ? spotTag(spots[r.afterAt], r.handover) : null;
-      const from = r.beforeAt >= 0 ? spotTag(spots[r.beforeAt], false) : null;
+      const markOf = (k) => spots.find((s) => s.holds.includes(k));
+      // Drops too close for two flags and an arrow between them: the new flag hangs to the right of its drop, the
+      // old one stays dashed where it was, and the words say which way it went.
+      const apart = r.handover ? markOf(r.afterAt).x - markOf(r.beforeAt).x : 0;
+      const snug = r.handover && apart < 2 * TW + 30;
+      const to = r.afterAt >= 0 ? spotTag(markOf(r.afterAt), r.handover && !snug) : null;
+      const from = r.beforeAt >= 0 ? spotTag(markOf(r.beforeAt), false) : null;
       tag.style.display = to ? "" : "none";
       if (to) {
         const start = tagAt && animate(frame) ? tagAt : to;
@@ -288,8 +318,8 @@ export default {
       }
       const showMove = r.handover && from && to;
       ghost.style.display = showMove ? "" : "none";
-      arrow.style.display = showMove ? "" : "none";
-      head.style.display = showMove ? "" : "none";
+      arrow.style.display = showMove && !snug ? "" : "none";
+      head.style.display = showMove && !snug ? "" : "none";
       if (showMove) {
         attr(ghost, { transform: `translate(${from.x} ${from.y})` });
         // From the old flag's right end to the new flag's left end, a shallow arc between the two drops.
@@ -298,12 +328,13 @@ export default {
         attr(arrow, { d: `M${ax + 2},${ay} Q${mx},${my} ${bx},${by}` });
         attr(head, { d: `M${bx - 10},${by - 7} L${bx},${by} L${bx - 10},${by + 6}` });
         if (moveWords) {
-          // Wide: under the arc, in the clear space between the two drops. Tall: the drops stand too close, so
-          // the words sit in the clear row under the motors.
-          const moveLines = tall ? ["the 25% moves to the biggest motor", ""] : ["the 25% moves", "to the biggest motor"];
-          attr(moveWords[0], { x: tall ? L.w / 2 : mx, y: tall ? L.moveY : ay + 22 });
+          // Wide: under the arc, in the clear space between the two drops, or over the feeder's right end where
+          // the drops stand too close. Tall: in the clear row under the motors.
+          const between = !tall && bx - ax >= 170;
+          const moveLines = between ? ["the 25% moves", "to the biggest motor"] : ["the 25% moves to the biggest motor", ""];
+          attr(moveWords[0], tall ? { x: L.w / 2, y: L.moveY } : between ? { x: mx, y: ay + 22 } : { x: L.busX[1] - 140, y: L.busY - 14 });
           attr(moveWords[1], { x: mx, y: ay + 40 });
-          put(moveWords[0], moveLines[0], tall ? 440 : bx - ax - 16);
+          put(moveWords[0], moveLines[0], tall ? 440 : between ? bx - ax - 16 : 280);
           put(moveWords[1], moveLines[1], bx - ax - 16);
         }
       } else if (moveWords) {

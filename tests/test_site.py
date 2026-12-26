@@ -1217,6 +1217,28 @@ def test_every_choice_in_the_form_is_drawn_without_gaps():
     assert not found, f"{len(found)} broken of {counted}:\n  " + "\n  ".join(found[:40])
 
 
+def test_a_feeder_of_a_dozen_motors_is_drawn_apart_with_every_motor_counted():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed here")
+    script = """
+      const { marks } = await import("./docs/site/scenes/commercial-addition.js");
+      const all = ["124", "2.1", "14", "2.1", "14", "7.6", "27", "7.6", "14", "21", "27", "7.6"].map((a) => ({ a, isNew: false }));
+      all.push({ a: "34", isNew: true });
+      const out = [5, 8, 20].map((most) => marks(all, most).map((m) => [m.isNew, Number(m.a), m.holds.map((k) => Number(all[k].a)), m.holds.map((k) => all[k].isNew)]));
+      process.stdout.write(JSON.stringify(out));
+    """
+    done = subprocess.run([node, "--input-type=module", "-e", script], cwd=str(ROOT), capture_output=True, text=True,
+                          encoding="utf-8", timeout=60, check=False)
+    assert done.returncode == 0, done.stderr
+    for most, drawn in zip((5, 8, 20), json.loads(done.stdout), strict=True):
+        assert len(drawn) <= most
+        held = [a for _, _, amps, _ in drawn for a in amps]
+        assert sorted(held) == sorted([124, 2.1, 14, 2.1, 14, 7.6, 27, 7.6, 14, 21, 27, 7.6, 34]), "a motor is missing or drawn twice"
+        assert all(top == max(amps) and set(new) == {is_new} for is_new, top, amps, new in drawn)
+        assert [amps for _, top, amps, _ in drawn if top == 124] == [[124]], "the biggest motor keeps its own mark"
+
+
 # ---------- a job link, a printed calculation sheet and offline use (docs/site/kit, docs/site/sw.js) ----------
 
 # Loads site.js the way the page does, then the kit's ES modules, and runs the jobs it is given.

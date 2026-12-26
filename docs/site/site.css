@@ -77,8 +77,12 @@ body {
 a { color: var(--blue); text-underline-offset: 2px; }
 a:hover { color: var(--ink); }
 h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
-@media (max-width: 520px) { .wrap { padding: 0 14px; } }
+/* The page runs to the glass on a phone held sideways (viewport-fit=cover); its words stay clear of the notch. */
+:root { --gutter: 24px; --side-l: max(var(--gutter), env(safe-area-inset-left, 0px)); --side-r: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+@media (max-width: 520px) { :root { --gutter: 14px; } }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--side-r) 0 var(--side-l); }
+/* Two quick taps on + are two taps, not a zoom. Pinching still zooms. */
+a, button, input, select, textarea, summary, label { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
@@ -512,10 +516,12 @@ legend { font: 600 18px var(--title); padding: 0 6px; }
 .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--ink-2); font-weight: 600; }
 button { font: 600 17px var(--text); min-height: 48px; padding: 10px 20px; border-radius: var(--radius); cursor: pointer; border: 1px solid var(--blue); }
 button.primary { background: var(--blue); color: #fff; }
-button.primary:hover { background: var(--ink); border-color: var(--ink); }
+@media (hover: hover) { button.primary:hover { background: var(--ink); border-color: var(--ink); } }
+button.primary:active { background: var(--ink); border-color: var(--ink); }
 button.primary:disabled { background: #8aa6cf; border-color: #8aa6cf; cursor: progress; }
 button.quiet { background: transparent; color: var(--blue); }
-button.quiet:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
+@media (hover: hover) { button.quiet:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); } }
+button.quiet:active { background: color-mix(in srgb, var(--blue) 14%, transparent); }
 button.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 
@@ -610,7 +616,7 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
 .needs ul { margin: 0; padding-left: 20px; }
 
 /* ---------- footer ---------- */
-.foot { background: var(--night); color: var(--night-ink-2); margin-top: 40px; padding: 24px 0 40px; font-size: 15px; }
+.foot { background: var(--night); color: var(--night-ink-2); margin-top: 40px; padding: 24px 0 calc(40px + env(safe-area-inset-bottom, 0px)); font-size: 15px; }
 .foot p { margin: 4px 0; }
 .foot b { font-family: var(--title); color: var(--night-ink); font-weight: 600; font-size: 17px; }
 .foot a { color: var(--night-ink); }
@@ -650,7 +656,7 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
 .inst-dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   display: grid; gap: 4px;
-  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 8px max(14px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
   background: #fff; border-top: 2px solid var(--ink);
   box-shadow: 0 -10px 24px -16px rgba(6, 22, 48, 0.45);
 }
@@ -687,7 +693,9 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 .card-band .wrap { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 18px; padding-top: 6px; padding-bottom: 14px; }
 .card-band .back { grid-column: 1; }
 .card-band .card-num { grid-column: 2; margin: 0; }
+.card-band .card-num { white-space: nowrap; }
 .card-band h1, .card-band .card-q { grid-column: 1 / -1; }
+.card-band .card-walk { grid-column: 1 / -1; justify-self: start; }
 @media (min-width: 1180px) {
   .card-band .wrap { padding-bottom: 10px; }
   .card-band h1 { font-size: 30px; line-height: 1.15; }
@@ -774,7 +782,9 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-all { min-height: 44px; padding: 0 4px; font-size: 15px; font-weight: 500; border: none; text-decoration: underline; text-underline-offset: 3px; }
 .walk-body { background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
 .walk-pic { margin: 0; background: var(--sheet); border-bottom: 1px solid var(--rule); display: flex; justify-content: center; }
-.walk-stage { width: min(100%, calc(var(--ratio) * min(60vw, 235px))); height: auto; aspect-ratio: var(--ratio); }
+/* --ratio is the whole picture's shape and sets its scale; --shape is the part of it showing now. The least height
+   keeps the picture's words at 11 px on the smallest phones. */
+.walk-stage { width: min(100%, calc(var(--ratio) * min(60vw, 235px, max(192px, 32vh)))); height: auto; aspect-ratio: var(--shape, var(--ratio)); }
 .no-pic .walk-pic { display: none; }
 .walk-words { padding: 12px 16px 20px; }
 .walk-words p { margin: 8px 0 0; }
@@ -806,7 +816,9 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-words .walk-wrong { color: var(--fail); font-weight: 600; }
 .walk-choice, .walk-option { min-height: 52px; font: 600 17px/1.25 var(--title); color: var(--ink); background: #fff; border: 1.5px solid #9fb3cb;
   border-radius: var(--radius); padding: 8px 10px; cursor: pointer; }
-.walk-choice:hover:not(:disabled), .walk-option:hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, #fff); }
+@media (hover: hover) { .walk-choice:hover:not(:disabled), .walk-option:hover { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, #fff); } }
+.walk-choice:active:not(:disabled), .walk-option:active { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, #fff); }
+.walk-step:active:not(:disabled) { background: var(--ink); }
 .walk-choice:disabled { color: var(--ink-2); border-color: var(--rule); cursor: default; }
 .walk-choice.is-picked { color: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .walk-size { white-space: nowrap; }
@@ -849,7 +861,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-change { min-height: 44px; padding: 0 10px; font-size: 15px; border: none; }
 .walk-words .walk-note { font-size: 15px; color: var(--ink-2); }
 @media print { .card-band .card-walk, .walk-top, .walk-actions, .walk-change { display: none; } }
-@media (min-width: 800px) {
+@media (min-width: 800px), (min-width: 560px) and (max-height: 500px) {
   .walk-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .walk-pic { border-bottom: none; border-right: 1px solid var(--rule); align-items: flex-start; padding: 20px; }
   .walk-stage { width: 100%; }
@@ -857,4 +869,71 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .no-pic .walk-body { grid-template-columns: 1fr; }
   .no-pic .walk-words { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
   .walk-options.is-few { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- the walk-through on a phone: the question, its picture and its buttons on one screen ---------- */
+.walk-after { scroll-margin-bottom: 16px; }
+.walk-pair.is-short { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 799px), (max-height: 500px) {
+  .in-walk .masthead { display: none; }   /* All cards, in the band below, is the way back */
+  .in-walk .card-band .wrap { padding-top: 4px; padding-bottom: 9px; column-gap: 14px; }
+  .in-walk .card-band h1 { font-size: 21px; line-height: 1.2; }
+  .walk { padding: 2px 0 24px; }
+  .walk-top { margin-bottom: 4px; }
+  .walk-words .walk-kicker { margin: 0 0 2px; }
+  .walk-words h2 { font-size: 23px; }
+  /* On a short screen the question and its choices wait at the thumb until one is picked. */
+  .walk-asking.is-open { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -20px; padding: 0 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: #fff; }
+  /* The story fades out behind it, so a line cut in half reads as more to scroll to. */
+  .walk-asking.is-open::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 22px; background: linear-gradient(to top, #fff, rgb(255 255 255 / 0)); pointer-events: none; }
+}
+@media (max-width: 599px) {
+  /* Wide enough for either thumb. Two share a row when they fit. */
+  .walk-actions > .walk-btn { flex: 1 1 auto; }
+  /* A long answer gets the row's width, under its name. */
+  .walk-told li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 6px 0; }
+  .walk-told li > span { grid-column: 1; font-size: 15px; line-height: 1.3; color: var(--ink-2); }
+  .walk-told li > b { grid-column: 1; }
+  .walk-told li > .walk-change { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 374px) {
+  /* The step you are on keeps its name; the others their number, so the row stays one line. */
+  .walk-steps li:not([aria-current]) .walk-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .walk-steps li:not([aria-current]) { min-width: 22px; text-align: center; }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .in-walk .card-band .wrap { grid-template-columns: auto auto minmax(0, 1fr); padding-bottom: 4px; }
+  .in-walk .card-band h1 { grid-column: 3; font-size: 19px; }
+  .walk-pic { padding: 12px; }
+  /* The whole picture shows under the title before any scrolling, and stays while the words scroll by. */
+  .walk-stage { position: sticky; top: 12px; width: min(100%, calc(var(--ratio) * max(192px, 100vh - 124px))); }
+  .walk-words { padding: 12px 18px 18px; }
+}
+
+/* ---------- the full card on a phone ---------- */
+.ans-jump { display: none; }
+@media (max-width: 699px) {
+  .card-band .wrap { padding-top: 4px; padding-bottom: 14px; }
+  .card-band h1 { font-size: 27px; }
+  .card-band .card-q { margin-top: 3px; font-size: 17px; }
+  .card-band .card-walk { margin-top: 10px; }
+  /* Edge to edge, so the drawing is as big as the phone allows. */
+  .instrument-slot { margin: 0 calc(-1 * var(--gutter)) 10px; }
+  .inst-body { border-left: none; border-right: none; border-radius: 0; }
+  .inst-picture { padding: 8px 4px; }
+  .inst-answer { padding: 10px var(--gutter) 12px; }
+  .inst-answer .ans-top { margin-bottom: 8px; }
+  .inst-controls, .inst-sweep, .inst-more { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .inst-notice, .inst-warm { margin-left: var(--gutter); margin-right: var(--gutter); }
+  .ans-jump { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; margin: 6px 0 -8px; font-size: 15px; color: var(--ink-2); }
+  .ans-jump button { min-height: 44px; padding: 0; font: 600 15px var(--text); color: var(--blue); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; }
+  #page:not(:has(#at-checks)) .to-at-checks, #page:not(:has(#at-work)) .to-at-work { display: none; }
+  #calc-title, #at-checks, #at-work { scroll-margin-top: 12px; }
+  #calc-title:focus, #at-checks:focus, #at-work:focus { outline: none; }
+}
+@media (max-width: 359px) {
+  .masthead .wrap { gap: 8px; }
+  .masthead .brand { font-size: 14px; }
+  .inst-answer .ans-kicker { display: none; }
+  .inst-answer .inst-toolbar { margin-left: 0; }
 }

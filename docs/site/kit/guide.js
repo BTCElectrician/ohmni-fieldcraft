@@ -65,11 +65,12 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 export function mount(ctx, api, scene, guide, { open = false } = {}) {
   const page = ctx.slot.parentElement;
   const progress = el("ol", { class: "walk-steps" }, guide.steps.map((name, i) =>
-    el("li", {}, el("b", { text: String(i + 1) }), ` ${name}`)));
+    el("li", {}, el("b", { text: String(i + 1) }), el("span", { class: "walk-step-name", text: ` ${name}` }))));
   const words = el("div", { class: "walk-words" });
   const view = guide.picture ? guide.picture.view : scene.plainView;
   const drawing = svg("svg", { class: "stage stage-tall walk-stage", viewBox: view.join(" "), role: "img" });
   drawing.style.setProperty("--ratio", view[2] / view[3]);
+  const stacked = matchMedia("(max-width: 799px)");   // the picture sits over the words, not beside them
   const picture = el("figure", { class: "walk-pic" }, drawing);
   const everything = el("button", { type: "button", class: "quiet walk-all", text: "Show everything", onclick: () => leave(true) });
   const root = el("section", { class: "walk", "aria-label": `${ctx.card.title}, step by step`, hidden: true },
@@ -107,10 +108,25 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
         const was = n.getAttribute(key);
         if (was) n.setAttribute(key, was.replace(/#(hatch-(?:fail|hold|off))(?=["')])/g, "#$1walk"));
       }
+      frameUp(frame.reveal);
       drawing.setAttribute("aria-label", guide.picture ? guide.picture.describe(inputs) : scene.describe ? scene.describe(frame) : ctx.card.title);
     } catch (error) { console.error(error); }
     last = { ...frame, previous: null };
   }
+
+  // Until the guess is made, the answer's part of the picture is blank. On a phone that room goes to the words,
+  // so the buttons come up with the question; the picture keeps its scale.
+  function frameUp(reveal) {
+    const [x, y, w, h] = view;
+    let tall = h;
+    if (!reveal && stacked.matches && !root.hidden) {
+      const box = drawing.lastElementChild.getBBox();
+      if (box.height) tall = Math.min(h, Math.max(h / 2, Math.ceil(box.y + box.height - y + 12)));
+    }
+    drawing.setAttribute("viewBox", [x, y, w, tall].join(" "));
+    drawing.style.setProperty("--shape", w / tall);
+  }
+  stacked.addEventListener("change", () => frameUp(!last || last.reveal));
 
   function read(inputs, result) {
     let head = null;
@@ -209,7 +225,10 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       if (!result || screen !== "guess") return;
       const right = choice.right(result, start);
       guessed = true;
+      const was = choose.getBoundingClientRect().top;
       if (guide.picture) draw(start, result);
+      window.scrollBy(0, choose.getBoundingClientRect().top - was);   // the picture grew: the buttons stay under the thumb
+      asking.classList.remove("is-open");
       for (const b of choose.children) { b.disabled = true; b.classList.toggle("is-picked", b === tapped); }
       after.replaceChildren(verdict(start, result, text(right ? g.right : g.wrong, result)), say(text(g.why, result)),
         el("div", { class: "walk-actions" }, button(g.next, () => go("turn"))));
@@ -219,9 +238,10 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       const b = button(choice.label, () => pickOne(choice, b), "walk-choice");
       choose.append(b);
     }
-    if (choices.length > 2) choose.classList.add("is-many");
+    if (choices.length > 2) choose.classList.add(choices.every((c) => c.label.length < 9) ? "is-short" : "is-many");
+    const asking = el("div", { class: `walk-asking${choose.classList.contains("is-many") ? "" : " is-open"}` }, el("p", { class: "walk-ask", text: g.ask }), choose);
     words.append(el("p", { class: "walk-kicker", text: "A practice job" }), heading(g.title),
-      ...g.say(start).map((t) => say(t)), el("p", { class: "walk-ask", text: g.ask }), choose, busy, after);
+      ...g.say(start).map((t) => say(t)), asking, busy, after);
     // The card's own job comes with the page, so the picture and the guess work before Python has loaded.
     guessed = false;
     if (last && same(last.inputs, start)) draw(start, last.result);

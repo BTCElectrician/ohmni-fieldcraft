@@ -32,7 +32,7 @@ function read(frame) {
   const managed = maybe(a, ["fit with management"], null);
   // "not worked: give min_amps_per_charger, ..." when the least each keeps is not given.
   out.fitMgd = managed && /^\d/.test(managed) ? numberIn(managed) : null;
-  out.managedWords = managed || "";
+  out.managedWords = (managed || "").replace("give min_amps_per_charger, ", "it needs ");   // the tool's reason, without its input's name
   const sp = pick(a, ["energy management setpoint"]);
   out.setpoint = firstAmps(sp);
   out.share = (sp.match(/about ([\d,.]+ A) each/) || [])[1] || "";
@@ -475,9 +475,12 @@ export default {
       const step = scaleTop > 1600 ? 400 : 200;
       for (let a = step; a < scaleTop; a += step) {
         const yy = y(a);
-        // No grid line through the limit's words, which sit just over the limit line.
-        const yL = y(dataLimit);
-        if (!(yy > yL - F.val - 10 && yy < yL + 3)) grid.append(svg("line", { x1: C.x0, y1: yy, x2: C.x1, y2: yy, class: "chart-grid" }));
+        // No grid line through the limit's words, which sit just over the limit line, nor on a phone through the
+        // room's and the existing load's words under it, which fill the narrow chart from side to side.
+        const yL = y(dataLimit), yE = y(dataExisting);
+        const covered = (yy > yL - F.val - 10 && yy < yL + 3)
+          || (tall && ((yy > yL && yy < Math.min(yE, yL + F.val * 2 + 14)) || (yy > yE && yy < yE + F.note + 8)));
+        if (!covered) grid.append(svg("line", { x1: C.x0, y1: yy, x2: C.x1, y2: yy, class: "chart-grid" }));
         if (!thumb) label(grid, num(a), { x: C.x0 - 6, y: yy + 4, size: F.fine, anchor: "end", cls: "t-note" });
       }
     }
@@ -515,21 +518,22 @@ export default {
       if (col.name[1]) setLabel(col.name[1], sub2);
     }
 
-    let dataLimit = 0;
+    let dataLimit = 0, dataExisting = 0;
 
     return (frame) => {
       const i = frame.inputs;
       const d = read(frame);
       dataLimit = d.limitA;
+      dataExisting = d.existingA;
       // A fixed scale for the job: the service rating or the limit, with room above for the chargers.
-      const key = JSON.stringify([Math.max(d.ratingA || 0, d.limitA), d.limitA]);   // the limit too: no grid line through its words
+      const key = JSON.stringify([Math.max(d.ratingA || 0, d.limitA), d.limitA, d.existingA]);   // the limit and existing load too: no grid line through their words
       if (key !== shape) { shape = key; scaleTop = Math.max(d.ratingA || 0, d.limitA, 1) * 1.22; drawScale(); lastScale = null; }
 
       // Words over the chart.
-      const covered = d.covers ? d.covers.split(",")[0] : "recording";
+      const covered = d.covers ? d.covers.split(",")[0] : "";   // bills typed in cover no recording
       // Under or over: the tool's existing load as counted against its limit, both as the tool gives them.
       const side = Number.isFinite(d.existingA) && Number.isFinite(d.limitA) && d.existingA > d.limitA ? "over" : "under";
-      put(head, thumb ? `The building's month ${side} its limit` : tall ? `${covered} on the recorder, ${side} the limit` : `The building's ${covered} on the recorder, ${side} its limit`);
+      put(head, thumb ? `The building's month ${side} its limit` : !covered ? `The building's meter data, ${side} ${tall ? "the" : "its"} limit` : tall ? `${covered} on the recorder, ${side} the limit` : `The building's ${covered} on the recorder, ${side} its limit`);
       put(sub, d.peak ? `Its peak, the dot: ${d.peak}${d.peakWhen ? `, ${when(d.peakWhen)}` : ""}` : "");
 
       drawTrace(i, d);

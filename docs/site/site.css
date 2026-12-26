@@ -636,6 +636,7 @@ details.sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 1
   .panel, .figure-card, .inst-body, .inst-sweep { border: none; box-shadow: none; }
   .inst-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "answer" "picture" "sweep"; }
   .inst-more { display: none; }
+  .inst-picture .stage { max-height: 8.6in; }   /* a phone's tall drawing goes on one page, whole */
 }
 
 /* ======================================================================================================
@@ -783,7 +784,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-body { background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
 .walk-pic { margin: 0; background: var(--sheet); border-bottom: 1px solid var(--rule); display: flex; justify-content: center; }
 /* --ratio is the whole picture's shape and sets its scale; --shape is the part of it showing now. The least height
-   keeps the picture's words at 11 px on the smallest phones. */
+   keeps most of the picture's words at 11 px on a phone, and none under 9.5 on the smallest. */
 .walk-stage { width: min(100%, calc(var(--ratio) * min(60vw, 235px, max(192px, 32vh)))); height: auto; aspect-ratio: var(--shape, var(--ratio)); }
 .no-pic .walk-pic { display: none; }
 .walk-words { padding: 12px 16px 20px; }
@@ -806,6 +807,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-pair.is-many { grid-template-columns: 1fr; }
 .walk-boxes { display: grid; gap: 14px; margin-top: 16px; }
 .walk-fields.is-many .walk-boxes { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.walk-field { scroll-margin: 12px; }
 .walk-field b { display: block; font: 600 16px/1.3 var(--title); }
 .walk-box { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .walk-box input { width: 8.5em; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 0 12px; font: 600 20px var(--title); color: var(--ink); background: #fff;
@@ -831,7 +833,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-family: var(--title); font-weight: 600; color: var(--st); }
 .walk-word { font-size: 20px; }
 .walk-num { font-size: 28px; color: var(--ink); }
-.is-busy .walk-verdict { opacity: 0.4; }
+.is-busy .walk-after { opacity: 0.4; }
 .walk-stepper { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; margin-top: 14px; border: 1.5px solid #9fb3cb; border-radius: var(--radius); overflow: hidden; }
 .walk-step { height: 56px; font: 600 28px/1 var(--title); color: #fff; background: var(--blue); border: none; border-radius: 0; cursor: pointer; padding: 0; }
 .walk-step:disabled { background: #8aa6cf; cursor: default; }
@@ -874,6 +876,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 /* ---------- the walk-through on a phone: the question, its picture and its buttons on one screen ----------
    From here down the rules are for a screen: a printed page is about as wide as a phone and needs none of them. */
 .walk-after { scroll-margin-bottom: 16px; }
+.walk-term, .walk-meaning { scroll-margin-bottom: calc(var(--asking, 0px) + 14px); }   /* clear of the waiting question */
 .walk-pair.is-short { grid-template-columns: repeat(3, 1fr); }
 @media screen and (max-width: 799px), screen and (max-height: 500px) {
   .in-walk .masthead { display: none; }   /* All cards, in the band below, is the way back */
@@ -883,11 +886,14 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .walk-top { margin-bottom: 4px; }
   .walk-words .walk-kicker { margin: 0 0 2px; }
   .walk-words h2 { font-size: 23px; }
-  /* On a short screen the question and its choices wait at the thumb until one is picked. */
-  .walk-asking.is-open { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -20px; padding: 0 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: #fff; }
+  /* On a phone the question and its choices wait at the thumb until one is picked (kit/guide.js pin, where they fit).
+     What the calculator is doing is laid over the story just above, so the buttons hold still. */
+  .walk-asking.is-open { position: sticky; bottom: 0; z-index: 2; margin: 8px -16px -20px; padding: 0 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: #fff; }
+  .walk-asking.is-open > .walk-ask { margin-top: 0; }
   /* The story fades out behind it, so a line cut in half reads as more to scroll to. No taller than the gap over
      the question, or the last line looks washed out with nothing left to scroll. */
   .walk-asking.is-open::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(to top, #fff, rgb(255 255 255 / 0)); pointer-events: none; }
+  .walk-asking.is-open > .walk-busy { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0; padding: 8px 16px; background: #fff; border-top: 1px solid var(--rule); }
 }
 @media screen and (max-width: 599px) {
   /* Wide enough for either thumb. Two share a row when they fit. */
@@ -910,7 +916,7 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   /* The whole picture shows under the title before any scrolling, and stays while the words scroll by. */
   .walk-stage { position: sticky; top: 12px; width: min(100%, calc(var(--ratio) * max(192px, 100vh - 124px))); }
   .walk-words { padding: 12px 18px 18px; }
-  .walk-asking.is-open { margin: 0 -18px -18px; padding-left: 18px; padding-right: 18px; }
+  .walk-asking.is-open { margin: 8px -18px -18px; padding-left: 18px; padding-right: 18px; }
 }
 
 /* ---------- the full card on a phone ---------- */

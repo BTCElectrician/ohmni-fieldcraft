@@ -145,6 +145,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       busy.classList.remove("is-trouble");
       busy.hidden = false;
       root.classList.add("is-busy");   // the answer on screen is the last job's until this one is in
+      reveal(busy);
     }, 200);
     // The card runs its own job the moment Python is up, which would overtake one asked for earlier: wait for
     // that, and ask again if something else on the page still got in first.
@@ -170,10 +171,32 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     busy.classList.add("is-trouble");
     // The question is too tall now to wait at the screen's foot: it goes back under the story, and the page moves
     // down to it, so the reason and the buttons are both on screen.
-    const asking = words.querySelector(".walk-asking");
-    if (asking) { asking.classList.remove("is-open"); reveal(busy); }
+    if (words.querySelector(".walk-asking")) { letGo(); reveal(busy); }
   }
-  ctx.live.on("failed", (msg) => { if (screen) trouble(msg.error); });
+  // The practice guess and its answer came with the page and need no calculator: the next step says so instead.
+  const needed = () => screen !== "guess" || !(last && same(last.inputs, api.example));
+  ctx.live.on("failed", (msg) => { if (screen && needed()) trouble(msg.error); });
+
+  // On a phone the guess and its buttons wait at the screen's foot (site.css), but only where the title shows over
+  // them: on a short or zoomed screen they stay under the story. --asking is the height they take, for what scrolls.
+  let waits = false;
+  function pin() {
+    const asking = waits && words.querySelector(".walk-asking");
+    if (!asking) return;
+    asking.classList.add("is-open");
+    const sticky = getComputedStyle(asking).position === "sticky";
+    const over = document.documentElement.clientHeight - asking.offsetHeight;
+    const open = !sticky || words.querySelector("h2").getBoundingClientRect().bottom + window.scrollY + 8 <= over;
+    asking.classList.toggle("is-open", open);
+    root.style.setProperty("--asking", `${sticky && open ? asking.offsetHeight : 0}px`);
+  }
+  function letGo() {
+    waits = false;
+    words.querySelector(".walk-asking").classList.remove("is-open");
+    root.style.setProperty("--asking", "0px");
+  }
+  window.addEventListener("resize", pin);
+  if (globalThis.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(pin)).observe(root);
 
   // ---------- pieces ----------
 
@@ -192,6 +215,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
         shown = on ? button : null;
         meaning.hidden = !on;
         meaning.replaceChildren(...(on ? [el("b", { text: `${word[1]}: ` }), guide.terms[word[1]]] : []));
+        if (on) reveal(meaning);
       });
       p.append(button);
     }
@@ -231,7 +255,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       guessed = true;
       const was = choose.getBoundingClientRect().top;
       draw(start, result);
-      asking.classList.remove("is-open");
+      letGo();
       for (const b of choose.children) { b.disabled = true; b.classList.toggle("is-picked", b === tapped); }
       after.replaceChildren(verdict(start, result, text(right ? g.right : g.wrong, result)), say(text(g.why, result)),
         el("div", { class: "walk-actions" }, button(g.next, () => go("turn"))));
@@ -245,9 +269,10 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     }
     if (choices.length > 2) choose.classList.add(choices.every((c) => c.label.length < 9) ? "is-short" : "is-many");
     // What the calculator is doing, or why it can't start, is said with the buttons, where it can be seen.
-    const asking = el("div", { class: `walk-asking${choose.classList.contains("is-many") ? "" : " is-open"}` }, el("p", { class: "walk-ask", text: g.ask }), choose, busy);
+    const asking = el("div", { class: "walk-asking" }, el("p", { class: "walk-ask", text: g.ask }), choose, busy);
     words.append(el("p", { class: "walk-kicker", text: "A practice job" }), heading(g.title),
       ...g.say(start).map((t) => say(t)), asking, after);
+    waits = !choose.classList.contains("is-many");
     // The card's own job comes with the page, so the picture and the guess work before Python has loaded.
     guessed = false;
     if (last && same(last.inputs, start)) draw(start, last.result);
@@ -261,6 +286,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   function showTurn() {
     const t = guide.turn;
     let inputs = clone(api.example);
+    let answered = null;   // the setting the answer on this screen is for
     const count = el("output", { class: "walk-count" });
     const less = el("button", { type: "button", class: "walk-step", "aria-label": t.less || `One less ${t.unit}`, text: "−", onclick: () => move(-1) });
     const more = el("button", { type: "button", class: "walk-step", "aria-label": t.more || `One more ${t.unit}`, text: "+", onclick: () => move(1) });
@@ -268,29 +294,41 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const onward = button(t.next, () => go(guide.questions[0].id), "quiet");
     const values = t.values || Array.from({ length: Math.round((t.max - t.min) / (t.by || 1)) + 1 }, (_, i) => t.min + i * (t.by || 1));
     const at = () => values.findIndex((v) => String(v) === String(t.get(inputs)));
-    const move = (by) => set(t.set(clone(inputs), values[Math.min(values.length - 1, Math.max(0, at() + by))])).then(() => reveal(after));
-    async function set(next, note = "") {
-      if (!same(next, inputs)) api.touch();
-      inputs = next;
+    const move = (by) => set(t.set(clone(inputs), values[Math.min(values.length - 1, Math.max(0, at() + by))])).then((shown) => shown && reveal(after));
+    const showCount = () => {
       const n = t.get(inputs);
       count.replaceChildren(el("b", { text: t.show ? t.show(n, inputs) : n.toLocaleString("en-US") }), ` ${t.label(n, inputs)}`);
       less.disabled = at() <= 0;
       more.disabled = at() >= values.length - 1;
-      const had = last && same(last.inputs, inputs) ? last : null;
+    };
+    async function set(next, note = "", opening = false) {
+      if (!same(next, inputs)) api.touch();
+      inputs = next;
+      showCount();
+      // The answer drawn last will do only as the screen opens. After a tap, the answer for the setting just left may
+      // still be on its way: each tap asks for its own, and only the newest is shown.
+      const had = opening && last && same(last.inputs, inputs) ? last : null;
       if (had && !had.reveal) draw(inputs, had.result);   // Back to the guess, then Forward: the picture was hiding its answer
       const result = had ? had.result : await work(inputs);
-      if (!result || screen !== "turn") return;
+      if (screen !== "turn" || inputs !== next) return;
+      if (!result) {
+        // No answer for this setting: the counter goes back to the one the picture and the answer are for.
+        if (answered && busy.classList.contains("is-trouble")) { inputs = answered; showCount(); reveal(busy); }
+        return;
+      }
+      answered = inputs;
       const { state } = read(inputs, result);
       const over = state === "fail";
       const fix = over && t.fix ? t.fix(inputs, result) : null;
       after.replaceChildren(verdict(inputs, result, note),
         ...((over ? t.over && t.over(result, inputs) : t.under && t.under(result, inputs)) || []).map((x) => say(x)),
-        fix ? el("div", { class: "walk-actions" }, button(fix.label, () => { onward.className = "primary walk-btn"; set(fix.inputs, fix.after).then(() => reveal(after)); })) : "");
+        fix ? el("div", { class: "walk-actions" }, button(fix.label, () => { onward.className = "primary walk-btn"; set(fix.inputs, fix.after).then((shown) => shown && reveal(after)); })) : "");
+      return true;
     }
     words.append(el("p", { class: "walk-kicker", text: "Same practice job" }), heading(t.title), ...t.say(inputs).map((x) => say(x)),
       el("div", { class: "walk-stepper", role: "group", "aria-label": t.title }, less, count, more), busy, after,
       el("div", { class: "walk-actions walk-foot" }, onward, backButton()));
-    set(inputs);
+    set(inputs, "", true);
   }
 
   // An answer given: on to the next question still open, or to the answer.
@@ -317,15 +355,19 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
         if (typed !== "") value[f.id] = /^-?(\d+\.?\d*|\.\d+)$/.test(typed) ? Number(typed) : NaN;
       });
       const problem = wrongWith(q, value, given(guide, answers));
-      wrong.textContent = problem;
-      wrong.hidden = !problem;
       if (!problem) { answer(q, value); return; }
       const bad = Math.max(0, fields.findIndex((f) => wrongField(f, value[f.id])));
       boxes.forEach((b, k) => b.setAttribute("aria-invalid", String(k === bad)));
-      boxes[bad].focus();
-    } }, el("div", { class: "walk-boxes" }, fields.map((f, k) => el("label", { class: "walk-field", for: `walk-${f.id}` },
+      // The reason goes right under the box it is about, and both come on screen.
+      const field = form.querySelectorAll(".walk-field")[bad];
+      field.append(wrong);
+      wrong.textContent = problem;
+      wrong.hidden = false;
+      boxes[bad].focus({ preventScroll: true });
+      reveal(field);
+    } }, el("div", { class: "walk-boxes" }, fields.map((f, k) => el("div", { class: "walk-field" }, el("label", { for: `walk-${f.id}` },
       el("b", { text: f.label }), el("span", { class: "walk-box" }, boxes[k], f.unit ? el("span", { text: f.unit }) : null),
-      f.note ? el("span", { class: "walk-field-note", text: f.note }) : null))),
+      f.note ? el("span", { class: "walk-field-note", text: f.note }) : null)))),
     wrong, el("div", { class: "walk-actions" }, el("button", { type: "submit", class: "primary walk-btn", text: "Next" }), q.options ? null : backButton()));
     return form;
   }
@@ -393,6 +435,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   function render(id, focus = true) {
     screen = id;
     token++;
+    waits = false;
     busy.hidden = true;
     busy.classList.remove("is-trouble");
     root.classList.remove("is-busy");
@@ -410,7 +453,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     else if (id === "turn") showTurn();
     else if (id === "result") showResult();
     else showQuestion(guide.questions[q]);
-    if (ctx.live.state === "failed") trouble(ctx.live.error);
+    if (ctx.live.state === "failed" && needed()) trouble(ctx.live.error);
+    pin();
     if (!focus) return;
     window.scrollTo(0, 0);
     words.querySelector("h2").focus({ preventScroll: true });

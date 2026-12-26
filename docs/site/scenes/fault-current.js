@@ -421,8 +421,8 @@ export default {
       }
       if (p.fault && routes.length) {
         const last = routes[routes.length - 1];
-        // Tall: the board's name plate runs to its corner, so the mark stands just off it, over the figure.
-        const at = tall ? [last.box.x + last.box.w + 21, last.box.y + 11] : [last.box.x + last.box.w - 4, last.box.y + 4];
+        // The board's name plate runs to its corner, so the mark stands off it: beside it, over the figure, when tall.
+        const at = tall ? [last.box.x + last.box.w + 21, last.box.y + 11] : [Math.min(last.box.x + last.box.w + 12, L.w - 24), last.box.y];
         p.fault.setAttribute("transform", `translate(${at[0]} ${at[1]}) scale(${tall ? 1.1 : 1.2})`);
       }
       // Readouts: under the switchboard; under each fed board (wide) or beside it (tall).
@@ -529,7 +529,10 @@ export default {
           const reach = Math.min(1, (words.length * F.fine * 0.62 + 8) / Math.max(1, endPt[0] - a[0]));
           const wEnd = hw(points[points.length - 1].highA), wStart = hw(points[0].highA);
           const clearOf = Math.max(wEnd, wEnd + (wStart - wEnd) * reach);
-          attr(p.bandEnds[1], { x: endPt[0] - 8, y: endPt[1] - clearOf - 8, "text-anchor": "end" });
+          // Between two boards too close for it, the figure goes over them.
+          const from = last.path[0][0], fits = endPt[0] - from >= words.length * F.fine * 0.62 + 16;
+          attr(p.bandEnds[1], fits ? { x: endPt[0] - 8, y: endPt[1] - clearOf - 8, "text-anchor": "end" }
+            : { x: (from + endPt[0]) / 2, y: last.box.y - 9, "text-anchor": "middle" });
         }
         // On a phone a six-figure current is wider than the room beside the run: it is fitted to it.
         const roomFor = (n) => (tall ? L.w - Number(n.getAttribute("x")) - 6 : undefined);

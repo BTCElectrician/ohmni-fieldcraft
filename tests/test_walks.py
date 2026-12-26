@@ -6,6 +6,7 @@ spread of whole jobs. tests/walk_cases/<tool>.json holds that card's own jobs, w
   [{ "why": "...", "answers": {...}, "state": "pass", "good": true, "says": ["..."], "never": ["..."] }, ...]
 The first case is a complete ordinary job; the choices are tried around it.
 """
+import itertools
 import json
 import math
 import random
@@ -113,6 +114,86 @@ def _js(tool, jobs):
 
 
 _seen = {}
+
+
+# The same stand-in, given just enough of a page for the walk-through and the card's form to be tapped.
+_PAGE_JS = _SCENE_JS[: _SCENE_JS.index("const at =")] + r"""
+Object.defineProperties(El.prototype, {
+  className: { get() { return this.getAttribute("class") || ""; }, set(v) { this.setAttribute("class", v); } },
+  classList: { get() {
+    const node = this, has = (c) => node.className.split(" ").includes(c);
+    const toggle = (c, on = !has(c)) => { node.className = [...node.className.split(" ").filter((x) => x && x !== c), ...(on ? [c] : [])].join(" "); };
+    return { contains: has, toggle, add: (c) => toggle(c, true), remove: (c) => toggle(c, false) };
+  } },
+});
+Object.assign(El.prototype, {
+  addEventListener(type, fn) { this[`on_${type}`] = fn; },
+  click() { if (!this.disabled) this.on_click({}); },
+  replaceChildren(...nodes) { this.kids = []; this.append(...nodes); },
+  querySelector(sel) { return this.all().find((n) => (sel[0] === "." ? n.classList.contains(sel.slice(1)) : n.tagName === sel)) || null; },
+  after() {}, focus() {}, scrollIntoView() {}, getBoundingClientRect: () => ({ top: 0 }),
+});
+doc.body = new El("body"); doc.documentElement = new El("html");
+Object.assign(globalThis, { window: { addEventListener() {}, scrollBy() {}, scrollTo() {} }, requestAnimationFrame: (fn) => fn(), getComputedStyle: () => ({}),
+  matchMedia: () => ({ matches: true, addEventListener() {} }), history: { pushState() {}, replaceState() {} }, localStorage: { setItem() {} } });
+"""
+
+# The walk-through itself (kit/guide.js). The calculator answers a moment later, as it does in the browser.
+_TAP_JS = _PAGE_JS + r"""
+(async () => {
+  const { tool, runs, up } = JSON.parse(fs.readFileSync(0, "utf8"));
+  const load = async (p) => import(url.pathToFileURL(path.resolve("docs/site", p)).href);
+  const guide = (await load(`guides/${tool}.js`)).default, scene = (await load(`scenes/${tool}.js`)).default;
+  const page = new El("main"), slot = { parentElement: page }, live = { state: "ready", error: "It could not load.", on() {} };
+  const api = { example: runs[0].inputs, ready: Promise.resolve(), job: () => runs[0], inputs: () => runs[0].inputs, touched: () => false, touch() {}, on() {},
+    apply: (inputs) => new Promise((done) => setTimeout(() => done(runs.find((r) => JSON.stringify(r.inputs) === JSON.stringify(inputs)).result), 5)) };
+  (await load("kit/guide.js")).mount({ slot, live, card: { title: tool }, question: new El("p"), plain: (x) => x }, api, scene, guide).start(true);
+  const settle = () => new Promise((done) => setTimeout(done, 60));
+  const see = async () => { await settle(); return { count: page.querySelector(".walk-count").textContent, says: page.querySelector(".walk-after").textContent,
+    picture: page.querySelector(".walk-stage").textContent }; };
+  page.querySelector(".walk-choice").click();
+  await settle();
+  page.querySelector(".walk-after").querySelector(".primary").click();
+  const out = { first: await see() };
+  const steps = page.all().filter((n) => n.classList.contains("walk-step")), [back, away] = up ? steps : [...steps].reverse();
+  away.click(); back.click();
+  out.back = await see();
+  away.click();
+  out.away = await see();
+  live.state = "failed";
+  back.click();
+  out.stuck = await see();
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+
+# The card's page (site.js) with its form: Run is pressed, a box is changed, and only then is the calculator done.
+_RUN_JS = _PAGE_JS + r"""
+Object.defineProperties(El.prototype, {
+  parentElement: { get() { return this.parentNode; } },
+  value: { set(v) { this.typed = String(v); }, get() {
+    if (this.typed !== undefined || this.tagName !== "select") return this.typed ?? this.getAttribute("value") ?? "";
+    const options = this.all().filter((n) => n.tagName === "option");
+    return (options.find((n) => n.attrs.has("selected")) || options[0]).value;
+  } },
+});
+El.prototype.before = () => {};
+const { number, path: box, value, results } = JSON.parse(fs.readFileSync(0, "utf8"));
+const file = async (u) => fs.readFileSync(path.resolve("docs/site", String(u).split("?")[0]), "utf8");
+Object.assign(globalThis, { window: globalThis, Node: El, location: { search: `?card=${number}` }, addEventListener() {},
+  fetch: async (u) => ({ ok: true, json: async () => JSON.parse(await file(u)) }) });
+require("vm").runInThisContext(fs.readFileSync("docs/site/site.js", "utf8"));
+(async () => {
+  const asked = [], shown = [];
+  const live = { state: "ready", on(type, fn) { if (type === "ready") fn({}); }, call: (inputs) => new Promise((done) => asked.push({ inputs: JSON.stringify(inputs), done })) };
+  const card = await Spellbook.card(new El("main"), { connect: () => live });
+  card.on("run", ({ inputs, result }) => shown.push({ inputs, answer: result.answer }));
+  card.form.node.on_submit({ preventDefault() {} });
+  card.form.set(box, value);
+  for (let k = 0; k < asked.length; k++) { asked[k].done({ result: results[JSON.parse(asked[k].inputs)[box]] }); await new Promise((done) => setTimeout(done, 5)); }
+  process.stdout.write(JSON.stringify({ first: JSON.parse(asked[0].inputs), shown, boxes: card.form.get() }));
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
 
 
 def _calc(tool, inputs):
@@ -300,6 +381,89 @@ def test_the_practice_job_and_the_try_it_step(tool):
             assert after["state"] not in OPEN, f"{tool}: {t['fix']['label']!r} does not fix it: {after['state']}"
     figures = {(t["state"], t["value"]) for t in turned}
     assert len(figures) > 1, "nothing changes however far it is turned"
+
+
+@pytest.mark.parametrize("tool", GUIDES)
+def test_a_quick_tap_there_and_back_never_leaves_the_other_settings_answer(tool):
+    if not shutil.which("node"):
+        pytest.skip("Node.js is not installed here; the walk-throughs are checked where it is.")
+    # + then - before the first answer was in used to leave the answer for + under the count for -: a PASS where
+    # this setting fails.
+    start = _start(tool)
+    values = _js(tool, [{"what": "shape"}])[0]["turn"]
+    now = [str(v) for v in values].index(str(_js(tool, [{"what": "practice", "inputs": start, "result": _calc(tool, start)}])[0]["get"]))
+    away = now + 1 if now + 1 < len(values) else now - 1
+    there = _js(tool, [{"what": "stop", "inputs": start, "value": values[away]}])[0]["inputs"]
+    jobs = [start, there, _js(tool, [{"what": "stop", "inputs": there, "value": values[now]}])[0]["inputs"]]
+    runs = [{"inputs": job, "result": _calc(tool, job)} for job in jobs]
+    ran = subprocess.run([shutil.which("node"), "-e", _TAP_JS], input=json.dumps({"tool": tool, "runs": runs, "up": away > now}), cwd=str(ROOT),
+                         capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert ran.returncode == 0, ran.stderr[-3000:]
+    seen = json.loads(ran.stdout)
+    assert seen["back"]["count"] == seen["first"]["count"] != seen["away"]["count"]
+    if jobs[2] == jobs[0]:
+        assert seen["back"] == seen["first"]
+    # And with no calculator the count stays with the answer on screen.
+    assert seen["stuck"]["count"] == seen["away"]["count"]
+
+
+_ROWS_JS = _PAGE_JS + r"""
+(async () => {
+  const { runs } = JSON.parse(fs.readFileSync(0, "utf8"));
+  const scene = (await import(url.pathToFileURL(path.resolve("docs/site/scenes/ev-service-capacity.js")).href)).default;
+  const out = [];
+  for (const layout of ["wide", "tall"]) for (const { what, inputs, result } of runs) {
+    const root = new El("g"), [w, h] = layout === "tall" ? scene.tall : scene.size;
+    scene.build({ svg: new El("svg"), root, layout, w, h, thumb: false })({ inputs, result, previous: null, moving: false, layout, thumb: false, sweep: null });
+    const words = root.all().filter((n) => n.tagName === "text" && n.textContent.trim()).map((n) => [n.textContent, Number(n.getAttribute("y")), parseFloat(n.getAttribute("font-size") || n.style.fontSize)]);
+    const dates = words.filter(([t]) => /^Jul \d+$/.test(t)).map(([, y]) => y);
+    out.push({ what: `${what}, ${layout}`, rows: words.filter(([t]) => /^(Limit|Room|No room|Setpoint|Existing)\b/.test(t)), dates: Math.min(...dates) });
+  }
+  process.stdout.write(JSON.stringify(out));
+})().catch((e) => { console.error(e); process.exit(1); });
+"""
+
+
+def test_the_words_on_the_charger_cards_chart_keep_a_row_each():
+    # A light load on a small wire printed the room's words over the existing load's, and a limit far under the load
+    # printed over the dates.
+    if not shutil.which("node"):
+        pytest.skip("Node.js is not installed here; the drawings are checked where it is.")
+    start, runs = _start("ev-service-capacity"), []
+    for load, rating, wire in [(1, 800, 760), (0.9, 800, 760), (0.3, 1200, 400), (0.15, 800, 310), (0.06, 400, 150), (0.03, 200, 60), (1, 100, 100),
+                               (1, 400, 120), (0.2, 1200, 120), (0.6, 2000, 230), (0.45, 3000, 335), (1.6, 800, 760)]:
+        job = json.loads(json.dumps(start))
+        job["existing"].update(rating_amps=rating, conductor_ampacity_amps=wire, phase_amps=[round(a * load) for a in job["existing"]["phase_amps"]],
+                               readings=[round(r * load, 1) for r in job["existing"]["readings"]])
+        result = _run("engine", "ev-service-capacity", job)
+        assert result["ok"], result
+        runs.append({"what": f"load x{load}, {rating} A service, {wire} A wire", "inputs": job, "result": result})
+    ran = subprocess.run([shutil.which("node"), "-e", _ROWS_JS], input=json.dumps({"runs": runs}), cwd=str(ROOT),
+                         capture_output=True, text=True, encoding="utf-8", timeout=120, check=False)
+    assert ran.returncode == 0, ran.stderr[-3000:]
+    for seen in json.loads(ran.stdout):
+        rows = sorted(seen["rows"], key=lambda row: row[1])
+        assert len(rows) >= 3, seen
+        for (_, above, _), (_, below, size) in itertools.pairwise(rows):
+            assert below - above >= size * 0.9, seen
+        assert rows[-1][1] <= seen["dates"] - 14, seen
+
+
+def test_a_box_changed_while_run_works_gets_its_own_answer():
+    # The answer for the job Run was pressed on used to stay up over the changed boxes: a PASS for 6 wires over a
+    # form that says 9.
+    if not shutil.which("node"):
+        pytest.skip("Node.js is not installed here; the card's page is checked where it is.")
+    start = _start("wire-derating")
+    results = {ccc: _calc("wire-derating", dict(start, ccc=ccc)) for ccc in (6, 9)}
+    ran = subprocess.run([shutil.which("node"), "-e", _RUN_JS], input=json.dumps({"number": "08", "path": "ccc", "value": 9, "results": results}), cwd=str(ROOT),
+                         capture_output=True, text=True, encoding="utf-8", timeout=60, check=False)
+    assert ran.returncode == 0, ran.stderr[-3000:]
+    seen = json.loads(ran.stdout)
+    assert seen["first"] == start
+    assert seen["boxes"] == dict(start, ccc=9)
+    assert results[9]["answer"] != results[6]["answer"]
+    assert seen["shown"] == [{"inputs": seen["boxes"], "answer": results[9]["answer"]}]
 
 
 @pytest.mark.parametrize("tool", GUIDES)

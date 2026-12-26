@@ -940,20 +940,25 @@
       run.disabled = true;
       run.textContent = "Working…";
       const asOf = resets;
-      const inputs = built.get();
-      live.call(inputs).then((out) => {
-        if (live.state === "ready") { run.disabled = false; run.textContent = "Run the calculator"; }
-        if (asOf !== resets || out.failed) return;
-        results.parentElement.hidden = false;
-        if (out.error) {
-          results.replaceChildren(el("div", { class: "needs", role: "alert" },
-            el("h3", { text: "The calculator stopped before it finished" }), el("p", { text: out.error })));
-        } else {
-          showResult(results, out.result, built);
-          tell("run", { inputs, result: out.result });
-        }
-        results.parentElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+      const ask = () => {
+        const inputs = built.get();
+        live.call(inputs).then((out) => {
+          // A box changed while this ran: this answer is for a job no longer in the boxes, so the new one is asked for.
+          if (asOf === resets && !out.failed && JSON.stringify(built.get()) !== JSON.stringify(inputs)) { ask(); return; }
+          if (live.state === "ready") { run.disabled = false; run.textContent = "Run the calculator"; }
+          if (asOf !== resets || out.failed) return;
+          results.parentElement.hidden = false;
+          if (out.error) {
+            results.replaceChildren(el("div", { class: "needs", role: "alert" },
+              el("h3", { text: "The calculator stopped before it finished" }), el("p", { text: out.error })));
+          } else {
+            showResult(results, out.result, built);
+            tell("run", { inputs, result: out.result });
+          }
+          results.parentElement.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      };
+      ask();
     });
 
     return {

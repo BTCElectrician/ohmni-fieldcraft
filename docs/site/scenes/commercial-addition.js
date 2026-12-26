@@ -449,7 +449,10 @@ export default {
       }
       if (cap !== null) {
         dyn.lines.append(svg("line", { x1: cap, y1: y0 - 14, x2: cap, y2: y0 + G.h + 8, style: { stroke: "var(--fail)", "stroke-width": 3 } }));
-        label(dyn.words, `ceiling ${va(r.ceiling)} VA`, { x: cap, y: y0 - 20, size: F.fine, cls: "t-val", anchor: cap > G.x + G.w - 90 ? "end" : "middle", max: 200 });
+        // Over its line, on the sheet: a low ceiling's words start there, and on the wide sheet clear of the heading.
+        const says = `ceiling ${va(r.ceiling)} VA`, left = tall || thumb ? G.x : G.labelX + 31 * F.name * 0.56;
+        const start = cap - says.length * F.fine * 0.28 < left;
+        label(dyn.words, says, { x: start ? Math.max(cap, left) : cap, y: y0 - 20, size: F.fine, cls: "t-val", anchor: start ? "start" : cap > G.x + G.w - 90 ? "end" : "middle", max: 200 });
       }
       if (!thumb) {
         const under = y0 + G.h + 22;

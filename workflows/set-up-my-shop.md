@@ -32,6 +32,7 @@ entries intact.
 | "Where do you go for the current drawings or last service ticket?" | Use the file home and existing system they name. Keep different systems in their existing roles. |
 | "Got an example of what you hand in?" | Use their form, who reviews it and what needs to come first. |
 | "Would you like the short answer or the steps as we go?" | Set the presentation default. Offer every supported skill and change the detail as asked. |
+| "Who's the best electrician you ever worked with? What did they always say?" | Write it down in their words under "Who taught me," with initials or a nickname if they'd rather. When the work calls for it, check what that person would have checked. Never speak as them. |
 
 Read back the reusable answers in two or three lines, including any limits
 they gave. Save preferences in [my-shop.md](../templates/my-shop.md) only with approval. For details

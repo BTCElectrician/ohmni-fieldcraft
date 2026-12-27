@@ -37,6 +37,16 @@ date, wiring and source details in its project folder.
 - Mostly voice or mostly typing:
 - Our agent's name, if not Ohmni:
 
+## Who taught me
+
+- The best electrician I ever worked with (initials or a nickname is fine):
+- What they always said:
+- What they always checked that other people missed:
+
+Your agent holds the work to this too. It's one person's judgment, so the code
+and the job's drawings still come first. The agent never speaks as them and
+leaves their name out of anything you send or hand in unless you ask.
+
 ## Our brand
 
 - Logo file (approved location):

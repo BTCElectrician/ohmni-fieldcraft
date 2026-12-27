@@ -1,8 +1,10 @@
 # [<img src="docs/assets/blue-hour.png" width="620" alt="Ohmni Fieldcraft — Download the free ZIP">](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip)
 
-[Download ZIP](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip) · [Get started](START-HERE.md) · No GitHub account needed.
+[Open the spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) · [Download ZIP](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip) · [Get started](START-HERE.md) · No GitHub account needed.
 
-**On your phone?** [Try one practice PDF](START-HERE.md#try-one-practice-pdf).
+**Want to try it first?** The [spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) has 18 jobs in it, like conduit fill, a service load and fault current. Change a number and watch the drawing and the answer change. It runs in your browser on a computer, iPad or phone. If a job is new to you, it walks you through one step at a time.
+
+**Rather start with a print?** [Try one practice PDF](START-HERE.md#try-one-practice-pdf).
 
 [Try the service study](examples/calculations/northline/README.md) · [Worksheets](examples/calculations/northline/Worksheets.pdf)
 
@@ -134,7 +136,7 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 panel, a pull, a motor, a bend or a load. Tell the agent what you know and
 ask it to show you the numbers it used. Want to learn the math yourself?
 Start with the [spell book's lessons](tools/README.md#the-spell-book), and for EV chargers, solar and batteries, the [new technology chapter](tools/new-technology.md).
-On your phone, the [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) runs the spell book cards in your browser. New to a card? It walks you through one step at a time.
+The [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) runs all 18 cards in your browser on a computer, iPad or phone.
 
 - **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
   gives **208.33 A** at 240 V single phase with a power factor of 0.8.

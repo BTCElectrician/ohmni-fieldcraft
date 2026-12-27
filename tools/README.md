@@ -12,7 +12,7 @@ before you order or build.
 
 ## The spell book
 
-On a phone or tablet, [open the spell book in your browser](https://btcelectrician.github.io/ohmni-fieldcraft/site/). Every card here and in the new technology chapter runs there, on the same calculators. Nothing to install.
+On a computer, iPad or phone, [open the spell book in your browser](https://btcelectrician.github.io/ohmni-fieldcraft/site/). Every card here and in the new technology chapter runs there, on the same calculators. Nothing to install.
 
 ### 01 · Transformer sizing
 

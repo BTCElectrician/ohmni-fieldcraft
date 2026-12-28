@@ -6,7 +6,7 @@
 
 import {
   svg, group, clear, pick, maybe, numberIn, step, check, worst, num, label, setLabel, attr, tween,
-  dimension, stateShape, STATE_WORDS,
+  dimension, stateShape, STATE_WORDS, wrapLines,
 } from "../kit/stage.js";
 
 const SIZES = ["14", "12", "10", "8", "6", "4", "3", "2", "1", "1/0", "2/0", "3/0", "4/0",
@@ -85,6 +85,18 @@ const loadLines = (r) => {
   return at > 0 ? { first: s.slice(0, at), rest: s.slice(at + 2) } : { first: s, rest: "" };
 };
 
+// The tool's words for the picture, sentence by sentence. Its reasons, code sections and the inputs to send
+// are in the checks under the picture, so they are left out here.
+const sentences = (t) => String(t).replace(/^MARGINAL\.\s*/, "").split(/(?<=[.?])\s+/)
+  .filter((x) => x && !/\(believed to match|[a-z]_[a-z]|^Give /.test(x));
+
+// The device check: what this wire allows, then each question the tool still has.
+const deviceSays = (c3) => {
+  const said = sentences(c3.detail);
+  const allows = `The ${c3.device} A device: ${said.pop()}`;
+  return { all: [allows, ...said].join(" "), first: [allows, ...said.slice(0, 1)].join(" ") };
+};
+
 // Push labels along one axis so none overlaps the next; keeps them between lo and hi.
 function spread(items, gap, lo, hi) {
   const list = items.filter(Boolean).sort((a, b) => a.at - b.at);
@@ -118,13 +130,13 @@ const WIDE = {
   // Wide enough that "non-continuous" reads at full size inside it.
   load: { x: 864, y: 204, w: 130, h: 84 },
   rows: { x0: 312, x1: 968, labelX: 20, a: 404, b: 514, h: 26, labelW: 284 },
-  verdictY: 582, font: { name: 17, val: 16, note: 15.5, big: 30, tag: 16, check: 15.5, usable: 17, dimw: 15.5 },
+  verdictY: 582, said: { lines: 3, step: 20 }, font: { name: 17, val: 16, note: 15.5, big: 30, tag: 16, check: 15.5, usable: 17, dimw: 15.5 },
 };
 // On a phone the tall sheet is drawn at about 0.7, so no word is under 16 units (11 px) and the figures and
 // the verdict are 19 or more (13 px); the heat factor's working goes to the caption and the load's amps, which
 // the first bar's check repeats, are left off.
 const TALL = {
-  w: 480, h: 1010,
+  w: 480, h: 1030,
   box: { x: 10, y: 34, w: 126, h: 250 }, brk: { x: 46, y: 122, w: 54, h: 70 }, pipeY: 232, pipeD: 28,
   pipeEnd: 418, room: { x1: 146, x2: 410, y1: 22, y2: 344, wall: 12 },
   therm: { x: 376, top: 44, bottom: 176, labelEnd: 354 },
@@ -132,7 +144,7 @@ const TALL = {
   roomWords: { x: 162, y: 276 }, formula: null,
   load: { x: 418, y: 200, w: 56, h: 64 },
   rows: { x0: 20, x1: 460, labelX: 20, a: 600, b: 782, h: 26, labelW: 440, stacked: true },
-  verdictY: 898, font: { name: 17, val: 19, note: 16, big: 28, tag: 16, check: 19, usable: 19, dimw: 19 },
+  verdictY: 878, said: { lines: 6, step: 21 }, font: { name: 17, val: 19, note: 16, big: 28, tag: 16, check: 19, usable: 19, dimw: 19 },
 };
 
 export default {
@@ -163,6 +175,14 @@ export default {
     },
     limitLabel: "The load",
   },
+
+  // For the label check: the longest notes under the verdict, which no knob's end reaches.
+  views: (inputs) => [
+    { what: "50 °C, with the receptacle question open", inputs: { ...inputs, ambient_c: 50 } },
+    { what: "THHW that may be damp, too small", inputs: { ...inputs, insulation: "THHW", ambient_c: 50 } },
+    { what: "THHW that may be damp, close", inputs: { ...inputs, insulation: "THHW", ambient_c: 10, noncontinuous_amps: 100 } },
+    { what: "lugs not read and the receptacle question open", inputs: { ...inputs, terminals_marked_75c: "", ambient_c: 10, ccc: 1, device_amps: 90, noncontinuous_amps: 250 } },
+  ],
 
   headline(frame) {
     const r = read(frame.result);
@@ -195,8 +215,10 @@ export default {
       `The lug: ${r.termWhy}, so the ${lugOf(r)} column${r.held === r.term ? "" : `, but the wire is held to its ${heldOf(r)} column`}, ${r.capText}. Usable: ${r.usableText}.`];
     if (r.c2 && r.c2.pair) parts.push(`Load ${r.c2.pair.a} A against ${r.c2.pair.b} A derated: ${STATE_WORDS[r.c2.state]}.`);
     if (r.c1 && r.c1.pair) parts.push(`Sized load ${r.c1.pair.a} A against ${r.c1.pair.b} A ${r.held === r.term ? "at the lug" : `at its ${heldOf(r)} column`}: ${STATE_WORDS[r.c1.state]}.`);
-    if (r.c3) parts.push(`${r.c3.device} A device: ${r.c3.detail} ${STATE_WORDS[r.c3.state]}.`);
-    parts.push(r.load ? `The tool says the wire ${r.load}.` : "No load given, so none was checked.");
+    if (r.c3) parts.push(`${deviceSays(r.c3).all} ${STATE_WORDS[r.c3.state]}.`);
+    const said = loadLines(r);
+    parts.push(said.marginal ? `The tool asks: ${said.first} ${said.rest}` : r.load ? `The tool says the wire ${sentences(r.load).join(" ").replace(/\.?$/, ".")}`
+      : "No load given, so none was checked.");
     return parts.join(" ");
   },
 
@@ -372,8 +394,10 @@ export default {
       p.verdict = group(layer.words, { class: "verdict" });
       p.vMark = group(p.verdict, {});
       p.vWord = T(p.verdict, "", { x: vx + 40, y: L.verdictY + F.big * 0.36, size: F.big, cls: "verdict-word" });
-      p.vLine = fine(layer.words, "", { x: vx, y: L.verdictY + 38, size: F.val, cls: "t-val", max: L.w - 2 * vx });
-      p.vMore = fine(layer.words, "", { x: vx + 22, y: L.verdictY + 58, size: F.note, cls: "t-note", max: L.w - 2 * vx - 22 });
+      // What the tool says of the load, then the device or the way out: each on as many lines as it needs.
+      const lines = (o) => Array.from({ length: L.said.lines }, () => fine(layer.words, "", o));
+      p.vLine = lines({ size: F.val, cls: "t-val" });
+      p.vMore = lines({ x: vx + 22, size: F.note, cls: "t-note" });
       p.vMoreMark = group(layer.words, {});
     }
 
@@ -577,27 +601,44 @@ export default {
 
     function drawVerdict(r) {
       clear(p.vMark);
-      if (p.vMoreMark) {
-        clear(p.vMoreMark);
-        if (r.c3 && !loadLines(r).marginal) stateShape(p.vMoreMark, r.c3.state, { x: L.rows.labelX + 8, y: L.verdictY + 58 - F.note * 0.36, size: 15 });
-      }
+      clear(p.vMoreMark);
       const st = r.state;
       p.verdict.setAttribute("class", `verdict st-${st}`);
-      const vs = thumb ? 56 : 28;
-      stateShape(p.vMark, st, { x: L.rows.labelX + vs / 2, y: L.verdictY, size: vs });
-      attr(p.vWord, { x: L.rows.labelX + vs * 1.35 });
+      const vx = L.rows.labelX;
+      const vs = 28;
+      stateShape(p.vMark, st, { x: vx + vs / 2, y: L.verdictY, size: vs });
+      attr(p.vWord, { x: vx + vs * 1.35 });
       setLabel(p.vWord, STATE_WORDS[st]);
       const said = loadLines(r);
-      if (said.marginal) {
-        put(p.vLine, said.first);
-        put(p.vMore, said.rest);
-      } else if (!r.load) {
-        put(p.vLine, "No load given, so the tool checked none.");
-        put(p.vMore, "");
-      } else {
-        put(p.vLine, `The wire ${said.first}${r.smallest ? `. Smallest that passes: ${r.smallest}` : ""}.`);
-        put(p.vMore, r.c3 ? `The ${r.c3.device} A device: ${r.c3.detail}` : said.rest);
-      }
+      const device = !said.marginal && r.load && r.c3;
+      const first = said.marginal ? said.first : r.load ? `The wire ${said.first}${r.smallest ? `. Smallest that passes: ${r.smallest}` : ""}.`
+        : "No load given, so the tool checked none.";
+      const room = L.w - 2 * vx;
+      const top = wrapLines(p.vLine[0], first, room, L.said.lines - 1);
+      const left = L.said.lines - top.length;
+      const under = (words) => wrapLines(p.vMore[0], words, room - 22, left);
+      let more = [];
+      if (device) {
+        const says = deviceSays(r.c3);
+        // More than one open question: all of them when they fit, else the first; the checks below list them all.
+        const whole = wrapLines(p.vMore[0], says.all, room - 22, 9);
+        more = whole.length <= left ? whole : under(says.first);
+      } else if (r.load && said.rest) more = under(said.rest);
+      // The wide sheet has room for two lines under the verdict. A third moves the first up beside the word.
+      const beside = !tall && top.length + more.length > 2;
+      let wide = 0;
+      if (beside) { try { wide = p.vWord.getComputedTextLength(); } catch { wide = STATE_WORDS[st].length * F.big * 0.66; } }
+      let y = L.verdictY + 38;
+      p.vLine.forEach((node, k) => {
+        attr(node, beside ? { x: vx + vs * 1.35 + wide + 16, y: L.verdictY + F.big * 0.3 } : { x: vx, y: y + k * L.said.step });
+        setLabel(node, top[k] || "", beside ? room - vs * 1.35 - wide - 16 : room);
+      });
+      if (!beside) y += top.length * L.said.step;
+      p.vMore.forEach((node, k) => {
+        attr(node, { y: y + k * L.said.step });
+        setLabel(node, more[k] || "", room - 22);
+      });
+      if (device) stateShape(p.vMoreMark, r.c3.state, { x: vx + 8, y: y - F.note * 0.36, size: 15 });
     }
 
     return (frame) => {

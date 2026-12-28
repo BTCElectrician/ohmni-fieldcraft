@@ -676,6 +676,39 @@ def test_solar_string_days_say_which_limit_each_verdict_is_against():
         assert not under & _numbers(hot_line) - {hot, low}, (picture["layout"], hot_line)
 
 
+def test_wire_derating_asks_its_open_question_in_plain_words_on_lines_that_fit():
+    """Card 08 with a question still open: the note under the verdict asks it, without the tool's code sections or
+    input names, on lines short enough to read at full size. It was one line squeezed to under half its width."""
+    file = "docs/site/scenes/wire-derating.js"
+    manifest = _manifest()
+    tool = manifest["tools"]["wire-derating"]
+    start = manifest["inputs"].get("08", tool["example"])
+    asked = {
+        "Is this a multi-outlet receptacle circuit for cord-and-plug loads?": {"ambient_c": 50},
+        "Is any foot of the run in a damp location": {"ambient_c": 50, "insulation": "THHW"},
+        "Read the temperature marked on the lugs at both ends": {
+            "terminals_marked_75c": "", "ambient_c": 10, "ccc": 1, "device_amps": 90, "noncontinuous_amps": 250},
+    }
+    cases = []
+    for change in asked.values():
+        inputs = {**copy.deepcopy(start), **change}
+        result = _run(tool["kind"], "wire-derating", inputs)
+        assert result["ok"] and "marginal" in {c["state"] for c in result["checks"]}, change
+        cases.append({"inputs": inputs, "result": result})
+    pictures = _scene_js({file: cases})[file]["pictures"]
+    for n, picture in enumerate(pictures):
+        if picture["layout"] == "thumbnail":
+            continue
+        question = list(asked)[n % len(cases)]
+        lines = picture["words"].splitlines()
+        drawn = lines[:next(k for k, line in enumerate(lines) if "wires are drawn in ink" in line)]  # the caption starts here
+        assert question in " ".join(line.strip() for line in drawn), (picture["layout"], question)
+        assert not re.search(r"believed to match|\b[a-z]+_[a-z_]+", picture["words"]), picture["layout"]
+        most = 115 if picture["layout"] == "wide" else 55
+        note = [line for line in drawn[drawn.index("FAIL") + 1:] if line]
+        assert max(map(len, note)) <= most, (picture["layout"], note)
+
+
 _GUIDE_JS = """
 import { pathToFileURL } from "node:url";
 const guide = (await import(pathToFileURL(process.argv[1]).href)).default;
@@ -1860,6 +1893,7 @@ def test_the_kit_carries_the_knob_and_sweep_extras_scenes_ask_for():
                   "smallText(off.sheet)", "smallText(strip.chart)", "the printed sheet's picture", "scene.textFloor",
                   "dataset.minText", "const sideWidth"):
         assert piece in instrument, piece
+    assert 'kind: "squeezed"' in (SITE / "kit" / "stage.js").read_text(encoding="utf-8")
     for piece in (".st-chip.st-sized", ".inst-answer.st-sized", ".inst-dock.st-sized", ".band-word-sized",
                   ".sys-dc .xs-ins.w-pos", ".sys-dc .xs-ins.w-neg", "var(--chars", ".band-checking-hatch"):
         assert piece in css, piece

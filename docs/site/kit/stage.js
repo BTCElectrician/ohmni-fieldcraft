@@ -319,6 +319,28 @@ export function fit(node) {
   return node;
 }
 
+// Split words into lines (at most `most`), each as long as fits the room at the node's own size, so a long
+// sentence reads at full size on two lines and is never squeezed onto one.
+export function wrapLines(node, words, room, most = 3) {
+  const width = (t) => {
+    node.dataset.max = "0";
+    setLabel(node, t);
+    try { const w = node.getComputedTextLength(); if (w) return w; } catch { /* no layout */ }
+    return t.length * Number(node.dataset.size || 14) * 0.55;
+  };
+  const out = [];
+  let rest = words || "";
+  while (rest && out.length < most - 1 && width(rest) > room) {
+    const parts = rest.split(" ");
+    let k = parts.length - 1;
+    while (k > 1 && width(parts.slice(0, k).join(" ")) > room) k--;
+    out.push(parts.slice(0, k).join(" "));
+    rest = parts.slice(k).join(" ");
+  }
+  out.push(rest);
+  return out;
+}
+
 // Fit every label in a drawing again, after the fonts arrive or the layout changes.
 export function refit(root) {
   const all = floorOf(root.querySelector && root.querySelector("text"), true) > 0;
@@ -1034,7 +1056,8 @@ export function pulse(parent, { cls = "" } = {}) {
 /**
  * Words drawn smaller than `floor` px where they are read: on screen, or, with `rescale`, at another width
  * of the same drawing (the printed sheet). A foreman reads a phone outdoors; 11 px is the least. Returns
- * [{ kind: "small", a: words, b: "8.6 px" }], one per text that is shown.
+ * [{ kind: "small", a: words, b: "8.6 px" }], one per text that is shown. Words `fit` squeezed sideways to
+ * under nine tenths of their own width read as small ones too: { kind: "squeezed", b: "46% of its width" }.
  */
 export function smallText(drawing, { floor = 11, rescale = 1 } = {}) {
   const found = [];
@@ -1047,7 +1070,14 @@ export function smallText(drawing, { floor = 11, rescale = 1 } = {}) {
     const m = t.getScreenCTM();
     if (!m) continue;
     const px = parseFloat(cs.fontSize) * Math.hypot(m.a, m.b) * rescale;
-    if (px > 0 && px < floor - 0.05) found.push({ kind: "small", a: words.length > 60 ? `${words.slice(0, 57)}…` : words, b: `${px.toFixed(1)} px`, px });
+    const a = words.length > 60 ? `${words.slice(0, 57)}…` : words;
+    if (px > 0 && px < floor - 0.05) found.push({ kind: "small", a, b: `${px.toFixed(1)} px`, px });
+    const set = Number(t.getAttribute("textLength"));
+    if (!set) continue;
+    t.removeAttribute("textLength");
+    const share = set / t.getComputedTextLength();
+    t.setAttribute("textLength", String(set));
+    if (share < 0.9) found.push({ kind: "squeezed", a, b: `${Math.round(share * 100)}% of its width`, px: px * share });
   }
   return found;
 }

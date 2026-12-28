@@ -9,7 +9,7 @@
 // on the one-line sits over its own block in the bar, so the eye drops from the inverter to what the rule counts for it.
 
 import { svg, group, clear, pick, maybe, numberIn, step, check, worst, num, label, setLabel, attr, sym, wire, bus,
-  loadMarker, stateShape, STATE_WORDS, tween, animate, tweenValue } from "../kit/stage.js";
+  loadMarker, stateShape, STATE_WORDS, tween, animate, tweenValue, wrapLines } from "../kit/stage.js";
 
 const STYLE = `
 .essi .essi-solar { fill: var(--amber); stroke: var(--ink); stroke-width: 1.2; }
@@ -136,27 +136,6 @@ function pcsSentence(d) {
 }
 
 // A way out, shortened to its first clause in the tool's own words.
-// Split words into lines (at most `most`), each as long as fits the room at the node's own size.
-function wrapLines(node, words, room, most = 3) {
-  const width = (t) => {
-    node.dataset.max = "0";
-    setLabel(node, t);
-    try { const w = node.getComputedTextLength(); if (w) return w; } catch { /* no layout */ }
-    return t.length * Number(node.dataset.size || 14) * 0.55;
-  };
-  const out = [];
-  let rest = words || "";
-  while (rest && out.length < most - 1 && width(rest) > room) {
-    const parts = rest.split(" ");
-    let k = parts.length - 1;
-    while (k > 1 && width(parts.slice(0, k).join(" ")) > room) k--;
-    out.push(parts.slice(0, k).join(" "));
-    rest = parts.slice(k).join(" ");
-  }
-  out.push(rest);
-  return out;
-}
-
 // A way out in fewer words, every condition the tool puts on it kept.
 function shortWay(w) {
   let m;

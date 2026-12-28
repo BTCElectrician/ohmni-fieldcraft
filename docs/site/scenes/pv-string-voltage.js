@@ -88,21 +88,24 @@ const afterColon = (name) => String(name || "").split(": ").slice(1).join(": ");
 // middle, the inverter at the right where the string lands, the lengths that work under the roof. Tall is
 // 480 x 1000: the same drawing turned so the string runs down the page and volts run across.
 
+// The printed sheet sets the wide drawing 7.4 in wide (710 px), so no wide word is under 15.5 units (11 px
+// there). The modules end at 632 and the inverter starts at 810, so the string's figures (as long as
+// "1023.4 to 1057.1 V") and the inverter's own limits ("550 V MPPT high end") fit at that size.
 const WIDE = {
   w: 1000, h: 650, vign: [[18, 10, 470], [512, 10, 470]],
-  s0: 96, s1: 688, v0: 440, v1: 168, inv: { x: 826, y: 168, w: 160, h: 362 },
+  s0: 96, s1: 632, v0: 440, v1: 168, inv: { x: 810, y: 168, w: 184, h: 362 },
   mod: { a: 452, b: 534 }, rail: 541, roof: 566, wires: [550, 557], dims: [602, 636], worksAt: [776, 640],
-  buttons: [[708, 452], [708, 498]], btn: 42,
-  font: { name: 19, val: 16, note: 14, fine: 13.5, big: 26, num: 13, dim: 13.5 },
+  buttons: [[700, 452], [700, 498]], btn: 42,
+  font: { name: 19, val: 16, note: 15.5, fine: 15.5, big: 26, num: 15.5, dim: 15.5 },
 };
-// On a phone the sheet draws at about 0.7 (390 px wide), so no word is under 16 units (11 px) and the
-// dimensions and figures are 19 (13 px). Fewer words, never smaller ones.
+// On a phone the sheet draws at 310 px wide (0.65), so no word is under 17.2 units (11 px) and the
+// dimensions and figures are 19 (12 px). Fewer words, never smaller ones.
 const TALL = {
   w: 480, h: 1000, vign: [[12, 8, 456], [12, 124, 456]],
   s0: 344, s1: 800, v0: 150, v1: 462, inv: { x: 150, y: 846, w: 318, h: 98 }, legend: [252, 276, 300],
   mod: { a: 74, b: 132 }, rail: 137, wires: [141, 145], dims: [28, 60], worksAt: [150, 970],
   buttons: [[6, 844], [66, 844]], btn: 54,
-  font: { name: 19, val: 19, note: 16, fine: 16, big: 26, num: 16, dim: 19 },
+  font: { name: 19, val: 19, note: 17.2, fine: 17.2, big: 26, num: 17.2, dim: 19 },
 };
 
 function slotsFor(n, r) {
@@ -236,8 +239,9 @@ export default {
       }
       const title = words(g, "", { x: tx + 34, y: y + 20, size: F.name, cls: "t-name", max: room - 34 });
       const sub = words(g, "", { x: tx, y: y + 40, size: F.note, cls: "t-note", max: room });
-      const sub2 = tall ? words(g, "", { x: tx, y: y + 59, size: F.note, cls: "t-note", max: room }) : null;
-      const v = thumb ? null : verdict(g, { x: tx, y: y + (tall ? 88 : 66), size: F.big, lineSize: F.note, max: room });
+      // The day's figures on two lines, wide and tall, so the longer hot one is never squeezed smaller.
+      const sub2 = words(g, "", { x: tx, y: y + (tall ? 61 : 59), size: F.note, cls: "t-note", max: room });
+      const v = thumb ? null : verdict(g, { x: tx, y: y + 88, size: F.big, lineSize: F.note, max: room });
       const setTemp = (c, riseC) => {
         // The sky follows the temperature worked: bluer the colder, more amber the hotter. Frost below 0 C.
         const pct = kind === "cold" ? 8 + Math.max(0, Math.min(1, (20 - c) / 60)) * 26 : 14 + Math.max(0, Math.min(1, (c - 20) / 30)) * 40;
@@ -366,13 +370,17 @@ export default {
       zone(0, lo, { fill: "url(#hatch-off)", opacity: 0.9 });
 
       // Volts axis with plain ticks.
-      const tickStep = tall ? [100, 200, 250, 500, 1000].find((q) => (q / vTop) * vLen >= 42) : vTop > 1200 ? 200 : 100;
+      // Tall, the tick figures run across: far enough apart that the widest ("1500") never meets the next.
+      const tickGap = Math.max(42, String(Math.floor(vTop)).length * F.num * 0.62 + 8);
+      const tickStep = tall ? [100, 200, 250, 500, 1000].find((q) => (q / vTop) * vLen >= tickGap) : vTop > 1200 ? 200 : 100;
       p.grid.append(svg("polyline", { points: pts([[L.s0, 0], [L.s0, vLen]]), class: "axis-line", style: { stroke: "var(--ink)", "stroke-width": 1.4, fill: "none" } }));
       for (let t = 0; t <= vTop; t += tickStep) {
         const [x, y] = P(L.s0, V(t));
         p.grid.append(svg("line", { ...(tall ? { x1: x, y1: L.s0 - 6, x2: x, y2: L.s0 } : { x1: L.s0 - 6, y1: y, x2: L.s0, y2: y }), style: { stroke: "var(--ink)", "stroke-width": 1.2 } }));
         if (t > 0) p.grid.append(svg("line", { ...(tall ? { x1: x, y1: L.s0, x2: x, y2: sEnd } : { x1: L.s0, y1: y, x2: sEnd, y2: y }), style: { stroke: "var(--grid)", "stroke-width": 1 } }));
-        if (!thumb) label(p.grid, String(t), tall ? { x, y: L.s0 - 10, size: F.num, anchor: "middle", cls: "t-note" } : { x: L.s0 - 9, y: y + 4, size: F.num, anchor: "end", cls: "t-note" });
+        // Tall, a figure at the right end of the volts is held inside the sheet's edge.
+        const edgeX = tall ? Math.min(x, L.w - 4 - String(t).length * F.num * 0.32) : x;
+        if (!thumb) label(p.grid, String(t), tall ? { x: edgeX, y: L.s0 - 10, size: F.num, anchor: "middle", cls: "t-note" } : { x: L.s0 - 9, y: y + 4, size: F.num, anchor: "end", cls: "t-note" });
       }
       if (!thumb) label(p.grid, "volts", tall ? { x: L.v0 - 12, y: L.s0 - 10, size: F.num, anchor: "end", cls: "t-note" } : { x: L.s0 - 9, y: L.v1 - 12, size: F.num, anchor: "end", cls: "t-note" });
 
@@ -451,8 +459,8 @@ export default {
           if (!tall) {
             const ly = P(0, t.v)[1];
             const others = [...lineYs, ...tags.filter((o) => o !== t).map((o) => P(0, o.v)[1])];
-            const clearOf = (b) => others.every((oy) => oy < b - 14 || oy > b + 4) && used.every((u) => Math.abs(u - b) >= 17)
-              && b - 12 > L.v1 && b + 3 < L.v0;
+            const clearOf = (b) => others.every((oy) => oy < b - 15 || oy > b + 5) && used.every((u) => Math.abs(u - b) >= 19)
+              && b - 13 > L.v1 && b + 3 < L.v0;
             const b = [ly - 5, ly + 17, ly + 19, ly + 21, ly - 21, ly + 33, ly - 37].find(clearOf) ?? ly - 5;
             used.push(b);
             t.base = b;
@@ -460,7 +468,7 @@ export default {
           if (tall) {
             const half = t.text.length * F.fine * 0.29 + 4;
             const x = Math.max(L.v0 + half, Math.min(L.w - half, L.v0 + t.v));
-            const y = L.inv.y - 11 - (k === 0 ? 20 : 0);
+            const y = L.inv.y - 11 - (k === 0 ? 22 : 0);
             stateShape(p.marks, t.state, { x: L.v0 + t.v, y: L.inv.y - 4, size: 13 });
             halo(label(p.marks, t.text, { x, y, size: F.fine, anchor: "middle", cls: "t-val" }), t.blue ? "fill: var(--blue)" : "");
           } else {
@@ -493,7 +501,7 @@ export default {
           const rx = right ? L.v0 + v + 6 : L.v0 + v - 6, ry = sAt(over - 1) + 17;
           const o = { x: rx, size: F.fine, cls: "t-val", anchor: right ? "start" : "end" };
           halo(label(p.marks, overRun.highWords, { ...o, y: ry }), "fill: var(--fail)");
-          halo(label(p.marks, `with ${over}`, { ...o, y: ry + 19 }), "fill: var(--fail)");
+          halo(label(p.marks, `with ${over}`, { ...o, y: ry + 21 }), "fill: var(--fail)");
         }
         else {
           // Left of that step's riser, on the clear sheet above the string's own last step.
@@ -531,10 +539,10 @@ export default {
           for (const t of own) {
             const ly = t.v > vTop ? L.inv.y + 44 : P(0, V(t.v))[1];
             let y = ly + 5;
-            if (y < lastTag + 17) y = lastTag + 17;
+            if (y < lastTag + 19) y = lastTag + 19;
             lastTag = y;
             p.inv.tags.append(svg("line", { x1: L.inv.x, y1: ly, x2: L.inv.x + 9, y2: ly, style: { stroke: "var(--ink)", "stroke-width": 2 } }));
-            label(p.inv.tags, t.v > vTop ? `${t.text}, above` : t.text, { x: L.inv.x + 14, y, size: F.fine, cls: "t-val", max: L.inv.w - 20 });
+            label(p.inv.tags, t.v > vTop ? `${t.text}, above` : t.text, { x: L.inv.x + 12, y, size: F.fine, cls: "t-val", max: L.inv.w - 16 });
           }
           lim.splice(0, lim.length, ...lim.filter((t) => !/^(MPPT|Inverter)/.test(t.text)));
           // The governing limit above its line; why it governs is in the answer panel.
@@ -545,7 +553,7 @@ export default {
           for (const t of lim) {
             const y = P(0, V(t.v))[1];
             if (Math.abs(y - y0) < 30) continue;   // too close to the governing words; the line still shows
-            const taken = used.some((b) => Math.abs(b - (y - 5)) < 17);
+            const taken = used.some((b) => Math.abs(b - (y - 5)) < 19);
             halo(label(p.marks, t.text, { x: taken ? L.s0 + 8 : sEnd - 10, y: y - 5, size: F.fine, anchor: taken ? "start" : "end", cls: "t-note" }));
           }
           // What the hatched band under the low end means: at the foot of the band, or under its line when
@@ -578,13 +586,17 @@ export default {
           // Its number on the glass, at the foot of the module.
           const c = tall ? [L.mod.a + 8, m.box.y + m.box.h / 2 + F.num * 0.35] : [m.box.x + m.box.w / 2, L.mod.b - 7];
           const t = label(p.mods, String(k), { x: c[0], y: c[1], size: F.num, anchor: tall ? "start" : "middle", cls: k === n ? "t-val" : "t-note" });
-          if (!ghost) t.setAttribute("style", "fill: var(--sheet)");
+          // On a long string a two-figure number is a little wider than its module: an edge in the glass's
+          // own colour keeps it reading where it runs over the gap.
+          if (!ghost) t.setAttribute("style", "fill: var(--sheet); paint-order: stroke; stroke: var(--night-2); stroke-width: 3px; stroke-linejoin: round");
         }
         if (k >= KNOB_MIN && k <= KNOB_MAX && k !== n) clickable(m.g, () => setInputs(k), `Make the string ${k} modules`, -1);
-        // Series jumper to the next module: + of this one to − of the next.
+        // Series jumper to the next module: + of this one to − of the next. Wide, it runs near the top of the
+        // modules, clear of the numbers at their foot, which on a long string fill the module's width.
         if (k < n) {
-          const a = tall ? [L.mod.b - 8, m.box.y + m.box.h] : [m.box.x + m.box.w, L.mod.b - 8];
-          const b = tall ? [L.mod.b - 8, m.box.y + m.box.h + (sw - m.box.h)] : [m.box.x + m.box.w + (sw - m.box.w), L.mod.b - 8];
+          const jy = L.mod.a + 10;
+          const a = tall ? [L.mod.b - 8, m.box.y + m.box.h] : [m.box.x + m.box.w, jy];
+          const b = tall ? [L.mod.b - 8, m.box.y + m.box.h + (sw - m.box.h)] : [m.box.x + m.box.w + (sw - m.box.w), jy];
           p.wires.append(svg("polyline", { points: [a, b].map((q) => q.join(",")).join(" "), class: "wire w-pos", style: { "stroke-width": 2.4, fill: "none" } }));
           p.wires.append(svg("circle", { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, r: 2.6, style: { fill: "var(--ink)" } }));
         }
@@ -748,13 +760,13 @@ export default {
       const n = Number(i.modules_in_series);
 
       // The design days: temperatures as given, the tool's own figures and verdicts.
-      put(p.cold.title, `Coldest morning, ${i.coldest.ambient_c}°C`);
-      if (tall) { put(p.cold.sub, `${r.vocCold} a module, open,`); put(p.cold.sub2, "cells at the air"); }
-      else put(p.cold.sub, `${r.vocCold} a module, open, cells at the air`);
+      // Each day's title says the one limit its verdict is checked against: the cold figure against what the
+      // string has to stay under, the hot figure against the MPPT low end only. The card's state is the worst.
+      put(p.cold.title, `Coldest ${i.coldest.ambient_c}°C · ${r.limitWords} max`);
+      put(p.cold.sub, `${r.vocCold} a module, open,`); put(p.cold.sub2, "cells at the air");
       p.cold.setTemp(Number(i.coldest.ambient_c), null);
-      put(p.hot.title, `Hottest afternoon, ${i.hottest.ambient_c}°C`);
-      if (tall) { put(p.hot.sub, `${r.vmpHot} a module, working,`); put(p.hot.sub2, `cells ${r.rise} over the air`); }
-      else put(p.hot.sub, `${r.vmpHot} a module, working, cells ${r.rise} over the air`);
+      put(p.hot.title, `Hottest ${i.hottest.ambient_c}°C · ${num(i.mppt_min_volts)} V min`);
+      put(p.hot.sub, `${r.vmpHot} a module, working,`); put(p.hot.sub2, `cells ${r.rise} over the air`);
       p.hot.setTemp(Number(i.hottest.ambient_c), r.riseHeavy);
       if (p.cold.v) {
         // The figure and its verdict only; the answer panel says what each is checked against.

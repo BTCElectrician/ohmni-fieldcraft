@@ -142,7 +142,5 @@ review. No NEC table, conductor/protection rule, local adoption, or installation
 approval has been verified by this method. Candidate sources and application
 answers supplied at runtime remain user assertions.
 
-Before engineering-use promotion, obtain the technical and real-host evidence
-specified in the maintainers' calculation skills plan.
 Changes to these formulas, references or limits require new tests/review and a
 new version; preserve the old version for existing saved results.

@@ -36,7 +36,7 @@ def cable_pull(request: CablePullInput) -> CablePullOutput:
         assumptions=["One cable; Southwire E-16 weight correction factor is 1.",
                      "One horizontal straight conduit section; continuous motion with a supplied dynamic friction coefficient.",
                      "Supplied incoming tension accounts for upstream sections and reel/feed drag; no zero-tension default."],
-        limitations=["Section arithmetic only. Qualified technical review is pending; engineering use and pulling are not approved.",
+        limitations=["Section arithmetic only; engineering use and pulling are not approved.",
                      "Supplied weight, friction, length, incoming tension, and any limit/source remain unverified user assertions.",
                      "No bends, inclines, vertical sections, separate cable bundles, rollers/tray, or starting/restarting friction.",
                      "No sidewall pressure, bend-radius, jamming, clearance, fill, lubrication compatibility, or temperature check.",

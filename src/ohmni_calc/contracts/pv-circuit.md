@@ -75,4 +75,4 @@ Copper PV wire, wet, 35 C, unmarked lugs, unless said. Copper ampacity: #12 20/2
 
 ## Review record
 
-- Built from this contract in the December 2026 new technology swarm. Not yet independently reviewed. The solar rules are believed to match and are not yet checked against the printed book.
+- Built from this contract in the December 2026 new technology swarm. The solar rules are believed to match and are not yet checked against the printed book.

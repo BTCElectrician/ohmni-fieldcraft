@@ -24,6 +24,5 @@ it (the transformer's share only), MARGINAL means only the second figure is,
 and FAIL means both are over or the quick figure has broken down at 100% or
 more. Then say plainly the motor is far too big for this transformer. Upstream and feeder impedance, other loads, motor
 torque, starting sequence and equipment suitability remain open. Corrected or
-what-if inputs get a new saved result; do not overwrite the original. Qualified
-technical review and real-host acceptance are pending. If execution is
+what-if inputs get a new saved result; do not overwrite the original. If execution is
 unavailable, report it; do not substitute model arithmetic.

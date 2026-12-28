@@ -45,5 +45,4 @@ run `fieldcraft calculate branch-ampacity-2023 --input <confirmed file> --json`.
 Save the input, readable sheet and structured result together outside this
 repository. Each what-if gets a separate saved result. If execution is
 unavailable, report it; never replace the script with model arithmetic. A
-completed calculation is not a compliance determination. Qualified technical
-review and real-host acceptance are pending.
+completed calculation is not a compliance determination.

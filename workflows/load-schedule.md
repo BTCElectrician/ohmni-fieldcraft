@@ -32,6 +32,5 @@ input, result and sheet in the job folder. Preserve original entries when
 creating alternatives, rerun the script and explain changes. Missing phase
 loading, neutral, motors, continuous loads, demand provisions, adopted edition,
 service, feeder and equipment checks stay unresolved. Do not select equipment
-or declare code compliance from these totals. Qualified technical review and
-real host acceptance remain pending; never substitute model arithmetic when the
+or declare code compliance from these totals. Never substitute model arithmetic when the
 script is unavailable.

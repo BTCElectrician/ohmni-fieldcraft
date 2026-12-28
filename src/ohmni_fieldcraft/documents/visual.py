@@ -234,7 +234,7 @@ def sheet(title: str, values: dict, evidence: VisualEvidence,
               f"- Method: {literal(evidence.method_id)}; version: {literal(evidence.method_version)}.",
               f"- {literal(evidence.precision)}",
               f"- Input SHA-256: {literal(evidence.input_sha256)}.",
-              "- Engineering use is not approved; qualified technical review is pending.",
+              "- Engineering use is not approved.",
               "", "### Inputs", ""]
     lines += [f'- {literal(key)}: {literal(json.dumps(value, ensure_ascii=True))}'
               for key, value in supplied.items()]

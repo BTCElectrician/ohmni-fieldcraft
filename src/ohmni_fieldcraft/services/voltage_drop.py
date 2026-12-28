@@ -20,7 +20,7 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
         "Approximation for a concentrated load at the end of one uniform run, with negligible shunt capacitance and supplied lagging power factor.",
         "Assumes supplied AC resistance at operating temperature and reactance match conductor arrangement and frequency; no parallel-set calculation.",
         "No conductor ampacity, code compliance, upstream voltage drop, motor starting, unbalance, harmonics or equipment suitability determination.",
-        "Technical review and native-host acceptance are pending; engineering use is not approved.",
+        "This is arithmetic; engineering use is not approved.",
     ]
     record = {"method_id": "voltage-drop.ac-impedance.v1", "method_source": SOURCE,
               "method_source_location": SOURCE_LOCATION,
@@ -28,7 +28,7 @@ def voltage_drop(request: VoltageDropInput) -> VoltageDropOutput:
               "input_snapshot": snapshot, "input_sha256": digest,
               "precision": "80-digit Decimal; results rounded to 12 decimal places HALF_UP; limit comparison uses unrounded values.",
               "limitations": limitations, "engineering_use_approved": False}
-    lines = ["# Voltage drop estimate", "", "**Study sheet; technical review is pending. Confirm the inputs.**", "",
+    lines = ["# Voltage drop estimate", "", "**Study sheet. Confirm the inputs.**", "",
              "## Estimate", "",
               f"- Approximate drop: **{values.drop_v} V**, **{values.drop_percent_of_source}% of source voltage**.",
               (f"- Estimated load voltage: {values.estimated_load_voltage_v} V." if values.estimated_load_voltage_v is not None

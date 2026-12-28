@@ -16,7 +16,7 @@ def load_schedule(request: LoadScheduleInput) -> LoadScheduleOutput:
                    "Sum of apparent VA is arithmetic, not a phasor aggregation or proven coincident maximum demand.",
                    "The supplied factors have already been applied. The total is not automatically a suitable unfactored branch/feeder input; establish load classification and avoid applying a continuous multiplier twice.",
                    "No phase assignment, neutral, motor, continuous-load, feeder, service, equipment or code determination.",
-                   "Technical review and native-host acceptance are pending; engineering use is not approved."]
+                   "This is arithmetic; engineering use is not approved."]
     record = {"method_id": "load-schedule.supplied-demand.v2", "input_snapshot": snapshot,
               "input_sha256": digest, "precision": "100-digit Decimal arithmetic; exact for supported inputs, no rounding.",
               "demand_factors_already_applied": True, "ready_as_unfactored_ampacity_input": False,

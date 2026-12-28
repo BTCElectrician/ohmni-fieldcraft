@@ -381,8 +381,7 @@ Say:
 > “Walk me through Fieldcraft's sample transformer calculation. Ask me the
 > questions like we're on a job, run the calculator, and explain the result.”
 
-The transformer tool is currently a **practice and review pilot**. Use its
-fictional example while technical review is pending. Your agent should collect
+Try the transformer tool with its fictional example first. Your agent should collect
 and confirm the numbers, run the tool, and explain what the answer covers and
 what still needs to be checked. You shouldn't have to enter a command or prepare a
 calculation file. The agent must tell you if it cannot run the calculator.
@@ -397,8 +396,8 @@ reads wrong, just as you would with a coworker.
 You can also try: “The feeder route is 140 feet longer. Show me how the
 voltage drop changes.” The agent can compare separate study results once you
 confirm the load, route and conductor information. You can ask it to organize
-supplied loads or work through part of a cable pull as well. These methods
-await technical review and do not by themselves approve a wire or pull.
+supplied loads or work through part of a cable pull as well. These methods do
+not by themselves approve a wire or pull.
 
 Tell the agent where the job is and share the permit and adoption record
 if you have them. Ask which edition the worksheet used and what local checks
@@ -409,8 +408,7 @@ your job's requirements.
 Match the code references to your adopted book, product limits to the
 maker's documents and assumptions to the actual job. Ask which values
 came from you, which came from a table and which are still missing.
-Checking a table against a printed book is separate from technical review
-of the method or approval of the installation.
+Checking a table against a printed book is separate from approval of the installation.
 
 For a picture, say: “Show me the sample conduit fill and what happens if I
 add one wire,” or “Show this rolling offset from another angle.” Your agent

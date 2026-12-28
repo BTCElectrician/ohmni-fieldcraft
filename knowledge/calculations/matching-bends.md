@@ -173,7 +173,7 @@ the existing bend really is the radius given.
 ### Verification and unresolved work
 
 The owner's example was worked by hand and checked against the calculator.
-No qualified human technical review has been done. On December 18, 2026
+On December 18, 2026
 the IMC diameters were compared with the Wheatland and Allied tables and
 the PVC diameters with the Atkore and JM Eagle tables, and every value
 matched. The ANSI and NEMA standards themselves were not read, so the

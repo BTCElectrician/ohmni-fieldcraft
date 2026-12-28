@@ -19,7 +19,7 @@ def conductor_options(request: ConductorOptionsInput) -> ConductorOptionsOutput:
     digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     limits = ["Ampacity figures and their applicability are supplied; no NEC edition, adjustment, correction, termination or protection rules are derived or verified.",
               "Voltage drop is an approximation under the restrictions in the voltage-drop method; upstream drop and other conductor requirements are not checked.",
-              "Passing supplied comparisons is not a conductor selection, code compliance or installation approval. Qualified technical review is pending."]
+              "Passing supplied comparisons is not a conductor selection, code compliance or installation approval."]
     record = {"method_id": "conductor-options.supplied-constraints.v2", "input_snapshot": snapshot,
               "input_sha256": digest, "voltage_drop_method": "voltage-drop.ac-impedance.v1",
               "voltage_drop_source": SOURCE, "voltage_drop_source_version": SOURCE_VERSION,

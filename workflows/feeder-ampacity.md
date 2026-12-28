@@ -7,7 +7,7 @@ and show the load calculation and conductor information. The agent gathers
 missing sources, runs the two comparisons and preserves unresolved questions.
 
 **Study only.** This is not complete feeder/service sizing or a conductor,
-breaker or installation approval. Qualified technical review is pending.
+breaker or installation approval.
 
 **Agent instructions:** read the [method and source limits](../knowledge/calculations/feeder-ampacity.md).
 Use available private documents and host-assisted authorized-reference lookup

@@ -38,6 +38,5 @@ if the user wants to rely on one, withhold these comparisons and obtain a
 separate evaluation. If exceptions are merely unknown, the explicitly selected
 ordinary path does not rely on them. Termination rules, adjustments, local
 amendments, conductor sizing, overcurrent protection and final approval remain
-separate checks. Qualified technical review and actual user/host acceptance are
-pending. Results use 80-digit decimal arithmetic; reported values round to 12
+separate checks. Results use 80-digit decimal arithmetic; reported values round to 12
 decimal places, half up, and comparisons use unrounded values.

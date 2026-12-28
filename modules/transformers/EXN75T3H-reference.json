@@ -7,7 +7,7 @@
   "pdf_sha256": "29f4e9fc6bae8d15d6cccf0bd0b63490257d9c291341fb048f6d008d0d638692",
   "pdf_revision": "Feb 4, 2020",
   "checked_date": "2026-09-22",
-  "review_note": "Core fields checked against the official two-page PDF and current product page; technical application review pending.",
+  "review_note": "Core fields checked against the official two-page PDF and current product page.",
   "fields": [
     {"key": "model", "label": "Model", "value": "EXN75T3H", "page": 1, "excerpt": "EXN75T3H"},
     {"key": "phase", "label": "Phase", "value": "Three phase", "page": 1, "excerpt": "Phase Three phase"},

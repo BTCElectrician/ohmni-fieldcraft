@@ -31,4 +31,4 @@ Enter a conductor-count factor as a decimal, such as `0.80` for 80%; the tool
 rejects count factors above 1. This bound does not establish which factor
 applies. Temperature correction has its own sourced basis and can exceed 1.
 
-Run `commercial-unbalanced-2023` using confirmed inputs. Review per-phase fundamental currents, conservative upper-bound phase floors, neutral fundamental and the separately sourced candidate comparison. Save paired result, input and sheet outside the toolkit and rerun changes into new folders. Qualified technical review, utility capacity, protection, grounded-conductor installation, unmodeled topologies and field acceptance remain separate.
+Run `commercial-unbalanced-2023` using confirmed inputs. Review per-phase fundamental currents, conservative upper-bound phase floors, neutral fundamental and the separately sourced candidate comparison. Save paired result, input and sheet outside the toolkit and rerun changes into new folders. Utility capacity, protection, grounded-conductor installation, unmodeled topologies and field acceptance remain separate.

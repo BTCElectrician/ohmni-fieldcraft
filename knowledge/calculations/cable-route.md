@@ -82,8 +82,8 @@ or substitute horizontal bend is inferred. A route with these features is
 rejected, as are multiple separate cables, varying friction by section,
 rollers/tray, static/start/restart motion and control/slack analysis.
 
-Qualified technical review, actual product/system limits, source and installed
-geometry applicability, and real-electrician/voice/device acceptance remain
-unverified. Completion does not establish radius suitability, fill, jamming,
+Actual product/system limits and source and installed geometry applicability
+remain unverified. Completion does not establish radius suitability, fill,
+jamming,
 clearance, lubricant/temperature conditions, pulling-system ratings or permission
 to pull.

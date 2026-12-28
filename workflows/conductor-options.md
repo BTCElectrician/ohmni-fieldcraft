@@ -28,7 +28,6 @@ a supplied limit; without a limit, the latter stays undetermined. Other
 constraints, especially protection, short circuit, terminations, installation,
 and upstream drop, remain independent. A passing comparison is not a final
 wire choice. If the shared tool cannot run, do not substitute mental arithmetic.
-Qualified technical review and real-host acceptance remain pending.
 
 For a single comparison containing deliberately different circuit scenarios,
 confirm the changes and set `confirmed_distinct_circuit_scenarios` to true.

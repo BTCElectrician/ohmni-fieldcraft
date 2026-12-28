@@ -143,7 +143,7 @@ The [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) ru
 - **See when to hold.** The [transformer example](examples/calculations/README.md#try-a-transformer-calculation)
   gives a load in kVA but leaves the size open when motor starting matters.
 
-Use the results for practice and review. Qualified technical review is pending.
+The results aren't an approval, so check them against your own job.
 The arc flash tool gathers inputs only. It cannot give incident energy or select PPE.
 
 ## Did we buy that twice?

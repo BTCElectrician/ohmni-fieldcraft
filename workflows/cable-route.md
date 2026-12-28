@@ -4,7 +4,7 @@
 or “Work through this route” and show the cable and complete path. The agent
 checks supported geometry, gathers missing sources and runs the sequence.
 
-**Practice and review only.** Qualified technical review is pending. A route
+**Practice and review only.** A route
 that finishes its arithmetic is not an approved pull plan.
 
 **Agent instructions:** read the [method and evidence](../knowledge/calculations/cable-route.md).
@@ -75,5 +75,5 @@ previous calculations and user edits. Host tools handle Word/PDF copies;
 sending/sharing still needs explicit authorization.
 
 Keep product limits, radius suitability, whole-system/transient behavior,
-control/slack, fill/jamming/clearance, lubrication, temperature, qualified review
-and field acceptance open until separately established.
+control/slack, fill/jamming/clearance, lubrication, temperature and field
+conditions open until separately established.

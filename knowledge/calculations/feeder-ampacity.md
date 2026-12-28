@@ -87,6 +87,5 @@ wire/table factors or conductor selection.
 
 Tests check exact boundaries, zero continuous load, independent applicability
 holds, unused exceptions, both adjustment modes, source/inert-text preservation,
-branch-regression equivalence and paired real CLI output. Qualified technical
-review, verified source applicability and real-electrician/device acceptance
-remain pending.
+branch-regression equivalence and paired real CLI output. Source applicability
+to the actual job remains open.

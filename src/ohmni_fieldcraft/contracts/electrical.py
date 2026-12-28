@@ -163,7 +163,7 @@ class CalculationRecord(StrictModel):
     limitations: list[StrictStr]
     precision: StrictStr
     engineering_use_approved: Literal[False] = False
-    verification_state: Literal["implementation_tested_technical_review_pending"] = "implementation_tested_technical_review_pending"
+    verification_state: Literal["implementation_tested"] = "implementation_tested"
 
 
 class PowerOutput(StrictModel):

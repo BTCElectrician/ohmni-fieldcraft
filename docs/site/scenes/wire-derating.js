@@ -106,17 +106,19 @@ function spread(items, gap, lo, hi) {
 // ---------- layout ----------
 // Wide is 1000 x 650: the run in elevation across the top (lug, pipe, the hot room with its thermometer, the
 // load) and the two limits under it on one amp scale. Tall is 480 x 1000: the same, stacked, with the pipe's
-// section as its own detail.
+// section as its own detail. The printed sheet sets the wide drawing 7.4 in wide (710 px), so no wide word is
+// under 15.5 units (11 px there).
 const WIDE = {
   w: 1000, h: 650,
   box: { x: 16, y: 34, w: 156, h: 286 }, brk: { x: 58, y: 116, w: 62, h: 92 }, pipeY: 246, pipeD: 30,
-  pipeEnd: 880, room: { x1: 292, x2: 722, y1: 22, y2: 326, wall: 16 },
+  pipeEnd: 866, room: { x1: 292, x2: 722, y1: 22, y2: 326, wall: 16 },
   therm: { x: 586, top: 44, bottom: 190, labelEnd: 562 },
   bubble: { x: 232, y: 128, r: 50 }, countAt: { x: 232, y: 290, anchor: "middle" },
   roomWords: { x: 312, y: 280 }, formula: { x: 690, y: 280 },
-  load: { x: 878, y: 204, w: 116, h: 84 },
-  rows: { x0: 312, x1: 968, labelX: 20, a: 404, b: 514, h: 26, labelW: 276 },
-  verdictY: 582, font: { name: 17, val: 16, note: 14, big: 30, tag: 15, check: 14.5, usable: 17, dimw: 14 },
+  // Wide enough that "non-continuous" reads at full size inside it.
+  load: { x: 864, y: 204, w: 130, h: 84 },
+  rows: { x0: 312, x1: 968, labelX: 20, a: 404, b: 514, h: 26, labelW: 284 },
+  verdictY: 582, font: { name: 17, val: 16, note: 15.5, big: 30, tag: 16, check: 15.5, usable: 17, dimw: 15.5 },
 };
 // On a phone the tall sheet is drawn at about 0.7, so no word is under 16 units (11 px) and the figures and
 // the verdict are 19 or more (13 px); the heat factor's working goes to the caption and the load's amps, which
@@ -314,8 +316,12 @@ export default {
         p.secTitle = fine(layer.words, "The pipe cut across", { x: L.countAt.x, y: L.countAt.y - 22, size: F.name, cls: "t-name" });
       }
       const cw = tall ? L.w - L.countAt.x - 12 : L.room.x1 - L.box.x - L.box.w - 10;
-      p.count = fine(layer.words, "", { x: L.countAt.x, y: L.countAt.y, size: F.val, anchor: L.countAt.anchor, cls: "t-val", max: cw });
-      p.countNote = fine(layer.words, "", { x: L.countAt.x, y: L.countAt.y + 18, size: F.note, anchor: L.countAt.anchor, cls: "t-note", max: cw });
+      // Wide, the gap between the box and the room is narrow: "6 carry", "current", "not the ground" on
+      // three lines at full size, never one line squeezed smaller.
+      const cy = tall ? L.countAt.y : L.countAt.y - 4;
+      p.count = fine(layer.words, "", { x: L.countAt.x, y: cy, size: F.val, anchor: L.countAt.anchor, cls: "t-val", max: cw });
+      p.count2 = tall ? null : fine(layer.words, "", { x: L.countAt.x, y: cy + 18, size: F.val, anchor: L.countAt.anchor, cls: "t-val", max: cw });
+      p.countNote = fine(layer.words, "", { x: L.countAt.x, y: cy + (tall ? 18 : 36), size: F.note, anchor: L.countAt.anchor, cls: "t-note", max: cw });
 
       // The load at the far end.
       const ld = L.load;
@@ -323,7 +329,7 @@ export default {
       loadG.append(svg("rect", { x: ld.x, y: ld.y, width: ld.w, height: ld.h, class: "sym-body" }));
       p.loadName = fine(loadG, "Load", { x: ld.x + ld.w / 2, y: ld.y + 24, size: F.note + 1, anchor: "middle", cls: "t-name" });
       p.loadAmps = tall ? null : fine(loadG, "", { x: ld.x + ld.w / 2, y: ld.y + 46, size: F.val, anchor: "middle", cls: "t-val", max: ld.w - 10 });
-      p.loadKind = tall ? null : fine(loadG, "", { x: ld.x + ld.w / 2, y: ld.y + 66, size: F.note, anchor: "middle", cls: "t-note", max: ld.w - 8 });
+      p.loadKind = tall ? null : fine(loadG, "", { x: ld.x + ld.w / 2, y: ld.y + 66, size: F.note, anchor: "middle", cls: "t-note", max: ld.w - 6 });
     }
 
     // ----- the two limits on one amp scale -----
@@ -456,8 +462,8 @@ export default {
         p.bracket.append(svg("path", { d: `M${bx - 4},${y1} L${bx},${y1} L${bx},${y2} L${bx - 4},${y2}`, class: "dim-line", fill: "none" }));
         if (!tall) {
           const mid = (y1 + y2) / 2;
-          label(p.bracket, "room left", { x: bx + 6, y: mid - 4, size: F.note, cls: "t-note dim-words" });
-          label(p.bracket, "to heat up", { x: bx + 6, y: mid + 13, size: F.note, cls: "t-note dim-words" });
+          label(p.bracket, "room left", { x: bx + 6, y: mid - 5, size: F.note, cls: "t-note dim-words" });
+          label(p.bracket, "to heat up", { x: bx + 6, y: mid + 14, size: F.note, cls: "t-note dim-words" });
         }
       }
     }
@@ -486,7 +492,8 @@ export default {
       attr(A.bite, { x: Math.min(dX, outerX) });
       tween(A.bite, { width: Math.max(0, outerX - dX) }, frame);
       attr(A.baseTick, { x1: baseX, y1: R.a - 7, x2: baseX, y2: R.a + R.h + 7 });
-      put(A.sub, `${sizeWords(i.size)} ${metalWords(i.material)} ${i.insulation}, from the ${r.ins} °C column`);
+      // Worded like the lug's row ("same wire, 60 °C column"), so "1000 kcmil Cu TW, 60 °C column" fits beside the bar at full size.
+      put(A.sub, `${sizeWords(i.size)} ${metalWords(i.material)} ${i.insulation}, ${r.ins} °C column`);
       if (A.dims.length) {
         const dy = R.a - 30;
         const bites = [
@@ -508,12 +515,15 @@ export default {
       const dRight = Math.max(R.x0 + dWidth, dX - 8);
       attr(A.end, { x: dRight, "text-anchor": "end" });
       setLabel(A.end, dw);
+      // How far under the first bar its figures reach; the usable line stays broken down to there.
+      let wordsFoot = R.a + R.h + 34;
       if (A.baseWords) {
         const bw = `${r.baseText} in the table`;
         const half = (bw.length * F.note * 0.54) / 2;
         // Beside the derated figure when there is room, else on a line of its own under it.
         const bx = Math.min(L.w - 6 - half, Math.max(R.x0 + half, baseX));
         const clash = bx - half < dRight + 12 && bx + half > dRight - dWidth - 12;
+        if (clash) wordsFoot = R.a + R.h + 52;
         attr(A.baseWords, { x: bx, y: R.a + R.h + (clash ? 44 : 25), "text-anchor": "middle" });
         setLabel(A.baseWords, bw);
       }
@@ -555,7 +565,7 @@ export default {
       const ux = px(r.usable);
       // One piece through each bar, broken under the first bar where its figures sit, so the line never runs
       // through a bar's words.
-      attr(p.usable, { d: R.stacked ? `M${ux},${R.a - 4} V${R.a + R.h + 8} M${ux},${R.b - 22} V${R.b + R.h + 6}` : `M${ux},${R.a - 4} V${R.a + R.h + 8} M${ux},${R.a + R.h + 34} V${R.b + R.h + 6}` });
+      attr(p.usable, { d: R.stacked ? `M${ux},${R.a - 4} V${R.a + R.h + 8} M${ux},${R.b - 22} V${R.b + R.h + 6}` : `M${ux},${R.a - 4} V${R.a + R.h + 8} M${ux},${wordsFoot} V${R.b + R.h + 6}` });
       const uw = `Usable ${r.usableText}, the smaller`;
       const half = uw.length * F.usable * 0.29;
       if (p.usableWords) {
@@ -621,7 +631,8 @@ export default {
       drawPipeWires(i);
       drawBubble(i);
       drawTherm(r, i);
-      put(p.count, `${num(i.ccc)} carry current`);
+      put(p.count, tall ? `${num(i.ccc)} carry current` : `${num(i.ccc)} carry`);
+      put(p.count2, "current");
       put(p.countNote, tall ? "the green ground does not count" : "not the ground");
       const cont = Number(i.continuous_amps) || 0, non = Number(i.noncontinuous_amps) || 0;
       put(p.loadAmps, cont && non ? `${num(cont, { digits: 1 })} + ${num(non, { digits: 1 })} A` : `${num(cont || non, { digits: 1 })} A`);

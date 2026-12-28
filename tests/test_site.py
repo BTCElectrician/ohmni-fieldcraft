@@ -653,6 +653,29 @@ def test_every_scene_draws_real_results_in_both_layouts():
             assert picture["state"] in {"pass", "marginal", "hold", "fail", "none", "sized"}
 
 
+def test_solar_string_days_say_which_limit_each_verdict_is_against():
+    """Solar 1 at 30 modules fails cold and passes hot: each day's title names its own limit, and the card still fails."""
+    file = "docs/site/scenes/pv-string-voltage.js"
+    manifest = _manifest()
+    tool = manifest["tools"]["pv-string-voltage"]
+    inputs = copy.deepcopy(manifest["inputs"].get("Solar 1", tool["example"]))
+    inputs["modules_in_series"] = 30
+    result = _run(tool["kind"], "pv-string-voltage", inputs)
+    assert result["ok"]
+    assert "fail" in {c["state"] for c in result["checks"]}
+    under = _numbers(re.match(r"\s*[\d,.]+", str(result["answer"]["has to stay under"])).group(0))
+    cold, hot, low = (_norm(str(abs(v))) for v in (inputs["coldest"]["ambient_c"], inputs["hottest"]["ambient_c"], inputs["mppt_min_volts"]))
+    drawn = _scene_js({file: [{"inputs": inputs, "result": result}]})[file]["pictures"]
+    for picture in [p for p in drawn if p["layout"] in ("wide", "tall")]:
+        assert picture["state"] == "fail", picture["layout"]
+        lines = picture["words"].splitlines()
+        cold_line = next((line for line in lines if line.startswith("Coldest")), "")
+        hot_line = next((line for line in lines if line.startswith("Hottest")), "")
+        assert cold in _numbers(cold_line) and under <= _numbers(cold_line) and "max" in cold_line, (picture["layout"], cold_line)
+        assert hot in _numbers(hot_line) and low in _numbers(hot_line) and "min" in hot_line, (picture["layout"], hot_line)
+        assert not under & _numbers(hot_line) - {hot, low}, (picture["layout"], hot_line)
+
+
 _GUIDE_JS = """
 import { pathToFileURL } from "node:url";
 const guide = (await import(pathToFileURL(process.argv[1]).href)).default;

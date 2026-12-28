@@ -74,7 +74,6 @@ calculation in JavaScript. Live browser interaction was **not** verified:
 the available browser surface rejected the local `file:` URL by its policy.
 The printed SVG requires no browser, Manim, or machine inspection.
 
-Qualified technical review and fresh-session host discovery remain pending.
 No installation, rendered video, Three.js/Manim runtime, paid source, or local
 machine resource probe was used. A short clip adds little to these first
 bounded examples compared with the printable steps and rotatable offset;

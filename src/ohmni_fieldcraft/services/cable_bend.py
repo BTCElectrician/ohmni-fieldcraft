@@ -36,7 +36,7 @@ def cable_bend(request: CableBendInput) -> CableBendOutput:
         assumptions=["One cable with weight factor 1; continuous dynamic motion in a horizontal planar conduit bend.",
                      "Incoming tension includes preceding sections/reel effects; weight, friction, turn angle and radius are explicitly supplied.",
                      "Full Southwire E-10 is used; its weight/radius term is retained. E-20 receives the unrounded outgoing bend tension through the shared sidewall kernel."],
-        limitations=["Horizontal bend and sidewall arithmetic only. Qualified technical review is pending; engineering use and pulling are not approved.",
+        limitations=["Horizontal bend and sidewall arithmetic only; engineering use and pulling are not approved.",
                      "No vertical/out-of-plane bends, multiple separate cables, rollers/sheaves, starting/restarting motion or whole-route planning.",
                      "All source notes, geometry, friction and any supplied tension/pressure ceilings remain unverified user assertions.",
                      "No minimum bend-radius, cable/grip/eye/rope/puller/anchor rating, jamming, clearance, fill, temperature or lubricant-compatibility approval.",

@@ -7,8 +7,7 @@ your agent the equipment information. It should ask what it needs, run the
 calculation, and explain the answer. For a first try, ask for the fictional
 sample. See [How to use Fieldcraft](https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main/START-HERE.md).
 
-**Practice and review.** Qualified technical review of this calculator is
-pending. Use fictional examples for learning and review. A result is not
+Try the fictional example first. A result is not
 installation or equipment approval.
 
 **Agent instructions below:** you collect and confirm inputs in conversation,

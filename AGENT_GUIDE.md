@@ -294,9 +294,8 @@ the electrical result when source facts are missing; explain that gap and ask
 only for what is needed. Exit codes: 0 completed,
 2 invalid input, 3 incomplete or unsupported, 4 conflict, 5 internal failure.
 An `incomplete` result means ask the returned question; never fill the gap
-with a guess. A completed calculation is arithmetic, not an approval.
-Qualified technical review of these calculators is pending, so present results
-as practice and review material. For grouped print checks, exit 1 means
+with a guess. A completed calculation is arithmetic, not an approval. For
+grouped print checks, exit 1 means
 the review ran and found a failed comparison. Read the saved worksheets and
 all remaining checks before reporting.
 

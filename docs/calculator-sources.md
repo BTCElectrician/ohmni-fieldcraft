@@ -45,7 +45,7 @@ The [source checks](https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main
 tool list, selected product data, breaker factors and worked results.
 The source guides distinguish published values, independent arithmetic,
 recorded comparisons and limits. A passing example checks that case.
-Qualified technical review of the methods and each installation remains open.
+Each installation still needs its own check.
 
 ## Fault current and one-line study
 

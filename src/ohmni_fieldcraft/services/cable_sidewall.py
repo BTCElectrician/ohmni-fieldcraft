@@ -33,7 +33,7 @@ def cable_sidewall(request: CableSidewallInput) -> CableSidewallOutput:
         assumptions=["One single-conductor cable or one multiple-conductor cable under a common jacket.",
                      "Tension is supplied at the bend exit, not entering the bend or leaving the preceding straight section.",
                      "The supplied radius applies to the cable bend path; its source/applicability has not been verified by this tool."],
-        limitations=["Bend sidewall-pressure arithmetic only. Qualified technical review is pending; engineering use and pulling are not approved.",
+        limitations=["Bend sidewall-pressure arithmetic only; engineering use and pulling are not approved.",
                      "Outgoing bend tension is not predicted or propagated; a straight-section result cannot stand in for it.",
                      "No multiple separate cables, cradled/triangular bundle factors, contact-stress analysis, or bend-radius compliance check.",
                      "Supplied tension, radius and any pressure ceiling/source are unverified user assertions. No pressure limit or product suitability is inferred.",

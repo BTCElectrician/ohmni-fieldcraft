@@ -114,7 +114,7 @@ def test_sheet_keeps_inputs_precision_sources_and_limits_without_active_markup()
     assert result.status == "completed"
     sheet = result.data["markdown"]
     for text in ["100 ft", "2 lbf/ft", "0.4 dimensionless", "25 lbf", "100-digit Decimal",
-                 "E-7 and E-16", "qualified technical review", "engineering use", "No sidewall pressure",
+                 "E-7 and E-16",  "engineering use", "No sidewall pressure",
                  "no limit check was made", "horizontal straight conduit"]:
         assert text.lower() in sheet.replace("\\", "").lower()
     assert "<script>" not in sheet and "[approve](javascript:" not in sheet

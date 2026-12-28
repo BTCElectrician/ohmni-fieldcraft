@@ -7,8 +7,7 @@ and show the raceway and conductor information. The agent gathers missing
 facts, looks up the correct private reference category and runs the shared tool.
 
 **Study only.** The numerical comparison does not establish code compliance,
-maximum permitted count, physical fit or installation approval. Qualified
-technical review and real-user/device acceptance remain pending.
+maximum permitted count, physical fit or installation approval.
 
 **Agent instructions:** read the [method and source boundaries](../knowledge/calculations/conduit-fill-study.md).
 Use available documents before asking short questions. Prepare and execute

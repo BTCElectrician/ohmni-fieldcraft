@@ -19,7 +19,7 @@ def branch_ampacity(request: BranchAmpacityInput) -> BranchAmpacityOutput:
               "No 310.16 table lookup or 310.15 factor lookup; any base ampacity and factors are supplied and need independent verification. Only the two supplied factors are applied.",
               "Termination temperature limitations, overcurrent protection, conductor size/material/insulation, special loads, local amendments and other applicable provisions remain unresolved.",
               "The user explicitly selects the ordinary path. The 100%-rated assembly and pressure-connector exceptions are not implemented; a request to rely on either, or an unresolved special-load rule, withholds the comparisons.",
-              "This is not a code compliance, equipment or installation approval. Qualified technical review and native-host acceptance are pending."]
+              "This is not a code compliance, equipment or installation approval."]
     record = {"method_id": "branch-ampacity.nec-2023-210-19-a.v1", "input_snapshot": record_input,
               "input_sha256": digest, "method_source": SOURCE,
               "method_source_version": "2023 NEC 210.19(A)(1)-(2); NFPA public input 1823, PDF page 388, reproduces existing text for a proposed change, not the proposed change as adopted law; checked 2026-11-08",

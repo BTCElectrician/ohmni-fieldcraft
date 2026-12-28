@@ -14,8 +14,7 @@ Default nonoffice mode continues to withhold any office scope. Explicit office m
 
 Demand is applied once. The returned component is not automatically ready as a branch/feeder ampacity input. Preserve prior-demand history; independently establish the applicable classification and no prior continuous multiplier, complete other loads and downstream requirements. Never demand-factor again, reverse a factor automatically or silently classify an unknown load as noncontinuous. No automatic handoff, PF/current conversion, conductor/protection selection or installation approval is provided.
 
-Source: original2023 NEC220.14(H)/(I)/(J),220.40,220.43,220.47/Table 220.47, printed70-93–95/PDF96–98. Source copy restrictions and third-party watermark do not establish access/license or distribution permission; those remain unresolved. No protected table rows/prose, PDFs or images are shipped. Qualified technical review remains pending.
-
+Source: original2023 NEC220.14(H)/(I)/(J),220.40,220.43,220.47/Table 220.47, printed70-93–95/PDF96–98. Source copy restrictions and third-party watermark do not establish access/license or distribution permission; those remain unresolved. No protected table rows/prose, PDFs or images are shipped.
 
 ## Explicit whole-office feeder/service component
 

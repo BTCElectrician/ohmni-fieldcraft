@@ -43,8 +43,8 @@ do not present a what-if assumption as a resolved source or verdict.
    result separately from the interrupting and equipment fault comparisons.
    An unknown fault comparison stays unknown; no installation is approved.
 7. Preserve the source notes, adoption state, original inputs, method identity
-   and limitations. A correction creates a new input/result pair. Qualified
-   technical review, actual host conversation and field acceptance remain open.
+   and limitations. A correction creates a new input/result pair. Field
+   acceptance remains open.
 
 Source context: [method notes](../knowledge/calculations/service-protection.md).
 No paid provider call or outside communication is needed for this workflow.

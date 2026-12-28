@@ -194,7 +194,7 @@ def render(values: PowerValues | TransformerValues, record: CalculationRecord) -
     rows += ["", "## Assumptions", ""]
     rows += [f"- {literal(item)}" for item in record.assumptions]
     rows += ["", "## Review state and limits", "",
-             "**Implementation tested; qualified technical review pending. Engineering use is not approved.**"]
+             "**Implementation tested. Engineering use is not approved.**"]
     rows += [f"- {literal(item)}" for item in record.limitations]
     rows += ["", "Check the actual equipment, load, and project requirements. These numbers do not select conductors, overcurrent protection, grounding, or installation details.", ""]
     return "\n".join(rows)

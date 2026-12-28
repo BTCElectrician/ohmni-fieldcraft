@@ -736,6 +736,28 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 }
 @media screen and (min-width: 1280px) {
   .inst-body { grid-template-columns: minmax(0, 1fr) 360px; }
+  /* A wide window: the card page grows to 1440 px and all of the extra goes to the rail (up to 520 px), so the
+     picture keeps the 870 px it has at 1280 and each knob's name sits beside its box instead of over it. The
+     walk-through keeps its own layout. */
+  body:not(.in-walk):has(.inst-body) { --wrap: 1440px; }
+  body:not(.in-walk) .inst-body { grid-template-columns: minmax(0, 1fr) clamp(360px, calc(100% - 870px), 520px); }
+}
+@media screen and (min-width: 1400px) {
+  /* A rail 480 px or wider: Send, Print and Offline beside the big figure, not on a row above it; they wrap
+     onto more rows before they would ever push past the rail. */
+  body:not(.in-walk) .inst-answer { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  body:not(.in-walk) .inst-answer > * { grid-column: 1 / -1; }
+  body:not(.in-walk) .inst-answer .ans-top { display: contents; }
+  body:not(.in-walk) .inst-answer .ans-kicker { grid-column: 1; grid-row: 1; }
+  body:not(.in-walk) .inst-answer .ans-value { grid-column: 1; grid-row: 2; }
+  body:not(.in-walk) .inst-answer .inst-toolbar { grid-column: 2; grid-row: 1 / span 2; justify-self: end; justify-content: flex-end; margin: 0; }
+  body:not(.in-walk) .inst-answer .ans-state { justify-self: start; }
+  /* Five knobs or more: the first across the rail, the rest in pairs. In a pair the sliders line up at the
+     foot of their row, so a name that wraps on one side does not set its slider higher than its neighbour's. */
+  body:not(.in-walk) .inst-controls .inst-knobs:has(> .knob:nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+  body:not(.in-walk) .inst-controls .inst-knobs:has(> .knob:nth-child(5)) > .knob:first-child { grid-column: 1 / -1; }
+  body:not(.in-walk) .inst-controls .inst-knobs:has(> .knob:nth-child(5)) > .knob:not(:first-child) { display: flex; flex-direction: column; }
+  body:not(.in-walk) .inst-controls .inst-knobs:has(> .knob:nth-child(5)) > .knob:not(:first-child) > .knob-range { margin-top: auto; }
 }
 /* The narrow rail: Send, Print and Offline take the row, and the answer under them needs no name. */
 @media screen and (min-width: 1180px) and (max-width: 1279px), screen and (min-width: 700px) and (max-width: 899px) and (min-height: 600px) {

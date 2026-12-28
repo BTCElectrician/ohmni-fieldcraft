@@ -159,7 +159,7 @@ printed pages. The neutral sizing rule uses 250.24(C)(1) in 2017 and
 250.24(D)(1) in 2023. Both use the selected copper rows of Table 250.102(C)(1).
 The original 2023 direct protection rule in 230.90(A) is on printed page
 70-115. [NFPA Errata 70-23-5](https://docinfofiles.nfpa.org/files/AboutTheCodes/70/Errata%2070_23_5.pdf)
-corrects a cross-reference in 250.24(D). Human technical review remains open.
+corrects a cross-reference in 250.24(D).
 
 ## Run this check
 

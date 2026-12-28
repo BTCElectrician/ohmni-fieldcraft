@@ -76,4 +76,4 @@ The answer leads with whether the load side fits, with the sum that decides it, 
 
 ## Review record
 
-- Built from this contract in the December 2026 new technology swarm. Not yet independently reviewed. The rules are believed to match and are not yet checked against the printed book.
+- Built from this contract in the December 2026 new technology swarm. The rules are believed to match and are not yet checked against the printed book.

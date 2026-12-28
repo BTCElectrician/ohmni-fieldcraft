@@ -1,6 +1,6 @@
 {
- "bundle": "b0d6de95deb9018f",
- "assets": "bf4ec335fdb69a7e",
+ "bundle": "3e6f60f3a4bc986d",
+ "assets": "b86b7aa0b0a7d144",
  "tools": {
   "transformer-capacity": {
    "kind": "toolkit",
@@ -12785,11 +12785,11 @@
   }
  },
  "first": {
-  "transformer-capacity": "68cdc2f29ad67f7a",
+  "transformer-capacity": "ab3d9a286112a78f",
   "conduit-fill": "8f5e12d3c720e28c",
   "commercial-service-study": "e264b54f8b40629e",
-  "commercial-addition": "77a022bb056d5c11",
-  "motor-start": "659de438bdd3565a",
+  "commercial-addition": "7f0fcb75a4c4f017",
+  "motor-start": "5f9cb29edc186a28",
   "matching-bend": "2465bcceb6753450",
   "motor-circuit": "3e967636ccd2ea12",
   "wire-derating": "e0260e9a3be1c4d4",

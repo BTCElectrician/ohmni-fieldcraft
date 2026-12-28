@@ -234,7 +234,7 @@ def test_readable_sheet_keeps_power_factor_reserve_and_application_context():
                  "Requested spare capacity fraction: 0\\.1", "Load plus requested spare capacity: 55 kVA",
                  "Candidate manufacturer: Schneider Electric", "Supplied candidate ratings:",
                  "Motor starting current: reported absent", "80", "12 decimal places",
-                 "qualified technical review pending", "Engineering use is not approved",
+                  "Engineering use is not approved",
                  "T01\\.transformer", "Method sources:", "## Assumptions"]:
         assert text in sheet
     assert "not a code factor" in sheet

@@ -4,7 +4,7 @@
   pp. 6-11–6-13, equations 6-26, 6-27 and 6-30 and worked example.
   [Manufacturer PDF](https://www.southwire.com/medias/sys_master/installation-manuals/installation-manuals/hc5/hcd/8887676076062/Power-Cable-Installation-Guide-Southwire.pdf).
   Revision/date is not established; accessed 2026-11-08. Formula and example
-  inspected in the source; qualified technical review remains pending.
+  inspected in the source.
 - **Supported:** approximate single-phase two-wire and balanced three-phase
   line-to-line voltage drop, one uniform run with a concentrated load at its
   end, negligible shunt capacitance and supplied lagging power factor. The

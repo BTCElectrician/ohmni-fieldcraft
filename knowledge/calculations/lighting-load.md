@@ -71,8 +71,7 @@ ampacity-consumer boundary.
 
 Source/value applicability, actual calculated/connected loads, other Article 220
 components, jurisdiction/adoption/amendments, equipment, protection and final
-selection remain outside this result. Qualified technical review and real-user/
-voice/device acceptance are pending. The inspected source copy bears restrictive
+selection remain outside this result. The inspected source copy bears restrictive
 NFPA Free Access notices and a third-party watermark. Only selected values are
 used at runtime; no source prose, page or dataset is shipped. Publishing values
 and citations like these was decided on 2026-12-01; the

@@ -38,7 +38,7 @@ def cable_route(request: CableRouteInput) -> CableRouteOutput:
                      "Geometry is entirely horizontal planar straight/bend sections, or collinear straight sections at one explicit supported slope. No transition is inferred.",
                      "The selected direction has its own supplied starting tension and source, including reel/feed effects; reverse is withheld unless path/conditions are explicitly confirmed.",
                      "Existing E-7/E-8/E-9/E-10/E-16/E-20 kernels are composed with unrounded Decimal intermediate tensions. Source section order is retained in the record."],
-        limitations=["Route arithmetic only. Qualified technical review is pending; engineering use and pulling are not approved.",
+        limitations=["Route arithmetic only; engineering use and pulling are not approved.",
                      "At most 20 sections. Friction is greater than 0 and at most 10. Horizontal bend turns are greater than 0 and at most 180 degrees; constant slopes are 0/30/45/60/90 degrees. These are software scope bounds, not product recommendations.",
                      "No mixed-slope transitions, vertical/out-of-plane bends, multiple separate cables, variable friction by section, rollers/tray, static/start/restart, slack or braking/control analysis.",
                      "Vertical-bend E-11 through E-14 direction/concavity/notation interpretation is not sufficiently verified for implementation. A horizontal bend is never substituted.",

@@ -78,4 +78,4 @@ Module: Voc 49.5 V, Vmp 41.6 V, Voc coefficient 0.27 %/C, Pmax 0.34 %/C. Coldest
 
 ## Review record
 
-- Built from this contract in the December 2026 new technology swarm. Not yet independently reviewed. The code values are believed to match and are not yet checked against the printed book.
+- Built from this contract in the December 2026 new technology swarm. The code values are believed to match and are not yet checked against the printed book.

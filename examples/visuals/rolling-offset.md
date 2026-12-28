@@ -40,7 +40,7 @@ The worked steps above may round values. The fields below preserve the supplied 
 - Method: V03\.rolling\-offset\-geometry; version: 1\.1\.0.
 - 40\-digit Decimal HALF\_EVEN; numeric results rounded to six decimal places; decisions use unrounded arithmetic\.
 - Input SHA-256: 20bf2b36556d042c73439ef9798d74edd9b4ae25aee73fe9dac3e2b0ab4258fa.
-- Engineering use is not approved; qualified technical review is pending.
+- Engineering use is not approved.
 
 ### Inputs
 

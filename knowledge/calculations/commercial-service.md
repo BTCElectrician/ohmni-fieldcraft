@@ -166,10 +166,9 @@ Output preserves each separate comparison. The lesser supplied disconnect/bus ra
 
 The inspected local source has a specific gap:PDF117 displays printed70-131/Article240 where the service sequence would continue;PDF118 resumes230.95. Full original230.90 protection text was not verified. Protection remains outside this method; a public development report is not automatically adopted law or proof of all exception interactions. The packaged `commercial-service-2023-v1.json` record retains source metadata.
 
-No source table data, protected prose, PDF or page images are shipped. Publishing derived values and citations was decided on 2026-12-01. Governing adoption/amendments remain a separate assertion, with unknown adoption permitting only2023 study context. Qualified technical review and actual field/utility acceptance remain pending.
+No source table data, protected prose, PDF or page images are shipped. Publishing derived values and citations was decided on 2026-12-01. Governing adoption/amendments remain a separate assertion, with unknown adoption permitting only2023 study context.
 
 The shared service load gate requires the established input's `load_basis_confirmed` and `article220_calculated_loads_confirmed` to be true, `special_load_rule` to be false, and no requested exceptional reliance. False/unknown required load assertions withhold the complete service result; they cannot be bypassed by adequate service ratings. The separate feeder's conductor ampacity, same-conductor or adjustment confirmation is not a service-load prerequisite. Unknown unused exception eligibility removes no ordinary requirement.
-
 
 ### Balanced three-phase service capacity
 

@@ -42,7 +42,7 @@ def record(request: PowerRequest | TransformerInput, method: str) -> Calculation
                      "kW is electrical input real power, not motor shaft output.",
                      "No inferred power factor, demand/diversity factor, or continuous-load factor.",
                      "Any reserve fraction is user-requested extra kVA, not a code multiplier."],
-        limitations=["Technical review and native-host acceptance are pending; engineering use is not approved.",
+        limitations=["This is arithmetic; engineering use is not approved.",
                      "Inputs, source labels and candidate rating applicability are supplied, not independently verified by this tool.",
                      "No conductor, protection, grounding, code compliance, inrush, harmonic or thermal design.",
                      "Nameplate currents are nominal full-rating arithmetic, not predicted primary input current including losses.",

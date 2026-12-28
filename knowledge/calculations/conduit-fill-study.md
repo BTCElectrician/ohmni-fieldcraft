@@ -121,7 +121,6 @@ limits are packaged in `conduit-fill-study-2023-v1.json`. The publisher's
 reading route, not evidence of a license or redistribution grant. The inspected
 local copy carries restrictive Free Access notices and a third-party watermark.
 No source pages, protected prose, source percentages or table rows are shipped.
-Qualified technical review and real-user/device acceptance remain pending.
 
 The actual-count domain is deliberately narrower than the table's full reach:
 
@@ -188,7 +187,6 @@ physical packing, jamming, cable pulling, bend radius, ampacity/adjustments,
 grounding, listing and installation acceptance remain unresolved by this area
 study. One-conductor diameter fit is not proof that the complete bundle can be
 installed. No conductor/raceway choice or maximum capacity is recommended.
-
 
 ### Mixed-diameter extension
 

@@ -7,7 +7,6 @@ continuous-load treatment.
 
 **Study only.** This is a minimum general-lighting component, not actual fixture
 aggregation, branch-circuit count, complete feeder/service load or approval.
-Qualified technical review and real-user/device acceptance remain pending.
 
 **Agent instructions:** read the [method and critical source note](../knowledge/calculations/lighting-load.md).
 Use available documents before asking short questions. Prepare and run private
@@ -72,5 +71,4 @@ Offer paired sheet/results with source values, notes, area/classification,
 snapshots, method/reference identity, hashes, precision and the held downstream
 handoff. Save a new authorized result outside the toolkit, preserving prior
 calculations and user edits. Host tools handle Word/PDF; sharing needs explicit
-authorization. Keep qualified review and complete installation/load acceptance
-open until separately established.
+authorization. Keep complete installation/load acceptance open until separately established.

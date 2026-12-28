@@ -95,4 +95,3 @@ invent PF, phase mapping, an ordinary office inventory or a motor-free feeder.
 
 Lead the report with what changes, what was checked and the source conflicts
 that control the decision. No engineering or installation approval is implied.
-Qualified technical review remains required before engineering-use promotion.

@@ -25,7 +25,7 @@ def lighting_load(request: LightingLoadInput) -> LightingLoadOutput:
         assumptions=["Ordinary 220.42(A) office-type minimum component and supplied 220.5(C) floor area, with privately confirmed unit value, whole-component demand category and notes.",
                      "The source unit value already includes continuous-load treatment. No further continuous multiplier is added, reversed, divided out or reclassified.",
                      "The office-type/all-other-occupancies lookup and values are supplied assertions; no table values or demand tiers are embedded."],
-        limitations=["Minimum general-lighting component study only; not complete connected lighting, branch-circuit count, feeder/service load or installation approval. Qualified technical review and real-user/device acceptance are pending.",
+        limitations=["Minimum general-lighting component study only; not complete connected lighting, branch-circuit count, feeder/service load or installation approval.",
                      "Source unit values already include the continuous multiplier. The output is NOT ready as an unfactored branch/feeder ampacity input. Obtain an independently established unfactored continuous/noncontinuous split before those methods; do not divide by 1.25 or relabel the result as noncontinuous automatically.",
                      "220.45 demand treatment here is for the minimum general-illumination component, not determining branch-circuit number. The specified single whole-load category is supplied, not inferred.",
                      "Mixed/other occupancies, tiered/hotel/warehouse demand exceptions, the 220.42(B) energy-code alternative, show-window/track/special loads and actual luminaire/ballast/LED-driver aggregation are unsupported.",

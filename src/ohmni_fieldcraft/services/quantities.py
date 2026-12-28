@@ -100,7 +100,7 @@ def _receipt(method_id: str, input_snapshot: dict, result_quantities: dict, scen
 
 
 def _sheet(title: str, receipt: dict) -> str:
-    lines = [f"# {title}", "", "**Study result. Confirm supplied values; technical review is pending.**",
+    lines = [f"# {title}", "", "**Study result. Confirm supplied values.**",
              "", "## Results", ""]
     quantities = receipt["result_quantities"]
     if "unit" in quantities:

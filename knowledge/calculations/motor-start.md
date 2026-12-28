@@ -145,5 +145,4 @@ impedance, other connected loads, starting sequence, motor torque or starter
 behavior. It is not a complete starting study or equipment approval. Confirm
 locked-rotor current rather than assuming a multiplier. Results use 80-digit
 decimal arithmetic, round to 12 decimal places half up for reporting, and
-compare against any limit before display rounding. Qualified technical review
-and native-host acceptance are pending.
+compare against any limit before display rounding.

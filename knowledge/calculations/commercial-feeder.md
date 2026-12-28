@@ -10,12 +10,11 @@ Every named served-load category needs a source-backed inventory status. HVAC, m
 
 Existing canonical raw component and power kernels produce the actual continuous/noncontinuous totals without intermediate display rounding. Those totals must exactly match the independently confirmed feeder input split. The tool never overwrites it silently. A mismatch, stale split or repeating current not exactly representable in the existing12-place feeder grammar holds the consumer call; displayed rounded values are not passed. Once gates pass, the actual existing feeder tool performs its separate base/adjusted comparisons with supplied conductor data. Its negative comparison is a failed candidate study, not an installation recommendation.
 
-Unknown source/classification/complete inventory, inconsistent office area/voltage, held nested methods, prior continuous treatment or below-minimum actual lighting prevent the feeder consumer from being called. Governing adoption, neutral/grounding, protection, terminals, listing, service-specific minima/capacity and complete selection remain separate. No protected source tables/prose/PDF/images are shipped. Publishing derived values and citations was decided on 2026-12-01. Qualified technical and real-user acceptance remain pending.
+Unknown source/classification/complete inventory, inconsistent office area/voltage, held nested methods, prior continuous treatment or below-minimum actual lighting prevent the feeder consumer from being called. Governing adoption, neutral/grounding, protection, terminals, listing, service-specific minima/capacity and complete selection remain separate. No protected source tables/prose/PDF/images are shipped. Publishing derived values and citations was decided on 2026-12-01.
 
 Same-voltage means every studied load and current share the confirmed single-phase conductor basis. A120V load list must not be divided by240V under an assumed balance; mixed120/240V or higher-voltage feeder distributions require another confirmed method. No neutral or multi-phase aggregation is provided.
 
 Load handoff also requires the established feeder input's load-basis and Article220 confirmations, explicit absence of a special-load rule, and no requested exceptional reliance. These source/classification gates are shared by the service consumer. Uncertainty holds the load handoff before any conductor comparison; it is distinct from a separately failing or unconfirmed feeder conductor rating.
-
 
 ## Explicit balanced three-phase path
 

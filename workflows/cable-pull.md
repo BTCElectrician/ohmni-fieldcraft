@@ -6,7 +6,7 @@
 and cable information. Your agent checks what this tool can cover, asks for
 missing facts, runs the calculation and explains what still needs review.
 
-**Practice and review only.** Qualified technical review is pending. This tool
+**Practice and review only.** This tool
 covers one cable moving through one straight horizontal conduit section; it
 does not approve a pull or choose equipment.
 

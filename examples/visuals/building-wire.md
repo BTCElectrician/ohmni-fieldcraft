@@ -45,7 +45,7 @@ The worked steps above may round values. The fields below preserve the supplied 
 - Method: V01\.conduit\-area; version: 1\.1\.0.
 - 40\-digit Decimal HALF\_EVEN; numeric results rounded to six decimal places; decisions use unrounded arithmetic\.
 - Input SHA-256: b23e8e01f63395fd3335931cc124c4a38fdc93b0d554c98975fa6265d08aedc2.
-- Engineering use is not approved; qualified technical review is pending.
+- Engineering use is not approved.
 
 ### Inputs
 

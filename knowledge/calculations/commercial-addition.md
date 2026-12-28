@@ -174,6 +174,5 @@ it does not prove existing neutral adequacy or absence of harmonic effects.
   over a 150,000 VA ceiling. Currents are Table 430.250's 460 V column.
 
 Calculations use80-digit Decimal arithmetic and unrounded comparisons. Display
-rounding is not source accuracy. Qualified technical review, governing adoption
-and real-electrician acceptance remain open. Practice/review use
-only; no installation approval or universal accuracy claim.
+rounding is not source accuracy. Governing adoption remains open. No
+installation approval or universal accuracy claim.

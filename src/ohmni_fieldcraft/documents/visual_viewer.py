@@ -51,5 +51,5 @@ def rolling_viewer(values: dict[str, str | bool | None]) -> str:
             "<output id=\"angle\" aria-live=\"polite\">View 1 of 8</output></div>"
             "<svg viewBox=\"0 0 600 450\" role=\"img\" aria-label=\"Rotatable schematic of a rolling offset\">"
             + frame_markup + "</svg></div>"
-            "<p class=\"note\">Eight fixed camera views of one checked Python result. Schematic geometry; no bend marks, radius, springback or clearance check. Technical review pending.</p></main>"
+            "<p class=\"note\">Eight fixed camera views of one checked Python result. Schematic geometry; no bend marks, radius, springback or clearance check.</p></main>"
             "<script>let view=0;function show(delta){document.getElementById('view-'+view).style.display='none';view=(view+delta+8)%8;document.getElementById('view-'+view).style.display='inline';document.getElementById('angle').textContent='View '+(view+1)+' of 8'}document.getElementById('left').onclick=()=>show(-1);document.getElementById('right').onclick=()=>show(1);</script></html>")

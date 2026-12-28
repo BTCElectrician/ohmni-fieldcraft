@@ -4,7 +4,7 @@
 add?” and show the route and cable information. The agent confirms the slope
 and direction, runs the arithmetic and keeps unsupported conditions visible.
 
-**Practice and review only.** Qualified technical review is pending. This does
+**Practice and review only.** This does
 not approve a pull or braking/control arrangement.
 
 **Agent instructions:** read the [method and evidence](../knowledge/calculations/cable-incline.md).

@@ -36,7 +36,7 @@ def cable_incline(request: CableInclineInput) -> CableInclineOutput:
         assumptions=["One cable with weight factor 1, straight conduit and continuous dynamic motion.",
                      "Slope is measured from horizontal; length is along the actual cable path. Direction is explicit up-slope or down-slope.",
                      "Incoming tension includes feed/reel and upstream effects. No default friction, zero tension or product ceiling is assumed."],
-        limitations=["Straight-section arithmetic only. Qualified technical review is pending; engineering use and pulling are not approved.",
+        limitations=["Straight-section arithmetic only; engineering use and pulling are not approved.",
                      "Only exact slopes 0, 30, 45, 60 and 90 degrees are supported; other angles are rejected, never rounded.",
                      "A nonpositive equation result is diagnostic only: no physical pulling tension, endpoint maximum or limit comparison is returned.",
                      "No slack, gravity-assisted motion, braking/control, bends, multiple separate cables, start/restart friction, rollers/tray or whole-route analysis.",

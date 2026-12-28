@@ -6,7 +6,7 @@
 bend?” and show the route and cable information. The agent gathers missing
 facts, runs the calculation and shows both exit tension and sidewall pressure.
 
-**Practice and review only.** Qualified technical review is pending. This
+**Practice and review only.** This
 calculation does not approve a pull, radius, cable or pulling equipment.
 
 **Agent instructions:** read the [method and evidence](../knowledge/calculations/cable-bend.md).

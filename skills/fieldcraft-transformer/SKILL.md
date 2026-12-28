@@ -16,8 +16,7 @@ To size a transformer from a load with a reserve and the maker's list of sizes,
 or for exact power and current figures that carry into another Fieldcraft
 calculation, read [the canonical workflow](../../workflows/transformer-capacity.md)
 and run its Fieldcraft calculators. Keep all calculation logic there; do not
-substitute model arithmetic when the tool is missing. This is for practice and
-review while qualified technical review is pending. Do not describe its output
+substitute model arithmetic when the tool is missing. Do not describe its output
 as engineering approval.
 
 For exact Schneider EXN75T3H, also read the

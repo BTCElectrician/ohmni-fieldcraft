@@ -34,8 +34,7 @@ before describing a real application.
 When input/source or adopted rule is unknown, say what remains unresolved.
 Do not invent an edition, fill percentage, or conduit ID. A
 supplied rule citation remains supplied evidence, not independently validated
-by the calculator. Both outputs are teaching drafts pending qualified
-technical review.
+by the calculator. Both outputs are teaching drawings.
 
 ## Run and explain
 

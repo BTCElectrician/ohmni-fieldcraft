@@ -4,8 +4,7 @@
 
 Say “The feeder has to go another 140 feet. What changes?” Your agent should
 help confirm the facts, run the same calculation for each route, and show
-what changed. This is a study method awaiting qualified technical review; it
-does not approve the conductor or installation.
+what changed. This study method does not approve the conductor or installation.
 
 ## Agent: collect and confirm
 

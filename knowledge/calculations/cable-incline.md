@@ -51,8 +51,8 @@ Tests independently check the elementary-angle arithmetic, both-direction signs,
 zero-degree agreement, vertical limit, nonpositive stops, both endpoint ceiling
 cases, context isolation and CLI preservation.
 
-Actual product ratings, source applicability, field conditions and qualified
-technical review remain unresolved. Bends, multiple separate cables, tray,
+Actual product ratings, source applicability and field conditions remain
+unresolved. Bends, multiple separate cables, tray,
 start/restart conditions, slack/control and whole-route planning are unsupported.
 No installation, cable, equipment, radius, sidewall, fill/jamming/clearance or
 lubrication/temperature acceptance is implied.

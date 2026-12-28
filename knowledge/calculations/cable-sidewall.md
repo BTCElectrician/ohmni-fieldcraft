@@ -56,7 +56,6 @@ factors and full-route planning remain unimplemented. Do not infer a radius
 from conduit trade size, overall elbow size or a training radius. Confirm the
 radius and its applicability from the source for the actual cable path.
 
-Qualified technical review, installation approval, actual-host conversation
-acceptance and product-specific review remain pending. Clearance, fill, jamming,
+Installation approval and product-specific review remain separate. Clearance, fill, jamming,
 minimum bend radius, pulling-system ratings, lubrication and field conditions
 are separate checks.

@@ -43,15 +43,14 @@ The authored example uses 105 lbf incoming, 2 lbf/ft, friction 0.4, a 90-degree
 horizontal turn and a 3 ft radius. Independent evaluation with mpmath 1.3.0 at
 110 digits gives 196.932735634659006410867802319452... lbf exit tension and
 65.644245211553002136955934106484... lbf/ft pressure. These are independently
-computed arithmetic expectations, not a technical review or product example.
+computed arithmetic expectations, not a product example.
 Tests also compare different geometries with the standard math library, retain
 the zero-incoming weight term, check numerical extremes/context isolation and
 exercise the unrounded bend-to-pressure decision boundary.
 
 ## Remaining gaps
 
-Actual product limits, cable-path bend applicability, qualified technical
-review and real-electrician/voice acceptance remain unverified. Vertical or
+Actual product limits and cable-path bend applicability remain unverified. Vertical or
 out-of-plane bends, multiple separate cables, rollers/sheaves, start/restart
 friction and whole-route propagation are outside this method. Bend-radius,
 fill, clearance/jamming, lubrication/temperature and pulling-system rating

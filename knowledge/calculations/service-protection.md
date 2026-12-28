@@ -28,7 +28,7 @@ The local original 2023 source still lacks the service-protection page. The
 bounded direct rule was checked against the unmodified text in Seattle's
 adopted 2023 supplement and an original NFPA 2023-cycle development record.
 Local additions and proposed changes are excluded. The full unamended section,
-corrections, jurisdictional adoption and qualified review remain open.
+corrections and jurisdictional adoption remain open.
 
 On 2026-11-09 the official Seattle supplement was retrieved again and matched
 the packaged source hash; its PDF page 72 was visually rechecked. An

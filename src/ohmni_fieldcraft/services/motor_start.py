@@ -20,7 +20,7 @@ def motor_start(request: MotorStartInput) -> MotorStartOutput:
     limitations = ["Preliminary transformer-only estimates, not a complete motor-start or voltage study.",
                    "Locked-rotor current, rated current, impedance and any limit are supplied; their applicability is not verified.",
                    "No upstream or conductor impedance, other loads, motor torque, starter behavior or starting sequence is modeled.",
-                   "No code, equipment, transformer or starting approval. Qualified technical review and host acceptance are pending."]
+                   "No code, equipment, transformer or starting approval."]
     record = {"method_id": "motor-start.transformer-dip.v2", "method_source": SOURCE,
               "method_source_version": "FAQ last modified 2025-12-15; checked 2026-11-08",
               "input_snapshot": snapshot, "input_sha256": digest,

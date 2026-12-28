@@ -6,7 +6,7 @@
 the cable and bend information. The agent gathers the missing facts, runs the
 calculation and explains what the result does and does not establish.
 
-**Practice and review only.** Qualified technical review is pending. This
+**Practice and review only.** This
 method does not approve a bend or pulling operation.
 
 **Agent instructions:** read the [method and evidence](../knowledge/calculations/cable-sidewall.md).

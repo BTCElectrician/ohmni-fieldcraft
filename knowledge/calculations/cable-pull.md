@@ -59,6 +59,5 @@ bend radius, jamming, clearance, fill, temperatures, lubrication compatibility,
 cable/device limits and field conditions remain separate checks. A missing
 input returns a question; an unsupported configuration is rejected.
 
-Implementation tests and source inspection do not constitute qualified technical
-review, live-host conversation acceptance or engineering-use approval. No new
+Implementation tests and source inspection do not approve a pull. No new
 product database or normative/code table was established.

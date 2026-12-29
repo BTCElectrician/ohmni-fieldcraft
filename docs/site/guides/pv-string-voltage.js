@@ -210,4 +210,20 @@ export default {
     { text: "Where the solar ties in to the building.", href: "card.html?card=Solar%203", link: "Solar on the bus, card Solar 3" },
     { text: "The rapid shutdown gear. It has a voltage limit of its own." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A store roof with longer strings than the last one.",
+    found: {
+      on: "A grocery store.",
+      count: "The one-line says INV-1, 4 STRINGS OF 16.",
+      volts: "The label says Voc 49.5 V, Vmp 41.6 V.",
+      coeff: "The data sheet says Pmax -0.34 %/°C and Voc -0.27 %/°C.",
+      sysmax: "The label says max system voltage 1000 V.",
+      cold: "The engineer's coldest design temperature is -11°F.",
+      hot: "The engineer's hot design temperature is 95°F.",
+      inv: "The nameplate says MAX DC INPUT 1000 V, MPPT 500 to 800 V.",
+    },
+    answers: { on: "building", count: { n: 16 }, volts: { voc: 49.5, vmp: 41.6 }, coeff: { voc: 0.27, pmax: 0.34 }, sysmax: 1000, cold: -24, hot: 35, inv: { max: 1000, low: 500 } },
+  },
 };

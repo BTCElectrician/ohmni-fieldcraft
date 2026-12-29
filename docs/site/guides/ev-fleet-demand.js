@@ -96,7 +96,7 @@ export default {
     kVA: "the transformer's size. It is the biggest number on its nameplate.",
     feeder: "the breaker and wires that carry all the chargers together, before they split off to each one.",
   },
-  picture: { view: VIEW, build, describe: (i) => `A yard at night with ${countOf(i, true)} fast chargers and ${countOf(i, false)} Level 2 chargers on one feeder${i.management ? `, held to ${num(setting(i))} amps together` : ""}.` },
+  picture: { view: VIEW, build, describe: (i) => `A yard at night with ${countOf(i, true) ? `${countOf(i, true)} fast chargers and ` : ""}${countOf(i, false)} Level 2 chargers on one feeder${i.management ? `, held to ${num(setting(i))} amps together` : ""}.` },
   against: (result, inputs) => (inputs.management ? `Without the limit it would be ${article(feeder(result, "no management").device)} feeder.` : "Every charger is counted in full."),
 
   guess: {
@@ -221,4 +221,20 @@ export default {
     { text: "How hot the transformer runs. Hours at full power are hard on it. Ask the engineer and the utility." },
     { text: "Any smaller transformer that feeds the Level 2 chargers.", href: "card.html?card=01", link: "Transformer sizing, card 01" },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A delivery company wants six chargers on a feeder of their own.",
+    found: {
+      system: "The gear's label says 208Y/120 V.",
+      kinds: "The schedule lists six Level 2 chargers, and no fast ones.",
+      slow: "All 6 plates say INPUT 40 A.",
+      other: "Nothing else is on it.",
+      limit: "Nothing in the submittal or on the drawings.",
+      night: "The fleet manager says 200 kWh for all of them together, and they're plugged in for 10 hours.",
+      xfmr: "It's new. Nobody has bought it yet.",
+      metal: "The feeder schedule says CU.",
+    },
+    answers: { system: "208", kinds: "slow", slow: { count: 6, amps: 40 }, other: { amps: 0 }, limit: "none", night: { kwh: 200, hours: 10 }, xfmr: "none", metal: "cu" },
+  },
 };

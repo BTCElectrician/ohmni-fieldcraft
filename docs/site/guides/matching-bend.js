@@ -287,4 +287,22 @@ export default {
     if (behind) return `The bend would have to start ${behind[1]} before the end of your new pipe. Move the pipe back, or measure from a coupling farther back.`;
     return "";
   },
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A big rigid pipe is already up and turns a 45. Yours has to follow it on the inside.",
+    found: {
+      kind: "Both pipes are threaded, heavy wall, and stamped RMC.",
+      old: "The coupling on it says 4\".",
+      angle: "The angle finder reads 45° between the two straight sides.",
+      shots: "No flat spots and no kinks.",
+      radius: "The elbow's cut sheet says center radius 24 inches.",
+      size: "The print says 1\" for the new one.",
+      side: "Seen as an L, yours is on the inside of the turn.",
+      gap: "The foreman wants 2 inches, wall to wall.",
+      start: "Nothing to measure from yet. You'll mark a line.",
+      shoe: "Cast on the shoe: 6 inch center radius.",
+    },
+    answers: { kind: "RMC", old: "4", angle: 45, shots: "smooth", radius: { center: 24 }, size: "1", side: "inside", gap: 2, start: "unknown", shoe: { shoe: 6 } },
+  },
 };

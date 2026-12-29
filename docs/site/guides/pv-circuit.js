@@ -236,4 +236,22 @@ export default {
     { text: "The string's voltage on a cold morning.", href: "card.html?card=Solar%201", link: "PV string voltage, card Solar 1" },
     { text: "Where the solar ties in to the building.", href: "card.html?card=Solar%203", link: "Solar on the bus, card Solar 3" },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "One string on a warehouse roof. The pipe is up on blocks, and other strings share it.",
+    found: {
+      kind: "The one-line shows this wire going from one string to the combiner.",
+      label: "The label says Isc 13.9 A, max series fuse 25 A.",
+      share: "4 strings land in that combiner, yours too.",
+      jacket: "The jacket says PV WIRE.",
+      metal: "The jacket says CU.",
+      roof: "It crosses the roof in full sun, up on 3 inch blocks.",
+      hot: "The engineer's hot design temperature is 105°F.",
+      ccc: "3 strings share the pipe, two wires each. That's 6.",
+      lugs: "The fuse holder says 75°C, and so does the combiner.",
+      size: "The jacket says 10 AWG.",
+    },
+    answers: { kind: "string", label: { isc: 13.9, fuse: 25 }, share: { n: 4 }, jacket: "PV wire", metal: "cu", roof: "up", hot: 41, ccc: { n: 6 }, lugs: "yes", size: "10" },
+  },
 };

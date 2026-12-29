@@ -848,7 +848,7 @@
     const question = el("p", { class: "card-q", hidden: true });
     const band = el("header", { class: "card-band" },
       el("div", { class: "wrap" },
-        el("a", { class: "back", href: "./", text: "← All cards" }),
+        el("a", { class: "back", href: "./#cards", text: "← All cards" }),
         el("p", { class: "card-num", text: `Card ${found.number}` }),
         el("h1", { text: found.title }),
         question));
@@ -962,7 +962,7 @@
     });
 
     return {
-      card: found, tool, manifest, start, slot, band, question, live,
+      card: found, cards, tool, manifest, start, slot, band, question, live,
       form: {
         node: form,
         get: () => built.get(),

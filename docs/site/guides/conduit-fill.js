@@ -167,4 +167,18 @@ export default {
     { text: "The heat. More than three wires carrying current means each one is allowed less.", href: "card.html?card=08", link: "Wire derating, card 08" },
     { text: "Your code book and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A feeder goes in a pipe that's already up.",
+    found: {
+      pipe: "It's thin wall with set-screw fittings, and it's stamped EMT.",
+      size: "The fittings are 2\", and so is the pipe on the print.",
+      wire: "The jacket says 3/0 AWG CU.",
+      jacket: "Right after the size it says THHN/THWN-2.",
+      count: "Three hots and a neutral, all the same size.",
+      ground: "One green wire, marked 6 AWG.",
+    },
+    answers: { pipe: "EMT", size: "2", wire: "3/0", jacket: "THHN", count: 4, ground: "6" },
+  },
 };

@@ -7,7 +7,9 @@ import { motorBody } from "../kit/thumb.js";
 // Horsepower with its full-load current: Table 430.250's 460 V column, the one a 480 V motor uses.
 const MOTORS = [["1", "2.1"], ["1.5", "3"], ["2", "3.4"], ["3", "4.8"], ["5", "7.6"], ["7.5", "11"], ["10", "14"], ["15", "21"], ["20", "27"],
   ["25", "34"], ["30", "40"], ["40", "52"], ["50", "65"], ["60", "77"], ["75", "96"], ["100", "124"]];
-const HP = Object.fromEntries(MOTORS.map(([hp, amps]) => [amps, hp]));
+// The same table's 208 V column, for the panel job on the front page (path/panel.js). No figure is in both columns.
+const AT_208 = [["3", "10.6"], ["5", "16.7"], ["7.5", "24.2"], ["10", "30.8"], ["15", "46.2"], ["20", "59.4"]];
+const HP = Object.fromEntries([...MOTORS, ...AT_208].map(([hp, amps]) => [amps, hp]));
 const AMPS = Object.fromEntries(MOTORS);
 const NONE = "none", UNSURE = "unsure";
 const MOST = 12;
@@ -231,6 +233,20 @@ export default {
     { text: "The lights when it starts. A big motor can make them dip.", href: "card.html?card=05", link: "Motor start voltage dip, card 05" },
     { text: "The engineer has the last word on the feeder." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A wood shop wants a dust collector on a feeder that already runs two motors.",
+    found: {
+      kind: "One motor on a starter, 480 volts, three-phase.",
+      hp: "The nameplate says HP 20.",
+      was: "The motor control center feeds one 15 hp motor and one 10 hp.",
+      demand: "The engineer's load calculation says demand 120 kVA.",
+      current: "It's dated last month. Both motors are in it, and nothing has been added since.",
+      limit: "The same page says this feeder may carry 150 kVA.",
+    },
+    answers: { kind: "motor", hp: "20", was: { m15: 1, m10: 1 }, demand: { va: 120000 }, current: "yes", limit: { va: 150000 } },
+  },
 };
 
 function clone(v) { return JSON.parse(JSON.stringify(v)); }

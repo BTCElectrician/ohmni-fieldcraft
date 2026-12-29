@@ -1,4 +1,4 @@
-// The home page's small pictures. Every card's thumbnail is drawn on this one frame, so the eighteen read as
+// A card's small picture. Every card's thumbnail is drawn on this one frame, so the eighteen read as
 // a set: one bold subject in ART, and one figure, read from the card's own result, always in the same place
 // and the same size, with the card's state shape beside it. Nothing else is written: at 250 px across, a
 // word smaller than the figure cannot be read. Pixels only, like the rest of the kit.
@@ -15,8 +15,7 @@ export const THUMB = {
   view: [0, 0, 480, 270],
   // The subject: the whole sheet above the figure band.
   art: { x: 18, y: 16, w: 444, h: 180 },
-  // The figure: the home page draws the same text at the same place while the picture loads
-  // (home.js THUMB_FIGURE), so nothing moves when the drawing arrives.
+  // The figure, always in the same place.
   figure: { x: 22, y: 252, size: 46 },
   mark: { x: 440, y: 236, size: 36 },
 };

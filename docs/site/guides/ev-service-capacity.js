@@ -244,4 +244,25 @@ export default {
     { text: "The transformer and panel feeding the chargers." },
     { text: "The engineer and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "An office building wants ten chargers on the service it has now.",
+    found: {
+      bills: "Twelve bills. The highest demand is 236 kW, in August. They're filled in for you.",
+      interval: "The rate sheet says 15 minute demand.",
+      pf: "The lowest one on the bills is PF 0.90.",
+      system: "The gear's label says 480Y/277 V.",
+      rating: "The main breaker and the gear both say 800 A. The print doesn't give the wires.",
+      clamps: "At the busiest hour: A 300, B 310, C 320.",
+      hidden: "No solar, no battery, no generator. Every floor was full all year.",
+      amps: "The cut sheet says INPUT 208 V 40 A.",
+      volts: "The one-line shows them on a 208 volt panel.",
+      count: "The parking plan shows 10.",
+      share: "The spec doesn't say a word about load management.",
+    },
+    filled: ["bills"],
+    answers: { bills: { Jan: 180, Feb: 175, Mar: 170, Apr: 172, May: 190, Jun: 210, Jul: 230, Aug: 236, Sep: 220, Oct: 195, Nov: 180, Dec: 178 }, interval: 15, pf: { pf: 0.9 }, system: "480", rating: { rating: 800 },
+      clamps: { a: 300, b: 310, c: 320 }, hidden: "none", amps: 40, volts: 208, count: { count: 10 }, share: "none" },
+  },
 };

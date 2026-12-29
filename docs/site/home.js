@@ -1,5 +1,5 @@
-// The spell book home page: a riser diagram of a commercial building with each card tagged where its
-// question comes up, and every card grouped by the job at hand. Presentation only. Every figure shown
+// What the front page (path/app.js) knows about the cards: each one's question, its figure and the words that
+// find it, and a riser diagram of a commercial building with each card tagged where its question comes up. Presentation only. Every figure shown
 // is copied from the card's own picture (cards.json "check" and "alt"); nothing here computes one.
 
 export const GROUPS = [
@@ -71,8 +71,6 @@ export const PLACES = {
     words: "battery backup runtime hours critical loads outage inverter surge motor" },
 };
 
-const REPO = "https://github.com/BTCElectrician/ohmni-fieldcraft/blob/main/";
-const IMAGES = "../assets/spellbook/";
 const NS = "http://www.w3.org/2000/svg";
 const cardUrl = (number) => `card.html?card=${encodeURIComponent(number)}`;
 
@@ -163,11 +161,11 @@ class Sheet {
     const p = sv("pattern", { id: "hm-soil", width: 12, height: 12, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, this.defs);
     sv("line", { x1: 0, y1: 0, x2: 0, y2: 12, stroke: "#0f2a52", "stroke-width": 1.2 }, p);
   }
-  // One feeder or circuit: drawn thin first, then energized in its system's common colours.
+  // One feeder or circuit, in its system's common colours.
   run(sys, pts, depth) {
     const d = offsetPath(pts, 0);
     sv("path", { d, class: "wire" }, this.base);
-    const g = sv("g", { class: `run sys-${sys}`, style: `--d:${depth}`, "data-k": this.k }, this.live);
+    const g = sv("g", { class: `run sys-${sys}`, "data-k": this.k }, this.live);
     const strands = STRANDS[sys];
     sv("path", { d, class: "case", pathLength: 1 }, g);
     const gap = sys === "dc" ? 1.9 : 2.8;
@@ -179,10 +177,10 @@ class Sheet {
   bus(x1, y1, x2, y2, depth) {
     const t = 6;
     const x = Math.min(x1, x2) - (x1 === x2 ? t / 2 : 0), y = Math.min(y1, y2) - (y1 === y2 ? t / 2 : 0);
-    sv("rect", { x, y, width: Math.abs(x2 - x1) || t, height: Math.abs(y2 - y1) || t, class: "bus", style: `--d:${depth}`, "data-k": this.k }, this.eq);
+    sv("rect", { x, y, width: Math.abs(x2 - x1) || t, height: Math.abs(y2 - y1) || t, class: "bus", "data-k": this.k }, this.eq);
   }
   g(x, y, depth, rot = 0) {
-    return sv("g", { class: "eq", style: `--d:${depth}`, "data-k": this.k, transform: `translate(${x} ${y})${rot ? ` rotate(${rot})` : ""}` }, this.eq);
+    return sv("g", { class: "eq", "data-k": this.k, transform: `translate(${x} ${y})${rot ? ` rotate(${rot})` : ""}` }, this.eq);
   }
   // A breaker: two terminals and the arc, on a line running through (x, y). o = "v" or "h".
   breaker(x, y, depth, o = "v") {
@@ -274,7 +272,7 @@ class Sheet {
   // ----- the building and what comes alive in it -----
   line(d, cls) { return sv("path", { d, class: cls }, this.bg); }
   rect(x, y, w, hgt, cls) { return sv("rect", { x, y, width: w, height: hgt, class: cls }, this.bg); }
-  alive(depth, cls = "") { return sv("g", { class: `life ${cls}`, style: `--d:${depth}`, "data-k": this.k }, this.life); }
+  alive(depth, cls = "") { return sv("g", { class: `life ${cls}`, "data-k": this.k }, this.life); }
   glow(x, y, w, hgt, depth) { sv("rect", { x, y, width: w, height: hgt, class: "area room-glow" }, this.alive(depth, "glow")); }
   // A ceiling fixture: its housing in linework, its lens and light only once power arrives.
   fixture(x, y, floor, depth, w = 20) {
@@ -677,19 +675,11 @@ LAYOUTS.tall.desc = LAYOUTS.wide.desc.replace("drawn over a section of a two-sto
 
 const touchFirst = () => matchMedia("(hover: none)").matches;
 
-function buildRiser(figure, cards) {
-  // Resolves once the drawing has been drawn and its energize motion is over (at once under reduced motion).
-  let onSettled;
-  const settled = new Promise((resolve) => { onSettled = resolve; });
+export function buildRiser(figure, cards) {
   const stage = figure.querySelector(".hm-stage");
   const readout = figure.querySelector(".hm-readout");
   const byNumber = new Map(cards.map((c) => [c.number, c]));
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let mode = null, tags = new Map(), anchors = {}, shown = null, touchTap = false, energized = false, hideTimer = 0;
-
-  // Tags the typed words do not find are dimmed, and stay so when a turned phone redraws the sheet.
-  let found = null;
-  const dim = () => tags.forEach((tag, number) => tag.classList.toggle("is-dim", found !== null && !found.has(number)));
+  let mode = null, tags = new Map(), anchors = {}, shown = null, touchTap = false, hideTimer = 0;
 
   function readoutMode() {
     if (mode === "wide") return "float";
@@ -784,7 +774,7 @@ function buildRiser(figure, cards) {
     const [vx, vy, vw, vh] = L.vb;
     const layer = h("div", { class: "hm-tags" });
     tags = new Map();
-    // Tags go in the order the system energizes, utility first, so Tab walks the riser downward.
+    // Tags go in the order the building is fed, utility first, so Tab walks the riser downward.
     for (const [number, at] of Object.entries(anchors)) {
       const card = byNumber.get(number), place = PLACES[number];
       if (!card) continue;
@@ -807,14 +797,6 @@ function buildRiser(figure, cards) {
       layer.append(tag);
     }
     stage.replaceChildren(svg, layer);
-    dim();
-    if (!energized && !reduced.matches) {
-      figure.classList.add("is-energizing");
-      const last = Math.max(...[...svg.querySelectorAll("[style*='--d']")].map((n) => parseFloat(n.style.getPropertyValue("--d")) || 0));
-      setTimeout(() => { figure.classList.remove("is-energizing"); onSettled(); }, 300 + (last + 1) * 190 + 700);
-    } else if (!energized) setTimeout(onSettled, 0);
-    energized = true;
-    figure.classList.add("is-live");
     shown = null;
     if (readoutMode() === "side") idle(); else { readout.hidden = true; figure.classList.remove("has-readout"); }
   }
@@ -829,15 +811,7 @@ function buildRiser(figure, cards) {
     if (shown && !readout.contains(e.target) && !(e.target.closest && e.target.closest(".hm-tag"))) hide(true);
   });
   new ResizeObserver(() => draw()).observe(figure);
-  // Fans turn and the car's charge bar moves only while the drawing is on screen.
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => figure.classList.toggle("is-awake", entries[0].isIntersecting)).observe(figure);
-  }
   draw();
-  return {
-    settled,
-    filter(match) { found = match; dim(); },
-  };
 }
 
 // ---------- the card list ----------
@@ -860,111 +834,6 @@ export function findCards(cards, query) {
     const group = GROUPS.find((g) => g.cards.includes(card.number));
     return group && matches(haystack(card, group), query);
   }).map((card) => card.number);
-}
-
-// While a card's picture loads, its slot already shows the picture's own frame with the card's figure, drawn
-// where and as large as the finished picture draws it (kit/thumb.js THUMB.figure), so nothing jumps when the
-// drawing arrives and no slot sits blank. Only the figure's spelling is shortened, the way the pictures write it.
-export const THUMB_FIGURE = { x: 22, y: 252, size: 46 };
-export const thumbFigure = (fig) => String(fig).replace(/ percent$/, "%").replace(/ hours$/, " h");
-
-function waitingThumb(card) {
-  const place = PLACES[card.number];
-  const drawing = sv("svg", { class: "stage stage-thumb hm-thumb-scene hm-thumb-wait", viewBox: "0 0 480 270", "aria-hidden": "true", focusable: "false" });
-  sv("rect", { x: 0, y: 0, width: 480, height: 270, class: "hm-wait-sheet" }, drawing);
-  if (place) {
-    const t = sv("text", { x: THUMB_FIGURE.x, y: THUMB_FIGURE.y, "font-size": THUMB_FIGURE.size, class: "t t-big tb-fig" }, drawing);
-    t.textContent = thumbFigure(place.fig);
-  }
-  return drawing;
-}
-
-function buildList(root, cards, onFilter, scenes = []) {
-  const byNumber = new Map(cards.map((c) => [c.number, c]));
-  const groups = h("div", { class: "hm-groups" });
-  const rows = [];
-  for (const group of GROUPS) {
-    const live = group.cards.map((n) => byNumber.get(n)).filter(Boolean);
-    if (!live.length) continue;
-    const list = h("ul", { class: "hm-group-cards" });
-    const section = h("section", { class: "hm-group", "aria-labelledby": `hm-g-${group.id}` },
-      h("h3", { id: `hm-g-${group.id}`, text: group.name }), list);
-    for (const card of live) {
-      const place = PLACES[card.number];
-      // A card with a live scene never shows its old picture here; one without keeps it.
-      const slot = h("div", { class: "hm-thumb", "aria-hidden": "true" }, scenes.includes(card.tool) ? waitingThumb(card)
-        : h("img", { src: IMAGES + card.image, alt: "", width: 960, height: 540, loading: "lazy", decoding: "async" }));
-      const item = h("li", { class: "hm-item", "data-card": card.number },
-        h("a", { class: "hm-item-link", href: cardUrl(card.number) },
-          slot,
-          h("span", { class: "hm-item-text" },
-            h("span", { class: "hm-num", text: card.number }),
-            h("span", { class: "hm-item-q", text: place ? place.q : card.title }),
-            h("span", { class: "hm-item-title", text: card.title }))),
-        h("a", { class: "hm-item-lesson", href: REPO + card.lesson }, "Lesson", h("span", { class: "hm-sr", text: `: ${card.title}` })));
-      rows.push({ card, item, section, text: haystack(card, group), slot });
-      list.append(item);
-    }
-    groups.append(section);
-  }
-  const input = root.querySelector("#hm-find");
-  const count = root.querySelector("#hm-count");
-  const empty = h("p", { class: "hm-empty", hidden: true });
-  function apply() {
-    const q = input.value.trim();
-    const hit = new Set();
-    for (const row of rows) {
-      const ok = matches(row.text, q);
-      row.item.hidden = !ok;
-      if (ok) hit.add(row.card.number);
-    }
-    groups.querySelectorAll(".hm-group").forEach((sec) => { sec.hidden = !sec.querySelector(".hm-item:not([hidden])"); });
-    count.textContent = q ? `${hit.size} of ${rows.length} cards match` : `${rows.length} cards`;
-    empty.hidden = hit.size > 0;
-    empty.textContent = hit.size ? "" : `No card matches "${q}". Try a plain word such as breaker, wire, charger or bend.`;
-    onFilter(q ? hit : null);
-  }
-  input.addEventListener("input", apply);
-  root.querySelector(".hm-list").replaceChildren(groups, empty);
-  apply();
-  return rows;
-}
-
-// A card's own live scene draws its picture: docs/site/scenes/<tool>.js with py/first/<tool>.json, as a
-// still thumbnail. Cards within a few screens of the view load first; the rest follow one at a time while
-// the page is idle, so on a normal connection each picture is drawn before it is scrolled to.
-function watchThumbs(rows, scenes, firsts = {}) {
-  const pending = new Set(rows.filter((r) => scenes.includes(r.card.tool)));
-  if (!pending.size) return;
-  const load = (row) => (pending.delete(row) ? sceneThumb(row, firsts[row.card.tool]).catch(() => {}) : Promise.resolve());
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        io.unobserve(entry.target);
-        const row = rows.find((r) => r.slot === entry.target);
-        if (row) load(row);
-      }
-    }, { rootMargin: "1600px 0px" });
-    pending.forEach((r) => io.observe(r.slot));
-  }
-  const idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 120);
-  const next = () => {
-    const row = pending.values().next().value;
-    if (row) load(row).then(() => idle(next));
-  };
-  idle(next);
-}
-
-async function sceneThumb(row, stamp) {
-  const tool = row.card.tool;
-  // The first result carries its own id, so a new deploy never pairs a scene with an older result.
-  const [kit, scene, first] = await Promise.all([
-    import("./kit/instrument.js"), import(`./scenes/${tool}.js`),
-    fetch(`py/first/${tool}.json${stamp ? `?v=${stamp}` : ""}`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })]);
-  if (typeof kit.thumbnail !== "function") return;
-  const node = await kit.thumbnail(scene.default, first);
-  if (node instanceof Element) { node.classList.add("hm-thumb-scene"); row.slot.replaceChildren(node); }
 }
 
 // ---------- warming the calculator ----------
@@ -990,39 +859,3 @@ export function warmCalculator(manifest, doc = document, net = globalThis.naviga
   }
   return urls;
 }
-
-async function start() {
-  document.documentElement.dataset.home = "on";
-  if (touchFirst()) {
-    const hint = document.querySelector(".hm-hint");
-    if (hint) hint.textContent = "Or tap a numbered tag on the drawing.";
-  }
-  const listRoot = document.getElementById("cards");
-  const figure = document.getElementById("hm-riser");
-  let cards, manifest;
-  try {
-    [cards, manifest] = await Promise.all(["cards.json", "py/manifest.json"].map((u) =>
-      fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`Could not load ${u} (${r.status}).`); return r.json(); })));
-  } catch (error) {
-    listRoot.querySelector(".hm-list").replaceChildren(h("p", { class: "hm-empty", text: `The card list could not load. ${error.message}` }));
-    return;
-  }
-  const live = cards.filter((c) => manifest.tools[c.tool]);
-  let riser = { filter() {} };
-  const rows = buildList(listRoot, live, (hit) => riser.filter(hit), manifest.scenes || []);
-  try {
-    figure.hidden = false; // shown first, so the drawing measures its real width
-    riser = buildRiser(figure, live.filter((c) => PLACES[c.number]));
-    riser.settled.then(() => {
-      const later = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-      later(() => warmCalculator(manifest), { timeout: 3000 });
-    });
-  } catch (error) {
-    figure.hidden = true; // the cards below still work
-    console.warn("The drawing could not be drawn:", error);
-  }
-  watchThumbs(rows, manifest.scenes || [], manifest.first || {});
-  if (figure.hidden) warmCalculator(manifest); // no drawing to wait for
-}
-
-if (typeof document !== "undefined") start();

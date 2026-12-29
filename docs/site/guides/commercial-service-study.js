@@ -275,4 +275,24 @@ export default {
     { text: "Adding to a building that's already running? Use its real meter data.", href: "card.html?card=10", link: "Load study, card 10" },
     { text: "Grounding, bonding and working space aren't part of this." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A small office building has a new service on the print, and you're checking it.",
+    found: {
+      volts: "The gear's label says 480Y/277 V.",
+      year: "The drawings' cover sheet says NEC 2023.",
+      plain: "One main breaker, a dozen circuits, and one set of copper THHN/THWN-2 in pipe. The lugs say 75°C, and it's all in a cool electrical room.",
+      ln: "Each phase has 5,000 VA of lights that stay on all day, and 2,000 VA of outlets.",
+      ll: "One three-pole heater, 27,000 VA, and it runs all day. A third of that is 9,000. Nothing else is hooked hot to hot.",
+      wire: "The one-line says 3 #1 CU and 1 #1 CU N.",
+      neutral: "The one-line says 3 #1 CU and 1 #1 CU N.",
+      main: "The one-line says MCB 100 A.",
+      gear: "The label says MAIN BUS 225 A.",
+      extras: "The load calculation adds 5 amps to each hot and 5 to the neutral. It says the neutral has to carry at least 40.",
+      fault: "The utility's letter says 14 kA at the main. The labels say 25 kA on the main and 25 kA on the gear.",
+    },
+    answers: { volts: 480, year: "2023", plain: "yes", ln: { Al: 5000, As: 2000, Bl: 5000, Bs: 2000, Cl: 5000, Cs: 2000 }, ll: { "A-Bl": 9000, "A-Bs": 0, "B-Cl": 9000, "B-Cs": 0, "C-Al": 9000, "C-As": 0 },
+      wire: "1", neutral: "1", main: "100", gear: "225", extras: { hot: 5, neutral: 5, least: 40 }, fault: { have: 14000, main: 25000, gear: 25000 } },
+  },
 };

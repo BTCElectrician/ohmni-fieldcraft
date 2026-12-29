@@ -240,4 +240,18 @@ export default {
   more: [...boardMore,
     { text: "The utility's own rules. They can say no to a job the code allows." },
     { text: "Fault current. The solar breaker has to be rated for it, like every breaker in the board.", href: "card.html?card=09", link: "Available fault current, card 09" }],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A small shop wants solar on the 200 amp panel it already has.",
+    found: {
+      bus: "The label says 120/240 V, 200 A MAX.",
+      main: "The handle says 200.",
+      place: "The main is at the top, by itself.",
+      far: "The solar breaker goes in the very last space, at the bottom.",
+      other: "No solar breakers, and none on the one-line.",
+      solar: "One inverter. The nameplate says MAX OUTPUT 32 A.",
+    },
+    answers: { bus: 200, main: 200, place: "end", far: "far", other: "no", solar: { amps: 32, count: 1 } },
+  },
 };

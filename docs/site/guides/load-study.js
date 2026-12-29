@@ -232,4 +232,23 @@ export default {
     { text: "Car chargers going on this service.", href: "card.html?card=EV%201", link: "Chargers on the service you have, card EV 1" },
     { text: "The engineer and the inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A small shop wants a 40 amp air compressor on the service it already has.",
+    found: {
+      units: "The bill says Demand 20 kVA.",
+      bill: "You went through all 12 bills. The highest demand is 20 kVA.",
+      interval: "The bill says 15 minute demand.",
+      system: "The gear's label says 208Y/120 V.",
+      rating: "The main is 225 amps, and so is the gear.",
+      wire: "Your foreman looked them up. They're good for 225.",
+      clamps: "On a busy Friday: 50, 48 and 48.",
+      solar: "Nothing on the roof, and nothing by the gear.",
+      off: "Nothing has been down all year.",
+      load: "The compressor's nameplate says 40 amps.",
+      long: "It runs for a few minutes, then shuts off.",
+    },
+    answers: { units: "kVA", bill: { demand: 20, months: 12 }, interval: 15, system: "208", rating: 225, wire: "full", clamps: { a: 50, b: 48, c: 48 }, solar: "no", off: "no", load: { amps: 40 }, long: "no" },
+  },
 };

@@ -186,4 +186,17 @@ export default {
     { text: "Where it sits: air around it, and what the nameplate says about clearance." },
     { text: "The engineer and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A 480 volt building needs a new 208 volt panel, and you're picking its transformer.",
+    found: {
+      phase: "The one-line shows 3Ø.",
+      volts: "480 volts goes in. 208Y/120 comes out.",
+      amps: "At the bottom of the panel schedule: connected 300 A, demand 260 A.",
+      spare: "The spec says to leave 25% for later.",
+      special: "Lights on switches, wall outlets and a couple of water heaters. No LEDs, drives or big motors, and the legs are even.",
+    },
+    answers: { phase: 3, volts: "480-208", amps: { amps: 300 }, spare: "0.25", special: "none" },
+  },
 };

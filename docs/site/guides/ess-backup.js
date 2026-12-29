@@ -226,4 +226,20 @@ export default {
     { text: "Where the battery can go. The fire code and the fire marshal have rules for that." },
     { text: "The engineer and the inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A clinic wants its vaccine cooler and some lights to stay on when the power goes out.",
+    found: {
+      battery: "The data sheet says total energy 68 kWh, usable energy 60 kWh.",
+      charge: "It only does backup, so it sits full.",
+      inverter: "The data sheet says continuous 25 kVA, peak 40 kVA for 10 s.",
+      system: "The backup panel's label says 208Y/120 V.",
+      motor: "The cooler's compressor. It's straight on a contactor, no drive.",
+      locked: "The nameplate says RLA 10, LRA 60.",
+      rest: "The panel schedule adds up to 20 amps on its heaviest hot, without the cooler.",
+      target: "The owner wants 8 hours.",
+    },
+    answers: { battery: { usable: 60 }, charge: "full", inverter: { kva: 25, surge: 40, seconds: 10 }, system: "208", motor: "line", locked: { amps: 10, lra: 60 }, rest: { amps: 20 }, target: { hours: 8 } },
+  },
 };

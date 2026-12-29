@@ -196,4 +196,19 @@ export default {
     { text: "A long run. Voltage drop can mean bigger wire." },
     { text: "The charger's instructions and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "Somebody already ran a circuit for a charger. You're checking it before it's turned on.",
+    found: {
+      volts: "Hot to hot, it reads 240.",
+      amps: "The plate says INPUT 208/240 V 1Ø 32 A.",
+      hookup: "The print says hardwired.",
+      metal: "The jacket says CU.",
+      marked: "The breaker says 75°C, and so do the charger's instructions.",
+      breaker: "The handle says 40.",
+      wire: "The jacket says 10 AWG.",
+    },
+    answers: { volts: 240, amps: 32, hookup: "hardwired", metal: "cu", marked: "yes", breaker: 40, wire: "10" },
+  },
 };

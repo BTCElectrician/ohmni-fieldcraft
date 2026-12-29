@@ -885,13 +885,11 @@ def test_the_walk_throughs_marked_words_all_have_a_meaning():
         {"what": "outcome", "answers": unsure, "inputs": inputs, "result": _fill(inputs)}])
     marked = set(re.findall(r"\[([A-Za-z]+)\]", text + json.dumps([words, outcome])))
     assert marked == set(terms), "a word with no meaning, or a meaning no one can tap"
-    home = (SITE / "index.html").read_text(encoding="utf-8")
-    assert "card.html?card=02&amp;walk=1" in home and '"./guides/conduit-fill.js"' in (SITE / "card.html").read_text(encoding="utf-8")
+    assert '"./guides/conduit-fill.js"' in (SITE / "card.html").read_text(encoding="utf-8")
 
 
-def test_each_thumbnail_shows_the_figure_its_waiting_frame_shows():
-    """The home page holds each card's place with its figure (home.js PLACES) until the picture draws; the picture's
-    own figure is the same text in the same spot, so the swap only adds the drawing."""
+def test_each_thumbnail_shows_the_figure_the_front_page_names():
+    """One card, one figure: the small picture's is the one the building drawing gives for it (home.js PLACES)."""
     if not _SCENES:
         pytest.skip("No live pictures yet.")
     files = [str(f.relative_to(ROOT)) for f in _SCENES]
@@ -904,17 +902,15 @@ def test_each_thumbnail_shows_the_figure_its_waiting_frame_shows():
         jobs[file] = [{"inputs": first["inputs"], "result": first["result"]}]
     drawn = _scene_js(jobs)
     places = _home_js()["places"]
-    home = (SITE / "home.js").read_text(encoding="utf-8")
-    assert "export const thumbFigure = (fig) => String(fig).replace(/ percent$/, \"%\").replace(/ hours$/, \" h\");" in home
     for file in files:
         number = by_tool[specs[file]["spec"]["tool"]]["number"]
-        waiting = re.sub(r" hours$", " h", re.sub(r" percent$", "%", places[number]["fig"]))
+        named = re.sub(r" hours$", " h", re.sub(r" percent$", "%", places[number]["fig"]))
         thumb = [p for p in drawn[file]["pictures"] if p["layout"] == "thumbnail"]
-        assert thumb and thumb[0]["figure"] == waiting, f"{file}: thumbnail shows {thumb[0]['figure']!r}, its waiting frame {waiting!r}"
+        assert thumb and thumb[0]["figure"] == named, f"{file}: thumbnail shows {thumb[0]['figure']!r}, the front page {named!r}"
 
 
 def test_the_kit_gives_scene_authors_their_tools():
-    """The home page's thumbnail and the in-page label check are part of the kit's contract."""
+    """The thumbnail and the in-page label check are part of the kit's contract."""
     instrument = (SITE / "kit" / "instrument.js").read_text(encoding="utf-8")
     stage = (SITE / "kit" / "stage.js").read_text(encoding="utf-8")
     assert "export function thumbnail(scene, first)" in instrument
@@ -1813,7 +1809,7 @@ def _home_js(queries=(), traces=(), manifest=None, nets=()):
 def test_home_page_links_the_current_script_and_style():
     stamp = _manifest()["assets"]
     html = (SITE / "index.html").read_text(encoding="utf-8")
-    assert f"home.css?v={stamp}" in html and f"home.js?v={stamp}" in html
+    assert all(f"{name}?v={stamp}" in html for name in ("site.css", "home.css", "home.js", "path/path.css", "path/app.js"))
 
 
 def test_home_page_places_every_card_once_with_figures_from_its_own_picture():
@@ -1957,8 +1953,9 @@ def test_python_starts_before_the_page_knows_its_card_and_the_home_page_warms_it
                                          f"worker.mjs?v={manifest['assets']}"]
     assert set(plain["rel"]) == {"prefetch"} and plain["cors"][:len(core)] == ["anonymous"] * len(core)
     assert plain["again"] == 0
-    home = (SITE / "home.js").read_text(encoding="utf-8")
-    assert "riser.settled.then(" in home and "onSettled()" in home
+    # Only once the page itself is up.
+    app = (SITE / "path" / "app.js").read_text(encoding="utf-8")
+    assert re.search(r"^show\(\)\.then\(.*warmCalculator\(manifest\)", app, re.MULTILINE)
 
 
 def test_ev_scene_wire_diameters_match_the_pack_tables():

@@ -260,4 +260,21 @@ export default {
     { text: "How far the voltage dips when it starts.", href: "card.html?card=05", link: "Motor start voltage dip, card 05" },
     { text: "Your code book and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A new 25 hp pump needs its own circuit.",
+    found: {
+      kind: "An ordinary three-phase motor, one speed, on a plain starter.",
+      volts: "The panel that feeds it is 480Y/277.",
+      amps: "The nameplate says V 230/460, A 64/32.",
+      hp: "The nameplate says HP 25.",
+      slow: "The nameplate says RPM 1765. Nothing about high torque.",
+      sf: "The nameplate says SF 1.15.",
+      metal: "The spec says copper.",
+      lugs: "The breaker, the starter and the disconnect all say 75°C.",
+      breaker: "The space in the panel is empty.",
+    },
+    answers: { kind: "squirrel cage", volts: 460, amps: { fla: 32 }, hp: 25, slow: "no", sf: 1.15, metal: "cu", lugs: "75", breaker: "none" },
+  },
 };

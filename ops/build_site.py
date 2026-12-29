@@ -7,8 +7,8 @@ own registered example and questions, the card's lesson input when it names one,
 from docs/site/choices.json. For each live card it writes docs/site/py/first/<tool>.json, the
 card's starting inputs and the bridge's own result for them, so the page can draw the card's job
 before Python has loaded. It also stamps the pages with one hash of the page's own files (site.css,
-site.js, worker.mjs, kit/, scenes/, guides/, fonts/): the site.css and site.js links get ?v=<hash>, and
-the page's import map sends every module under kit/, scenes/ and guides/ to the same ?v=<hash>, so a
+site.js, worker.mjs, kit/, scenes/, guides/, path/, fonts/): the site.css and site.js links get ?v=<hash>, and
+the page's import map sends home.js and every module under kit/, scenes/, guides/ and path/ to the same ?v=<hash>, so a
 module and the modules it imports always come from one deploy. Everything is committed so
 GitHub Pages can serve the folder as is.
 
@@ -36,10 +36,10 @@ CHOICES = SITE / "choices.json"
 FIRST = SITE / "py" / "first"
 ASSETS = ("site.css", "site.js", "worker.mjs", "home.css", "home.js")
 # Folders whose files join the asset stamp: the live picture's modules and the self-hosted fonts.
-ASSET_GLOBS = ("kit/*.js", "kit/*.css", "scenes/*.js", "guides/*.js", "fonts/*.woff2")
-MODULE_GLOBS = ("kit/*.js", "scenes/*.js", "guides/*.js")
+ASSET_GLOBS = ("kit/*.js", "kit/*.css", "scenes/*.js", "guides/*.js", "path/*.js", "path/*.css", "path/*.json", "fonts/*.woff2")
+MODULE_GLOBS = ("kit/*.js", "scenes/*.js", "guides/*.js", "path/*.js", "home.js")
 PAGES = ("index.html", "card.html")
-STAMP = re.compile(r'((?:href|src)=")((?:site|home)\.(?:css|js))(?:\?v=[0-9a-f]*)?"')
+STAMP = re.compile(r'((?:href|src)=")((?:site|home|path/path|path/app)\.(?:css|js))(?:\?v=[0-9a-f]*)?"')
 IMPORT_MAP = re.compile(r'(<script type="importmap">)(.*?)(</script>)', re.DOTALL)
 IMAGES = ROOT / "docs" / "assets" / "spellbook"
 SW = SITE / "sw.js"
@@ -225,7 +225,7 @@ def assets_id() -> str:
 
 
 def import_map(stamp: str) -> str:
-    """Every module under kit/, scenes/ and guides/, sent to its stamped address. The page reads it to know which exist."""
+    """home.js and every module under kit/, scenes/, guides/ and path/, sent to its stamped address. The page reads it to know which exist."""
     modules = sorted({p.relative_to(SITE).as_posix() for g in MODULE_GLOBS for p in SITE.glob(g)})
     lines = ",\n".join(f'  "./{name}": "./{name}?v={stamp}"' for name in modules)
     return '{"imports": {\n' + lines + "\n}}"
@@ -271,7 +271,7 @@ def sw_block(data: dict) -> str:
     # and the sheet stamp with the assets stamp, and each card's first result with its own id.
     stamped = dict(STAMPED)
     for rel in files:
-        if rel.startswith(("kit/", "scenes/", "guides/")) and rel.endswith((".js", ".css")):
+        if rel.startswith(("kit/", "scenes/", "guides/", "path/")):
             stamped[rel] = "assets"
     stamp = {"assets": data["assets"], "bundle": data["bundle"]}
     for tool, first in sorted(data.get("first", {}).items()):

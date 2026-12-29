@@ -37,12 +37,16 @@
 //   counted(answers, result) -> [text] what the answer took for granted
 //   more       [{ text, href, link }]  what this card does not check
 //   refused(needs, inputs) -> text     optional: the calculator's reasons for not running, in plainer words
+//   practice   { say, found: { question id: what you find }, answers }   a made-up job for someone with none of their
+//              own: each question shows what is there to be read, and only the answer it gives is taken.
+//              filled: [question ids] whose boxes are typed in already, for a long list
 // answers holds only the questions this job is asked, plus said, the reply to an outcome's ask.
 // tests/test_walks.py runs every guide: each choice, the ends of each field, and a spread of whole jobs.
 
 import { svg, clear, defs, headlineState, STATE_WORDS } from "./stage.js";
 import { WALK_KEY } from "./instrument.js";
-import { asked, firstOpen, given, isFields, told, wrongField, wrongWith } from "./questions.js";
+import { asked, firstOpen, given, isFields, sameAnswer, told, wrongField, wrongWith } from "./questions.js";
+import { cardAfter, jobOf } from "../path/jobs.js";
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -83,6 +87,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   let screen = null;        // "guess", "turn", a question's id, or "result"; null while the full card shows
   let answers = {};
   let job = Date.now();     // which set of answers: "Do another job" starts a new one
+  let made = false;         // the answers are for the guide's made-up job, not the person's own
   let kept = null;          // the person's own job, given back to the full card when the walk-through closes
   let last = null;          // the last frame drawn, for the picture's own motion
   let token = 0;            // the newest thing asked for; an older answer is dropped
@@ -333,6 +338,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
 
   // An answer given: on to the next question still open, or to the answer.
   function answer(q, value) {
+    if (made && !sameAnswer(value, guide.practice.answers[q.id])) { missed(q); return; }
     api.touch();   // from here on a new version of the page asks before it reloads
     answers[q.id] = value;
     delete answers.said;
@@ -341,8 +347,22 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     go(open ? open.id : "result");
   }
 
+  // On the made-up job the answer is there to be read: a wrong one is sent back to it.
+  function missed(q) {
+    const box = words.querySelector(".walk-found");
+    box.querySelector(".walk-wrong").textContent = q.options && !q.fields ? "Not that one. Read it again." : "That isn't what it says. Read it again.";
+    box.querySelector(".walk-wrong").hidden = false;
+    reveal(box);
+  }
+  function begin(practice) {
+    answers = {};
+    job = Date.now();
+    made = practice;
+  }
+
   function numbers(q) {
-    const was = isFields(answers[q.id]) ? answers[q.id] : {};
+    const typed = made && !(q.id in answers) && (guide.practice.filled || []).includes(q.id) ? guide.practice.answers[q.id] : answers[q.id];
+    const was = isFields(typed) ? typed : {};
     const fields = q.fields(given(guide, answers));
     const wrong = el("p", { class: "walk-wrong", role: "alert", hidden: true, id: "walk-wrong" });
     const boxes = fields.map((f) => el("input", { type: "text", inputmode: f.whole ? "numeric" : "decimal", autocomplete: "off", enterkeyhint: "next", maxlength: "12",
@@ -376,22 +396,37 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const list = asked(guide, answers);
     const options = q.options ? q.options(given(guide, answers)) : [];
     const show = q.show || (q.tag === undefined ? null : { say: "On a print it reads like this: ", parts: guide.tag, mark: q.tag });
-    words.append(el("p", { class: "walk-kicker", text: `Your job: question ${list.indexOf(q) + 1} of ${list.length}` }), heading(q.title),
+    const first = list[0] === q, swap = (practice) => { begin(practice); history.replaceState(entry(q.id), ""); render(q.id); };
+    words.append(el("div", { class: "walk-read" }, el("p", { class: "walk-kicker", text: `${made ? "Made-up job" : "Your job"}: question ${list.indexOf(q) + 1} of ${list.length}` }), heading(q.title),
+      first && made ? say(guide.practice.say) : null,
+      first ? el("p", {}, made ? "Got a real one? " : "No job in front of you? ", el("button", { type: "button", class: "walk-swap", text: made ? "Use your own job" : "Use a made-up one", onclick: () => swap(!made) })) : null,
       el("div", { class: "walk-where" }, el("b", { text: "Where to look" }), say(q.where),
         show ? el("p", { class: "walk-tag" }, el("span", { class: "walk-tag-say", text: show.say }),
           el("span", { class: "walk-tag-line" }, show.parts.map((part, k) => el(k === show.mark ? "mark" : "span", { text: part })))) : null),
-      el("div", { class: "walk-reply" }, q.fields ? numbers(q) : null,
+      made ? el("div", { class: "walk-found" }, el("b", { text: "What you find" }), say(guide.practice.found[q.id]), el("p", { class: "walk-wrong", role: "alert", hidden: true })) : null),
+    el("div", { class: "walk-reply" }, q.fields ? numbers(q) : null,
       options.length ? el("div", { class: `walk-options${q.few || q.fields ? " is-few" : ""}` }, options.map((o) =>
         el("button", { type: "button", class: `walk-option${o.wide ? " is-wide" : ""}`, "aria-pressed": String(answers[q.id] === o.value), onclick: () => answer(q, o.value) },
           el("b", { text: o.label }), o.note ? el("span", { text: o.note }) : null))) : null,
       q.fields && !q.options ? null : el("div", { class: "walk-actions walk-foot" }, backButton())));
   }
 
+  // Where this card leads: the one after it in its job, and the whole job as one walk.
+  function nextStep() {
+    const at = jobOf(ctx.card.number), after = cardAfter(ctx.card.number);
+    if (!at || !ctx.cards) return [];
+    const link = (href, text) => el("a", { href, text });
+    const next = after && ctx.cards.find((c) => c.number === after.number);
+    return [el("h3", { text: "Where to next" }), el("ul", { class: "walk-more" },
+      next ? el("li", {}, "The next card: ", link(`card.html?card=${encodeURIComponent(next.number)}&walk=1`, `${next.number}, ${next.title}`)) : null,
+      el("li", {}, "See how it fits the rest: ", link(`./#${at.id}-${at.steps[at.cards.indexOf(ctx.card.number)]}`, at.name)))];
+  }
+
   async function showResult() {
     const body = el("div", { class: "walk-after", "aria-live": "polite" });
-    words.append(el("p", { class: "walk-kicker", text: "Your job" }), heading("Here is your answer"), busy, body);
+    words.append(el("p", { class: "walk-kicker", text: made ? "Made-up job" : "Your job" }), heading(made ? "Here is the answer" : "Here is your answer"), busy, body);
     const rows = asked(guide, answers).map((q) => el("li", {}, el("span", { text: q.short }), el("b", {}, unbroken(told(guide, q, answers))),
-      el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) })));
+      made ? null : el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) })));
     const youTold = () => [el("h3", { text: "What you told me" }), el("ul", { class: "walk-told" }, rows)];
     // No answer to show: the reason is up, and every answer that led there can be changed.
     // The picture still shows an earlier job, so it goes.
@@ -410,7 +445,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       return;
     }
     if (mine !== token || screen !== "result") return;
-    kept = clone(inputs);
+    if (!made) kept = clone(inputs);
     const result = await work(inputs);
     if (screen !== "result") return;
     if (!result) { if (!busy.hidden && busy.classList.contains("is-trouble")) stuck(); return; }
@@ -423,8 +458,9 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
         el("li", {}, `${m.text} `, m.href ? el("a", { href: m.href, text: m.link }) : null))),
       ...youTold(),
       ...guide.counted(given(guide, answers), result).map((x) => el("p", { class: "walk-note", text: x })),
-      el("div", { class: "walk-actions walk-foot" }, button("See all the work", () => leave(false)),
-        button("Do another job", () => { answers = {}; job = Date.now(); go(guide.questions[0].id); }, "quiet")));
+      ...nextStep(),
+      el("div", { class: "walk-actions walk-foot" }, button("See all the work", () => { kept = null; leave(false); }),
+        button(made ? "Now do your own" : "Do another job", () => { begin(false); go(guide.questions[0].id); }, "quiet")));
   }
 
   // ---------- moving between them ----------
@@ -463,7 +499,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
 
   // Each screen is a step in the browser's own history, so the phone's Back button goes back one screen. The
   // answers ride along, so a reload, or Back from another card, lands on the same screen with nothing lost.
-  const entry = (id) => ({ walk: id, job, answers: { ...answers } });
+  const entry = (id) => ({ walk: id, job, made, answers: { ...answers } });
   function go(id) {
     history.pushState(entry(id), "");
     render(id);
@@ -474,7 +510,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   }
   function reopen(was, focus) {
     // Back to a question of the same job keeps every answer given since; an answer shows the job it was for.
-    if (was.job !== job || was.walk === "result") { answers = { ...was.answers }; job = was.job; }
+    if (was.job !== job || was.walk === "result") { answers = { ...was.answers }; job = was.job; made = Boolean(was.made && guide.practice); }
     const id = was.walk;
     const first = firstOpen(guide, answers);
     const known = id === "guess" || id === "turn" || asked(guide, answers).some((q) => q.id === id) || (id === "result" && !first);
@@ -486,8 +522,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
 
   function start(push) {
     keep();
-    answers = {};
-    job = Date.now();
+    begin(false);
     remember("on");
     if (push) go("guess");
     else {
@@ -539,6 +574,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     requestAnimationFrame(() => node.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" }));
   }
 
+  page.append(el("section", { class: "card-next" }, nextStep()));   // and under the full card
   if (open) start(false);
   return { start, get screen() { return screen; } };
 }

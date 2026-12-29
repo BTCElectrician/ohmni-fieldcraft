@@ -248,4 +248,22 @@ export default {
     { text: "A motor. Its breaker and wire follow their own rules.", href: "card.html?card=07", link: "Motor branch circuit, card 07" },
     { text: "Your code book and your inspector have the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "Parking lot lights, and all their wires go through one hot room.",
+    found: {
+      jacket: "Every letter on it: 12 AWG CU THHN/THWN-2 600V.",
+      place: "All of this pipe is indoors, and dry.",
+      air: "The room gets to 104°F in August.",
+      metal: "12 AWG CU THHN/THWN-2 600V.",
+      size: "12 AWG CU THHN/THWN-2 600V.",
+      count: "6 hots from the lighting circuits, and a ground. No neutral.",
+      nipple: "The pipe is 40 feet long.",
+      lugs: "The breaker says 75°C, and so does the contactor.",
+      load: "The lights pull 16 amps on each hot. They burn all night, and there's nothing else on it.",
+      breaker: "The number on the handle is 20.",
+    },
+    answers: { jacket: "THHN/THWN-2", place: "dry", air: 40, metal: "cu", size: "12", count: { n: 6 }, nipple: "no", lugs: "75", load: { long: 16, rest: 0 }, breaker: { size: 20 } },
+  },
 };

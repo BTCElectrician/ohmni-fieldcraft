@@ -802,15 +802,6 @@ html.has-dock body { padding-bottom: var(--dock-h, 0px); }
 .fc-update button { min-height: 44px; color: #fff; border-color: #fff; }
 @media print { .inst-said, .inst-notice, .fc-update { display: none !important; } }
 
-/* offline use on the home page: below the cards, quiet */
-.hm-offline .fc-offline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 24px;
-  padding: 4px 0 12px; font-size: 15px; color: var(--night-ink-2); }
-.hm-offline .fc-offline p { margin: 0; max-width: 60ch; }
-.hm-offline .fc-offline button { min-height: 44px; color: var(--night-ink); border-color: var(--night-ink-2); }
-.hm-offline .fc-offline .fc-offline-signal { color: var(--amber); }
-/* the plain list inside the night page keeps its own dark ink on the light cards */
-body.hm #cards-fallback a.card { color: var(--ink); }
-body.hm #cards-fallback a.card .go { color: var(--blue); }
 
 /* ---------- the walk-through (kit/guide.js): one thing on the screen at a time ---------- */
 .card-band .card-walk { margin: 14px 0 0; min-height: 44px; padding: 0 16px; font: 600 16px var(--title); color: var(--night);
@@ -898,6 +889,13 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
 .walk-tag-say { font-size: 15px; color: var(--ink-2); display: block; }
 .walk-tag-line { font-size: 15px; font-weight: 500; color: var(--ink-2); white-space: pre-wrap; }
 .walk-tag-line mark { background: var(--amber); color: var(--ink); font-weight: 700; padding: 1px 3px; border-radius: 2px; white-space: nowrap; }
+.walk-swap { display: inline; font: inherit; font-weight: 600; color: var(--blue); background: none; border: none; padding: 11px 0; margin: -11px 0; min-height: 44px;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.walk-found { margin-top: 12px; padding: 10px 14px; border: 1.5px solid var(--blue); border-radius: var(--radius); background: #fff; }
+.walk-found p { margin: 2px 0 0; }
+.card-next { margin: 28px 0 0; }
+.card-next h3 { font-size: 20px; margin: 0; }
+.card-next a, .walk-more a { display: inline-block; padding: 6px 0; }
 .walk-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 14px; }
 .walk-options.is-few { grid-template-columns: 1fr; }
 .walk-options.is-few .walk-option { text-align: left; padding: 10px 14px; }
@@ -934,10 +932,8 @@ body.hm #cards-fallback a.card .go { color: var(--blue); }
   .walk-words { font-size: 18px; }
   .walk-words h2 { font-size: 28px; }
   /* A question reads on the left and is answered on the right. */
-  .no-pic .walk-words.is-question { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr; gap: 0 40px; padding: 28px 32px 32px; }
-  .is-question > * { grid-column: 1; }
-  .is-question > .walk-where { align-self: start; padding: 14px 18px; }
-  .is-question > .walk-reply { grid-column: 2; grid-row: 1 / span 3; }
+  .no-pic .walk-words.is-question { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 40px; padding: 28px 32px 32px; }
+  .is-question .walk-where { padding: 14px 18px; }
   .walk-reply > :first-child, .walk-reply > .walk-fields > .walk-boxes { margin-top: 0; }
 }
 

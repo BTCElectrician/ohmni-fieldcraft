@@ -174,4 +174,24 @@ export default {
     { text: "Arc flash. This number goes into that study, but this isn't one." },
     { text: "The engineer's fault study has the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A small 480 volt panel sits way out at the end of a long feeder.",
+    found: {
+      phase: "The nameplate says 3 PH.",
+      source: "The one-line shows one transformer, with a Y and a ground on its secondary.",
+      kva: "The nameplate says KVA 75.",
+      volts: "The nameplate says SEC 480Y/277.",
+      z: "The nameplate says %Z 4.0.",
+      main: "The main breaker is 100 amps.",
+      feet: "Along the pipe it's 200 feet, one way.",
+      wire: "The jacket says 3 AWG.",
+      metal: "The jacket says CU, and the bare end is orange.",
+      sets: "One pipe, one set.",
+      pipe: "Gray plastic.",
+      rating: "The breakers in the panel say 480Y/277 V, 14 kA.",
+    },
+    answers: { phase: 3, source: "one", kva: 75, volts: 480, z: { z: 4 }, main: { main: 100 }, feet: { feet: 200 }, wire: "3", metal: "copper", sets: 1, pipe: "PVC", rating: 14000 },
+  },
 };

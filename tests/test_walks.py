@@ -61,7 +61,7 @@ _JS = _SCENE_JS[: _SCENE_JS.index("const at =")] + r"""
   for (const { what, answers = {}, inputs, result, found = [], value } of jobs) {
     if (what === "shape") {
       out.push({ terms: guide.terms, steps: guide.steps, view: guide.picture ? guide.picture.view : scene.plainView, picture: Boolean(guide.picture),
-        ids: guide.questions.map((q) => q.id), more: guide.more, turn: guide.turn.values || Array.from({ length: Math.round((guide.turn.max - guide.turn.min) / (guide.turn.by || 1)) + 1 }, (_, i) => guide.turn.min + i * (guide.turn.by || 1)),
+        ids: guide.questions.map((q) => q.id), made: guide.practice, more: guide.more, turn: guide.turn.values || Array.from({ length: Math.round((guide.turn.max - guide.turn.min) / (guide.turn.by || 1)) + 1 }, (_, i) => guide.turn.min + i * (guide.turn.by || 1)),
         choices: (guide.guess.choices || [{ label: guide.guess.yes }, { label: guide.guess.no }]).map((c) => c.label),
         knobs: scene.knobs.filter((k) => k.options && typeof k.path === "string").map((k) => ({ path: k.path, label: k.label, options: k.options.map(kit.optionOf).map((o) => String(o.value)) })) });
     } else if (what === "practice") {
@@ -485,6 +485,25 @@ def test_this_cards_own_jobs_worked_by_hand(tool):
             assert part in words, f"{case['why']}: no {part!r} in {words}"
         for part in case.get("never", []):
             assert part not in words, f"{case['why']}: {part!r} is in {words}"
+
+
+@pytest.mark.parametrize("tool", GUIDES)
+def test_the_made_up_job_can_be_answered_from_what_is_found(tool):
+    shape = _js(tool, [{"what": "shape"}])[0]
+    made = shape["made"]
+    asked = _js(tool, [{"what": "asked", "answers": made["answers"]}])[0]
+    ids = [q["id"] for q in asked["questions"]]
+    assert asked["open"] is None and set(made["answers"]) == set(made["found"]) == set(ids), f"{asked['open']}: {ids}"
+    assert set(made.get("filled", [])) <= set(ids)
+    words = _plain([made["say"], *made["found"].values()], tool)
+    assert all(word in shape["terms"] for word in re.findall(r"\[([^\]]+)\]", words))
+    for q in ids:
+        given = made["answers"][q]
+        if isinstance(given, dict) and q not in made.get("filled", []):
+            read = _raw_numbers(re.sub(r"(?<=\d),(?=\d{3})", "", made["found"][q]))
+            for name, v in given.items():   # 14 kA is typed as 14,000; one of something, or none, is said in words
+                assert v in (0, 1) or {f"{v:g}", f"{v / 1000:g}"} & {f"{float(n):g}" for n in read}, f"{tool} {q}: {name} {v} is not in {made['found'][q]!r}"
+    _judge(tool, _work(tool, [made["answers"]]), lose=0)
 
 
 @pytest.mark.parametrize("tool", GUIDES)

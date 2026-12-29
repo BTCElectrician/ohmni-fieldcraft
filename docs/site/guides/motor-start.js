@@ -190,4 +190,18 @@ export default {
     { text: "The motor's own breaker, wire and overload.", href: "card.html?card=07", link: "Motor branch circuit, card 07" },
     { text: "The engineer's motor-starting study has the last word." },
   ],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A new 25 hp pump shares a transformer with the lights, and the owner doesn't want them to blink.",
+    found: {
+      how: "A plain starter. It throws the motor straight on the line.",
+      lra: "The nameplate says RLA 34, LRA 183.",
+      volts: "The nameplate says SEC 480Y/277, 3 PH.",
+      kva: "The nameplate says KVA 150.",
+      z: "The nameplate says %Z 4.5.",
+      limit: "The motor spec says voltage dip on starting, 10% max.",
+    },
+    answers: { how: "across", lra: { amps: 183 }, volts: 480, kva: 150, z: { z: 4.5 }, limit: { percent: 10 } },
+  },
 };

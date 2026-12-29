@@ -156,4 +156,18 @@ export default {
     { text: "The battery's own disconnect, where it can sit, and what the fire marshal wants." },
     { text: "The utility's own rules. They can say no to a job the code allows." },
     { text: "How long the battery runs the building.", href: "card.html?card=Battery%202", link: "Backup runtime, card Battery 2" }],
+
+  // A made-up job, for someone with none in front of them. tests/test_walks.py answers it from what is found.
+  practice: {
+    say: "A pharmacy has solar already, and now it wants a battery.",
+    found: {
+      bus: "The label says 208Y/120 V, 3 PH, 400 A MAX.",
+      main: "The trip unit says 350.",
+      place: "The main is at the top.",
+      far: "The solar and the battery both land at the very bottom.",
+      solar: "2 inverters on the roof. Each nameplate says MAX OUTPUT 24 A.",
+      battery: "One inverter. The nameplate says MAX OUTPUT 27.8 A.",
+    },
+    answers: { bus: 400, main: 350, place: "end", far: "far", solar: { amps: 24, count: 2 }, battery: { amps: 27.8, count: 1 } },
+  },
 };

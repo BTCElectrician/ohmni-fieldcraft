@@ -41,6 +41,12 @@ export function wrongWith(q, value, answers) {
   return (q.check && q.check(value, answers)) || "";
 }
 
+/** Two answers that say the same thing, whichever order the boxes were typed in. */
+export function sameAnswer(a, b) {
+  if (!isFields(a) || !isFields(b)) return a === b;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => a[k] === b[k]);
+}
+
 /** The first question still to answer, or undefined when the job is complete. */
 export function firstOpen(guide, answers) {
   const known = given(guide, answers);

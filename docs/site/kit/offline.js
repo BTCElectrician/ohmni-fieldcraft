@@ -1,6 +1,6 @@
 // The page side of offline use (the worker is ../sw.js). Nothing large is downloaded before the
-// person opens a card, except that the home page fetches Python and the calculators ahead once its
-// drawing is done (never under Save-Data or on 2G; see warmCalculator in ../home.js): a run keeps what it used plus the other cards' small extras (unless the browser
+// person opens a card, except that the front page fetches Python and the calculators ahead once it
+// is up (never under Save-Data or on 2G; see warmCalculator in ../home.js): a run keeps what it used plus the other cards' small extras (unless the browser
 // asks to save data), and "Keep this for offline use" saves everything at once, after saying the size. Where a browser has no service workers (or the page is not
 // served over https or from this computer) everything here does nothing and the pages work as usual.
 //

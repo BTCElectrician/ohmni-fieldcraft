@@ -2,7 +2,7 @@
 
 [Open the spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) · [Download ZIP](https://github.com/BTCElectrician/ohmni-fieldcraft/archive/refs/heads/main.zip) · [Get started](START-HERE.md) · No GitHub account needed.
 
-**Want to try it first?** The [spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) has 18 jobs in it, like conduit fill, a service load and fault current. Change a number and watch the drawing and the answer change. It runs in your browser on a computer, iPad or phone. If a job is new to you, it walks you through one step at a time.
+**Want to try it first?** The [spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) has 18 calculators in it, like conduit fill, a service load and fault current. Change a number and watch the drawing and the answer change. It runs in your browser on a computer, iPad or phone. New to this? Start by wiring one fan, one question at a time.
 
 **Rather start with a print?** [Try one practice PDF](START-HERE.md#try-one-practice-pdf).
 

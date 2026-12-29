@@ -4,143 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Spell Book · Ohmni Fieldcraft Free</title>
-<meta name="description" content="Eighteen electrical calculators that show their work, each placed where its question comes up on a commercial job. They run on your device.">
+<meta name="description" content="Eighteen electrical calculators that show their work, and six jobs that teach you to use them, starting with one fan. They run on your device.">
 <meta property="og:title" content="The Spell Book · Ohmni Fieldcraft Free">
-<meta property="og:description" content="Eighteen electrical calculators that show their work. They run on your device.">
+<meta property="og:description" content="Eighteen electrical calculators that show their work, and six jobs that teach you to use them. They run on your device.">
 <meta property="og:type" content="website">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b9acfa46137618d8">
-<link rel="stylesheet" href="home.css?v=b9acfa46137618d8">
+<link rel="stylesheet" href="site.css?v=d1042053628b4838">
+<link rel="stylesheet" href="home.css?v=d1042053628b4838">
+<link rel="stylesheet" href="path/path.css?v=d1042053628b4838">
 </head>
-<body class="hm">
-<a class="hm-skip" href="#cards">Skip to the cards</a>
-<header class="hm-top">
-  <div class="hm-wrap">
-    <a class="hm-brand" href="./"><b>Ohmni</b> Fieldcraft</a>
-    <a class="hm-gh" href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a>
-  </div>
-</header>
-<main>
-  <section class="hm-hero hm-wrap" aria-labelledby="hm-title">
-    <div class="hm-intro">
-      <h1 id="hm-title">The Spell Book</h1>
-      <p class="hm-lede">Eighteen electrical calculators that show their work, each one placed on this drawing where its question comes up on the job.</p>
-      <div class="hm-ways">
-        <a class="hm-go" href="card.html?card=02&amp;walk=1">New here? Try conduit fill</a>
-        <a class="hm-go hm-go-2" href="#cards">Find your card</a>
-      </div>
-      <p class="hm-hint">It walks you through one card, step by step. Or point at a numbered tag on the drawing.</p>
-    </div>
-    <figure class="hm-figure" id="hm-riser" hidden>
-      <div class="hm-stage"></div>
-      <div class="hm-readout" aria-live="polite" hidden></div>
-      <figcaption class="hm-legend">
-        <p id="hm-practice">Each tag opens a card. The figures are that card's own practice job, so they are separate jobs, not one study of this building.</p>
-        <ul class="hm-key" aria-label="Line colours">
-          <li><span class="hm-swatch s480" aria-hidden="true"></span>480Y/277 V: brown, orange, yellow</li>
-          <li><span class="hm-swatch s208" aria-hidden="true"></span>208Y/120 V: black, red, blue</li>
-          <li><span class="hm-swatch sdc" aria-hidden="true"></span>DC: red positive, black negative</li>
-        </ul>
-        <p class="hm-key-note">Common US conductor colours. They are local practice, not an NEC rule.</p>
-      </figcaption>
-    </figure>
-  </section>
-
-  <section class="hm-cards hm-wrap" id="cards" aria-labelledby="hm-cards-title" tabindex="-1">
-    <div class="hm-cards-head">
-      <h2 id="hm-cards-title">All the cards</h2>
-      <div class="hm-find">
-        <label for="hm-find">Find a card</label>
-        <input id="hm-find" type="search" autocomplete="off" spellcheck="false" placeholder="breaker, charger, bend, short circuit" aria-describedby="hm-count">
-        <p id="hm-count" class="hm-count" aria-live="polite"></p>
-      </div>
-    </div>
-    <div class="hm-list">
-      <ul class="cards" id="cards-fallback" aria-label="Spell cards">
-        <li><noscript>This page needs JavaScript turned on to list the cards and run the calculators.</noscript></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="hm-offline hm-wrap" id="hm-offline" aria-label="Offline use"></section>
-
-  <section class="hm-honest hm-wrap" aria-labelledby="hm-honest-title">
-    <h2 id="hm-honest-title" class="hm-sr">How the cards work</h2>
-    <ul>
-      <li><b>Every answer shows its work.</b> The steps, the checks and the full worksheet sit under each answer.</li>
-      <li><b>It runs on your device.</b> The calculators are this project's own Python, running in your browser. Nothing you type is sent anywhere.</li>
-      <li><b>Free and open source.</b> Read every line on <a href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a>.</li>
-      <li><b>A calculation is arithmetic, not an approval.</b> Check the code values against your own code book, and your inspector has the last word. Numbers on the cards are practice values.</li>
-    </ul>
-  </section>
+<body class="p" data-view="start">
+<header class="p-top"><div class="p-wrap">
+  <a class="p-brand" href="#start"><b>Ohmni</b> Fieldcraft</a>
+  <a id="p-skip" href="#find">Find a calculator</a>
+</div></header>
+<main id="p-main" class="p-wrap" tabindex="-1">
+  <h1>The Spell Book</h1>
+  <p class="p-lede">Eighteen calculators for commercial electrical work. Every answer shows its steps.</p>
+  <ul class="cards" id="cards-fallback" aria-label="Spell cards"><li><noscript>This page needs JavaScript turned on to list the cards and run the calculators.</noscript></li></ul>
 </main>
-<footer class="hm-foot">
-  <div class="hm-wrap">
-    <p><b>Ohmni Fieldcraft Free</b> · <a href="https://github.com/BTCElectrician/ohmni-fieldcraft">github.com/BTCElectrician/ohmni-fieldcraft</a></p>
-  </div>
-</footer>
+<footer class="p-foot"><div class="p-wrap">
+  <div id="p-offline"></div>
+  <p>A calculation is arithmetic, not an approval. Check your code book, and your inspector has the last word. Numbers on the cards are practice values.</p>
+  <p>Free and open source on <a href="https://github.com/BTCElectrician/ohmni-fieldcraft">GitHub</a>. It all runs on your device, and nothing you tap or type is sent anywhere.</p>
+</div></footer>
 <script type="importmap">
 {"imports": {
-  "./guides/commercial-addition.js": "./guides/commercial-addition.js?v=b9acfa46137618d8",
-  "./guides/commercial-service-study.js": "./guides/commercial-service-study.js?v=b9acfa46137618d8",
-  "./guides/conduit-fill.js": "./guides/conduit-fill.js?v=b9acfa46137618d8",
-  "./guides/ess-backup.js": "./guides/ess-backup.js?v=b9acfa46137618d8",
-  "./guides/ess-interconnection.js": "./guides/ess-interconnection.js?v=b9acfa46137618d8",
-  "./guides/ev-branch-circuit.js": "./guides/ev-branch-circuit.js?v=b9acfa46137618d8",
-  "./guides/ev-fleet-demand.js": "./guides/ev-fleet-demand.js?v=b9acfa46137618d8",
-  "./guides/ev-service-capacity.js": "./guides/ev-service-capacity.js?v=b9acfa46137618d8",
-  "./guides/fault-current.js": "./guides/fault-current.js?v=b9acfa46137618d8",
-  "./guides/load-study.js": "./guides/load-study.js?v=b9acfa46137618d8",
-  "./guides/matching-bend.js": "./guides/matching-bend.js?v=b9acfa46137618d8",
-  "./guides/motor-circuit.js": "./guides/motor-circuit.js?v=b9acfa46137618d8",
-  "./guides/motor-start.js": "./guides/motor-start.js?v=b9acfa46137618d8",
-  "./guides/pv-circuit.js": "./guides/pv-circuit.js?v=b9acfa46137618d8",
-  "./guides/pv-interconnection.js": "./guides/pv-interconnection.js?v=b9acfa46137618d8",
-  "./guides/pv-string-voltage.js": "./guides/pv-string-voltage.js?v=b9acfa46137618d8",
-  "./guides/transformer-capacity.js": "./guides/transformer-capacity.js?v=b9acfa46137618d8",
-  "./guides/wire-derating.js": "./guides/wire-derating.js?v=b9acfa46137618d8",
-  "./kit/guide.js": "./kit/guide.js?v=b9acfa46137618d8",
-  "./kit/instrument.js": "./kit/instrument.js?v=b9acfa46137618d8",
-  "./kit/live.js": "./kit/live.js?v=b9acfa46137618d8",
-  "./kit/offline.js": "./kit/offline.js?v=b9acfa46137618d8",
-  "./kit/qr.js": "./kit/qr.js?v=b9acfa46137618d8",
-  "./kit/questions.js": "./kit/questions.js?v=b9acfa46137618d8",
-  "./kit/share.js": "./kit/share.js?v=b9acfa46137618d8",
-  "./kit/sheet.js": "./kit/sheet.js?v=b9acfa46137618d8",
-  "./kit/stage.js": "./kit/stage.js?v=b9acfa46137618d8",
-  "./kit/thumb.js": "./kit/thumb.js?v=b9acfa46137618d8",
-  "./scenes/commercial-addition.js": "./scenes/commercial-addition.js?v=b9acfa46137618d8",
-  "./scenes/commercial-service-study.js": "./scenes/commercial-service-study.js?v=b9acfa46137618d8",
-  "./scenes/conduit-fill.js": "./scenes/conduit-fill.js?v=b9acfa46137618d8",
-  "./scenes/ess-backup.js": "./scenes/ess-backup.js?v=b9acfa46137618d8",
-  "./scenes/ess-interconnection.js": "./scenes/ess-interconnection.js?v=b9acfa46137618d8",
-  "./scenes/ev-branch-circuit.js": "./scenes/ev-branch-circuit.js?v=b9acfa46137618d8",
-  "./scenes/ev-fleet-demand.js": "./scenes/ev-fleet-demand.js?v=b9acfa46137618d8",
-  "./scenes/ev-service-capacity.js": "./scenes/ev-service-capacity.js?v=b9acfa46137618d8",
-  "./scenes/fault-current.js": "./scenes/fault-current.js?v=b9acfa46137618d8",
-  "./scenes/load-study.js": "./scenes/load-study.js?v=b9acfa46137618d8",
-  "./scenes/matching-bend.js": "./scenes/matching-bend.js?v=b9acfa46137618d8",
-  "./scenes/motor-circuit.js": "./scenes/motor-circuit.js?v=b9acfa46137618d8",
-  "./scenes/motor-start.js": "./scenes/motor-start.js?v=b9acfa46137618d8",
-  "./scenes/pv-circuit.js": "./scenes/pv-circuit.js?v=b9acfa46137618d8",
-  "./scenes/pv-interconnection.js": "./scenes/pv-interconnection.js?v=b9acfa46137618d8",
-  "./scenes/pv-string-voltage.js": "./scenes/pv-string-voltage.js?v=b9acfa46137618d8",
-  "./scenes/transformer-capacity.js": "./scenes/transformer-capacity.js?v=b9acfa46137618d8",
-  "./scenes/wire-derating.js": "./scenes/wire-derating.js?v=b9acfa46137618d8"
+  "./guides/commercial-addition.js": "./guides/commercial-addition.js?v=d1042053628b4838",
+  "./guides/commercial-service-study.js": "./guides/commercial-service-study.js?v=d1042053628b4838",
+  "./guides/conduit-fill.js": "./guides/conduit-fill.js?v=d1042053628b4838",
+  "./guides/ess-backup.js": "./guides/ess-backup.js?v=d1042053628b4838",
+  "./guides/ess-interconnection.js": "./guides/ess-interconnection.js?v=d1042053628b4838",
+  "./guides/ev-branch-circuit.js": "./guides/ev-branch-circuit.js?v=d1042053628b4838",
+  "./guides/ev-fleet-demand.js": "./guides/ev-fleet-demand.js?v=d1042053628b4838",
+  "./guides/ev-service-capacity.js": "./guides/ev-service-capacity.js?v=d1042053628b4838",
+  "./guides/fault-current.js": "./guides/fault-current.js?v=d1042053628b4838",
+  "./guides/load-study.js": "./guides/load-study.js?v=d1042053628b4838",
+  "./guides/matching-bend.js": "./guides/matching-bend.js?v=d1042053628b4838",
+  "./guides/motor-circuit.js": "./guides/motor-circuit.js?v=d1042053628b4838",
+  "./guides/motor-start.js": "./guides/motor-start.js?v=d1042053628b4838",
+  "./guides/pv-circuit.js": "./guides/pv-circuit.js?v=d1042053628b4838",
+  "./guides/pv-interconnection.js": "./guides/pv-interconnection.js?v=d1042053628b4838",
+  "./guides/pv-string-voltage.js": "./guides/pv-string-voltage.js?v=d1042053628b4838",
+  "./guides/transformer-capacity.js": "./guides/transformer-capacity.js?v=d1042053628b4838",
+  "./guides/wire-derating.js": "./guides/wire-derating.js?v=d1042053628b4838",
+  "./home.js": "./home.js?v=d1042053628b4838",
+  "./kit/guide.js": "./kit/guide.js?v=d1042053628b4838",
+  "./kit/instrument.js": "./kit/instrument.js?v=d1042053628b4838",
+  "./kit/live.js": "./kit/live.js?v=d1042053628b4838",
+  "./kit/offline.js": "./kit/offline.js?v=d1042053628b4838",
+  "./kit/qr.js": "./kit/qr.js?v=d1042053628b4838",
+  "./kit/questions.js": "./kit/questions.js?v=d1042053628b4838",
+  "./kit/share.js": "./kit/share.js?v=d1042053628b4838",
+  "./kit/sheet.js": "./kit/sheet.js?v=d1042053628b4838",
+  "./kit/stage.js": "./kit/stage.js?v=d1042053628b4838",
+  "./kit/thumb.js": "./kit/thumb.js?v=d1042053628b4838",
+  "./path/app.js": "./path/app.js?v=d1042053628b4838",
+  "./path/battery.js": "./path/battery.js?v=d1042053628b4838",
+  "./path/chargers.js": "./path/chargers.js?v=d1042053628b4838",
+  "./path/el.js": "./path/el.js?v=d1042053628b4838",
+  "./path/fan.js": "./path/fan.js?v=d1042053628b4838",
+  "./path/job.js": "./path/job.js?v=d1042053628b4838",
+  "./path/jobs.js": "./path/jobs.js?v=d1042053628b4838",
+  "./path/panel.js": "./path/panel.js?v=d1042053628b4838",
+  "./path/scene.js": "./path/scene.js?v=d1042053628b4838",
+  "./path/service.js": "./path/service.js?v=d1042053628b4838",
+  "./path/solar.js": "./path/solar.js?v=d1042053628b4838",
+  "./scenes/commercial-addition.js": "./scenes/commercial-addition.js?v=d1042053628b4838",
+  "./scenes/commercial-service-study.js": "./scenes/commercial-service-study.js?v=d1042053628b4838",
+  "./scenes/conduit-fill.js": "./scenes/conduit-fill.js?v=d1042053628b4838",
+  "./scenes/ess-backup.js": "./scenes/ess-backup.js?v=d1042053628b4838",
+  "./scenes/ess-interconnection.js": "./scenes/ess-interconnection.js?v=d1042053628b4838",
+  "./scenes/ev-branch-circuit.js": "./scenes/ev-branch-circuit.js?v=d1042053628b4838",
+  "./scenes/ev-fleet-demand.js": "./scenes/ev-fleet-demand.js?v=d1042053628b4838",
+  "./scenes/ev-service-capacity.js": "./scenes/ev-service-capacity.js?v=d1042053628b4838",
+  "./scenes/fault-current.js": "./scenes/fault-current.js?v=d1042053628b4838",
+  "./scenes/load-study.js": "./scenes/load-study.js?v=d1042053628b4838",
+  "./scenes/matching-bend.js": "./scenes/matching-bend.js?v=d1042053628b4838",
+  "./scenes/motor-circuit.js": "./scenes/motor-circuit.js?v=d1042053628b4838",
+  "./scenes/motor-start.js": "./scenes/motor-start.js?v=d1042053628b4838",
+  "./scenes/pv-circuit.js": "./scenes/pv-circuit.js?v=d1042053628b4838",
+  "./scenes/pv-interconnection.js": "./scenes/pv-interconnection.js?v=d1042053628b4838",
+  "./scenes/pv-string-voltage.js": "./scenes/pv-string-voltage.js?v=d1042053628b4838",
+  "./scenes/transformer-capacity.js": "./scenes/transformer-capacity.js?v=d1042053628b4838",
+  "./scenes/wire-derating.js": "./scenes/wire-derating.js?v=d1042053628b4838"
 }}
 </script>
-<script src="site.js?v=b9acfa46137618d8" defer></script>
-<script type="module" src="home.js?v=b9acfa46137618d8"></script>
+<script src="site.js?v=d1042053628b4838" defer></script>
+<script type="module" src="path/app.js?v=d1042053628b4838"></script>
 <script type="module">
-  // Offline use: the same worker and control as the cards, below the list.
+  // Offline use: the same worker and control as the cards.
   import { startOffline, offlineControl } from "./kit/offline.js";
   startOffline();
-  document.getElementById("hm-offline").append(offlineControl());
+  document.getElementById("p-offline").append(offlineControl());
 </script>
 <script>
-  // If the home page script cannot run, list the cards the plain way.
+  // If the page's script cannot run, list the cards the plain way.
   window.addEventListener("load", function () {
     if (document.documentElement.dataset.home || !window.Spellbook) return;
     window.Spellbook.index(document.getElementById("cards-fallback"));

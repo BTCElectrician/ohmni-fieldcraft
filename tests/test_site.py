@@ -709,6 +709,35 @@ def test_wire_derating_asks_its_open_question_in_plain_words_on_lines_that_fit()
         assert max(map(len, note)) <= most, (picture["layout"], note)
 
 
+def test_words_that_had_no_room_are_moved_or_wrapped_not_squeezed():
+    """Far ends of the knobs where a label used to be squashed to fit, some to a smear: each now has words that
+    fit its place, or a second line. The page's own label check measures them; this holds the words."""
+    manifest = _manifest()
+    cases = [
+        ("Solar 3", {"main_ocpd_amps": 60}, "tall", ["main 60 A"], []),
+        ("Solar 3", {"main_ocpd_amps": 60}, "wide", ["main 60 A"], []),
+        ("05", {"transformer_secondary_rated_current_a": "18"}, "tall", ["has broken down:"], ["The quick figure has broken down:"]),
+        ("08", {"terminals_marked_75c": "no"}, "tall", ["not marked"], ["not marked 75 C"]),
+        ("10", {"power_factor": 0.5}, "wide", ["1,267.7 A, no allowance", "nobody measured it, dashed"],
+         ["1,267.7 A without the allowance nobody measured"]),
+    ]
+    tools = {card["number"]: card["tool"] for card in _cards()}
+    scenes = {}
+    for number, change, *_ in cases:
+        tool = manifest["tools"][tools[number]]
+        inputs = {**copy.deepcopy(manifest["inputs"].get(number, tool["example"])), **change}
+        assert set(change) <= set(tool["example"]) | set(inputs), number
+        result = _run(tool["kind"], tools[number], inputs)
+        assert result["ok"], (number, result)
+        scenes[f"docs/site/scenes/{tools[number]}.js"] = [{"inputs": inputs, "result": result}]
+    drawn = _scene_js(scenes)
+    for number, change, layout, says, never in cases:
+        lines = {line.strip() for picture in drawn[f"docs/site/scenes/{tools[number]}.js"]["pictures"]
+                 if picture["layout"] == layout for line in picture["words"].splitlines()}
+        assert set(says) <= lines, (number, layout, sorted(lines))
+        assert not set(never) & lines, (number, layout)
+
+
 _GUIDE_JS = """
 import { pathToFileURL } from "node:url";
 const guide = (await import(pathToFileURL(process.argv[1]).href)).default;

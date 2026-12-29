@@ -405,7 +405,7 @@ export default {
       g.append(M.lim100, M.lim120);
       M.holder = group(g, { "data-keep-clear": "the sum" });
       M.mainIn = label(M.holder, "", { size: tall ? F.small : 15, anchor: "middle", cls: "t pvi-white" });
-      M.mainIn2 = thumb ? null : label(M.holder, "", { size: tall ? F.small : 14.5, anchor: "middle", cls: "t pvi-white" });
+      M.mainIn2 = thumb ? null : label(M.holder, "", { size: tall ? F.small : 14.5, anchor: "middle", cls: tall ? "t t-val" : "t pvi-white" });
       M.solIn = thumb ? null : label(g, "", { size: tall ? F.small : 14.5, anchor: "middle", cls: "t-val", max: tall ? 240 : 124 });
       M.solIn2 = thumb ? null : label(g, "", { size: tall ? F.small : 14.5, anchor: "middle", cls: "t-val", max: tall ? 240 : 124 });
       M.total = label(g, "", { size: thumb ? 46 : F.big, anchor: "middle", cls: "t-big" });
@@ -568,7 +568,15 @@ export default {
         const mainMid = (runY[0] + runY[1]) / 2;
         attr(M.mainIn, { x: C.x + C.w / 2, y: mainMid - 2 });
         setLabel(M.mainIn, thumb ? "" : d.sumForm ? "load breakers" : "main", C.w - 6);
-        if (M.mainIn2) { attr(M.mainIn2, { x: C.x + C.w / 2, y: mainMid + 16 }); setLabel(M.mainIn2, `${num(base)} A`); }
+        if (M.mainIn2) {
+          // A small main's block is too short for its two lines: one line then, or, shorter still, under the column.
+          const tallRun = runY[1] - runY[0], amps = `${num(base)} A`;
+          const one = [`${d.sumForm ? "load breakers" : "main"} ${amps}`, amps];
+          const inside = tallRun >= 38, under = tallRun < 22;
+          attr(M.mainIn2, { x: C.x + C.w / 2, y: inside ? mainMid + 16 : under ? C.base + 20 : mainMid + 5, class: `t ${under ? "t-val" : "pvi-white"}` });
+          if (inside) setLabel(M.mainIn2, amps);
+          else { setLabel(M.mainIn, ""); if (under) setLabel(M.mainIn2, one[0]); else fitWords(M.mainIn2, one, C.w - 8); }
+        }
         // The total on the column's own side of every limit line: over the column when no line runs between,
         // else inside its top, else beside it with a short leader.
         const lineYs = [y(d.bus)].concat(lim120Shown !== null ? [y(lim120Shown)] : []);
@@ -613,8 +621,10 @@ export default {
         if (M.tick100) { attr(M.tick100, { x: x(d.bus), y: Bm.y + Bm.h + 30, "text-anchor": "middle" }); setLabel(M.tick100, "100%"); }
         if (M.tick120) { attr(M.tick120, { x: lim120Shown !== null ? x(lim120Shown) : 0, y: Bm.y + Bm.h + 30, "text-anchor": "middle" }); setLabel(M.tick120, lim120Shown !== null ? "120%" : ""); }
         if (M.tick100 && lim120Shown !== null && x(lim120Shown) - x(d.bus) < (tall ? 64 : 44)) {
-          attr(M.tick100, { "text-anchor": "end", x: x(d.bus) - 3 });
-          attr(M.tick120, { "text-anchor": "start", x: x(lim120Shown) + 3 });
+          // A small bus's lines stand near the sheet's left edge: the pair moves right enough to stay on it.
+          const end = Math.max(x(d.bus) - 3, 50);
+          attr(M.tick100, { "text-anchor": "end", x: end });
+          attr(M.tick120, { "text-anchor": "start", x: Math.max(x(lim120Shown) + 3, end + 7) });
         }
         // The main's words in the stretch of its block that no limit line crosses.
         const mainWords = d.sumForm ? `load breakers ${num(base)} A` : `main ${num(d.main)} A`;
@@ -626,8 +636,14 @@ export default {
         const need = mainWords.length * 15 * 0.56 + 10;
         const run = runs.find(([a, b]) => b - a >= need) || runs.reduce((m, r) => (r[1] - r[0] > m[1] - m[0] ? r : m), runs[0]);
         attr(M.mainIn, { x: (run[0] + run[1]) / 2, y: Bm.y + Bm.h / 2 + 5 });
-        setLabel(M.mainIn, mainWords, run[1] - run[0] - 8);
-        if (M.mainIn2) setLabel(M.mainIn2, "");
+        const inside = fitWords(M.mainIn, [mainWords, `${num(base)} A`], run[1] - run[0] - 8);
+        // A small main's block is narrower than its own figure: the words go under it, left of the first limit's.
+        if (M.mainIn2) {
+          attr(M.mainIn2, { x: Bm.x, y: Bm.y + Bm.h + 30, "text-anchor": "start" });
+          const tick = M.tick100 ? Number(M.tick100.getAttribute("x")) - (M.tick100.getAttribute("text-anchor") === "end" ? 46 : 26) : Bm.x + W;
+          if (inside) setLabel(M.mainIn2, "");
+          else fitWords(M.mainIn2, [mainWords, `${num(base)} A`], tick - 8 - Bm.x);
+        }
         if (M.solIn) {
           attr(M.solIn, { x: Bm.x + W, y: Bm.y - 16, "text-anchor": "end" });
           setLabel(M.solIn, d.sumForm ? `+ solar breaker ${num(d.solBrk)} A` : `+ 125% of solar ${d.s125}`);

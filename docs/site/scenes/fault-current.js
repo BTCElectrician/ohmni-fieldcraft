@@ -5,7 +5,7 @@
 import {
   article,
   STATE_WORDS, svg, group, clear, pick, maybe, numberIn, numberAfter, check, worst, num, label, setLabel, attr, tidyZeros,
-  conductors, wire, sym, faultMarker, dimension, system, tweenValue, animate, equipment, gauge, verdict,
+  conductors, wire, sym, wrapLines, faultMarker, dimension, system, tweenValue, animate, equipment, gauge, verdict,
   raceway, crossSection, flowBand, pulse,
 } from "../kit/stage.js";
 
@@ -121,14 +121,15 @@ const feederWords = (seg) => {
 };
 const feederRows = (seg) => (seg.run ? ["busway"] : [`${num(seg.length_ft, { digits: 1 })} ft`,
   `${Number(seg.sets) > 1 ? `${seg.sets} × ` : ""}${sizeWords(seg.size)} ${/^al/i.test(String(seg.material)) ? "Al" : "Cu"}`, String(seg.conduit || "")].filter(Boolean));
-// On the phone the sets go on their own row, and a kcmil size leaves its metal to the conduit's row, so no
-// row is wider than the room beside the run.
+// On the phone the sets go on their own row, except with a kcmil size, whose unit and metal take the next one,
+// so no row is wider than the room beside the run.
 const feederRowsTall = (seg) => {
   if (seg.run) return ["busway"];
   const metal = /^al/i.test(String(seg.material)) ? "Al" : "Cu", conduit = String(seg.conduit || "");
   const size = sizeWords(seg.size), long = size.endsWith("kcmil");
-  return [`${num(seg.length_ft, { digits: 1 })} ft`, Number(seg.sets) > 1 ? `${seg.sets} sets` : "",
-    long ? size : `${size} ${metal}`, long ? [metal, conduit].filter(Boolean).join(", ") : conduit].filter(Boolean);
+  const sets = Number(seg.sets) > 1 ? seg.sets : 0, feet = `${num(seg.length_ft, { digits: 1 })} ft`;
+  if (long) return [feet, `${sets ? `${sets} × ` : ""}${seg.size}`, `kcmil ${metal}`, conduit].filter(Boolean);
+  return [feet, sets ? `${sets} sets` : "", `${size} ${metal}`, conduit].filter(Boolean);
 };
 
 // ---------- layout ----------
@@ -345,6 +346,7 @@ export default {
       out.bandTitle = words(layer.words, "", { size: F.fine, cls: "t-note band-title", max: 240 });
       out.bandEnds = thumb ? [] : [0, 1].map(() => label(layer.words, "", { size: F.fine, cls: "t-val band-end" }));
       out.moreNote = out.more > 0 ? words(layer.words, `${out.more} more board${out.more > 1 ? "s" : ""} in the answer list`, { size: F.note, cls: "t-note", max: tall ? L.w - 40 : 0 }) : null;
+      out.moreNote2 = out.moreNote && tall ? words(layer.words, "", { size: F.note, cls: "t-val", max: L.w - 40 }) : null;
 
       // A readout under each gear: gauge against its rating, the verdict, the figures as the tool wrote them.
       out.reads = [{ board: "msb" }, ...segs.map(() => ({}))].map(() => makeReadout());
@@ -440,14 +442,19 @@ export default {
         const hidden = readAll(frame).slice(points.length);
         const bad = hidden.filter((h) => ["fail", "hold", "marginal"].includes(h.state));
         const n = hidden.length;
-        setLabel(p.moreNote, `${n} more board${n > 1 ? "s" : ""} in the ${tall ? "" : "answer "}list` +
-          (bad.length ? `: ${bad.map((h) => `${h.name} ${STATE_WORDS[h.state]}`).join(", ")}` : ""));
+        const more = `${n} more board${n > 1 ? "s" : ""} in the ${tall ? "" : "answer "}list` +
+          (bad.length ? `: ${bad.map((h) => `${h.name} ${STATE_WORDS[h.state]}`.replace(/ /g, tall ? "\u00a0" : " ")).join(", ")}` : "");
+        // On the phone the boards it names may take a second line.
+        const said = tall ? wrapLines(p.moreNote, more, L.w - 40, 2) : [more];
+        setLabel(p.moreNote, said[0], tall ? L.w - 40 : undefined);
+        if (p.moreNote2) setLabel(p.moreNote2, said[1] || "");
         p.moreNote.setAttribute("class", bad.length ? "t t-val" : "t t-note");
       }
       if (p.moreNote && routes.length) {
         const last = routes[routes.length - 1].box;
         // Wide: over the last board, its end at the sheet's right edge, clear of the fault mark.
         attr(p.moreNote, tall ? { x: 20, y: last.y + last.h + 30, "text-anchor": "start" } : { x: L.w - 12, y: last.y - 34, "text-anchor": "end" });
+        if (p.moreNote2) attr(p.moreNote2, { x: 20, y: last.y + last.h + 51 });
       }
       p.routes = routes;
       placeSection();
@@ -534,8 +541,19 @@ export default {
           attr(p.bandEnds[1], fits ? { x: endPt[0] - 8, y: endPt[1] - clearOf - 8, "text-anchor": "end" }
             : { x: (from + endPt[0]) / 2, y: last.box.y - 9, "text-anchor": "middle" });
         }
-        // On a phone a six-figure current is wider than the room beside the run: it is fitted to it.
-        const roomFor = (n) => (tall ? L.w - Number(n.getAttribute("x")) - 6 : undefined);
+        // On a phone a six-figure current is wider than the room beside the run, so it begins a little farther
+        // left: the one at the start sits over the band, the other beside its board.
+        if (tall) {
+          const nudge = (n, words, least, edge) => {
+            setLabel(n, words, 0);
+            let wide = String(words).length * F.fine * 0.56;
+            try { wide = n.getComputedTextLength() || wide; } catch { /* no layout here */ }
+            attr(n, { x: Math.max(least, Math.min(Number(n.getAttribute("x")), L.w - edge - wide)) });
+          };
+          nudge(p.bandEnds[0], points[0].high, L.runX, 6);
+          nudge(p.bandEnds[1], points[points.length - 1].high, last.box.x + last.box.w + 3, 2);
+        }
+        const roomFor = (n) => (tall ? L.w - Number(n.getAttribute("x")) - 2 : undefined);
         setLabel(p.bandEnds[0], points[0].high, roomFor(p.bandEnds[0]));
         setLabel(p.bandEnds[1], points[points.length - 1].high, roomFor(p.bandEnds[1]));
       }

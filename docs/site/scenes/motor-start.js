@@ -6,7 +6,7 @@
 // here is an input or is read out of the motor-start tool's own result. The tool gives one dip while the motor
 // starts and no time curve, so nothing here has a time axis.
 
-import { svg, group, pick, label, setLabel, attr, num } from "../kit/stage.js";
+import { svg, group, pick, label, setLabel, attr, num, wrapLines } from "../kit/stage.js";
 
 // The tool's own figure, rounded to two places the way the answer list under the picture rounds it. Display only.
 const shown = (text) => num(text, { digits: 2 });
@@ -223,7 +223,7 @@ export default {
     const left = halfWord(R.x + R.w / 4, "Running");
     const right = halfWord(mid + R.w / 4, "Motor starting");
     [left, right].forEach((n) => n && n.style.setProperty("fill", "var(--night-ink)"));
-    p.warn = [0, 1, 2].map((k) => label(layer.words, "", { x: mid + R.w / 4, y: R.y + R.h * 0.36 + k * (F.val + 8), size: F.val + 1, cls: "t-name", anchor: "middle", max: R.w / 2 - 30 }));
+    p.warn = [0, 1, 2, 3, 4, 5].map((k) => label(layer.words, "", { x: mid + R.w / 4, y: R.y + R.h * 0.36 + k * (F.val + 8), size: F.val + 1, cls: "t-name", anchor: "middle", max: R.w / 2 - 30 }));
     p.warn.forEach((n) => n.style.setProperty("fill", "var(--night-ink)"));
     p.thumbDip = thumb ? label(layer.words, "", { x: mid + R.w / 4, y: R.y + R.h * 0.52, size: 96, cls: "t-big", anchor: "middle", max: R.w / 2 - 30 }) : null;
     if (p.thumbDip) p.thumbDip.style.setProperty("fill", "var(--night-ink)");
@@ -308,8 +308,10 @@ export default {
       put(p.note[0], `The starting half is drawn ${shown(r.falling)}% dimmer:`);
       put(p.note[1], "a picture of the dip, not a lamp result.");
       // When the quick figure breaks down, the tool's own words, large, where the light was.
-      const warn = r.over ? ["The quick figure has broken down:", ...r.broken.replace(/ far too big /, " far too big\n").split("\n").map((t) => t.trim())] : [];
-      p.warn.forEach((n, k) => put(n, warn[k] || ""));
+      const warn = r.over ? ["The quick figure has broken down:", ...(tall ? [r.broken] : r.broken.replace(/ far too big /, " far too big\n").split("\n").map((t) => t.trim()))] : [];
+      // Each part wraps to the half room's width on a phone, where one line of it would be squeezed.
+      const warned = thumb ? [] : warn.flatMap((t) => wrapLines(p.warn[0], t, R.w / 2 - 30, 4)).slice(0, p.warn.length);
+      p.warn.forEach((n, k) => put(n, warned[k] || "", R.w / 2 - 30));
       put(p.thumbDip, `${shown(r.falling)}%`);
 
       const top = LRC.max;

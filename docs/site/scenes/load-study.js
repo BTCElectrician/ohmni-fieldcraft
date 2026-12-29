@@ -444,7 +444,8 @@ export default {
         { want: y(highTop / 2), a: `${d.highestText} highest phase`, b: "the peak month, on its heaviest leg", at: highTop / 2 },
       ];
       if (d.notRunningA > 0) items.push({ want: y((highTop + runTop) / 2), a: `+ ${d.notRunningText} not running`, b: "what the meter did not see", at: (highTop + runTop) / 2 });
-      if (d.withoutRaise) items.push({ want: y(numberIn(d.withoutRaise.text)), a: /raise/.test(d.withoutRaise.label) ? `${d.withoutRaise.text} as recorded` : `${d.withoutRaise.text} ${d.withoutRaise.label}`, b: /raise/.test(d.withoutRaise.label) ? "without this pack's raise, dashed" : "dashed", at: numberIn(d.withoutRaise.text) });
+      if (d.withoutRaise) items.push({ want: y(numberIn(d.withoutRaise.text)), a: /raise/.test(d.withoutRaise.label) ? `${d.withoutRaise.text} as recorded` : /allowance/.test(d.withoutRaise.label) ? `${d.withoutRaise.text}, no allowance` : `${d.withoutRaise.text} ${d.withoutRaise.label}`,
+        b: /raise/.test(d.withoutRaise.label) ? "without this pack's raise, dashed" : /allowance/.test(d.withoutRaise.label) ? "nobody measured it, dashed" : "dashed", at: numberIn(d.withoutRaise.text) });
       if (heavyShown) items.push({ want: y(heavyA), a: `${d.heavy.text} at the heavy end`, b: d.heavy.how, at: heavyA });
       const rowH = F.val + F.fine + 6;
       const placed = spread(items.map((it) => ({ ...it, want: it.want - F.val * 0.4, h: rowH })), 6, K.top - 18, K.base + 6);

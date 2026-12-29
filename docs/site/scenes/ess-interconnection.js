@@ -389,11 +389,10 @@ export default {
       M.roomT = words(g, "", { size: F.small, cls: "t essi-room-t" });
       M.vShape = group(g, {});
       M.vWord = label(g, "", { size: thumb ? 64 : 28, cls: "t-big verdict-word" });
-      M.vLine = words(g, "", { size: F.val, cls: "t-val", max: L.verdict.w });
+      M.vLine = thumb ? [] : [0, 1, 2].map(() => label(g, "", { size: F.val, cls: "t-val", max: L.verdict.w }));
       M.vWhy = words(g, "", { size: F.small, cls: "t-note", max: L.verdict.w });
       M.vWhy2 = words(g, "", { size: F.small, cls: "t-note", max: L.verdict.w });
       M.vWhy3 = tall ? words(g, "", { size: F.small, cls: "t-note", max: L.verdict.w }) : null;
-      M.vLine2 = tall ? words(g, "", { size: F.val, cls: "t-val", max: L.verdict.w }) : null;
       M.waysHead = words(g, "", { size: F.val, cls: "t-name" });
       M.ways = thumb ? [] : [0, 1, 2, 3, 4, 5].map(() => ({ n: label(g, "", { size: F.small, cls: "t essi-num" }), t: label(g, "", { size: F.small, cls: "t-note" }), t2: label(g, "", { size: F.small, cls: "t-note" }), t3: label(g, "", { size: F.small, cls: "t-note" }) }));
     }
@@ -460,19 +459,17 @@ export default {
       if (!thumb && !d.supply) {
         const cx = (e0 + e1) / 2, ly = B.y - 22;
         M.tags.append(svg("line", { x1: cx, y1: B.y, x2: cx, y2: ly, class: "essi-lead" }));
-        // To the right of its lead, where no source lead comes down; squeezed a little at the sheet's edge.
+        // To the right of its lead, where no source lead comes down; in fewer words near the sheet's edge.
         // Past every source lead that reaches this far right, with a short tie back to its own lead.
         const reach = leads.map(([a, b]) => Math.max(a, b)).filter((v) => v > cx - 7);
         const t0 = Math.max(cx + 7, ...reach.map((v) => v + 10));
         if (t0 > cx + 7) M.tags.append(svg("line", { x1: cx, y1: ly, x2: t0 - 4, y2: ly, class: "essi-lead" }));
         const t = label(M.tags, "+25 percent the rule adds", { x: t0, y: ly + 5, size: F.small, cls: "t-val" });
         const avail = L.w - 6 - t0;
-        if (tall) fitWords(t, ["+25 percent the rule adds", "+25 percent"], avail);
-        else if (textW(t, F.small) > avail) {
-          if (avail >= 110) setLabel(t, "+25 percent the rule adds", avail);
-          else if (avail >= 70) setLabel(t, "+25 percent", avail);
-          else setLabel(t, avail >= 34 ? "+25%" : "", avail);
-        }
+        const all = "+25 percent the rule adds";
+        if (tall) fitWords(t, [all, "+25 percent", "rule adds"], avail);
+        else if (textW(t, F.small) * 0.9 <= avail) setLabel(t, all, avail);
+        else fitWords(t, ["+25 percent", "rule adds"], avail);
       }
       // The bar's name, at its left, unless a source lead comes down through it.
       if (M.title) {
@@ -543,21 +540,21 @@ export default {
       attr(M.vWord, { x: V.x + size * 1.15, y: V.y + size * 0.36, style: `fill: ${stateFill(st)}` });
       setLabel(M.vWord, STATE_WORDS[st] || st.toUpperCase());
       const vText = d.verdict.replace(" (see FAILED)", "");
-      // On the phone the verdict may take two lines and the checks three, at full size; the picture starts under.
-      let vy = V.y + 36;
-      if (M.vLine && tall) {
-        const [l1, l2] = wrapLines(M.vLine, vText, V.w, 2);
-        attr(M.vLine, { x: V.x, y: vy }); setLabel(M.vLine, l1 || "", V.w);
-        attr(M.vLine2, { x: V.x, y: vy + 22 }); setLabel(M.vLine2, l2 || "", V.w);
-        vy += l2 ? 22 : 0;
-      } else if (M.vLine) { attr(M.vLine, { x: V.x, y: vy }); setLabel(M.vLine, vText); }
+      // The verdict takes up to three lines and the checks what is left under it, at full size; the picture starts under.
+      let vy = V.y + 36, most = tall ? 3 : 2;
+      if (M.vLine.length) {
+        const said = wrapLines(M.vLine[0], vText, V.w, 3), lead = tall ? 22 : 17;
+        M.vLine.forEach((n, k) => { attr(n, { x: V.x, y: vy + k * lead }); setLabel(n, said[k] || "", V.w); });
+        vy += (said.length - 1) * lead;
+        if (tall && said.length > 2) most = 2;
+      }
       // Which of the tool's checks set that word.
       if (M.vWhy) {
         const why = d.holding.length ? `${STATE_WORDS[st] || st}: ${d.holding.join("; ")}` : "";
-        // Up to two lines; the utility sits under them.
-        const [w1, w2, w3] = why ? wrapLines(M.vWhy, why, V.w, tall ? 3 : 2) : ["", "", ""];
-        attr(M.vWhy, { x: V.x, y: tall ? vy + 22 : V.y + 55 }); setLabel(M.vWhy, w1 || "", V.w);
-        attr(M.vWhy2, { x: V.x, y: tall ? vy + 42 : V.y + 71 }); setLabel(M.vWhy2, w2 || "", V.w);
+        // The utility sits under them.
+        const [w1, w2, w3] = why ? wrapLines(M.vWhy, why, V.w, most) : ["", "", ""];
+        attr(M.vWhy, { x: V.x, y: vy + (tall ? 22 : 19) }); setLabel(M.vWhy, w1 || "", V.w);
+        attr(M.vWhy2, { x: V.x, y: vy + (tall ? 42 : 35) }); setLabel(M.vWhy2, w2 || "", V.w);
         if (M.vWhy3) { attr(M.vWhy3, { x: V.x, y: vy + 62 }); setLabel(M.vWhy3, w3 || "", V.w); }
       }
       if (!M.ways.length) return;

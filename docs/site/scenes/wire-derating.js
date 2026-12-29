@@ -285,7 +285,7 @@ export default {
       p.lugAt = [lug.x + lug.w / 2, lug.y + lug.h];
       p.devWords = fine(layer.words, "", { x: box.x + box.w / 2, y: box.y + 30, size: tall ? F.val + 3 : F.name, anchor: "middle", cls: "t-name", max: box.w - 18 });
       p.lugWords = fine(layer.words, "", { x: box.x + box.w / 2, y: box.y + 52, size: F.tag, anchor: "middle", cls: "t-val", max: box.w - 18 });
-      p.lugWhy = fine(layer.words, "", { x: box.x + box.w / 2, y: box.y + 72, size: F.note, anchor: "middle", cls: "t-note", max: box.w - 18 });
+      p.lugWhy = [0, 1].map(() => fine(layer.words, "", { x: box.x + box.w / 2, y: box.y + 72, size: F.note, anchor: "middle", cls: "t-note", max: box.w - 18 }));
 
       // The pipe and the wires in it.
       p.wires = group(layer.run, { class: "wires sys-plain" });
@@ -663,7 +663,14 @@ export default {
       else put(p.formula, r.formula ? `${r.formula} = ${r.faText}` : "");
       put(p.devWords, r.c3 && r.c3.device ? `${r.c3.device} A${tall ? "" : " breaker"}` : "Breaker");
       put(p.lugWords, `lug${tall ? "" : " at"} ${lugOf(r)}`);
-      put(p.lugWhy, r.termWhy.split(", ").slice(1).join(", "));
+      if (!thumb) {
+        // How the lug's temperature is known. On the phone it may take two lines, the ones over it moved up for it.
+        const { box } = L;
+        const why = wrapLines(p.lugWhy[0], r.termWhy.split(", ").slice(1).join(", "), box.w - 18, 2), up = why.length > 1 ? 1 : 0;
+        attr(p.devWords, { y: box.y + 30 - 4 * up });
+        attr(p.lugWords, { y: box.y + 52 - 6 * up });
+        p.lugWhy.forEach((node, k) => { attr(node, { y: box.y + 72 - 8 * up + k * 17 }); setLabel(node, why[k] || "", box.w - 18); });
+      }
       const stateStroke = (st) => (st === "fail" ? "var(--fail)" : st === "marginal" || st === "hold" ? "var(--hold)" : "var(--ink)");
       attr(p.hotPipe, { visibility: r.c2 && r.c2.state !== "pass" ? "visible" : "hidden", fill: r.c2 && r.c2.state === "fail" ? "url(#hatch-fail)" : "url(#hatch-hold)" });
       p.lug.style.setProperty("stroke", stateStroke(r.c1 ? r.c1.state : "none"));

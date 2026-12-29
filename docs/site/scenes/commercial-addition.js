@@ -143,6 +143,16 @@ function lines(text, size, max) {
   return out;
 }
 
+// A figure inside a bar's block, only where the block is wide enough for it: the same current is written by its
+// motor above, so a narrow block goes without rather than squeeze it.
+function inBlock(parent, words, o) {
+  const node = label(parent, words, { ...o, max: 0 });
+  let width = 0;
+  try { width = node.getComputedTextLength(); } catch { /* no layout here */ }
+  if (width * 0.95 > o.max) node.remove();
+  else setLabel(node, words, o.max);
+}
+
 const FILL = {
   old: { fill: "var(--sheet)", stroke: "var(--ink)", "stroke-width": 1.6 },
   new: { fill: "color-mix(in srgb, var(--blue) 22%, var(--sheet))", stroke: "var(--blue)", "stroke-width": 2 },
@@ -364,11 +374,11 @@ export default {
             const w = Number(m.a) * scale;
             dyn.parts.append(svg("rect", { x, y: top, width: Math.max(1, w), height: B.h,
               style: { ...(m.isNew ? FILL.new : FILL.old), ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
-            if (w > 44 && !thumb) label(dyn.parts, `${m.a} A`, { x: x + w / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: w - 6 });
+            if (w > 44 && !thumb) inBlock(dyn.parts, `${m.a} A`, { x: x + w / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: w - 6 });
             x += w;
             if (k === capAt && capW > 0) {
               dyn.parts.append(svg("rect", { x, y: top, width: capW, height: B.h, style: { ...FILL.cap, ...(mistake ? { "stroke-dasharray": "5 4", opacity: 0.75 } : {}) } }));
-              if (capW > 46 && !thumb) label(dyn.parts, "+25%", { x: x + capW / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: capW - 4 });
+              if (capW > 46 && !thumb) inBlock(dyn.parts, "+25%", { x: x + capW / 2, y: top + B.h / 2 + 5, size: F.fine, cls: "t-val", anchor: "middle", max: capW - 4 });
               x += capW;
             }
           });
@@ -457,10 +467,10 @@ export default {
       if (!thumb) {
         const under = y0 + G.h + 22;
         const today = r.baseDemand === null ? "today: not given" : `today ${va(r.baseDemand)} VA`, afterText = `after: ${r.demandAfter === null ? "withheld" : va(r.demandAfter)}`;
-        label(dyn.words, today, { x: G.x, y: under, size: F.fine, cls: "t-note", max: Math.max(80, baseEnd - G.x - 6) });
-        // Keep the after figure clear of today's when the addition is small: a rough text width, pixels only.
+        label(dyn.words, today, { x: G.x, y: under, size: F.fine, cls: "t-note" });
+        // Keep the after figure clear of today's when either is small: a rough text width, pixels only.
         const wide = (t) => t.length * F.fine * 0.56;
-        const afterX = Math.max(afterEnd, G.x + Math.min(wide(today), Math.max(80, baseEnd - G.x - 6)) + 14 + wide(afterText));
+        const afterX = Math.max(afterEnd, G.x + wide(today) + 14 + wide(afterText));
         const change = r.demandDelta === null ? "Demand change withheld"
           : `+${va(r.demandDelta)}${r.line === null ? "" : ` from the group's ${r.line} A at ${r.volts} V`}`;
         label(dyn.words, change, { x: G.x, y: under + L.line, size: F.fine, cls: "t-note", max: tall ? 440 : G.w });

@@ -464,6 +464,7 @@ export default {
     const A = L.answer;
     p.ansTitle = tall ? null : T(layer.words, "The circuit", { x: A.x, y: A.y, size: F.note, anchor: A.anchor, cls: "t-note" });
     p.ansBig = T(layer.words, "", { x: A.x, y: A.y + F.big + 4, size: F.big, anchor: A.anchor, cls: "t-big", max: A.max });
+    p.ansBig2 = T(layer.words, "", { x: A.x, y: A.y + F.big + 16, size: F.big * 0.7, anchor: A.anchor, cls: "t-big", max: A.max });
     p.ansGnd = T(layer.words, "", { x: A.x, y: A.y + F.big + 10 + F.val, size: F.val, anchor: A.anchor, cls: "t-val", max: A.max });
     p.flag = group(layer.words);
     p.flagWord = T(p.flag, "", { x: 0, y: 0, size: F.flag, cls: "verdict-word", max: A.flagMax });
@@ -608,7 +609,15 @@ export default {
     }
 
     function drawAnswer(r) {
-      setLabel(p.ansBig, r.ans.answer);
+      // A big circuit's answer is too long for one line: the breaker, then the wire under it, a size smaller.
+      const answer = String(r.ans.answer), cut = answer.indexOf(", ");
+      p.ansBig.dataset.size = String(F.big);
+      setLabel(p.ansBig, answer);
+      const two = cut > 0 && p.ansBig.getAttribute("textLength") !== null, down = two ? 10 : 0;
+      if (two) { p.ansBig.dataset.size = String(F.big * 0.7); setLabel(p.ansBig, answer.slice(0, cut + 1)); }
+      attr(p.ansBig, { y: A.y + F.big + 4 - (two ? 12 : 0) });
+      setLabel(p.ansBig2, two ? answer.slice(cut + 2) : "");
+      attr(p.ansGnd, { y: A.y + F.big + 10 + F.val + down });
       setLabel(p.ansGnd, `ground ${r.gnd}`);
       put(p.brkTag, `${r.brkText} breaker`);
       const s = r.check ? r.check.state : "none";
@@ -621,7 +630,7 @@ export default {
         p.flagLines.forEach((node) => setLabel(node, ""));
         return;
       }
-      const fy = A.y + F.big + 10 + F.val + 30;
+      const fy = A.y + F.big + 10 + F.val + 30 + down;
       const words = STATE_WORDS[s];
       if (A.anchor === "end") {
         attr(p.flagWord, { x: A.x, y: fy, "text-anchor": "end" });

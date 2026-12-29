@@ -15,6 +15,29 @@ const runs = (o = 0) => [
   `M${340 - o} 284 V${330 - o} Q${340 - o} ${344 - o} ${354 - o} ${344 - o} H398`,
 ];
 
+// The exhaust fan: duct up through the roof and its hood, housing, inlet and wheel, on a stand with its motor. top is
+// where the duct stops under its hood, so a taller room can run it further.
+export function exhaustFan(art, top = 44) {
+  const d = draw(art);
+  d("rect", { x: 540, y: top, width: 62, height: 244 - top, style: ink(2.6, "#dfe6ee") });
+  d("path", { d: `M526 ${top + 2} L540 ${top - 22} H602 L616 ${top + 2} Z`, style: ink(2.6, "#cbd5e0") });
+  d("path", { d: "M452 366 L476 322 H566 L590 366 Z", style: ink(2.4, "#cbd5e0") });
+  d("path", { d: "M602 236 V252 A88 88 0 1 1 520 164 H540 V236 Z", style: ink(3, "#dfe6ee") });
+  const air = group(art, { class: "p-air" });
+  for (const x of [553, 571, 589]) air.append(svg("path", { d: `M${x} ${top - 28} V${top - 58} M${x - 6} ${top - 51} L${x} ${top - 59} L${x + 6} ${top - 51}`, style: { fill: "none", stroke: "var(--ink)", "stroke-width": 2.4 } }));
+  d("circle", { cx: 514, cy: 252, r: 56, style: ink(2.6, "#24364f") });
+  const wheel = group(art, { class: "p-wheel" });
+  wheel.append(svg("circle", { cx: 514, cy: 252, r: 52, style: { fill: "none" } }));   // so its box turns on the hub
+  for (let k = 0; k < 9; k++) {
+    wheel.append(svg("path", { d: "M514 240 Q528 222 520 201 Q538 212 526 243 Z", transform: `rotate(${k * 40} 514 252)`, style: { fill: k ? "#c3d0de" : "var(--amber)", stroke: "var(--ink)", "stroke-width": 1.2 } }));
+  }
+  d("circle", { cx: 514, cy: 252, r: 13, style: ink(2.2, "#fff") });
+  d("rect", { x: 384, y: 364, width: 214, height: 9, style: ink(2, "#8c99a8") });
+  motorBody(art, { x: 420, y: 344, s: 0.42 });
+  d(...line("M452 332 L509 240 M456 352 L524 262", { stroke: "var(--ink)", "stroke-width": 3 }));
+  d("circle", { cx: 455, cy: 342, r: 9, style: ink(2.2, "#fff") });
+}
+
 // The room. have = { wire, breaker, pipe }: what has been worked out so far is drawn solid, the rest is dashed.
 export function room(node, have = {}) {
   clear(node);
@@ -43,23 +66,7 @@ export function room(node, have = {}) {
   d("circle", { cx: 243, cy: 223, r: 8, style: { fill: "var(--fail)" } });
   say(art, "104°F", { x: 260, y: 192, size: 23 });
 
-  // The fan: duct up through the roof and its hood, housing, inlet and wheel, on a stand with its motor.
-  d("rect", { x: 540, y: 44, width: 62, height: 200, style: ink(2.6, "#dfe6ee") });
-  d("path", { d: "M526 46 L540 22 H602 L616 46 Z", style: ink(2.6, "#cbd5e0") });
-  d("path", { d: "M452 366 L476 322 H566 L590 366 Z", style: ink(2.4, "#cbd5e0") });
-  d("path", { d: "M602 236 V252 A88 88 0 1 1 520 164 H540 V236 Z", style: ink(3, "#dfe6ee") });
-  const air = group(art, { class: "p-air" });
-  for (const x of [553, 571, 589]) air.append(svg("path", { d: `M${x} 16 V-14 M${x - 6} -7 L${x} -15 L${x + 6} -7`, style: { fill: "none", stroke: "var(--ink)", "stroke-width": 2.4 } }));
-  d("circle", { cx: 514, cy: 252, r: 56, style: ink(2.6, "#24364f") });
-  const wheel = group(art, { class: "p-wheel" });
-  for (let k = 0; k < 9; k++) {
-    wheel.append(svg("path", { d: "M514 240 Q528 222 520 201 Q538 212 526 243 Z", transform: `rotate(${k * 40} 514 252)`, style: { fill: k ? "#c3d0de" : "var(--amber)", stroke: "var(--ink)", "stroke-width": 1.2 } }));
-  }
-  d("circle", { cx: 514, cy: 252, r: 13, style: ink(2.2, "#fff") });
-  d("rect", { x: 384, y: 364, width: 214, height: 9, style: ink(2, "#8c99a8") });
-  motorBody(art, { x: 420, y: 344, s: 0.42 });
-  d(...line("M452 332 L509 240 M456 352 L524 262", { stroke: "var(--ink)", "stroke-width": 3 }));
-  d("circle", { cx: 455, cy: 342, r: 9, style: ink(2.2, "#fff") });
+  exhaustFan(art);
 
   // The panel, with a space for one three-pole breaker, and the starter.
   d("rect", { x: 56, y: 196, width: 98, height: 150, rx: 3, style: ink(3, "#d3dce6") });

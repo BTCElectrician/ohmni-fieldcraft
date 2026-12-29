@@ -2,7 +2,8 @@
 //   #start            the front page          #find          the same page, at the search box
 //   #cards            the same page, at the list of every card
 //   #<job>-<screen>   a job (job.js)          #lesson-<card> a card's lesson
-// The jobs and lessons load when someone opens one. Their figures carry this page's own stamp, so a new deploy
+//   #building         the building, cut open (building.js), and #building-<piece> with that piece picked
+// The jobs, the lessons and the building load when someone opens one. Their figures carry this page's own stamp, so a new deploy
 // never mixes with an old one.
 
 import { PLACES, findCards, warmCalculator } from "../home.js";
@@ -55,6 +56,10 @@ function home(cards, where) {
       el("div", { class: "p-search" }, el("label", { for: "p-find", text: "Know what you need?" }), input, count)),
     found,
     el("section", { class: "p-first", "aria-labelledby": "p-first-t" }, el("figure", {}, picture), el("div", {}, words)),
+    el("section", { class: "p-see", "aria-labelledby": "p-see-t" },
+      el("div", {}, el("h2", { id: "p-see-t", text: "Where the power goes" }),
+        el("p", { text: "See a whole building cut open. Tap any piece to learn what it is and what feeds it, or follow the power from the street to the fan." })),
+      el("a", { class: "p-quiet", href: "#building", text: "Open the building" })),
     el("section", { class: "p-jobs", "aria-labelledby": "p-jobs-t" },
       el("h2", { id: "p-jobs-t", text: "The whole book, as six jobs" }),
       el("p", { text: "Start at the top if you're learning. Tap any question to open its calculator." }),
@@ -83,15 +88,16 @@ function lesson(cards, lessons, name) {
 let left = { name: "start", y: 0 }, at = "", back = null;
 async function show(event) {
   const y = window.scrollY, name = location.hash.slice(1) || "start";
-  const job = JOBS.find((j) => name.startsWith(`${j.id}-`)), isLesson = name.startsWith("lesson-");
+  const job = JOBS.find((j) => name.startsWith(`${j.id}-`)), isLesson = name.startsWith("lesson-"), isBuilding = /^building(-|$)/.test(name);
   const [cards] = await index;
-  const [data, content] = await Promise.all([job ? load(`${job.id}.json`) : isLesson ? load("lessons.json") : null, job ? import(`./${job.id}.js`) : null]);
+  const [data, content] = await Promise.all([job ? load(`${job.id}.json`) : isLesson ? load("lessons.json") : null, job ? import(`./${job.id}.js`) : isBuilding ? import("./building.js") : null]);
   if ((location.hash.slice(1) || "start") !== name) return;   // they went somewhere else while it loaded
   if (at && !at.startsWith("lesson-")) left = { name: at, y };
   at = name;
-  document.body.dataset.view = job ? "job" : isLesson ? "lesson" : "start";
+  document.body.dataset.view = job ? "job" : isLesson ? "lesson" : isBuilding ? "building" : "start";
   if (job) showJob(main, job, content.default, data, name.slice(job.id.length + 1), { cardUrl, slug });
   else if (isLesson) lesson(cards, data, name.slice(7));
+  else if (isBuilding) { content.building(main, { first: name.slice(9) }); document.title = "Where the power goes · The Spell Book"; }
   else home(cards, name);
   if (name === "find" || name === "cards") return;
   window.scrollTo(0, back || 0);

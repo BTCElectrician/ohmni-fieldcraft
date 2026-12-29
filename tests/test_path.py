@@ -138,3 +138,63 @@ def test_a_job_reads_right_on_every_screen(name):
                 if ("." in figure or "," in figure) and not _rounds_to(figure, raw):
                     strays.append((screen["at"], figure, text))
     assert not strays, strays[:8]
+
+
+# ---------- the building: what feeds what ----------
+
+_BUILDING_JS = """
+import { pathToFileURL } from "node:url";
+const B = await import(pathToFileURL("docs/site/path/building.js").href), ids = Object.keys(B.PIECES);
+process.stdout.write(JSON.stringify({ pieces: B.PIECES, rooms: Object.keys(B.ROOMS),
+  route: Object.fromEntries(ids.map((id) => [id, B.route(id)])), feeds: Object.fromEntries(ids.map((id) => [id, B.feedsTo(id)])),
+  traced: JSON.parse(process.argv[1]).map(([k, feeds]) => B.onPath(k, feeds)) }));
+"""
+
+
+def _building(traces=()):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node.js is not installed")
+    done = subprocess.run([node, "--input-type=module", "-e", _BUILDING_JS, json.dumps(list(traces))], cwd=str(ROOT), capture_output=True,
+                          text=True, encoding="utf-8", timeout=60, check=False)
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_the_building_puts_every_card_on_one_piece_and_every_piece_in_a_room():
+    got = _building()
+    placed = [n for piece in got["pieces"].values() for n in piece.get("cards", [])]
+    assert sorted(placed) == sorted(card["number"] for card in _cards())
+    assert all(piece["room"] in got["rooms"] and piece["name"] and piece["say"] for piece in got["pieces"].values())
+    # A room that is hot and a pipe that is full: the fan's run through the mechanical room, not the roof.
+    assert next(piece["room"] for piece in got["pieces"].values() if "08" in piece.get("cards", [])) == "mech"
+
+
+def test_the_power_reaches_each_piece_through_the_one_that_feeds_it():
+    got = _building()
+    way = got["route"]
+    to_panel = ["utility", "board", "transformer", "panel"]
+    assert way["fan"] == [*to_panel, "starter", "fan"]
+    assert way["lights"] == [*to_panel, "lighting", "lights"]
+    assert way["critical"] == [*to_panel, "storage", "critical"]
+    assert way["pump"] == ["utility", "board", "motors", "pump"]
+    assert way["charger"] == ["utility", "board", "depot", "stepdown", "chargers", "charger"]
+    # The sun's power starts on the roof and comes down to the panel. Nothing in the building feeds the modules.
+    assert way["inverter"] == ["modules", "inverter"] and got["feeds"]["inverter"] == ["panel"]
+    assert "inverter" not in got["feeds"]["panel"]
+
+
+def test_a_run_lights_only_on_the_way_to_the_piece_picked():
+    cases = [("svc", ["svc/t1/dp/la"], True), ("svc/t1/dp", ["svc/t1/dp/la"], True), ("svc/t1/dp/la", ["svc/t1/dp/la"], True),
+             ("svc/t1/dp/ef", ["svc/t1/dp/la"], False), ("svc/mcc", ["svc/t1"], False), ("svc", [""], False),
+             ("svc/db/tev", ["svc/db/*"], True), ("svc/db", ["svc/db/tev/*"], True), ("svc/mcc", ["svc/db/*"], False)]
+    assert _building([(k, feeds) for k, feeds, _ in cases])["traced"] == [want for _, _, want in cases]
+
+
+def test_the_front_page_opens_the_building():
+    app = (PATH / "app.js").read_text(encoding="utf-8")
+    assert 'href: "#building"' in app and "^building(-|$)" in app and 'import("./building.js")' in app
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    stamp = json.loads((SITE / "py" / "manifest.json").read_text(encoding="utf-8"))["assets"]
+    assert f'href="path/building.css?v={stamp}"' in html and f"./path/building.js?v={stamp}" in html
+    assert all(PATH.joinpath(name).is_file() for name in ("building.js", "building.css"))

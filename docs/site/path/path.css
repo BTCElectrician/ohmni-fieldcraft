@@ -14,7 +14,7 @@ body.p { background: #fff; color: var(--ink); font: 400 19px/1.5 var(--text); fo
 .p-top .p-wrap { display: flex; justify-content: space-between; align-items: center; min-height: 56px; }
 .p-top a { display: inline-block; padding: 12px 0; }
 .p-top .p-brand { color: var(--ink); text-decoration: none; font: 500 18px var(--title); }
-body[data-view="job"] .p-top, body[data-view="lesson"] .p-top { display: none; }
+body[data-view="job"] .p-top, body[data-view="lesson"] .p-top, body[data-view="building"] .p-top { display: none; }
 .p main { padding-bottom: 56px; }
 .p-foot { border-top: 1px solid var(--rule); padding: 20px 0 36px; }
 .p-foot p { font-size: 16px; color: var(--ink-2); max-width: 60em; }
@@ -43,6 +43,8 @@ body[data-view="job"] .p-top, body[data-view="lesson"] .p-top { display: none; }
 .p-first { display: grid; gap: 24px 44px; align-items: center; }
 .p-first figure { margin: 0; }
 .p-room { width: 100%; height: auto; display: block; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.p-see { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 44px; margin-top: 56px; padding: 24px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.p-see > div { flex: 1 1 420px; }
 .p-jobs { margin-top: 64px; }
 .p-jobs ol { list-style: none; margin: 22px 0 0; padding: 0; border-top: 2px solid var(--ink); }
 .p-jobs ol > li { display: grid; gap: 4px 44px; padding: 20px 0; border-bottom: 1px solid var(--rule); }

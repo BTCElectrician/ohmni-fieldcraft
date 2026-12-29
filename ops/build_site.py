@@ -39,7 +39,7 @@ ASSETS = ("site.css", "site.js", "worker.mjs", "home.js")
 ASSET_GLOBS = ("kit/*.js", "kit/*.css", "scenes/*.js", "guides/*.js", "path/*.js", "path/*.css", "path/*.json", "fonts/*.woff2")
 MODULE_GLOBS = ("kit/*.js", "scenes/*.js", "guides/*.js", "path/*.js", "home.js")
 PAGES = ("index.html", "card.html")
-STAMP = re.compile(r'((?:href|src)=")((?:site|home|path/path|path/app)\.(?:css|js))(?:\?v=[0-9a-f]*)?"')
+STAMP = re.compile(r'((?:href|src)=")((?:site|home|path/path|path/building|path/app)\.(?:css|js))(?:\?v=[0-9a-f]*)?"')
 IMPORT_MAP = re.compile(r'(<script type="importmap">)(.*?)(</script>)', re.DOTALL)
 IMAGES = ROOT / "docs" / "assets" / "spellbook"
 SW = SITE / "sw.js"

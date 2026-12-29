@@ -1,0 +1,72 @@
+/* The building, cut open. One color each: blue is the power you're following, and the wires show the voltage. */
+.b h1 { font-size: clamp(28px, 3.4vw, 40px); }
+.b-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 28px; padding: 0 0 12px; }
+.p .b-head p { margin: 0; font-size: clamp(17px, 1.7vw, 19px); }
+.b figure { margin: 0; }
+.b-pic { display: block; width: 100%; aspect-ratio: 1684 / 776; max-height: calc(100vh - 340px); min-height: 300px; border: 2px solid var(--ink); border-radius: 6px; background: #d5e7f7; touch-action: manipulation; }
+.b-pic text { font-family: var(--title); fill: var(--ink); }
+.b-name text { font-size: 25px; font-weight: 600; letter-spacing: -0.01em; }
+.b-sign text { font-weight: 600; }
+.b-volts { font-size: 21px; font-weight: 600; }
+.b-part { font-size: 20px; font-weight: 600; }
+.b-plate { font-weight: 700; }
+.b-tag { fill: none; }
+.b-run path { fill: none; stroke-linejoin: round; }
+.b-run .edge { stroke: var(--ink); }
+.b-run .body { stroke: #b4bfcc; }
+.b-run .shine { stroke: #e4eaf1; }
+.b-run .lit { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.b-run.on .lit { stroke-dashoffset: 0; opacity: 1; }
+.b-arrows { opacity: 0; }
+.b-arrows path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.b-run.on .b-arrows { opacity: 1; }
+.b-piece { cursor: pointer; outline: none; }
+.b-hit { fill: transparent; stroke: none; }
+.b-piece:focus-visible .b-hit { stroke: var(--blue); stroke-width: 4; }
+.is-traced .b-run:not(.on), .is-traced .b-piece:not(.on) { opacity: 0.42; }
+.b-piece.at .b-name .b-tag { fill: var(--blue); }
+.b-sign.at .b-tag { fill: var(--ink); }
+.b-piece.at .b-name text, .b-sign.at text { fill: #fff; }
+.b-lamp { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.b-glow { fill: #ffe08a; opacity: 0; pointer-events: none; }
+.b-lens { fill: #dfe6ee; }
+.is-on .on .b-glow { opacity: 0.55; }
+.is-on .on .b-lens { fill: #ffd45e; }
+.b-pic .p-wheel { transform-box: fill-box; transform-origin: 50% 50%; }
+@media (hover: hover) { .b-pic:not(.is-traced) .b-piece:hover .b-name text { fill: var(--blue); } .is-traced .b-piece:hover { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .b-run .lit { transition: stroke-dashoffset 0.7s ease-in-out 0.15s; }
+  .b-run .b-arrows { transition: opacity 0.25s; }
+  .b-run.on .b-arrows { transition-delay: 0.7s; }
+  .b-piece, .b-run { transition: opacity 0.3s; }
+}
+
+.b-panel { display: grid; gap: 4px 44px; padding-top: 14px; }
+.p .b-words p { margin-top: 6px; }
+.p .b-words > :first-child, .p .b-words > .b-map + * { margin-top: 0; }
+.p .b-words h2 { font-size: clamp(25px, 2.7vw, 32px); }
+.p .b-where { color: var(--ink); }
+.b-link { border: none; background: none; padding: 4px 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
+.p .b-words .b-feeds + .b-feeds { margin-top: 0; }
+.b-go { margin-top: 14px; }
+.b-map, .b-far { display: none; }
+.is-trip .b-words { min-height: 156px; }   /* so Next stays under your thumb from stop to stop */
+
+/* a small screen looks at the building itself, then one room at a time */
+.is-far .b-name, .is-far .b-volts, .is-far .b-part, .is-far .b-plate, .is-far .b-sign { display: none; }
+.is-far .b-far { display: block; pointer-events: none; }
+.b-far text { font-size: 41px; font-weight: 600; }
+.b-far .b-tag { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+
+@media (max-width: 1040px) { .b-pic { aspect-ratio: 1130 / 776; } }
+@media (max-width: 600px) {
+  .b-pic { aspect-ratio: 1.16; max-height: none; min-height: 0; }
+  .b-map { display: block; float: right; width: 104px; height: 44px; margin: 2px 0 4px 12px; }
+  .b-map rect { fill: #dbe3ec; stroke: #fff; stroke-width: 14; }
+  .b-map rect.at { fill: var(--blue); }
+  .is-trip .b-words { min-height: 262px; }
+}
+@media (min-width: 900px) {
+  .b-panel { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .b-go { margin-top: 4px; }
+}

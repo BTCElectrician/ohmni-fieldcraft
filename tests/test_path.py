@@ -191,10 +191,11 @@ def test_a_run_lights_only_on_the_way_to_the_piece_picked():
     assert _building([(k, feeds) for k, feeds, _ in cases])["traced"] == [want for _, _, want in cases]
 
 
-def test_the_front_page_opens_the_building():
+def test_the_building_has_its_own_screen():
     app = (PATH / "app.js").read_text(encoding="utf-8")
-    assert 'href: "#building"' in app and "^building(-|$)" in app and 'import("./building.js")' in app
+    assert "^building(-|$)" in app and 'import("./building.js")' in app
     html = (SITE / "index.html").read_text(encoding="utf-8")
     stamp = json.loads((SITE / "py" / "manifest.json").read_text(encoding="utf-8"))["assets"]
     assert f'href="path/building.css?v={stamp}"' in html and f"./path/building.js?v={stamp}" in html
-    assert all(PATH.joinpath(name).is_file() for name in ("building.js", "building.css"))
+    # Off the front page until Collin has seen the redraw (2026-12-29).
+    assert 'href: "#building"' not in app

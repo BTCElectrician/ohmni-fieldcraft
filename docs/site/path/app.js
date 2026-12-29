@@ -5,7 +5,7 @@
 // The jobs and lessons load when someone opens one. Their figures carry this page's own stamp, so a new deploy
 // never mixes with an old one.
 
-import { PLACES, findCards, buildRiser, warmCalculator } from "../home.js";
+import { PLACES, findCards, warmCalculator } from "../home.js";
 import { el } from "./el.js";
 import { room } from "./scene.js";
 import { JOBS, saved, forget, begun, nextScreen } from "./jobs.js";
@@ -16,13 +16,6 @@ const main = document.getElementById("p-main");
 const cardUrl = (number) => `card.html?card=${encodeURIComponent(number)}`;
 const slug = (number) => number.toLowerCase().replace(/ /g, "-");
 const { search } = new URL(import.meta.url);
-
-// What the letters on the building drawing stand for.
-const LETTERS = [["XU", "the utility's transformer"], ["MSB", "main switchboard, where the building's power comes in"],
-  ["T1, T-EV", "transformers, 480 volts down to 208/120"], ["DP-1", "distribution panel, which feeds other panels and big loads"],
-  ["LA", "a lighting panel"], ["CP", "the panel the battery keeps on"], ["DB-1, EVP", "the boards that feed the chargers"],
-  ["MCC-1", "motor control center, starters in one lineup"], ["P-1", "a pump"], ["AHU-1", "air handler"], ["RTU-1", "rooftop unit"],
-  ["EF-1", "exhaust fan"], ["INV-1, INV-2", "inverters, which turn DC into AC"]];
 
 const got = {};
 const load = (name) => (got[name] ??= fetch(new URL(name + search, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`Could not load ${name} (${r.status}).`); return r.json(); }).catch((error) => { delete got[name]; throw error; }));
@@ -46,15 +39,6 @@ function home(cards, where) {
     count.textContent = !typed ? "" : hit.length ? `${hit.length} of ${cards.length}` : "Nothing by that name. Try a plain word, such as wire, motor or solar.";
   });
 
-  const drawing = el("details", { class: "p-building" }, el("summary", {}, "See all eighteen on one building"));
-  drawing.addEventListener("toggle", () => {
-    if (!drawing.open || drawing.children.length > 1) return;
-    const figure = el("figure", { class: "hm-figure", id: "hm-riser" }, el("div", { class: "hm-stage" }), el("div", { class: "hm-readout", "aria-live": "polite", hidden: true }));
-    drawing.append(figure, el("p", { id: "hm-practice", text: "Each tag opens a card. The figures belong to that card's own practice job, not to this building." }),
-      el("dl", { class: "p-letters" }, LETTERS.map(([k, v]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })))));
-    buildRiser(figure, cards);
-  });
-
   const words = state.finished ? [el("h2", { id: "p-first-t", text: "Your fan runs." }),
     el("p", { text: after ? `Next, ${after.name[0].toLowerCase()}${after.name.slice(1)}.` : "You've been through all six jobs." }), row(fan),
     el("div", { class: "p-actions" }, after ? el("a", { class: "p-go", href: `#${after.id}-${nextScreen(after)}`, text: begun(after) ? "Keep going" : after.start }) : null,
@@ -75,8 +59,7 @@ function home(cards, where) {
       el("h2", { id: "p-jobs-t", text: "The whole book, as six jobs" }),
       el("p", { text: "Start at the top if you're learning. Tap any question to open its calculator." }),
       el("ol", {}, JOBS.map((job) => el("li", {}, el("div", { class: "p-job" }, el("h3", { text: job.name }), el("a", { href: `#${job.id}-${nextScreen(job)}`, "aria-label": `${walkWords(job)}: ${job.name}`, text: walkWords(job) })),
-        el("ul", {}, job.cards.map((n) => question(n))))))),
-    drawing);
+        el("ul", {}, job.cards.map((n) => question(n))))))));
   document.title = TITLE;
   if (where === "find") { input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true }); }
   if (where === "cards") document.getElementById("p-jobs-t").scrollIntoView();

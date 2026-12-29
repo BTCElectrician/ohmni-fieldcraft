@@ -889,7 +889,7 @@ def test_the_walk_throughs_marked_words_all_have_a_meaning():
 
 
 def test_each_thumbnail_shows_the_figure_the_front_page_names():
-    """One card, one figure: the small picture's is the one the building drawing gives for it (home.js PLACES)."""
+    """One card, one figure: the small picture's is the one the front page gives for it (home.js PLACES)."""
     if not _SCENES:
         pytest.skip("No live pictures yet.")
     files = [str(f.relative_to(ROOT)) for f in _SCENES]
@@ -1781,10 +1781,9 @@ const home = await import(require("node:url").pathToFileURL(process.argv[1]).hre
 const cards = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8"));
 const queries = JSON.parse(process.argv[3]);
 const found = Object.fromEntries(queries.map((q) => [q, home.findCards(cards, q)]));
-const traced = JSON.parse(process.argv[4] || "[]").map(([k, feeds]) => home.onPath(k, feeds));
 // warmCalculator against a stub document, for each connection given: what it fetches, and that it does so once.
-const manifest = JSON.parse(process.argv[5] || "null");
-const warmed = JSON.parse(process.argv[6] || "[]").map((net) => {
+const manifest = JSON.parse(process.argv[4] || "null");
+const warmed = JSON.parse(process.argv[5] || "[]").map((net) => {
   const links = [];
   const doc = { head: { append: (l) => links.push(l) }, createElement: () => ({ dataset: {} }),
     querySelector: (q) => (q === "link[data-warm]" && links.length ? links[0] : null) };
@@ -1792,16 +1791,16 @@ const warmed = JSON.parse(process.argv[6] || "[]").map((net) => {
   const again = home.warmCalculator(manifest, doc, net);
   return { urls, again: again.length, rel: links.map((l) => l.rel), cors: links.map((l) => l.crossOrigin || "") };
 });
-process.stdout.write(JSON.stringify({ groups: home.GROUPS, places: home.PLACES, found, traced, warmed }));
+process.stdout.write(JSON.stringify({ groups: home.GROUPS, places: home.PLACES, found, warmed }));
 """.replace('require("node:url")', '(await import("node:url"))').replace('require("node:fs")', '(await import("node:fs"))')
 
 
-def _home_js(queries=(), traces=(), manifest=None, nets=()):
+def _home_js(queries=(), manifest=None, nets=()):
     node = shutil.which("node")
     if not node:
         pytest.skip("Node.js is not installed here; the home page's card data is checked where it is.")
     done = subprocess.run([node, "--input-type=module", "-e", _HOME_JS, str(SITE / "home.js"), str(SITE / "cards.json"),
-                           json.dumps(list(queries)), json.dumps(list(traces)), json.dumps(manifest), json.dumps(list(nets))],
+                           json.dumps(list(queries)), json.dumps(manifest), json.dumps(list(nets))],
                           capture_output=True, text=True, encoding="utf-8", check=True, timeout=120)
     return json.loads(done.stdout)
 
@@ -1809,7 +1808,7 @@ def _home_js(queries=(), traces=(), manifest=None, nets=()):
 def test_home_page_links_the_current_script_and_style():
     stamp = _manifest()["assets"]
     html = (SITE / "index.html").read_text(encoding="utf-8")
-    assert all(f"{name}?v={stamp}" in html for name in ("site.css", "home.css", "home.js", "path/path.css", "path/app.js"))
+    assert all(f"{name}?v={stamp}" in html for name in ("site.css", "home.js", "path/path.css", "path/app.js"))
 
 
 def test_home_page_places_every_card_once_with_figures_from_its_own_picture():
@@ -1817,7 +1816,7 @@ def test_home_page_places_every_card_once_with_figures_from_its_own_picture():
     numbers = [card["number"] for card in _cards()]
     grouped = [number for group in data["groups"] for number in group["cards"]]
     assert sorted(grouped) == sorted(numbers), "each card belongs to exactly one group on the home page"
-    assert sorted(data["places"]) == sorted(numbers), "each card has its place on the home drawing"
+    assert sorted(data["places"]) == sorted(numbers), "each card has its question on the front page"
     for card in _cards():
         place = data["places"][card["number"]]
         source = " ".join([*card["check"], card["alt"], card["blurb"]])
@@ -1835,17 +1834,6 @@ def test_home_page_filter_finds_cards_by_plain_words():
     assert found["bend"] == ["06"]
     assert set(found["battery"]) == {"Battery 1", "Battery 2"}
     assert len(found[""]) == len(_cards()) and found["zzz"] == []
-
-
-def test_home_page_lights_the_feed_from_the_utility_to_the_selected_place():
-    la = ["svc/t1/dp/la"]
-    cases = [
-        ("svc", la, True), ("svc/t1", la, True), ("svc/t1/dp", la, True), ("svc/t1/dp/la", la, True),  # upstream
-        ("svc/mcc", la, False), ("svc/t1/dp/rtu", la, False), ("svc/t1/dp/la2", la, False),  # elsewhere
-        ("svc/db/tev/ev1", ["svc/db/*"], True), ("svc/db/tev/ev1", ["svc/db"], False),  # /* lights what it serves
-        ("svc/t1/dp/ess", ["svc/t1/dp/pv", "svc/t1/dp/ess"], True),
-    ]
-    assert _home_js(traces=[(k, feeds) for k, feeds, _ in cases])["traced"] == [want for _, _, want in cases]
 
 
 _STAGE_JS = r"""

@@ -34,7 +34,7 @@ MANIFEST = SITE / "py" / "manifest.json"
 CARDS = SITE / "cards.json"
 CHOICES = SITE / "choices.json"
 FIRST = SITE / "py" / "first"
-ASSETS = ("site.css", "site.js", "worker.mjs", "home.css", "home.js")
+ASSETS = ("site.css", "site.js", "worker.mjs", "home.js")
 # Folders whose files join the asset stamp: the live picture's modules and the self-hosted fonts.
 ASSET_GLOBS = ("kit/*.js", "kit/*.css", "scenes/*.js", "guides/*.js", "path/*.js", "path/*.css", "path/*.json", "fonts/*.woff2")
 MODULE_GLOBS = ("kit/*.js", "scenes/*.js", "guides/*.js", "path/*.js", "home.js")
@@ -51,7 +51,7 @@ OFFLINE_TYPES = {".html", ".css", ".js", ".mjs", ".json", ".py", ".zip", ".woff2
 TEXT_TYPES = {".html", ".css", ".js", ".mjs", ".json", ".py", ".svg", ".webmanifest"}
 PYODIDE_BASE = re.compile(r"https://cdn\.jsdelivr\.net/pyodide/v[0-9][^/\"']*/full/")
 # Files the pages ask for with ?v=<stamp>, and which stamp.
-STAMPED = {"site.css": "assets", "site.js": "assets", "worker.mjs": "assets", "home.css": "assets", "home.js": "assets",
+STAMPED = {"site.css": "assets", "site.js": "assets", "worker.mjs": "assets", "home.js": "assets",
            "py/fieldcraft.zip": "bundle", "py/bridge.py": "bundle"}
 REBUILD = "uv run python ops/build_site.py"
 # Python files and the data files read at run time. Skill pages, contracts and notes stay out.

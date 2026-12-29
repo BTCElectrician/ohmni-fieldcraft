@@ -166,7 +166,7 @@ def test_the_building_puts_every_card_on_one_piece_and_every_piece_in_a_room():
     placed = [n for piece in got["pieces"].values() for n in piece.get("cards", [])]
     assert sorted(placed) == sorted(card["number"] for card in _cards())
     assert all(piece["room"] in got["rooms"] and piece["name"] and piece["say"] for piece in got["pieces"].values())
-    # A room that is hot and a pipe that is full: the fan's run through the mechanical room, not the roof.
+    # A room that is hot: the mechanical room, never the roof.
     assert next(piece["room"] for piece in got["pieces"].values() if "08" in piece.get("cards", [])) == "mech"
 
 
@@ -191,11 +191,19 @@ def test_a_run_lights_only_on_the_way_to_the_piece_picked():
     assert _building([(k, feeds) for k, feeds, _ in cases])["traced"] == [want for _, _, want in cases]
 
 
-def test_the_building_has_its_own_screen():
+def test_the_front_page_opens_the_building():
     app = (PATH / "app.js").read_text(encoding="utf-8")
-    assert "^building(-|$)" in app and 'import("./building.js")' in app
+    assert 'href: "#building"' in app and "^building(-|$)" in app and 'import("./building.js")' in app
     html = (SITE / "index.html").read_text(encoding="utf-8")
     stamp = json.loads((SITE / "py" / "manifest.json").read_text(encoding="utf-8"))["assets"]
-    assert f'href="path/building.css?v={stamp}"' in html and f"./path/building.js?v={stamp}" in html
-    # Off the front page until Collin has seen the redraw (2026-12-29).
-    assert 'href: "#building"' not in app
+    assert f'href="path/building.css?v={stamp}"' in html
+    assert all(f"./path/{name}?v={stamp}" in html for name in ("building.js", "cutaway.js"))
+
+
+def test_every_piece_is_drawn_on_a_run_the_drawing_has():
+    cutaway = (PATH / "cutaway.js").read_text(encoding="utf-8")
+    spots = cutaway[cutaway.index("const SPOTS"):]
+    runs = set(re.findall(r's\.k = "([^"]*)"', cutaway)) | {"svc/mcc/p1", "svc/mcc/ahu"}
+    pieces = _building()["pieces"]
+    assert set(re.findall(r"^  (\w+): \[\[", spots, re.MULTILINE)) == set(pieces)
+    assert {piece["k"] for piece in pieces.values()} <= runs

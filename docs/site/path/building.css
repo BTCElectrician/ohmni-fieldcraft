@@ -1,72 +1,118 @@
-/* The building, cut open. One color each: blue is the power you're following, and the wires show the voltage. */
+/* The building at dusk. Gold is the power, and the wires show the voltage. */
 .b h1 { font-size: clamp(28px, 3.4vw, 40px); }
 .b-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 28px; padding: 0 0 12px; }
 .p .b-head p { margin: 0; font-size: clamp(17px, 1.7vw, 19px); }
 .b figure { margin: 0; }
-.b-pic { display: block; width: 100%; aspect-ratio: 1684 / 776; max-height: calc(100vh - 340px); min-height: 300px; border: 2px solid var(--ink); border-radius: 6px; background: #d5e7f7; touch-action: manipulation; }
-.b-pic text { font-family: var(--title); fill: var(--ink); }
-.b-name text { font-size: 25px; font-weight: 600; letter-spacing: -0.01em; }
-.b-sign text { font-weight: 600; }
-.b-volts { font-size: 21px; font-weight: 600; }
-.b-part { font-size: 20px; font-weight: 600; }
-.b-plate { font-weight: 700; }
-.b-tag { fill: none; }
-.b-run path { fill: none; stroke-linejoin: round; }
-.b-run .edge { stroke: var(--ink); }
-.b-run .body { stroke: #b4bfcc; }
-.b-run .shine { stroke: #e4eaf1; }
-.b-run .lit { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
-.b-run.on .lit { stroke-dashoffset: 0; opacity: 1; }
-.b-arrows { opacity: 0; }
-.b-arrows path { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
-.b-run.on .b-arrows { opacity: 1; }
+.b-pic { display: block; width: 100%; aspect-ratio: 2; max-height: calc(100vh - 262px); min-height: 280px; border-radius: 6px; background: #05132b; touch-action: manipulation; }
+.b-pic text { font-family: var(--text); fill: #cddcf0; }
+
+/* The building: fine linework, quieter than the one-line */
+.b-pic .night { fill: #05132b; } .b-pic .sky { fill: url(#b-sky); } .b-pic .earth { fill: #061229; } .b-pic .soil { fill: url(#b-soil); }
+.b-pic .skyline { fill: #091d3d; opacity: 0.85; }
+.b-pic .inside { fill: #082042; opacity: 0.5; }
+.b-pic .hot { fill: #ff8a3d; opacity: 0.07; }
+.b-pic .bubble { fill: #061630; stroke: #3f6798; stroke-width: 1.2; }
+.b-pic .bubble-t { font: 500 14px var(--title); fill: #7895c0; }
+.b-pic .gridline { fill: none; stroke: #2b4d7b; stroke-width: 1; stroke-dasharray: 18 4 3 4; }
+.b-pic .wall { fill: #0f2c55; stroke: #5c86bb; stroke-width: 1.2; }
+.b-pic .slab { fill: #0e2b52; stroke: #4c76ab; stroke-width: 1.1; }
+.b-pic .footing { fill: #08203f; stroke: #3d6496; }
+.b-pic .column { fill: #0c2648; stroke: #3d6496; }
+.b-pic .joist { fill: none; stroke: #2f5688; stroke-width: 0.9; }
+.b-pic .thin { fill: none; stroke: #355d90; }
+.b-pic .ceiling { fill: none; stroke: #355d90; stroke-dasharray: 6 3; }
+.b-pic .datum { fill: none; stroke: #4c76ab; stroke-width: 1.1; }
+.b-pic .rod { fill: none; stroke: #45699c; stroke-width: 1.1; }
+.b-pic .strut { fill: #193b68; stroke: #6f93c4; }
+.b-pic .gear { fill: none; stroke: #3b659b; stroke-width: 1.1; }
+.b-pic .curb { fill: none; stroke: #5c86bb; stroke-width: 1.3; }
+.b-pic .fixture { fill: #0c2648; stroke: #5c86bb; }
+.b-pic .frame { fill: #071a38; stroke: #4c76ab; }
+.b-pic .mullion { fill: none; stroke: #4c76ab; stroke-width: 0.8; }
+.b-pic .veh { fill: #0b2547; stroke: #9db8dc; stroke-width: 1.2; stroke-linejoin: round; }
+.b-pic .veh-glass { fill: #12305a; stroke: #9db8dc; stroke-width: 0.9; }
+.b-pic .veh-bat { fill: #071a38; stroke: #9db8dc; stroke-width: 0.9; }
+.b-pic .cord { fill: none; stroke: #9db8dc; stroke-width: 1.4; }
+
+/* Where power arrives */
+.b-pic .room-glow { fill: #ffc24d; opacity: 0.075; }
+.b-pic .cone { fill: url(#b-cone); }
+.b-pic .lens { fill: #ffe2a3; }
+.b-pic .pane { fill: #ffcf73; opacity: 0.78; }
+.b-pic .fan-ring { fill: #0b2547; stroke: #9db8dc; stroke-width: 1.2; }
+.b-pic .blade { fill: none; stroke: #ffd27a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The one-line: each run in its system's common colors on a pale casing */
+.b-pic .wire { fill: none; stroke: #6f93c4; stroke-width: 1.6; opacity: 0.35; }
+.b-pic .lead-dash { fill: none; stroke: #8fb0dc; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.b-pic .run path { fill: none; stroke-linejoin: round; }
+.b-pic .run .case { stroke: #e7eef8; stroke-width: 10.5; }
+.b-pic .run .strand { stroke-width: 2.3; }
+.b-pic .run .flow { stroke: var(--amber); stroke-width: 19; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.b-pic .run.on .flow { stroke-dashoffset: 0; opacity: 0.5; }
+.b-pic .sys-dc .case { stroke-width: 7; } .b-pic .sys-dc .flow { stroke-width: 15; }
+.b-pic .sys-mv .case { stroke: #c9d6e8; stroke-width: 4; } .b-pic .sys-mv .flow { stroke-width: 11; }
+.b-pic .sym { fill: none; stroke: #d5e2f3; stroke-width: 1.8; stroke-linejoin: round; }
+.b-pic .sym.thin { stroke-width: 1.3; }
+.b-pic .sym.mark { stroke-width: 1.25; stroke-linecap: round; }
+.b-pic .sym.fill { fill: #0b2547; }
+.b-pic .cut { fill: #0a2244; }
+.b-pic .dot { fill: #d5e2f3; }
+.b-pic .bus { fill: var(--amber); stroke: #fff1cc; stroke-width: 0.8; }
+.b-pic .in { font: 600 12px var(--text); fill: #e3ecf8; text-anchor: middle; }
+.b-pic .in.small { font-size: 8.5px; }
+
+/* Names. A halo in the night color keeps them readable over a lit room. */
+.b-pic .b-name, .b-pic .room, .b-pic .level { paint-order: stroke; stroke: #071a38; stroke-width: 4px; stroke-linejoin: round; }
+.b-pic .b-name { font: 600 18.5px var(--title); fill: #fff; }
+.b-pic .b-name .sub { font: 500 14.5px var(--text); fill: #c3d3ea; }
+.b-pic .room { font: 500 15px var(--text); fill: #9db8de; }
+.b-pic .level { font: 400 12.5px var(--text); fill: #7f9cc7; }
+.b-pic .room.at { fill: #ffd98f; }
 .b-piece { cursor: pointer; outline: none; }
 .b-hit { fill: transparent; stroke: none; }
-.b-piece:focus-visible .b-hit { stroke: var(--blue); stroke-width: 4; }
-.is-traced .b-run:not(.on), .is-traced .b-piece:not(.on) { opacity: 0.42; }
-.b-piece.at .b-name .b-tag { fill: var(--blue); }
-.b-sign.at .b-tag { fill: var(--ink); }
-.b-piece.at .b-name text, .b-sign.at text { fill: #fff; }
-.b-lamp { fill: #fff; stroke: var(--ink); stroke-width: 2; }
-.b-glow { fill: #ffe08a; opacity: 0; pointer-events: none; }
-.b-lens { fill: #dfe6ee; }
-.is-on .on .b-glow { opacity: 0.55; }
-.is-on .on .b-lens { fill: #ffd45e; }
-.b-pic .p-wheel { transform-box: fill-box; transform-origin: 50% 50%; }
-@media (hover: hover) { .b-pic:not(.is-traced) .b-piece:hover .b-name text { fill: var(--blue); } .is-traced .b-piece:hover { opacity: 1; } }
+.b-piece:focus-visible .b-hit { stroke: var(--amber); stroke-width: 2.5; }
+.b-piece.at .b-name { fill: var(--amber); }
+.b-stop { display: none; pointer-events: none; }
+.b-stop circle { fill: var(--amber); }
+.b-pic .b-stop text { font: 700 15px var(--title); fill: #071a38; }
+.is-traced .b-piece.on .b-stop { display: block; }
+
+/* A lit path, and everything off it dimmed */
+.is-traced [data-k]:not(.on, .b-piece) { opacity: 0.3; }
+.is-traced .life:not(.on, .air) { opacity: 0.22; }
+.is-traced .b-piece:not(.on) .b-name { opacity: 0.5; }
+.b-pic .life.air { opacity: 0; }
+.b-pic.is-on .life.air.on { opacity: 1; }
+@media (hover: hover) { .b-piece:hover .b-name { fill: #ffd98f; opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .b-run .lit { transition: stroke-dashoffset 0.7s ease-in-out 0.15s; }
-  .b-run .b-arrows { transition: opacity 0.25s; }
-  .b-run.on .b-arrows { transition-delay: 0.7s; }
-  .b-piece, .b-run { transition: opacity 0.3s; }
+  .b-pic .run, .b-pic .eq, .b-pic .bus, .b-pic .gear, .b-pic .life, .b-pic .b-name { transition: opacity 0.35s; }
+  .b-pic .run .flow { transition: stroke-dashoffset 0.8s ease-in-out 0.2s; }
+  .b-pic.is-on .air.on { animation: b-air 1.4s ease-out infinite; }
+  .b-pic.is-on .on .wheel { animation: b-spin 1.8s linear infinite; }
 }
+@keyframes b-air { from { transform: translateY(5px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-6px); opacity: 0; } }
+@keyframes b-spin { to { transform: rotate(360deg); } }
 
 .b-panel { display: grid; gap: 4px 44px; padding-top: 14px; }
 .p .b-words p { margin-top: 6px; }
-.p .b-words > :first-child, .p .b-words > .b-map + * { margin-top: 0; }
+.p .b-words > :first-child { margin-top: 0; }
 .p .b-words h2 { font-size: clamp(25px, 2.7vw, 32px); }
 .p .b-where { color: var(--ink); }
 .b-link { border: none; background: none; padding: 4px 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
 .p .b-words .b-feeds + .b-feeds { margin-top: 0; }
-.b-go { margin-top: 14px; }
-.b-map, .b-far { display: none; }
-.is-trip .b-words { min-height: 156px; }   /* so Next stays under your thumb from stop to stop */
+.b-go { margin-top: 0; }
 
-/* a small screen looks at the building itself, then one room at a time */
-.is-far .b-name, .is-far .b-volts, .is-far .b-part, .is-far .b-plate, .is-far .b-sign { display: none; }
-.is-far .b-far { display: block; pointer-events: none; }
-.b-far text { font-size: 41px; font-weight: 600; }
-.b-far .b-tag { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+/* on a phone: the building with its room names, then one piece at a time */
+.b-far { display: none; pointer-events: none; }
+.b-pic .b-far text { font: 600 38px var(--title); fill: #fff; }
+.b-far rect { fill: #071a38; fill-opacity: 0.88; stroke: #7ea3d6; stroke-width: 2.5; }
+.is-far:not(.is-traced) .b-far { display: block; }
+.is-far .b-name, .is-far .room, .is-far .level, .is-far .bubble-t { display: none; }
+.is-far .b-stop circle { r: 27px; }
+.b-pic.is-far .b-stop text { font-size: 34px; transform: translateY(6.5px); }
 
-@media (max-width: 1040px) { .b-pic { aspect-ratio: 1130 / 776; } }
-@media (max-width: 600px) {
-  .b-pic { aspect-ratio: 1.16; max-height: none; min-height: 0; }
-  .b-map { display: block; float: right; width: 104px; height: 44px; margin: 2px 0 4px 12px; }
-  .b-map rect { fill: #dbe3ec; stroke: #fff; stroke-width: 14; }
-  .b-map rect.at { fill: var(--blue); }
-  .is-trip .b-words { min-height: 262px; }
-}
-@media (min-width: 900px) {
-  .b-panel { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
-  .b-go { margin-top: 4px; }
-}
+@media (max-width: 1000px) { .b-pic { aspect-ratio: 912 / 680; } }
+@media (max-width: 600px) { .b-pic { aspect-ratio: 1.12; max-height: none; min-height: 0; } }
+@media (max-width: 899px) { .b-go { order: -1; margin-bottom: 14px; } }   /* Next stays right under the picture */
+@media (min-width: 900px) { .b-panel { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; } }

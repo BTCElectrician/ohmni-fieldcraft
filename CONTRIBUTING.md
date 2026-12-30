@@ -19,7 +19,7 @@ unknown applicability. A maintainer will review it before it becomes guidance.
   [practice example](examples/calculations/README.md) when it makes a change easier to verify.
 - Build a new calculator in the calc engine (`src/ohmni_calc/`), where it
   registers itself; follow the checklist in `src/ohmni_calc/BUILD_SPEC.md`.
-  Add its task to the [directory](tools/README.md). Keep the math in Python.
+  Add its task to the [directory](calculators/README.md). Keep the math in Python.
 
 For code changes, read [AGENTS.md](AGENTS.md). Before adding anything, name the
 electrician-facing workflow, one natural thing they would say, one result they

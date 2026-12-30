@@ -3,7 +3,7 @@
 Ask in your own words. The links open the instructions your agent uses.
 Keep the folder together so it can follow the references.
 
-[Get started](../START-HERE.md) · [Calculators and checks](../tools/README.md)
+[Get started](../START-HERE.md) · [Calculators and checks](../calculators/README.md)
 
 ## Read the job
 

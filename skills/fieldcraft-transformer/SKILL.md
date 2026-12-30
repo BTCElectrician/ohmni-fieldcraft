@@ -8,19 +8,19 @@ description: Work through and practice transformer sizing, transformer capacity,
 For transformer protection, secondary conductors and the secondary bond, start
 with the calc engine's `transformer` calculator: read
 [its skill](../../src/ohmni_calc/skills/transformer/SKILL.md) and
-[the engine workflow](../../workflows/engine-calculations.md). Its tables are
+[the engine workflow](../../calculators/steps/engine-calculations.md). Its tables are
 NEC 2023 (2017 in a city still on 2017), checked against the printed code; the standard kVA sizes are makers'
 data and are not. The worksheet says which, and you say it too.
 
 To size a transformer from a load with a reserve and the maker's list of sizes,
 or for exact power and current figures that carry into another Fieldcraft
-calculation, read [the canonical workflow](../../workflows/transformer-capacity.md)
+calculation, read [the canonical workflow](../../calculators/steps/transformer-capacity.md)
 and run its Fieldcraft calculators. Keep all calculation logic there; do not
 substitute model arithmetic when the tool is missing. Do not describe its output
 as engineering approval.
 
 For exact Schneider EXN75T3H, also read the
-[transformer module](../../modules/transformers/README.md) and use its checked
+[transformer module](../../calculators/transformer-example/README.md) and use its checked
 reference record. Explain the printed current conflict every time. For another
 model, read the sheet or nameplate the electrician supplies and confirm each
 value with them first; never calculate from a similar model's facts.

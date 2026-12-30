@@ -58,7 +58,7 @@ what to bring, I'd open my bag and show you what I carry.
 
 I want the people who build the job to be able to work through the
 engineering behind it. The [skills](skills/README.md) help your AI [trace a circuit through the prints](#try-it-on-your-prints)
-and run the [calculators](tools/README.md). We [test the math against worked examples](docs/calculator-sources.md#what-was-compared).
+and run the [calculators](calculators/README.md). We [test the math against worked examples](calculators/sources/calculator-sources.md#what-was-compared).
 We're responsible for the inputs we give it. If it's been a while since you checked a service load, ask your AI to walk you through the [service comparison](examples/calculations/northline/Answer.pdf) one line at a time.
 
 If you're **running a job**, try asking, “Which rooms on the second floor
@@ -132,10 +132,10 @@ for later, it asks before writing [my-shop.md](templates/my-shop.md).
 
 ## The calculators
 
-[Browse calculators and checks by task](tools/README.md). Ask about a
+[Browse calculators and checks by task](calculators/README.md). Ask about a
 panel, a pull, a motor, a bend or a load. Tell the agent what you know and
 ask it to show you the numbers it used. Want to learn the math yourself?
-Start with the [spell book's lessons](tools/README.md#the-spell-book), and for EV chargers, solar and batteries, the [new technology chapter](tools/new-technology.md).
+Start with the [spell book's lessons](calculators/README.md#the-spell-book), and for EV chargers, solar and batteries, the [new technology chapter](calculators/new-technology.md).
 The [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/) runs all 18 cards in your browser on a computer, iPad or phone.
 
 - **See a number you can check.** The [40 kW practice job](START-HERE.md#check-the-math)
@@ -214,7 +214,7 @@ or [open the illustrated comparison](docs/assets/h3-sweeps.pdf).
   For jobs outside Chicago and DuPage, show
   Ohmni your permit and the code sources if you have them. It can use the
   supplied local record to select a supported edition and flag open local
-  checks. See [a fictional local-code example](knowledge/calculations/job-code-profile.md#worked-example-from-commerce-city-colorado).
+  checks. See [a fictional local-code example](calculators/sources/job-code-profile.md#worked-example-from-commerce-city-colorado).
 - **Check it like any tool.** Review the cited drawings and assumptions.
   Check code values against the adopted book, equipment data against the
   manufacturer's documents and job assumptions against the actual work. A result isn't an approval or an inspection.

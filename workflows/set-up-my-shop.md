@@ -39,7 +39,7 @@ they gave. Save preferences in [my-shop.md](../templates/my-shop.md) only with a
 about one job, follow [start a job](start-a-job.md) and keep them with it.
 Treat usual wiring and work areas as preferences. For actual wiring, box
 details, permits or code, ask about the current job and follow the applicable
-[calculation workflow](engine-calculations.md).
+[calculation workflow](../calculators/steps/engine-calculations.md).
 
 ## Start with one example
 

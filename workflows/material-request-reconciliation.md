@@ -25,7 +25,7 @@ completed [reconciliation](../examples/warehouse/material-reconciliation.csv).
    stated: **received minus requested**. A negative value is short; a positive
    value is over the stated request. If units differ, ask for conversion or use
    only the compatible conversion described in
-   [unit-conversion.md](../tools/unit-conversion.md).
+   [unit-conversion.md](../calculators/steps/unit-conversion.md).
 4. Review the **Human decision** column with the responsible purchaser/foreman:
    accept, query, hold, return, or request more. Record the decision; Fieldcraft
    never places an order.

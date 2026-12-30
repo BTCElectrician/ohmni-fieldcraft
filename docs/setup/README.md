@@ -39,7 +39,7 @@ authorized local file access.
 | Term | What it is | What it is not |
 | --- | --- | --- |
 | **Skill** | A host entry pointing to [shared instructions](../../skills/README.md) | Discovery alone does not establish that the host can complete a task |
-| **CLI** (`fieldcraft`) | Runs the [calculators and checks](../../tools/README.md) | Plain-file workflows can start without it |
+| **CLI** (`fieldcraft`) | Runs the [calculators and checks](../../calculators/README.md) | Plain-file workflows can start without it |
 | **Connector** | Approved external access (Gmail, Drive, and equivalents) your host manages | Not a Fieldcraft-hosted service; Fieldcraft never stores your credentials |
 | **MCP** | An interface a host uses to expose tools/data | Not automatically a cloud requirement or an extra subscription |
 | **Plugin** | A packaging format for bundling capabilities | Not a second copy of workflow content — see each host's page for its actual packaging rules |

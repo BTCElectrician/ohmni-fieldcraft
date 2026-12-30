@@ -26,7 +26,7 @@ shared folder, a local directory or a set of files supplied in chat.
    when a detail affects the next task. If the next task depends on code, read
    the permit header or application receipt first and confirm anything it
    leaves unclear. With permission, save the issuer, date event and code source in the job
-   record. See [the job code profile](../knowledge/calculations/job-code-profile.md).
+   record. See [the job code profile](../calculators/sources/job-code-profile.md).
    Leave missing details unknown.
 4. Keep existing records intact. With the optional starter, record the
    actual paths in `PROJECT.md`. Skip duplicate files and hidden state.

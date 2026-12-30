@@ -57,7 +57,7 @@ tables.TABLES["ev_load_management"] = {
                          "stand as one value in the load calculation and counting it as continuous load. Without such "
                          "a system no demand factor applies to EV supply equipment. In 2017 and 2020, counting the "
                          "setpoint at 1.25 as continuous load is this pack's reading of 625.42. Public summaries "
-                         "agree on these editions (see docs/reference-checks.md); check your book.",
+                         "agree on these editions (see calculators/sources/reference-checks.md); check your book.",
     "values": {"pointer, NEC 2017": "625.42", "pointer, NEC 2020": "625.42",
                "pointer, NEC 2023": "625.42(A), 750.30, 220.70",
                "setpoint counted as continuous load": "yes"},

@@ -24,7 +24,7 @@ scratch and describe what you rechecked yourself.
    [reading comparison](print-checks.md#check-the-reading) before relying on it.
    For category totals compare the [printed VA columns](print-checks.md#check-a-panel).
 3. Identify the limit and cite its source. For a code claim, check the
-   [job's authority, edition and amendments](engine-calculations.md#choose-the-edition-for-the-job)
+   [job's authority, edition and amendments](../calculators/steps/engine-calculations.md#choose-the-edition-for-the-job)
    and the applicable provision. Keep conflicting sources side by side.
    Leave missing facts and dependent decisions open.
 

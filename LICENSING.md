@@ -15,7 +15,7 @@ commercially, if you keep the license and notice files.
 
 Workflows, templates, worked examples, field guidance, tool guides, skills,
 and documentation are licensed under CC BY 4.0. This covers `workflows/`,
-`templates/`, `examples/`, `knowledge/`, `modules/`, `skills/`, `tools/`,
+`calculators/`, `templates/`, `examples/`, `skills/`,
 `docs/` except the excluded artwork below, and the root Markdown files. You may copy, adapt, and use them
 commercially if you credit Ohmni Fieldcraft and say what you changed. The full
 legal text is in [licenses/CC-BY-4.0.txt](licenses/CC-BY-4.0.txt) and at

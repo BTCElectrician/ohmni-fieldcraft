@@ -135,7 +135,7 @@ def visual_smoke(cli: Path, python: Path, root: Path) -> None:
 r=files('ohmni_fieldcraft.resources')
 assert r.joinpath('references/visual-cables-v1.json').is_file()
 assert r.joinpath('toolkit/skills/fieldcraft-visuals/SKILL.md').is_file()
-assert r.joinpath('toolkit/workflows/visual-toolkit.md').is_file()
+assert r.joinpath('toolkit/calculators/steps/visual-toolkit.md').is_file()
 assert r.joinpath('toolkit/examples/visuals/PRACTICE.md').is_file()
 assert r.joinpath('toolkit/examples/visuals/building-wire.svg').is_file()
 assert r.joinpath('toolkit/examples/visuals/building-wire.md').is_file()
@@ -231,7 +231,7 @@ def engine_smoke(cli: Path, python: Path, root: Path) -> None:
         raise SystemExit("wheel engine Chicago commercial study lost edition or local hold")
     script = r"""from importlib.resources import files
 r=files('ohmni_fieldcraft.resources')
-assert r.joinpath('toolkit/workflows/engine-calculations.md').is_file()
+assert r.joinpath('toolkit/calculators/steps/engine-calculations.md').is_file()
 assert r.joinpath('toolkit/src/ohmni_calc/skills/ohmni-field-engineer/SKILL.md').is_file()
 e=files('ohmni_calc')
 assert e.joinpath('skills/voltage-drop/SKILL.md').is_file() and e.joinpath('SOURCE.md').is_file()
@@ -454,20 +454,20 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
         # Follow the printed locations as a host agent would, from a fresh wheel
         # and a working directory outside the checkout.
         locations = {}
-        for label in ("Agent guide file", "Calculation workflows", "Calculation references", "Calculation examples"):
+        for label in ("Agent guide file", "Workflows", "Calculators", "Calculation examples"):
             matches = [line[len(label) + 2:] for line in guide.splitlines() if line.startswith(label + ": ")]
             if len(matches) != 1:
                 raise SystemExit(f"wheel agent-guide missing unique {label}")
             locations[label] = Path(matches[0])
-        workflow = locations["Calculation workflows"] / "commercial-addition.md"
-        toolkit = workflow.parent.parent
+        toolkit = locations["Workflows"].parent
+        workflow = locations["Calculators"] / "steps/commercial-addition.md"
         practice = toolkit / "examples/print-review"
         for source in (ROOT / "skills").glob("fieldcraft-*/SKILL.md"):
             installed = toolkit / source.relative_to(ROOT)
             if not installed.is_file() or installed.read_bytes() != source.read_bytes():
                 raise SystemExit(f"wheel missing or stale skill: {source.parent.name}")
         for asset in ("AGENTS.md", "CLAUDE.md", "docs/setup/codex.md", "docs/setup/claude-code.md",
-                      "skills/README.md", "tools/README.md", "tools/concrete-volume.md", "START-HERE.md",
+                      "skills/README.md", "calculators/README.md", "calculators/steps/concrete-volume.md", "START-HERE.md",
                       "workflows/before-commitment.md", "workflows/drawing-revisions.md",
                       "workflows/review-print-set.md", "workflows/print-checks.md", "workflows/job-questions.md",
                       "workflows/receive-prints.md", "examples/print-review/public-bids.md",
@@ -509,13 +509,13 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
         row = conflict["checks"][0]
         if row["status"] != "conflict" or row["result"] is not None or conflict["release_authorized"]:
             raise SystemExit("wheel calculated using superseded footage despite a conflicting second reading")
-        service_skill = locations["Calculation workflows"].parent / "skills/fieldcraft-commercial-service/SKILL.md"
+        service_skill = toolkit / "skills/fieldcraft-commercial-service/SKILL.md"
         if not service_skill.is_file():
             raise SystemExit("wheel commercial-service skill missing")
         skill_text = service_skill.read_text(encoding="utf-8")
         skill_links = re.findall(r"\]\(([^)]+)\)", skill_text)
-        required_links = {"../../workflows/commercial-addition.md", "../../workflows/commercial-unbalanced.md",
-                          "../../workflows/commercial-service.md", "../../workflows/service-protection.md",
+        required_links = {"../../calculators/steps/commercial-addition.md", "../../calculators/steps/commercial-unbalanced.md",
+                          "../../calculators/steps/commercial-service.md", "../../calculators/steps/service-protection.md",
                           "practice/exercise.md", "practice/worked-answer.md"}
         if ("fieldcraft-commercial-service" not in skill_text or not required_links.issubset(skill_links)
                 or any(not (service_skill.parent / link).is_file() for link in skill_links)):
@@ -530,10 +530,12 @@ for name in ('transformer-capacity', 'motor-start', 'load-schedule'):
             raise SystemExit("wheel practice calculation mismatch")
         if (locations["Agent guide file"].read_text(encoding="utf-8").strip() != agent_guide
                 or not workflow.is_file() or "commercial-addition" not in workflow.read_text(encoding="utf-8")
-                or not locations["Calculation references"].is_dir() or not locations["Calculation examples"].is_dir()
-                or not (locations["Calculation workflows"] / "organize-files.md").is_file()
-                or {p.name for p in locations["Calculation workflows"].glob("*.md")}
+                or not locations["Calculation examples"].is_dir()
+                or not (locations["Workflows"] / "organize-files.md").is_file()
+                or {p.name for p in locations["Workflows"].glob("*.md")}
                 != {p.name for p in (ROOT / "workflows").glob("*.md")}
+                or {p.relative_to(locations["Calculators"]) for p in locations["Calculators"].rglob("*.md")}
+                != {p.relative_to(ROOT / "calculators") for p in (ROOT / "calculators").rglob("*.md")}
                 or "Fieldcraft workflows are included here." not in guide
                 or ROOT in workflow.resolve().parents):
             raise SystemExit("wheel agent-guide locations or checkout boundary are wrong")

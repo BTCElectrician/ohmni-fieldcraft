@@ -86,7 +86,7 @@ in the schedule. It adds no load to the study. A spare or space without a
 printed phase load still goes in `confirmed_no_load_circuits` after you
 confirm the omission on the sheet.
 Otherwise write the panel's rows by hand from the sheet, as the
-[engine workflow](engine-calculations.md) says. Many panels on a real set
+[engine workflow](../calculators/steps/engine-calculations.md) says. Many panels on a real set
 print no per-phase load at all; those always need the sheet.
 
 Read `to_confirm` back: rows Oracle flagged, and rows that read zero. Then

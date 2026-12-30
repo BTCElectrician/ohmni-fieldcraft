@@ -83,6 +83,19 @@ def test_an_orphan_workflow_fails_the_route_check(tmp_path: Path) -> None:
     validate_workflow_routes(tmp_path)
 
 
+def test_an_orphan_calculator_page_fails_the_route_check(tmp_path: Path) -> None:
+    steps = tmp_path / "calculators" / "steps"
+    steps.mkdir(parents=True)
+    for name in ("guided", "listed", "orphan"):
+        (steps / f"{name}.md").write_text(f"# {name}\n", encoding="utf-8")
+    (tmp_path / "calculators" / "README.md").write_text("- [listed](steps/listed.md)\n", encoding="utf-8")
+    (tmp_path / "AGENT_GUIDE.md").write_text("[guided](calculators/steps/guided.md)\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="calculators/steps/orphan.md"):
+        validate_workflow_routes(tmp_path)
+    (steps / "orphan.md").unlink()
+    validate_workflow_routes(tmp_path)
+
+
 def test_whitespace_check_is_skipped_outside_git(tmp_path: Path) -> None:
     """A downloaded ZIP has no .git; ops/check.py must not crash on its last step there."""
     assert in_git_checkout(tmp_path) is False

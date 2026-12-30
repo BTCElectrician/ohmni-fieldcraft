@@ -333,7 +333,7 @@ Report the signed gap for each column and any repeated amount separately.
 Matching amounts can have different causes. Trace the feeder before tying
 them together. A rounding difference, omitted classification and missing
 equipment have different consequences. No adjustment to a bid or design
-follows from this check. For new demand arithmetic use [load schedule](load-schedule.md).
+follows from this check. For new demand arithmetic use [load schedule](../calculators/steps/load-schedule.md).
 
 These tools run through `fieldcraft calculate` or the grouped review above.
 The host must supply the observations. They cannot open a job folder,

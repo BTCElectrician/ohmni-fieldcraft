@@ -20,7 +20,7 @@ def test_skill_directory_covers_the_shared_instructions_once():
 
 
 def test_tool_directory_and_checkout_recipes_match_the_registry():
-    folder = ROOT / "tools"
+    folder = ROOT / "calculators"
     index = (folder / "README.md").read_text(encoding="utf-8")
     rows = re.findall(r"^- \[.+?\]\(([^)]+)\) · `([^`]+)`$", index, re.MULTILINE)
     assert sorted(name for _, name in rows) == sorted(TOOLS)

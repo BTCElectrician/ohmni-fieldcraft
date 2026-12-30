@@ -15,7 +15,7 @@ quantity. Leave absent stages unknown. A release alone proves no delivery.
 Check revised orders, split shipments and repeated tickets before adding
 counts. Distinguish parts included in an assembly from separate purchases.
 A backorder can explain the balance on a partial shipment. Keep it open
-until receipt is documented. Check package sizes and [compatible units](../../tools/unit-conversion.md)
+until receipt is documented. Check package sizes and [compatible units](../../calculators/steps/unit-conversion.md)
 before comparing. Never assume a carton count in eaches.
 
 For the [request and receipt comparison](../../workflows/material-request-reconciliation.md),

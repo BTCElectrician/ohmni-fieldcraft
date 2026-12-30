@@ -104,7 +104,7 @@ def commercial_addition(request: CommercialAdditionInput) -> CommercialAdditionO
     rows += ['', '## Supplied source notes', ''] + [f'- {source_reference(source)}' for source in sources]
     rows += ['', '## Complete supplied inputs and sources', '', '```json', json.dumps(snapshot, indent=2, ensure_ascii=False), '```', '', '## Method and limits', '',
              '- Motor-group arithmetic: sum of all motor FLC plus one 25% allowance on the largest, recalculated before and after; delta is the difference. No blanket 125% addition factor.',
-             '- Basis: Schneider Electric 0100DB2301, Load Planning, motor feeder discussion of 430.24; see knowledge/calculations/commercial-addition.md. Original 2023 provisions 220.50, 430.24–26 and 430.122 were visually inspected; no code text or tables are distributed.',
+             '- Basis: Schneider Electric 0100DB2301, Load Planning, motor feeder discussion of 430.24; see calculators/learn/commercial-addition.md. Original 2023 provisions 220.50, 430.24–26 and 430.122 were visually inspected; no code text or tables are distributed.',
              f'- Method: {record.method_id}; input SHA-256: {digest}.', f'- {record.precision}']
     rows += [f'- {text}' for text in limitations]
     return CommercialAdditionOutput(values=values, record=record, markdown='\n'.join(rows) + '\n')

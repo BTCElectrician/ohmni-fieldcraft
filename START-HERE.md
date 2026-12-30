@@ -5,7 +5,7 @@
 **Have the folder open already?** [Start with your drawings](#walk-me-through-the-service),
 [sort a batch from the PM](#sort-the-new-files) or
 [check a purchase against a submittal](#did-the-submittal-change-our-order).
-You can also [find a field skill](skills/README.md), [pick a calculator](tools/README.md)
+You can also [find a field skill](skills/README.md), [pick a calculator](calculators/README.md)
 or [try one practice PDF](#try-one-practice-pdf).
 
 **Try two separate checks.** [Read a practice print](#set-up-once-on-your-computer)
@@ -389,7 +389,7 @@ A capacity result alone does not approve an installation.
 
 You can also say: “Look up Schneider EXN75T3H, show me the manufacturer's
 page, and explain the current on each side.” Your agent can walk through the
-[transformer example](modules/transformers/README.md), including why a printed
+[transformer example](calculators/transformer-example/README.md), including why a printed
 primary amperage does not match the 480 V calculation. Correct any number it
 reads wrong, just as you would with a coworker.
 

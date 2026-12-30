@@ -28,7 +28,7 @@ answer with where it came from: the drawings, the data sheet, the
 manufacturer's manual, the inspector, the fire marshal, the utility. A
 blank stays blank; never fill a fire code limit from memory. When an answer
 depends on the edition, ask which edition the job is under first (see
-[choose the edition for the job](engine-calculations.md#choose-the-edition-for-the-job)).
+[choose the edition for the job](../calculators/steps/engine-calculations.md#choose-the-edition-for-the-job)).
 For the electrical numbers, run `ess-interconnection` for the panel and
 `ess-backup` for the runtime; do not do that arithmetic here. For local
 rules, use [check your local rules for new technology](check-local-rules-new-tech.md).

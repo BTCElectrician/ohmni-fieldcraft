@@ -12,13 +12,14 @@ from ohmni_calc.calc_fault_current import _mf, _test_xr
 from ohmni_calc.worksheet_sources import _VERIFICATION_BY_TABLE
 from ohmni_fieldcraft.services.tools import TOOLS, run
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = ROOT / "calculators" / "sources"
 
 
 def test_every_public_tool_has_a_source_or_method_entry():
     names = set()
     # Every tool sources page; local-sources.md is the town adoption record, not a tool page.
-    for path in sorted(DOCS.glob("*-sources.md")):
+    for path in sorted(SOURCES.glob("*-sources.md")):
         if path.name == "local-sources.md":
             continue
         text = path.read_text(encoding="utf-8")
@@ -42,7 +43,7 @@ def test_reference_groups_are_complete_and_separate():
 
 
 def test_compared_catalog_values_still_match_the_reviewed_data():
-    # See docs/calculator-sources.md and linked source notes. These fingerprints
+    # See calculators/sources/calculator-sources.md and linked source notes. These fingerprints
     # prevent silent drift. They confer no NEC or equipment approval.
     reviewed = {
         "conduit_od_in": "4046d72f9fa8", "conduit_weight_lb_per_100ft": "3a96d75e9df9",
@@ -166,9 +167,9 @@ def test_unknown_or_delta_bank_cannot_clear_480_v_fault_check(tool):
 
 
 def test_new_source_checks_cover_every_reference_once():
-    text = (DOCS / "reference-checks.md").read_text(encoding="utf-8")
+    text = (SOURCES / "reference-checks.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| `([^`]+)` \|", text, re.M)
-    references = DOCS.parent / "src" / "ohmni_fieldcraft" / "resources" / "references"
+    references = ROOT / "src" / "ohmni_fieldcraft" / "resources" / "references"
     names = {path.name for path in references.glob("*.json")}
     # The immutable v1 records remain in the distribution for pre-review results.
     archived = {"commercial-service-2023-v1.json", "service-protection-2023-v1.json"}

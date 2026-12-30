@@ -21,7 +21,7 @@ not yet checked against the printed book. Check your book.
 
 1. Ask which code the job is under: the edition and any city or state
    amendments. If they do not know, follow
-   [choose the edition for the job](engine-calculations.md#choose-the-edition-for-the-job),
+   [choose the edition for the job](../calculators/steps/engine-calculations.md#choose-the-edition-for-the-job),
    and for the local rules and the utility, the
    [new technology local rules workflow](check-local-rules-new-tech.md).
    Never assume an edition. If it is NEC 2026, say this checklist does not

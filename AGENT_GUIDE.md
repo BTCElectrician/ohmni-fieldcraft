@@ -107,7 +107,7 @@ Select the task's instructions yourself:
 | "Compare the delivery with what we ordered." | [Trace the order lines](skills/fieldcraft-material-review/SKILL.md) and [compare requests and receipts](workflows/material-request-reconciliation.md). |
 | "Can you match every drop on the print to a rack port?" | [Compare both lists](skills/fieldcraft-record-reconciliation/SKILL.md). |
 | "What’s missing for turnover in this building?" | [Check closeout evidence](skills/fieldcraft-turnover/SKILL.md). |
-| "Let's do today's report." | [daily report](workflows/daily-report.md) |
+| "Let's do today's report." | [daily report](workflows/daily-report.md), kept to [what a good record says](workflows/field-recordkeeping.md) |
 | "Keep a punch list while I walk." | [punch list](workflows/walk-and-punch.md) |
 | "What does the spec say about…?" / "Where is panel 2HA shown?" | [find it fast](workflows/find-it-fast.md) |
 | "Does this answer hold up?" / "Check their math against the prints." | [Second opinion](skills/fieldcraft-second-opinion/SKILL.md) with an [independent reading](workflows/second-opinion.md) of the original evidence first when possible. |
@@ -116,48 +116,48 @@ Select the task's instructions yourself:
 | A job folder holds an Ohmni Oracle export, or "I ran this set through Oracle." | [use an Oracle export](workflows/use-an-oracle-export.md) before opening drawing pages |
 | "Check my binder." / "Pull up that install sheet I saved." | [reference binder](workflows/use-your-reference-binder.md) |
 | "New drawings came in." | [drawing revisions](workflows/drawing-revisions.md) |
-| "What am I looking at?" | [learn from a photo](workflows/learn-from-a-photo.md) |
+| "What am I looking at?" | [learn from a photo](workflows/learn-from-a-photo.md) and, for a nameplate, [reading the label](workflows/reading-equipment-labels.md) |
 | "I'm taking over this job." | [job takeover](workflows/job-takeover.md) |
 | "Go through my email for this job." | [prepare from email](workflows/prepare-from-email.md) |
 | "Set up a new job." | [start a job](workflows/start-a-job.md) |
-| "Help me work out which code applies here." | [choose the edition for the job](workflows/engine-calculations.md#choose-the-edition-for-the-job) |
+| "Help me work out which code applies here." | [choose the edition for the job](calculators/steps/engine-calculations.md#choose-the-edition-for-the-job) |
 | "What rules apply to this EV charger, solar or battery job in my town?" / "Does the utility want an outside disconnect?" / "What does the fire code say about this battery?" | [Check local rules for EV, solar and battery work](workflows/check-local-rules-new-tech.md). Save the record only with their OK. |
-| "What changed for EV charging, solar or batteries between code editions?" / "Where did 705.12(A) go?" | [What changed by edition](knowledge/new-technology/code-changes-by-edition.md). Every row is unverified; point them to the section in their own book. |
+| "What changed for EV charging, solar or batteries between code editions?" / "Where did 705.12(A) go?" | [What changed by edition](calculators/sources/code-changes-by-edition.md). Every row is unverified; point them to the section in their own book. |
 | "Make a panel schedule." | [panel schedule](workflows/create-panel-schedule.md) |
-| "What's my voltage drop?" / "Will this fit in the pipe?" / "Is this box big enough?" / "What's my fault current?" / "Size this ground, feeder or breaker." / "Can this service take more load?" / "Plan this pull." / "Derate this wire." | [calculations: the engine](workflows/engine-calculations.md) first, then the tool below if the engine lacks a value |
-| "Help me plan this cable pull." (a cable the engine does not list) | [cable-pull section planning](workflows/cable-pull.md) |
-| "Check pressure at this cable bend." | [cable bend pressure](workflows/cable-sidewall.md) |
-| "Estimate tension through this horizontal bend." | [horizontal cable bend](workflows/cable-bend.md) |
-| "Estimate tension up or down this conduit." | [inclined cable pull](workflows/cable-incline.md) |
-| "Compare pull directions along this route." | [cable route comparison](workflows/cable-route.md) |
-| "Size this transformer." / "Work through this transformer." | [Transformer skill](skills/fieldcraft-transformer/SKILL.md) and [capacity calculations](workflows/transformer-capacity.md). |
-| "Voltage drop with the maker's impedance." | [voltage drop with a given impedance](workflows/voltage-drop.md) |
-| "Compare conductor options for this route." | [conductor option comparison](workflows/conductor-options.md) |
-| "Check these branch circuit ampacities under the 2023 code." | [2023 branch ampacity comparison](workflows/branch-ampacity-2023.md) |
+| "What's my voltage drop?" / "Will this fit in the pipe?" / "Is this box big enough?" / "What's my fault current?" / "Size this ground, feeder or breaker." / "Can this service take more load?" / "Plan this pull." / "Derate this wire." | [calculations: the engine](calculators/steps/engine-calculations.md) first, then the tool below if the engine lacks a value |
+| "Help me plan this cable pull." (a cable the engine does not list) | [cable-pull section planning](calculators/steps/cable-pull.md) |
+| "Check pressure at this cable bend." | [cable bend pressure](calculators/steps/cable-sidewall.md) |
+| "Estimate tension through this horizontal bend." | [horizontal cable bend](calculators/steps/cable-bend.md) |
+| "Estimate tension up or down this conduit." | [inclined cable pull](calculators/steps/cable-incline.md) |
+| "Compare pull directions along this route." | [cable route comparison](calculators/steps/cable-route.md) |
+| "Size this transformer." / "Work through this transformer." | [Transformer skill](skills/fieldcraft-transformer/SKILL.md) and [capacity calculations](calculators/steps/transformer-capacity.md). |
+| "Voltage drop with the maker's impedance." | [voltage drop with a given impedance](calculators/steps/voltage-drop.md) |
+| "Compare conductor options for this route." | [conductor option comparison](calculators/steps/conductor-options.md) |
+| "Check these branch circuit ampacities under the 2023 code." | [2023 branch ampacity comparison](calculators/steps/branch-ampacity-2023.md) |
 | "Check the commercial service as drawn, then add this equipment." | [Commercial service skill](skills/fieldcraft-commercial-service/SKILL.md) |
-| "Wire this rooftop unit / condenser." | [calculations: the engine](workflows/engine-calculations.md), `hvac-equipment` |
-| "Size the feeder to these motors." | [calculations: the engine](workflows/engine-calculations.md), `motor-feeder` |
-| "Can the battery go on the same panel as the solar?" / "Does the 120 percent rule work with a battery?" | [calculations: the engine](workflows/engine-calculations.md), `ess-interconnection` |
-| "How long will the battery run these loads?" / "Can the battery start the walk-in?" | [calculations: the engine](workflows/engine-calculations.md), `ess-backup` |
+| "Wire this rooftop unit / condenser." | [calculations: the engine](calculators/steps/engine-calculations.md), `hvac-equipment` |
+| "Size the feeder to these motors." | [calculations: the engine](calculators/steps/engine-calculations.md), `motor-feeder` |
+| "Can the battery go on the same panel as the solar?" / "Does the 120 percent rule work with a battery?" | [calculations: the engine](calculators/steps/engine-calculations.md), `ess-interconnection` |
+| "How long will the battery run these loads?" / "Can the battery start the walk-in?" | [calculations: the engine](calculators/steps/engine-calculations.md), `ess-backup` |
 | "Where can the battery go?" / "What will the fire marshal want for this battery?" | [battery installation checklist](workflows/ess-installation-checklist.md) |
-| "Compare a motor or air-handler addition against a calculated service baseline." | [Commercial load addition](workflows/commercial-addition.md) |
-| "Check this commercial service protection." | [Service protection study](workflows/service-protection.md) |
-| "Check unbalanced commercial loads and the neutral." | [Unbalanced commercial study](workflows/commercial-unbalanced.md) |
-| "Check this feeder breaker rating." | [Feeder protection study](workflows/feeder-protection.md) |
-| "Check this commercial service's phase load, neutral, ampacity and protection." | [Commercial service study in the calculator engine](workflows/engine-calculations.md) |
-| "Work the office service demand from the schedules." | [Commercial office service study](workflows/commercial-service.md) |
-| "Check this office load and feeder." | [Commercial office feeder study](workflows/commercial-feeder.md) |
-| "Check this feeder under the 2023 code." | [2023 feeder ampacity comparison](workflows/feeder-ampacity.md) |
-| "Do these wires fit in this pipe?" / "What size conduit do I need?" | [calculations: the engine](workflows/engine-calculations.md), `conduit-fill` |
-| "Check this 2023 conduit fill with supplied diameters." | [2023 conduit fill study](workflows/conduit-fill-study.md) |
-| "Help me organize these electrical loads." | [load schedule](workflows/load-schedule.md) |
-| "Study the 2023 minimum lighting load for an office." | [2023 office lighting study](workflows/lighting-load.md) |
-| "Study the 2023 demand for non-dwelling receptacles." | [2023 receptacle demand study](workflows/receptacle-demand.md) |
-| "What happens when this motor starts?" | [motor-start estimate](workflows/motor-start.md) |
-| "Draw this fill from supplied dimensions." / "Show the geometry of this rolling offset." | [Visuals skill](skills/fieldcraft-visuals/SKILL.md) for [visual sheets](workflows/visual-toolkit.md). |
-| "Where do I mark this offset or saddle?" | Use `offset-bend` for marks and fit checks in [the engine](workflows/engine-calculations.md). |
+| "Compare a motor or air-handler addition against a calculated service baseline." | [Commercial load addition](calculators/steps/commercial-addition.md) |
+| "Check this commercial service protection." | [Service protection study](calculators/steps/service-protection.md) |
+| "Check unbalanced commercial loads and the neutral." | [Unbalanced commercial study](calculators/steps/commercial-unbalanced.md) |
+| "Check this feeder breaker rating." | [Feeder protection study](calculators/steps/feeder-protection.md) |
+| "Check this commercial service's phase load, neutral, ampacity and protection." | [Commercial service study in the calculator engine](calculators/steps/engine-calculations.md) |
+| "Work the office service demand from the schedules." | [Commercial office service study](calculators/steps/commercial-service.md) |
+| "Check this office load and feeder." | [Commercial office feeder study](calculators/steps/commercial-feeder.md) |
+| "Check this feeder under the 2023 code." | [2023 feeder ampacity comparison](calculators/steps/feeder-ampacity.md) |
+| "Do these wires fit in this pipe?" / "What size conduit do I need?" | [calculations: the engine](calculators/steps/engine-calculations.md), `conduit-fill` |
+| "Check this 2023 conduit fill with supplied diameters." | [2023 conduit fill study](calculators/steps/conduit-fill-study.md) |
+| "Help me organize these electrical loads." | [load schedule](calculators/steps/load-schedule.md) |
+| "Study the 2023 minimum lighting load for an office." | [2023 office lighting study](calculators/steps/lighting-load.md) |
+| "Study the 2023 demand for non-dwelling receptacles." | [2023 receptacle demand study](calculators/steps/receptacle-demand.md) |
+| "What happens when this motor starts?" | [motor-start estimate](calculators/steps/motor-start.md) |
+| "Draw this fill from supplied dimensions." / "Show the geometry of this rolling offset." | [Visuals skill](skills/fieldcraft-visuals/SKILL.md) for [visual sheets](calculators/steps/visual-toolkit.md). |
+| "Where do I mark this offset or saddle?" | Use `offset-bend` for marks and fit checks in [the engine](calculators/steps/engine-calculations.md). |
 | "Help me set up Fieldcraft for my shop." / "Interview me about the work I do." / "We work differently now." | [set up my shop](workflows/set-up-my-shop.md) |
-| "How many modules on this string?" / "What wire for this string or the inverter output?" / "Will the solar fit on this panel?" | [calculations: the engine](workflows/engine-calculations.md), `pv-string-voltage`, `pv-circuit`, `pv-interconnection`; the [solar chapter](tools/new-technology.md#solar) has the lessons |
+| "How many modules on this string?" / "What wire for this string or the inverter output?" / "Will the solar fit on this panel?" | [calculations: the engine](calculators/steps/engine-calculations.md), `pv-string-voltage`, `pv-circuit`, `pv-interconnection`; the [solar chapter](calculators/new-technology.md#solar) has the lessons |
 | "Get me ready for the rapid shutdown inspection." | [rapid shutdown checklist](workflows/pv-rapid-shutdown.md) |
 
 The print-review workflow is also available as the
@@ -254,7 +254,7 @@ provides voice/dictation; Fieldcraft itself does not capture audio.
 
 Fieldcraft's calculators exist so the math comes from code every time, never from
 the model. The calc engine (`src/ohmni_calc/`) is the one engine; start with
-[calculations: the engine](workflows/engine-calculations.md). Ask for the job
+[calculations: the engine](calculators/steps/engine-calculations.md). Ask for the job
 jurisdiction and the applicable permit or plan date. Read the calculation edition,
 adoption and any holds from the worksheet. An unsupported or unresolved
 edition can yield a provisional comparison. Never treat a comparison as the
@@ -276,7 +276,7 @@ uv run fieldcraft calculate voltage-drop --input "<job folder>/request.json" --f
 uv run fieldcraft review --input "<job folder>/checks.json" --output-directory "<job folder>"
 ```
 
-Use the [calculators and checks directory](tools/README.md) to choose the
+Use the [calculators and checks directory](calculators/README.md) to choose the
 tool by task. Use `uv run fieldcraft tools <name>` for its current inputs.
 Only the `example` field is an example request. Look for the
 needed facts in the job's existing records first, then ask about unresolved

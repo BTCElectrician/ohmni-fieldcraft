@@ -31,6 +31,9 @@ def validate_workflow_routes(root: Path | None = None) -> None:
     routed = {target.split("#", 1)[0] for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", guide)}
     for path in sorted((root / "workflows").glob("*.md")):
         if f"workflows/{path.name}" not in routed: fail(f"workflow not linked from AGENT_GUIDE.md: workflows/{path.name}")
+    for path in sorted((root / "calculators" / "steps").glob("*.md")):
+        listing = (root / "calculators" / "README.md").read_text(encoding="utf-8")
+        if f"calculators/steps/{path.name}" not in routed and f"](steps/{path.name}" not in listing: fail(f"calculator page not linked from AGENT_GUIDE.md or calculators/README.md: calculators/steps/{path.name}")
     for path in sorted((root / "skills").glob("*/SKILL.md")):
         route = path.relative_to(root).as_posix()
         if route not in routed:
@@ -66,11 +69,11 @@ def validate_instruction_files() -> None:
 
 
 def validate_tool_listing() -> None:
-    """Every registered calculator, engine ones included, is named in backticks in tools/README.md."""
+    """Every registered calculator, engine ones included, is named in backticks in calculators/README.md."""
     from ohmni_fieldcraft.services.tools import TOOLS
-    listed = set(re.findall(r"`([a-z][a-z0-9-]+)`", (ROOT / "tools" / "README.md").read_text(encoding="utf-8")))
+    listed = set(re.findall(r"`([a-z][a-z0-9-]+)`", (ROOT / "calculators" / "README.md").read_text(encoding="utf-8")))
     missing = sorted(set(TOOLS) - listed)
-    if missing: fail(f"calculators missing from tools/README.md: {missing}")
+    if missing: fail(f"calculators missing from calculators/README.md: {missing}")
 
 
 def _module_name(package: Path, path: Path) -> str: return ".".join(path.relative_to(package.parent).with_suffix("").parts)

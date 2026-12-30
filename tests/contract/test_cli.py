@@ -190,7 +190,8 @@ def test_agent_guide_runs_from_a_source_checkout():
     assert "workflows/receive-prints.md" in result.stdout
     assert "Do not substitute the sample" in result.stdout
     assert f"Agent guide file: {ROOT / 'AGENT_GUIDE.md'}" in result.stdout
-    assert f"Calculation workflows: {ROOT / 'workflows'}" in result.stdout
+    assert f"Workflows: {ROOT / 'workflows'}" in result.stdout
+    assert f"Calculators: {ROOT / 'calculators'}" in result.stdout
     assert "General workflows are available in this checkout." in result.stdout
 
 

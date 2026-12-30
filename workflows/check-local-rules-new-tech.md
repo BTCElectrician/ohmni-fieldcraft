@@ -43,7 +43,7 @@ open and the questions to answer, and record what they read back.
 
 Ask for the job address if you don't have it. If the job has a permit or
 application receipt, read it first. It names the issuing office and the
-date. Follow [the job code profile](../knowledge/calculations/job-code-profile.md).
+date. Follow [the job code profile](../calculators/sources/job-code-profile.md).
 
 Without a permit yet, work out the likely authority and mark it
 `unconfirmed`:
@@ -58,7 +58,7 @@ Without a permit yet, work out the likely authority and mark it
 
 ### 2. Find the adopted NEC edition, its date and local changes
 
-Use [which edition your area uses](../knowledge/new-technology/code-changes-by-edition.md#which-edition-your-area-uses).
+Use [which edition your area uses](../calculators/sources/code-changes-by-edition.md#which-edition-your-area-uses).
 Record the edition, the date it took effect, what that date applies to
 (application, plan submittal or permit issue) and the source and section.
 Then look for local changes to Articles 625, 690, 705, 706 and 480, and
@@ -67,10 +67,10 @@ code. Many places have none. Record "none found in" plus the source you
 searched, not just "none."
 
 Fieldcraft already has checked records for Chicago and the DuPage County,
-Illinois area in [local code sources](../docs/local-sources.md). Use them
+Illinois area in [local code sources](../calculators/sources/local-sources.md). Use them
 there and still confirm the permit's date and issuer.
 
-When you know the edition, use [what changed by edition](../knowledge/new-technology/code-changes-by-edition.md)
+When you know the edition, use [what changed by edition](../calculators/sources/code-changes-by-edition.md)
 to point the electrician to the right sections. Every row there is
 unverified. Tell them to check their book.
 
@@ -124,7 +124,7 @@ accept load management instead of an upgrade. Note any make-ready program
 page. Record it as a pointer only: link and date, no amounts or
 eligibility promises.
 
-Then run the load side with [the engine](engine-calculations.md). Use the
+Then run the load side with [the engine](../calculators/steps/engine-calculations.md). Use the
 edition from step 2.
 
 ### 6. Incentives: pointers only
@@ -138,7 +138,7 @@ change and have their own rules.
 
 Lead with the headline: the authority, the edition and date, the fire code
 and the utility, plus what's still open. Put the details on screen in the
-field order of [the job code profile](../knowledge/calculations/job-code-profile.md#utility-and-fire-code-for-ev-solar-and-battery-work),
+field order of [the job code profile](../calculators/sources/job-code-profile.md#utility-and-fire-code-for-ev-solar-and-battery-work),
 each with its link, date read and status. Keep confirmed, unconfirmed and
 conflicting items visibly apart.
 

@@ -58,4 +58,4 @@ Then show them the code: open `src/ohmni_calc/calc_ess_backup.py`.
 
 ## Tables it uses
 
-`ess_code_letter_kva_per_hp` (locked-rotor kVA per horsepower by code letter, believed Table 430.7(B) in NEC 2017 and 2023, not yet checked against the printed code) and `ess_backup_defaults` (the pack's own figures, not code values), both added by the calculator. Sources: [storage sources](../../../../docs/storage-sources.md#ess-backup).
+`ess_code_letter_kva_per_hp` (locked-rotor kVA per horsepower by code letter, believed Table 430.7(B) in NEC 2017 and 2023, not yet checked against the printed code) and `ess_backup_defaults` (the pack's own figures, not code values), both added by the calculator. Sources: [storage sources](../../../../calculators/sources/storage-sources.md#ess-backup).

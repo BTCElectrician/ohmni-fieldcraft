@@ -41,8 +41,8 @@ Keyed code values are entries in `tables.TABLES`: shared ones in
 `src/ohmni_calc/tables.py`, new ones added by the calculator's own module;
 checked ones are signed in `verified*.json`. Each calculator also needs a
 test in `tests/calc_pack/`, an agent page at
-`src/ohmni_calc/skills/<name>/SKILL.md`, a listing in `tools/README.md`, a
-source entry in the matching sources page under `docs/` (calculator,
+`src/ohmni_calc/skills/<name>/SKILL.md`, a listing in `calculators/README.md`, a
+source entry in the matching page in `calculators/sources/` (calculator,
 circuit, installation, study, EV, solar or storage), and an update to
 `ops/wheel_smoke.py`; follow the checklist in `src/ohmni_calc/BUILD_SPEC.md`. The older tools in
 `src/ohmni_fieldcraft/calculations/` (pure math, each with a contract and a

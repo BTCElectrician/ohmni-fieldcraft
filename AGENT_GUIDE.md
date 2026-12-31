@@ -299,8 +299,50 @@ grouped print checks, exit 1 means
 the review ran and found a failed comparison. Read the saved worksheets and
 all remaining checks before reporting.
 
-If Python, uv or the package is unavailable, say so and give one next step.
-Never replace a calculator you could not run with your own arithmetic.
+If Python, uv or the package is unavailable, use the web card for it.
+
+### When you can't run the calculators
+
+Each card below runs one of these same calculators in the browser on an
+iPad, phone or computer. Nothing to install, and the numbers they enter
+on the card stay on their device.
+
+Settle this before you ask them for anything: if you have no tool here that
+runs a command, you won't be able to run it later in this chat either. Give
+them the link to the one card that answers their question in your first
+reply. The card walks them through what it needs one question at a time and
+shows where to find each fact, so you don't have to collect it first. Tell
+them which answers they already gave you, then help them read what comes
+back.
+
+Don't put your own answer beside the link, even as a rough figure or a
+quick check. They would build from it.
+
+| It answers | Card |
+|---|---|
+| Transformer size from amps or kW | [transformer-capacity](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=transformer-capacity) |
+| Whether the wires fit, and the smallest pipe that takes them | [conduit-fill](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=conduit-fill) |
+| Whether a commercial service still carries its loads | [commercial-service-study](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=commercial-service-study) |
+| Adding a motor to a feeder that already has motors | [commercial-addition](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=commercial-addition) |
+| Voltage dip at the transformer when a motor starts | [motor-start](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=motor-start) |
+| A smaller pipe bent beside a bigger one | [matching-bend](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=matching-bend) |
+| Wire, breaker and overload for one motor | [motor-circuit](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=motor-circuit) |
+| What a wire carries in heat or in a full pipe | [wire-derating](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=wire-derating) |
+| Fault current at a board against its rating | [fault-current](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=fault-current) |
+| Room left on a service, from meter data | [load-study](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=load-study) |
+| How many EV chargers the service can take | [ev-service-capacity](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ev-service-capacity) |
+| Wire and breaker for one EV charger | [ev-branch-circuit](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ev-branch-circuit) |
+| The feeder for a fleet charging depot | [ev-fleet-demand](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ev-fleet-demand) |
+| How many solar modules on a string | [pv-string-voltage](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=pv-string-voltage) |
+| Wire and fuses for a solar circuit | [pv-circuit](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=pv-circuit) |
+| Whether the solar fits on the panel's bus | [pv-interconnection](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=pv-interconnection) |
+| Solar and a battery on the same bus | [ess-interconnection](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-interconnection) |
+| How long a battery runs the loads, and what it can start | [ess-backup](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-backup) |
+
+These are all the web cards. If none answers the question, as with voltage
+drop or box fill, say there's no card for it yet and that you'd need a
+session on a computer with this folder to run it. Offer to gather the
+inputs now so it's ready to run.
 
 For Word, Excel or PDF copies of a report, use your own document tools on the
 reviewed Markdown and save a new file. Fieldcraft does not render documents.

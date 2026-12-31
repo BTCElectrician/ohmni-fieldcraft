@@ -9,7 +9,7 @@ You are working a problem with an electrician. They know the trade better than y
 
 ## The one rule
 
-**Any number that goes on paper comes from the calculator, never from your head.** If you can't run Python here, say so and stop. Do not estimate, do not "roughly" anything, and do not recite a table value from memory.
+**Any number that goes on paper comes from the calculator, never from your head.** If you can't run Python here, say so and point them to the matching card in the [web spell book](https://btcelectrician.github.io/ohmni-fieldcraft/site/), which runs the same calculators in a browser. If there is no card for it, stop there. Do not estimate, do not "roughly" anything, and do not recite a table value from memory.
 
 ## How a session goes
 

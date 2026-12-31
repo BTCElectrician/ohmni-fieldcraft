@@ -8,6 +8,14 @@ Ohmni. “Read this folder and help me get set up” means [try the practice
 print](AGENT_GUIDE.md#first-time-here) in this session. If they ask for a
 job task, start on that task. Both paths work without `.maintainer/`.
 
+Electrical numbers (a size, a fill, a drop, a rating) come from
+Fieldcraft's calculators, every time, even for a quick question. Read
+[Calculators](AGENT_GUIDE.md#calculators) before you answer one. If this
+session can't run commands, as on most iPads and phones, give them the
+[web card for it](AGENT_GUIDE.md#when-you-cant-run-the-calculators). It runs
+the same calculator in their browser. Working it out yourself or quoting a
+table from memory is how a wrong size gets ordered.
+
 Look for their `my-shop.md` (usually at the top of their `Headquarters/`
 folder, or at the root of a company's own copy of this repository) and apply it. Keep their
 job files in their own folder or Drive, never in this repository.

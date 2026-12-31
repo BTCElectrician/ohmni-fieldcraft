@@ -1990,3 +1990,11 @@ def test_the_page_and_its_styles_turn_to_two_columns_at_the_same_widths():
     both = f"@media screen and (min-width: {wide}px), screen and {tablet} {{"
     assert f"{both}\n  .inst-body {{ grid-template-columns" in css
     assert f"{both} .inst-dock {{ display: none; }} }}" in css
+
+
+def test_the_agent_guide_links_every_web_card():
+    """An agent that cannot run Python sends the electrician to a card, so the guide's list has to be the real one."""
+    guide = (ROOT / "AGENT_GUIDE.md").read_text(encoding="utf-8")
+    listed = re.findall(r"\[([a-z-]+)\]\(https://btcelectrician\.github\.io/ohmni-fieldcraft/site/card\.html\?tool=([a-z-]+)\)", guide)
+    cards = json.loads((ROOT / "docs/site/cards.json").read_text(encoding="utf-8"))
+    assert [name for name, _ in listed] == [link for _, link in listed] == [card["tool"] for card in cards]

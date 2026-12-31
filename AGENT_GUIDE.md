@@ -339,8 +339,13 @@ quick check. They would build from it.
 | Solar and a battery on the same bus | [ess-interconnection](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-interconnection) |
 | How long a battery runs the loads, and what it can start | [ess-backup](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-backup) |
 
-The conduit fill card can open with their answers already in it. Put what
-they told you after a `#`, joined with `&`:
+Two cards can open with their answers already in them. Put what they told you
+after a `#`, joined with `&`, and write a space as `%20`. Include only what
+they said. Leave out anything you would have to assume, even the usual
+answer: the card shows it as not given and asks them. It also reads your
+values back to them before it works anything out.
+
+Conduit fill:
 
 `https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=conduit-fill#pipe=EMT&size=1-1/2&wire=1/0&jacket=THHN&count=4&ground=6`
 
@@ -353,11 +358,27 @@ they told you after a `#`, joined with `&`:
 | `count` | How many of that wire, without the ground | `1` to `12` |
 | `ground` | Size of the ground in the pipe | a wire size, or `none` when they said there isn't one |
 
-Write a space as `%20`. Include only what they said. Leave out anything you
-would have to assume, even the usual answer: the card shows it as not given
-and asks them. It also reads your values back to them before it works
-anything out. When the pipe holds more than one size besides the ground, or
-more than 12 wires, send the plain link and have them tap "Show everything".
+When the pipe holds more than one size besides the ground, or more than 12
+wires, send the plain link and have them tap "Show everything".
+
+Transformer size:
+
+`https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=transformer-capacity#phase=3&volts=480-208&load.amps=260&spare=0.25&special=none`
+
+| Name | What it is | Values |
+|---|---|---|
+| `phase` | Three-phase or single-phase | `3`, `1` |
+| `volts` | Volts in, then volts out; send `phase` with it | three-phase: `480-208`, `480-240`, `240-208`, `208-480`, `480-480`; single-phase: `480-240`, `240-240`, `208-240` |
+| `load.amps` | The load on the side that comes out, in amps | a number from 1 to 1400 |
+| `load.kva` | The same load when they gave it in kVA; send one or the other | a number from 0.5 to 1200 |
+| `spare` | Room to add for later | `0` when they said none, or `0.10`, `0.15`, `0.20`, `0.25`, `0.30`, `0.50` |
+| `special` | What's on it that changes the pick | `nonlinear_load` (drives, LED lights, computers), `motor_starting` (a big motor), `unbalanced_load` (uneven legs), `special_requirements` (heat, altitude, a special type), `none` when they said it's none of those, `unsure` when they said they don't know |
+
+A 208Y/120 or 480Y/277 side means three-phase. A breaker size isn't the load:
+leave the load out and say what the card needs. Send amps as amps and kVA as
+kVA. A load in kW is neither: leave it out and have them get the kVA. When
+their voltages aren't in the table, send the plain link and have them tap
+"Show everything" and enter the whole job there.
 
 These are all the web cards. If none answers the question, as with voltage
 drop or box fill, say there's no card for it yet and that you'd need a

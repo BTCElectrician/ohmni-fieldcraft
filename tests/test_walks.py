@@ -611,7 +611,11 @@ _LINK_JS = r"""
   const { tool, hashes } = JSON.parse(fs.readFileSync(0, "utf8"));
   const load = async (p) => import(url.pathToFileURL(path.resolve("docs/site", p)).href);
   const guide = (await load(`guides/${tool}.js`)).default, Q = await load("kit/questions.js");
-  const every = guide.questions.map((q) => [q.id, q.options ? q.options({}).map((o) => String(o.value)) : []]);
+  const first = guide.questions[0], starts = [{}, ...(first.options ? first.options({}) : []).map((o) => ({ [first.id]: o.value }))];
+  const every = guide.questions.flatMap((q) => {
+    const boxes = q.fields ? q.fields({}) : [], values = [...new Set(starts.flatMap((a) => (q.options ? q.options(a) : [])).map((o) => String(o.value)))];
+    return [...(values.length || boxes.length < 2 ? [[q.id, values]] : []), ...(boxes.length > 1 ? boxes.map((f) => [`${q.id}.${f.id}`, []]) : [])];
+  });
   const read = hashes.map((h) => { const got = Q.fromLink(guide, h); return got && { ...got, open: (Q.firstOpen(guide, got.answers) || {}).id || null }; });
   console.log(JSON.stringify({ every, read }));
 })();
@@ -642,15 +646,36 @@ def test_a_filled_in_link_holds_only_what_it_says():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_the_agent_guide_names_the_cards_own_answers():
-    """The guide's example link opens whole, and every name and value in its table is one the card takes."""
+def test_a_filled_in_link_fills_typed_boxes():
+    whole, kva, comma, wild, unit, both, bare, twice, early = _links("transformer-capacity", [
+        "#phase=3&volts=480-208&load.amps=212.5&spare=0.25&special=none", "#phase=1&load.kva=62&special=Motor_Starting",
+        "#load.amps=1,200", "#phase=3&load.amps=5000", "#load.amps=260A", "#load.amps=260&load.kva=62", "#load=62",
+        "#load.kva=62&load.kva=75", "#volts=480-208"])[1]
+    assert whole == {"answers": {"phase": 3, "volts": "480-208", "load": {"amps": 212.5}, "spare": "0.25", "special": "none"},
+                     "unread": [], "open": None}
+    assert kva["answers"] == {"phase": 1, "load": {"kva": 62}, "special": "motor_starting"} and kva["open"] == "volts"
+    assert comma["answers"] == {"load": {"amps": 1200}} and comma["open"] == "phase"
+    assert wild["answers"] == {"phase": 3} and wild["unread"] == [{"id": "load", "said": "5000"}]   # past what the box takes
+    for read, said in ((unit, "260A"), (both, "260, 62"), (bare, "62"), (twice, "62, 75")):         # never guessed at
+        assert not read["answers"] and read["unread"] == [{"id": "load", "said": said}]
+    assert not early["answers"] and early["unread"] == [{"id": "volts", "said": "480-208"}]          # the choices hang on the phase
+    one, two = _links("wire-derating", ["#lugs=75&load.long=40&load.rest=0", "#load.long=40"])[1]
+    assert one["answers"] == {"lugs": "75", "load": {"long": 40, "rest": 0}} and not one["unread"]
+    assert not two["answers"] and two["unread"] == [{"id": "load", "said": "40"}]                    # half an answer is asked whole
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize(("tool", "whole_lists"), [("conduit-fill", ("pipe", "jacket")), ("transformer-capacity", ("phase", "volts", "spare", "special"))])
+def test_the_agent_guide_names_the_cards_own_answers(tool, whole_lists):
+    """The guide's example link opens whole, and every name and value in the table under it is one the card takes."""
     guide = (ROOT / "AGENT_GUIDE.md").read_text(encoding="utf-8")
-    example = re.search(r"`https://\S+card\.html\?tool=conduit-fill(#[^`]+)`", guide)[1]
-    every, [read] = _links("conduit-fill", [example])
+    example = re.search(rf"`https://\S+card\.html\?tool={tool}(#[^`]+)`\n\n((?:\|.*\n)+)", guide)
+    every, [read] = _links(tool, [example[1]])
     assert read["open"] is None and not read["unread"]
-    rows = dict(re.findall(r"^\| `(\w+)` \| [^|]+ \| ([^|]+) \|$", guide, re.MULTILINE))
+    rows = dict(re.findall(r"^\| `([\w.]+)` \| [^|]+ \| ([^|]+) \|$", example[2], re.MULTILINE))
     assert list(rows) == list(every)
-    for name, text in rows.items():
-        assert set(re.findall(r"`([^`]+)`", text)) <= set(every[name]), name
-    for name in ("pipe", "jacket"):
-        assert set(re.findall(r"`([^`]+)`", rows[name])) == set(every[name])
+    named = {name: set(re.findall(r"`([^`]+)`", text)) for name, text in rows.items()}
+    for name, values in named.items():
+        assert values <= set(every[name]), name
+    for name in whole_lists:
+        assert named[name] == set(every[name]), name

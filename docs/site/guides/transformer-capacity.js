@@ -17,6 +17,7 @@ const PAIRS = {
 
 const answer = (result) => result.answer || {};
 const candidate = (result) => (answer(result).candidate_kva == null ? null : String(answer(result).candidate_kva));
+const loadWords = (i) => `${num(i.load.value, { digits: 1 })} ${i.load.basis === "current_a" ? "A" : "kVA"}`;
 const kva = (text) => num(text, { digits: 2 });
 const loadKva = (result) => maybe(answer(result), ["load", "apparent_power_kva"], null);
 const spared = (inputs) => Number(inputs.reserve_fraction) > 0;
@@ -55,7 +56,7 @@ function build(root) {
     say(size ? `${num(size, { digits: 1 })} kVA` : "? kVA", { x: 220, y: y - 11, size: 26, anchor: "middle", cls: "t-name" });
     say(`${inputs.primary_voltage_v} V in`, { x: 12, y: 132, cls: "t-val" });
     say(`${inputs.secondary_voltage_v} V out`, { x: 428, y: 132, anchor: "end", cls: "t-val" });
-    say(`${num(inputs.load.value, { digits: 1 })} A`, { x: 428, y: 186, anchor: "end", cls: "t-name" });
+    say(loadWords(inputs), { x: 428, y: 186, anchor: "end", cls: "t-name" });
     if (!reveal) return;
     const want = answer(result).required_capacity_kva;
     if (want == null) { say("No single load figure", { x: 12, y: 292, cls: "t-val" }); return; }
@@ -72,7 +73,7 @@ function job(a) {
   const flag = (key) => (a.special === UNSURE ? null : a.special === key);
   return {
     mode: "size_from_load", system, voltage_basis: basis, primary_voltage_v: first, secondary_voltage_v: second,
-    load: { system, voltage_basis: basis, voltage_v: second, basis: "current_a", value: String(a.amps.amps) },
+    load: { system, voltage_basis: basis, voltage_v: second, ...(a.load.kva === undefined ? { basis: "current_a", value: String(a.load.amps) } : { basis: "apparent_power_kva", value: String(a.load.kva) }) },
     reserve_fraction: a.spare,
     candidates: {
       manufacturer: "Common sizes, no maker named",
@@ -82,7 +83,7 @@ function job(a) {
     },
     application: { unbalanced_load: flag("unbalanced_load"), motor_starting: flag("motor_starting"), nonlinear_load: flag("nonlinear_load"), special_requirements: flag("special_requirements") },
     scenario_id: "walk-through-job",
-    source_refs: ["Voltages and load amps as typed into the walk-through"],
+    source_refs: ["Voltages and load as typed into the walk-through"],
   };
 }
 
@@ -94,7 +95,7 @@ export default {
     "nonlinear loads": "gear with electronics in it: drives, LED drivers, computers. It pulls current in bites, and that heats a transformer up.",
     harmonics: "extra current that electronics push back onto the wires. It makes heat and does no work.",
   },
-  picture: { view: VIEW, build, describe: (i) => `A transformer with ${i.primary_voltage_v} volts coming in and ${i.secondary_voltage_v} volts going out to a ${num(i.load.value, { digits: 1 })} amp load.` },
+  picture: { view: VIEW, build, describe: (i) => `A transformer with ${i.primary_voltage_v} volts coming in and ${i.secondary_voltage_v} volts going out to a load of ${loadWords(i)}.` },
   against: (result, inputs) => (answer(result).required_capacity_kva == null ? "" : `${need(result, inputs)}.`),
 
   guess: {
@@ -131,10 +132,13 @@ export default {
     { id: "volts", short: "Voltage", title: "What goes in, and what comes out?", few: true,
       where: "Look at the one-line. In is the primary, out is the secondary. Not on this list? Stop here and tap “Show everything”.",
       options: (a) => (PAIRS[a.phase] || []).map(([value, name, note]) => ({ value, label: name, note })) },
-    { id: "amps", short: "Load", title: "How many amps is the load?",
-      where: "Use the [load amps] on the side that comes out. They're at the bottom of the panel schedule or in the load calculation. If each leg has " +
-        "its own number, use the biggest. If it lists both connected and demand, connected is the safe one. Only have kVA? Tap “Show everything” and change what the load is given in.",
-      fields: () => [{ id: "amps", label: "Load", unit: "A", min: 1, max: 1400 }] },
+    { id: "load", short: "Load", title: "How big is the load?",
+      where: "Fill in one box. Use the [load amps] on the side that comes out. They're at the bottom of the panel schedule or in the load calculation. If each leg has " +
+        "its own number, use the biggest. If it lists both connected and demand, connected is the safe one. Only have kW? That isn't kVA: ask for one of these two.",
+      fields: () => [{ id: "amps", label: "Amps", unit: "A", min: 1, max: 1400, optional: true },
+        { id: "kva", label: "Or kVA", unit: "kVA", min: 0.5, max: 1200, optional: true }],
+      check: (v) => (v.amps === undefined && v.kva === undefined ? "Type the amps or the kVA." : v.amps !== undefined && v.kva !== undefined ? "Fill in one box, not both." : ""),
+      told: (a) => (a.load.kva === undefined ? `${num(a.load.amps, { digits: 4 })} A` : `${num(a.load.kva, { digits: 4 })} kVA`) },
     { id: "spare", short: "Room to grow", title: "How much room do you want for later?",
       where: "This isn't a code number. Look in the spec, or ask your foreman or the engineer. Nobody asked for any? Pick none.",
       options: () => [{ value: "0", label: "None", wide: true }, ...["10", "15", "20", "25", "30", "50"].map((p) => ({ value: `0.${p}`, label: `${p}%` }))] },
@@ -159,7 +163,7 @@ export default {
         "It's a size to check, not an approval. Have the engineer or the supplier confirm it before anyone orders."] };
     }
     if (a.special === "unbalanced_load" && a.phase === 3) {
-      return { good: false, lead: "One amp number can't size this one.", todo: [
+      return { good: false, lead: "One number can't size this one.", todo: [
         "When the legs are uneven, each one has to be worked on its own. Write down the amps on all three and take them to the engineer."] };
     }
     const least = `Whatever gets picked has to carry at least ${kva(answer(result).required_capacity_kva)} [kVA].`;
@@ -177,7 +181,7 @@ export default {
   },
 
   counted: (a) => [`Figured from common ${a.phase === 3 ? "three-phase" : "single-phase"} sizes. Not every maker stocks them all. ` +
-    (a.phase === 3 ? "All three legs are counted at the amps you typed. " : "Both legs are counted at the amps you typed. ") +
+    (a.phase === 3 ? "All three legs are counted the same. " : "Both legs are counted the same. ") +
     `Nothing is added for loads that run for hours.${a.spare === "0" ? " No room to grow is added either." : ""}`],
 
   more: [
@@ -193,10 +197,10 @@ export default {
     found: {
       phase: "The one-line shows 3Ø.",
       volts: "480 volts goes in. 208Y/120 comes out.",
-      amps: "At the bottom of the panel schedule: connected 300 A, demand 260 A.",
+      load: "At the bottom of the panel schedule: connected 300 A, demand 260 A.",
       spare: "The spec says to leave 25% for later.",
       special: "Lights on switches, wall outlets and a couple of water heaters. No LEDs, drives or big motors, and the legs are even.",
     },
-    answers: { phase: 3, volts: "480-208", amps: { amps: 300 }, spare: "0.25", special: "none" },
+    answers: { phase: 3, volts: "480-208", load: { amps: 300 }, spare: "0.25", special: "none" },
   },
 };

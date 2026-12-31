@@ -17,9 +17,10 @@ const FLAGS = {
 
 // ---------- knobs: the tool wants numbers as decimal strings and true/false; people want amps, percent, yes/no ----------
 
+// The load knob is in amps. A load given in kVA leaves it blank, and turning it gives the load in amps instead.
 const LOAD = {
-  get: (i) => Number(maybe(i, ["load", "value"], 0)),
-  set: (i, v) => { i.load.value = String(v); return i; },
+  get: (i) => (maybe(i, ["load", "basis"], "current_a") === "current_a" ? Number(maybe(i, ["load", "value"], 0)) : null),
+  set: (i, v) => { i.load.basis = "current_a"; i.load.value = String(v); return i; },
 };
 const SPARE = {
   get: (i) => Math.round(Number(i.reserve_fraction || 0) * 1000) / 10,

@@ -233,7 +233,7 @@ export async function boot(page) {
 export const WALK_KEY = "fieldcraft-walk";
 function opensOnWalk() {
   if (/[#&]job=/.test(location.hash)) return false;
-  if (/^#[a-z]+=/.test(location.hash)) return true;
+  if (/^#[a-z.]+=/i.test(location.hash)) return true;
   const asked = new URLSearchParams(location.search).get("walk");
   if (asked !== null) return asked !== "0";
   if (history.state && "walk" in history.state) return Boolean(history.state.walk);

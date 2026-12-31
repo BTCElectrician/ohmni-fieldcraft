@@ -45,7 +45,7 @@
 
 import { svg, clear, defs, headlineState, STATE_WORDS } from "./stage.js";
 import { WALK_KEY } from "./instrument.js";
-import { asked, firstOpen, fromLink, given, isFields, sameAnswer, told, wrongField, wrongWith } from "./questions.js";
+import { asked, firstOpen, fromLink, given, isFields, sameAnswer, told, typed, wrongField, wrongWith } from "./questions.js";
 import { cardAfter, jobOf } from "../path/jobs.js";
 
 function el(tag, attrs, ...children) {
@@ -355,7 +355,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const rows = asked(guide, answers).map((q) => {
       const have = q.id in known, odd = !have && checking.unread.find((u) => u.id === q.id);
       return el("li", {}, el("span", { text: q.short }),
-        have ? el("b", {}, unbroken(told(guide, q, answers))) : el("span", { class: "walk-missing", text: odd ? `“${odd.said}” isn't a choice here. You'll pick it next.` : "Not given. You'll be asked next." }),
+        have ? el("b", {}, unbroken(told(guide, q, answers))) : el("span", { class: "walk-missing", text: odd ? `“${odd.said}” doesn't work here. You'll be asked next.` : "Not given. You'll be asked next." }),
         have ? el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) }) : null);
     });
     words.append(el("p", { class: "walk-kicker", text: "Filled in from your link" }), heading("Is this your job?"),
@@ -379,8 +379,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   }
 
   function numbers(q) {
-    const typed = made && !(q.id in answers) && (guide.practice.filled || []).includes(q.id) ? guide.practice.answers[q.id] : answers[q.id];
-    const was = isFields(typed) ? typed : {};
+    const start = made && !(q.id in answers) && (guide.practice.filled || []).includes(q.id) ? guide.practice.answers[q.id] : answers[q.id];
+    const was = isFields(start) ? start : {};
     const fields = q.fields(given(guide, answers));
     const wrong = el("p", { class: "walk-wrong", role: "alert", hidden: true, id: "walk-wrong" });
     const boxes = fields.map((f) => el("input", { type: "text", inputmode: f.whole ? "numeric" : "decimal", autocomplete: "off", enterkeyhint: "next", maxlength: "12",
@@ -389,8 +389,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       event.preventDefault();
       const value = {};
       fields.forEach((f, k) => {
-        const typed = boxes[k].value.trim().replace(/,/g, "");
-        if (typed !== "") value[f.id] = /^-?(\d+\.?\d*|\.\d+)$/.test(typed) ? Number(typed) : NaN;
+        const n = typed(boxes[k].value);
+        if (n !== undefined) value[f.id] = n;
       });
       const problem = wrongWith(q, value, given(guide, answers));
       if (!problem) { answer(q, value); return; }

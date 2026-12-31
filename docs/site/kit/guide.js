@@ -45,7 +45,7 @@
 
 import { svg, clear, defs, headlineState, STATE_WORDS } from "./stage.js";
 import { WALK_KEY } from "./instrument.js";
-import { asked, firstOpen, given, isFields, sameAnswer, told, wrongField, wrongWith } from "./questions.js";
+import { asked, firstOpen, fromLink, given, isFields, sameAnswer, told, wrongField, wrongWith } from "./questions.js";
 import { cardAfter, jobOf } from "../path/jobs.js";
 
 function el(tag, attrs, ...children) {
@@ -88,6 +88,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   let answers = {};
   let job = Date.now();     // which set of answers: "Do another job" starts a new one
   let made = false;         // the answers are for the guide's made-up job, not the person's own
+  let checking = null;      // { unread } while answers that came in a link wait for the person to say they are right
   let kept = null;          // the person's own job, given back to the full card when the walk-through closes
   let last = null;          // the last frame drawn, for the picture's own motion
   let token = 0;            // the newest thing asked for; an older answer is dropped
@@ -344,7 +345,23 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     delete answers.said;
     history.replaceState(entry(q.id), "");   // so Back shows this question with its answer
     const open = firstOpen(guide, answers);
-    go(open ? open.id : "result");
+    go(checking ? "given" : open ? open.id : "result");
+  }
+
+  // Answers that came in the card's address (questions.js fromLink). Somebody else typed them, an agent most
+  // likely, so they are read back before anything is figured, and whatever is missing shows as not given.
+  function showGiven() {
+    const open = firstOpen(guide, answers), known = given(guide, answers);
+    const rows = asked(guide, answers).map((q) => {
+      const have = q.id in known, odd = !have && checking.unread.find((u) => u.id === q.id);
+      return el("li", {}, el("span", { text: q.short }),
+        have ? el("b", {}, unbroken(told(guide, q, answers))) : el("span", { class: "walk-missing", text: odd ? `“${odd.said}” isn't a choice here. You'll pick it next.` : "Not given. You'll be asked next." }),
+        have ? el("button", { type: "button", class: "quiet walk-change", "aria-label": `Change ${q.short}`, text: "Change", onclick: () => go(q.id) }) : null);
+    });
+    words.append(el("p", { class: "walk-kicker", text: "Filled in from your link" }), heading("Is this your job?"),
+      say("Check every line against the job. One wrong number makes a wrong answer."), el("ul", { class: "walk-told" }, rows),
+      el("div", { class: "walk-actions walk-foot" }, button(open ? "Yes, keep going" : "Yes, work it out", () => { checking = null; api.touch(); go(open ? open.id : "result"); }),
+        button("No, start over", () => { begin(false); go(guide.questions[0].id); }, "quiet")));
   }
 
   // On the made-up job the answer is there to be read: a wrong one is sent back to it.
@@ -358,6 +375,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     answers = {};
     job = Date.now();
     made = practice;
+    checking = null;
   }
 
   function numbers(q) {
@@ -482,13 +500,14 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       li.className = i < at ? "is-done" : "";
       if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     });
-    root.classList.toggle("no-pic", q >= 0);
+    root.classList.toggle("no-pic", q >= 0 || id === "given");
     words.classList.toggle("is-question", q >= 0);
     root.hidden = false;
     document.body.classList.add("in-walk");
     if (id === "guess") showGuess();
     else if (id === "turn") showTurn();
     else if (id === "result") showResult();
+    else if (id === "given") showGiven();
     else showQuestion(guide.questions[q]);
     if (ctx.live.state === "failed" && needed()) trouble(ctx.live.error);
     pin();
@@ -499,7 +518,7 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
 
   // Each screen is a step in the browser's own history, so the phone's Back button goes back one screen. The
   // answers ride along, so a reload, or Back from another card, lands on the same screen with nothing lost.
-  const entry = (id) => ({ walk: id, job, made, answers: { ...answers } });
+  const entry = (id) => ({ walk: id, job, made, checking, answers: { ...answers } });
   function go(id) {
     history.pushState(entry(id), "");
     render(id);
@@ -512,8 +531,9 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     // Back to a question of the same job keeps every answer given since; an answer shows the job it was for.
     if (was.job !== job || was.walk === "result") { answers = { ...was.answers }; job = was.job; made = Boolean(was.made && guide.practice); }
     const id = was.walk;
+    checking = was.checking || (id === "given" ? { unread: [] } : null);
     const first = firstOpen(guide, answers);
-    const known = id === "guess" || id === "turn" || asked(guide, answers).some((q) => q.id === id) || (id === "result" && !first);
+    const known = id === "guess" || id === "turn" || id === "given" || asked(guide, answers).some((q) => q.id === id) || (id === "result" && !first);
     render(known ? id : first ? first.id : "guess", focus);
   }
   function keep() {
@@ -523,7 +543,8 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
   function start(push) {
     keep();
     begin(false);
-    remember("on");
+    const linked = push ? null : fromLink(guide, location.hash);
+    if (!linked) remember("on");   // a link opens the walk-through once; it doesn't change how this browser likes the card
     if (push) go("guess");
     else {
       // The full card gives the first answer as soon as the page has it, before Python.
@@ -532,6 +553,15 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
       const url = new URL(location.href);
       const was = url.searchParams.has("walk") ? null : history.state;
       url.searchParams.delete("walk");
+      if (linked) {
+        // The answers move from the address into this page's history, so a reload never puts the link's back over theirs.
+        url.hash = "";
+        answers = linked.answers;
+        checking = { unread: linked.unread };
+        history.replaceState(entry("given"), "", url);
+        render("given", false);
+        return;
+      }
       if (was && was.walk) { reopen(was, false); return; }
       history.replaceState(entry("guess"), "", url);
       render("guess", false);
@@ -573,6 +603,9 @@ export function mount(ctx, api, scene, guide, { open = false } = {}) {
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() => node.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" }));
   }
+
+  // A second link for this card, opened over the first: the browser only changes the part after the #.
+  window.addEventListener("hashchange", () => { if (fromLink(guide, location.hash)) location.reload(); });
 
   page.append(el("section", { class: "card-next" }, nextStep()));   // and under the full card
   if (open) start(false);

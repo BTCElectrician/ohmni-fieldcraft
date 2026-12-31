@@ -339,6 +339,26 @@ quick check. They would build from it.
 | Solar and a battery on the same bus | [ess-interconnection](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-interconnection) |
 | How long a battery runs the loads, and what it can start | [ess-backup](https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=ess-backup) |
 
+The conduit fill card can open with their answers already in it. Put what
+they told you after a `#`, joined with `&`:
+
+`https://btcelectrician.github.io/ohmni-fieldcraft/site/card.html?tool=conduit-fill#pipe=EMT&size=1-1/2&wire=1/0&jacket=THHN&count=4&ground=6`
+
+| Name | What it is | Values |
+|---|---|---|
+| `pipe` | Kind of pipe | `EMT`, `RMC` (rigid), `IMC`, `PVC 40`, `PVC 80` |
+| `size` | Trade size | `1/2` to `6`, or `find` when they want the smallest that works |
+| `wire` | Wire size, without the ground | `14` to `1`, `1/0` to `4/0`, `250` to `750` |
+| `jacket` | Wire type | `THHN` (also THWN-2), `XHHW` (also XHHW-2) |
+| `count` | How many of that wire, without the ground | `1` to `12` |
+| `ground` | Size of the ground in the pipe | a wire size, or `none` when they said there isn't one |
+
+Write a space as `%20`. Include only what they said. Leave out anything you
+would have to assume, even the usual answer: the card shows it as not given
+and asks them. It also reads your values back to them before it works
+anything out. When the pipe holds more than one size besides the ground, or
+more than 12 wires, send the plain link and have them tap "Show everything".
+
 These are all the web cards. If none answers the question, as with voltage
 drop or box fill, say there's no card for it yet and that you'd need a
 session on a computer with this folder to run it. Offer to gather the

@@ -65,3 +65,24 @@ export function told(guide, q, answers) {
   const many = q.fields(known).length > 1;
   return fields.map((f) => `${many ? `${f.label} ` : ""}${value[f.id].toLocaleString("en-US", { maximumFractionDigits: 6 })}${f.unit ? ` ${f.unit}` : ""}`).join(", ");
 }
+
+/**
+ * Answers that came in the card's address, after the #: "#pipe=EMT&size=3/4&count=12". A browser never sends that
+ * part to a server. The names are this guide's own question ids and the values its own choices, so someone's agent
+ * can write the link by hand. Null when it holds none. An answer the card doesn't offer is never swapped for a near
+ * one: it comes back in `unread`, and the question is asked. Questions with boxes to type in are always asked.
+ */
+export function fromLink(guide, hash) {
+  const said = new URLSearchParams(String(hash || "").replace(/^#/, "").replace(/\+/g, "%2B"));
+  if (said.has("job") || !guide.questions.some((q) => said.has(q.id))) return null;
+  const answers = {}, unread = [];
+  for (const q of guide.questions) {
+    const all = said.getAll(q.id).map((v) => v.trim());
+    if (!all.length || (q.when && !q.when(given(guide, answers)))) continue;
+    const plain = (v) => String(v).toLowerCase();
+    const found = all.length === 1 && q.options ? q.options(given(guide, answers)).find((o) => plain(o.value) === plain(all[0])) : null;
+    if (found) answers[q.id] = found.value;
+    else unread.push({ id: q.id, said: all.join(", ").slice(0, 40) });
+  }
+  return { answers, unread };
+}

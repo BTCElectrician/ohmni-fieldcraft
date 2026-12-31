@@ -601,3 +601,56 @@ def test_the_full_card_draws_every_job_a_walk_through_hands_it(tool, monkeypatch
     assert len(drawn) == 2 * len(done)
     for picture in drawn:
         assert not re.search(r"\b(NaN|undefined|null)\b", picture["words"]), picture["words"]
+
+
+# ---------- answers that come in the card's address (kit/questions.js fromLink) ----------
+
+_LINK_JS = r"""
+(async () => {
+  const fs = require("fs"), path = require("path"), url = require("url");
+  const { tool, hashes } = JSON.parse(fs.readFileSync(0, "utf8"));
+  const load = async (p) => import(url.pathToFileURL(path.resolve("docs/site", p)).href);
+  const guide = (await load(`guides/${tool}.js`)).default, Q = await load("kit/questions.js");
+  const every = guide.questions.map((q) => [q.id, q.options ? q.options({}).map((o) => String(o.value)) : []]);
+  const read = hashes.map((h) => { const got = Q.fromLink(guide, h); return got && { ...got, open: (Q.firstOpen(guide, got.answers) || {}).id || null }; });
+  console.log(JSON.stringify({ every, read }));
+})();
+"""
+
+
+def _links(tool, hashes):
+    ran = subprocess.run([shutil.which("node"), "-e", _LINK_JS], input=json.dumps({"tool": tool, "hashes": hashes}),
+                         capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=60, check=False)
+    assert ran.returncode == 0, ran.stderr
+    out = json.loads(ran.stdout)
+    return dict(out["every"]), out["read"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_filled_in_link_holds_only_what_it_says():
+    whole, some, odd, twice, job, none, low = _links("conduit-fill", [
+        "#pipe=PVC%2040&size=1-1/2&wire=1/0&jacket=THHN&count=4&ground=6", "#wire=10&count=12",
+        "#pipe=EMT&size=7/8&count=13&colour=red", "#pipe=EMT&pipe=IMC&size=2", "#job=abc&pipe=EMT", "#find",
+        "#pipe=emt&ground=None"])[1]
+    assert whole == {"answers": {"pipe": "PVC 40", "size": "1-1/2", "wire": "1/0", "jacket": "THHN", "count": 4, "ground": "6"},
+                     "unread": [], "open": None}
+    assert some == {"answers": {"wire": "10", "count": 12}, "unread": [], "open": "pipe"}   # nothing filled in for them
+    assert odd == {"answers": {"pipe": "EMT"}, "unread": [{"id": "size", "said": "7/8"}, {"id": "count", "said": "13"}], "open": "size"}
+    assert twice["answers"] == {"size": "2"} and twice["unread"] == [{"id": "pipe", "said": "EMT, IMC"}]
+    assert job is None and none is None
+    assert low["answers"] == {"pipe": "EMT", "ground": "none"}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_agent_guide_names_the_cards_own_answers():
+    """The guide's example link opens whole, and every name and value in its table is one the card takes."""
+    guide = (ROOT / "AGENT_GUIDE.md").read_text(encoding="utf-8")
+    example = re.search(r"`https://\S+card\.html\?tool=conduit-fill(#[^`]+)`", guide)[1]
+    every, [read] = _links("conduit-fill", [example])
+    assert read["open"] is None and not read["unread"]
+    rows = dict(re.findall(r"^\| `(\w+)` \| [^|]+ \| ([^|]+) \|$", guide, re.MULTILINE))
+    assert list(rows) == list(every)
+    for name, text in rows.items():
+        assert set(re.findall(r"`([^`]+)`", text)) <= set(every[name]), name
+    for name in ("pipe", "jacket"):
+        assert set(re.findall(r"`([^`]+)`", rows[name])) == set(every[name])
